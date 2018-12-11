@@ -4,6 +4,7 @@
 #include <memory>
 
 #include <components/misc/stringops.hpp>
+#include <components/misc/constants.hpp>
 
 #include "../doc/document.hpp"
 
@@ -149,7 +150,8 @@ void CSMWorld::CommandDispatcher::executeModify (QAbstractItemModel *model, cons
         const float oldPosition = model->data (index).toFloat();
 
         // Modulate by cell size, update cell id if reference has been moved to a new cell
-        if (fabs(fmodf(oldPosition, 7168.f)) - fabs(fmodf(new_.toFloat(), 7168.f)) >= 0.5f)
+        if (fabs(fmodf(oldPosition, Constants::CellSizeInUnits))
+            - fabs(fmodf(new_.toFloat(), Constants::CellSizeInUnits)) >= 0.5f)
         {
             IdTableProxyModel *proxy = dynamic_cast<IdTableProxyModel *> (model);
 
