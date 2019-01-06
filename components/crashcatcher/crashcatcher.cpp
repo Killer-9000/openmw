@@ -36,6 +36,11 @@ namespace bfs = boost::filesystem;
 #include <sys/sysctl.h>
 #endif
 
+#if defined(__FreeBSD__)
+#include <sys/user.h>
+#include <libutil.h>
+#endif
+
 #define UNUSED(x) (void)(x)
 
 static const char crash_switch[] = "--cc-handle-crash";
@@ -267,7 +272,7 @@ static void crash_catcher(int signum, siginfo_t *siginfo, void *context)
         close(fd[0]);
         close(fd[1]);
 
-        execl(argv0, argv0, crash_switch, nullptr);
+        execlp(argv0, argv0, crash_switch, nullptr);
 
         safe_write(STDERR_FILENO, exec_err, sizeof(exec_err)-1);
         _exit(1);
@@ -424,20 +429,7 @@ int crashCatcherInstallHandlers(int argc, char **argv, int num_signals, int *sig
 
     cc_user_info = user_info;
 
-    if(argv[0][0] == '/')
-        snprintf(argv0, sizeof(argv0), "%s", argv[0]);
-    else
-    {
-        {
-            /* we don't want to disable "ignoring return value" warnings, so we make
-             * a special exception here. */
-            char * unused;
-            unused = getcwd(argv0, sizeof(argv0));
-            UNUSED(unused);
-        }
-        retval = strlen(argv0);
-        snprintf(argv0+retval, sizeof(argv0)-retval, "/%s", argv[0]);
-    }
+    snprintf(argv0, sizeof(argv0), "%s", argv[0]);
 
     /* Set an alternate signal stack so SIGSEGVs caused by stack overflows
      * still run */
@@ -467,20 +459,24 @@ int crashCatcherInstallHandlers(int argc, char **argv, int num_signals, int *sig
 
 static bool is_debugger_present()
 {
-#if !defined (__APPLE__)
-    bfs::ifstream file((bfs::path("/proc/self/status")));
-    while (!file.eof())
+#if defined (__linux__)
+    bfs::path procstatus = bfs::path("/proc/self/status");
+    if (bfs::exists(procstatus))
     {
-        std::string word;
-        file >> word;
-        if (word == "TracerPid:")
+        bfs::ifstream file((procstatus));
+        while (!file.eof())
         {
+            std::string word;
             file >> word;
-            return word != "0";
+            if (word == "TracerPid:")
+            {
+                file >> word;
+                return word != "0";
+            }
         }
     }
     return false;
-#else
+#elif defined(__APPLE__)
     int junk;
     int mib[4];
     struct kinfo_proc info;
@@ -508,12 +504,25 @@ static bool is_debugger_present()
     // We're being debugged if the P_TRACED flag is set.
 
     return (info.kp_proc.p_flag & P_TRACED) != 0;
+#elif defined(__FreeBSD__)
+    struct kinfo_proc *info;
+    bool traced = false;
+
+    info = kinfo_getproc(getpid());
+    if (info)
+    {
+        traced = (info->ki_flag & P_TRACED) != 0;
+        free(info);
+    }
+    return traced;
+#else
+    return false;
 #endif
 }
 
 void crashCatcherInstall(int argc, char **argv, const std::string &crashLogPath)
 {
-    if ((argc == 2 && strcmp(argv[1], "--cc-handle-crash") == 0) || !is_debugger_present())
+    if ((argc == 2 && strcmp(argv[1], crash_switch) == 0) || !is_debugger_present())
     {
         int s[5] = { SIGSEGV, SIGILL, SIGFPE, SIGBUS, SIGABRT };
         if (crashCatcherInstallHandlers(argc, argv, 5, s, crashLogPath.c_str(), nullptr) == -1)
