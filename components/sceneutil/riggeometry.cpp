@@ -123,6 +123,9 @@ osg::ref_ptr<osg::Geometry> RigGeometry::getSourceGeometry()
 
 bool RigGeometry::initFromParentSkeleton(osg::NodeVisitor* nv)
 {
+    osg::Timer t;
+    static double total=0.0;
+
     const osg::NodePath& path = nv->getNodePath();
     for (osg::NodePath::const_reverse_iterator it = path.rbegin(); it != path.rend(); ++it)
     {
@@ -177,6 +180,8 @@ bool RigGeometry::initFromParentSkeleton(osg::NodeVisitor* nv)
         if (shrink)
             removeNullKeys(pair.first);
     }
+    total += t.time_m();
+    OSG_ALWAYS << "initFromParentSkeleton total " << total << std::endl;
 
     return true;
 }
