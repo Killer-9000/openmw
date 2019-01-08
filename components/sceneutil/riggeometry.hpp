@@ -3,6 +3,7 @@
 
 #include <osg/Geometry>
 #include <osg/Matrixf>
+#include <tuple>
 
 namespace SceneUtil
 {
@@ -78,25 +79,21 @@ namespace SceneUtil
 
         osg::ref_ptr<osg::RefMatrix> mGeomToSkelMatrix;
 
-        osg::ref_ptr<InfluenceMap> mInfluenceMap;
-
-        typedef std::pair<Bone*, osg::Matrixf> BoneBindMatrixPair;
-
-        typedef std::pair<BoneBindMatrixPair, float> BoneWeight;
-
-        typedef std::vector<unsigned short> VertexList;
-
-        typedef std::map<std::vector<BoneWeight>, VertexList> Bone2VertexMap;
-        typedef std::vector<std::pair<std::vector<BoneWeight>, VertexList>> Bone2VertexVector;
-
-        Bone2VertexVector mBone2VertexVector;
-
-        typedef std::vector<std::pair<Bone*, osg::BoundingSpheref>> BoneSphereVector;
-
-        BoneSphereVector mBoneSphereVector;
-
         unsigned int mLastFrameNumber;
         bool mBoundsFirstFrame;
+
+        osg::ref_ptr<InfluenceMap> mInfluenceMap;
+
+        // everything below this line is just a different representation of the InfluenceMap for performance
+        typedef std::tuple<Bone*, osg::Matrixf, float> BoneBindMatrixWeight;
+        typedef std::vector<unsigned short> VertexList;
+        typedef std::vector<std::pair<std::vector<BoneBindMatrixWeight>, VertexList>> Bone2VertexVector;
+        Bone2VertexVector mBone2VertexVector;
+        typedef std::vector<std::pair<Bone*, osg::BoundingSpheref>> BoneSphereVector;
+        BoneSphereVector mBoneSphereVector;
+
+        std::map<std::string, Bone> mDefaultBones;
+        std::map<Bone*, std::string> mDefaultBoneNames;
 
         bool initFromParentSkeleton(osg::NodeVisitor* nv);
 

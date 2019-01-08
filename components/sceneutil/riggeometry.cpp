@@ -31,6 +31,18 @@ namespace
         ptrresult[13] += ptr[13] * weight;
         ptrresult[14] += ptr[14] * weight;
     }
+
+    // remove all null keys from vector of tuple
+    template <typename vec>
+    void removeNullKeys(vec& v)
+    {
+        vec newVec;
+        for (auto& pair : v)
+            if (std::get<0>(pair))
+                newVec.push_back(pair);
+        v = newVec;
+    }
+
 }
 
 namespace SceneUtil
@@ -48,11 +60,11 @@ RigGeometry::RigGeometry()
 RigGeometry::RigGeometry(const RigGeometry &copy, const osg::CopyOp &copyop)
     : Drawable(copy, copyop)
     , mSkeleton(nullptr)
-    , mInfluenceMap(copy.mInfluenceMap)
     , mLastFrameNumber(0)
     , mBoundsFirstFrame(true)
 {
     setSourceGeometry(copy.mSourceGeometry);
+    setInfluenceMap(copy.mInfluenceMap);
 }
 
 void RigGeometry::setSourceGeometry(osg::ref_ptr<osg::Geometry> sourceGeometry)
@@ -134,43 +146,36 @@ bool RigGeometry::initFromParentSkeleton(osg::NodeVisitor* nv)
         return false;
     }
 
-    typedef std::map<unsigned short, std::vector<BoneWeight> > Vertex2BoneMap;
-    Vertex2BoneMap vertex2BoneMap;
-    mBoneSphereVector.clear();
-    for (std::map<std::string, BoneInfluence>::const_iterator it = mInfluenceMap->mMap.begin(); it != mInfluenceMap->mMap.end(); ++it)
+    // replace by actual bone pointer now we're in scene
+    bool shrink = false;
+    std::map<Bone*, Bone*> boneTransfer;
+    for (auto& pair : mBoneSphereVector)
     {
-        Bone* bone = mSkeleton->getBone(it->first);
-        if (!bone)
+        const std::string& boneName = mDefaultBoneNames[pair.first];
+        Bone* b = mSkeleton->getBone(boneName);
+        boneTransfer[pair.first] = b;
+        if (!b)
         {
-            Log(Debug::Error) << "Error: RigGeometry did not find bone " << it->first ;
-            continue;
+            Log(Debug::Error) << "Error: RigGeometry did not find bone " << boneName;
+            pair.first = nullptr;
+            shrink = true;
         }
+        else
+            pair.first = b;
+    }
+    if (shrink)
+        removeNullKeys(mBoneSphereVector);
 
-        mBoneSphereVector.push_back(std::make_pair(bone, it->second.mBoundSphere));
-
-        const BoneInfluence& bi = it->second;
-
-        const std::map<unsigned short, float>& weights = it->second.mWeights;
-        for (std::map<unsigned short, float>::const_iterator weightIt = weights.begin(); weightIt != weights.end(); ++weightIt)
+    for (auto& pair : mBone2VertexVector)
+    {
+        for (auto& bbm : pair.first)
         {
-            std::vector<BoneWeight>& vec = vertex2BoneMap[weightIt->first];
-
-            BoneWeight b = std::make_pair(std::make_pair(bone, bi.mInvBindMatrix), weightIt->second);
-
-            vec.push_back(b);
+            Bone*& bone = std::get<0>(bbm);
+            Bone* newBone = boneTransfer[bone];
+            bone = newBone ? newBone : nullptr;
         }
-    }
-
-    Bone2VertexMap bone2VertexMap;
-    for (Vertex2BoneMap::iterator it = vertex2BoneMap.begin(); it != vertex2BoneMap.end(); ++it)
-    {
-        bone2VertexMap[it->second].push_back(it->first);
-    }
-
-    mBone2VertexVector.clear();
-    for (auto &pair : bone2VertexMap)
-    {
-        mBone2VertexVector.push_back(pair);
+        if (shrink)
+            removeNullKeys(pair.first);
     }
 
     return true;
@@ -216,9 +221,10 @@ void RigGeometry::cull(osg::NodeVisitor* nv)
                                 0, 0, 0, 0,
                                 0, 0, 0, 1);
 
-        for (auto &weight : pair.first)
+        for (auto &bbm : pair.first)
         {
-            accumulateMatrix(weight.first.second, weight.first.first->mMatrixInSkeletonSpace, weight.second, resultMat);
+            const Bone* bone = std::get<0>(bbm);
+            accumulateMatrix(std::get<1>(bbm), bone->mMatrixInSkeletonSpace, std::get<2>(bbm), resultMat);
         }
 
         if (mGeomToSkelMatrix)
@@ -325,6 +331,40 @@ void RigGeometry::updateGeomToSkelMatrix(const osg::NodePath& nodePath)
 void RigGeometry::setInfluenceMap(osg::ref_ptr<InfluenceMap> influenceMap)
 {
     mInfluenceMap = influenceMap;
+
+    typedef std::map<unsigned short, std::vector<BoneBindMatrixWeight> > Vertex2BoneMap;
+    Vertex2BoneMap vertex2BoneMap;
+    mBoneSphereVector.clear();
+    mBoneSphereVector.reserve(mInfluenceMap->mMap.size());
+    for (std::map<std::string, BoneInfluence>::const_iterator it = mInfluenceMap->mMap.begin(); it != mInfluenceMap->mMap.end(); ++it)
+    {
+        Bone* bone = &mDefaultBones[it->first];
+        mDefaultBoneNames[bone] = it->first;
+
+        mBoneSphereVector.push_back(std::make_pair(bone, it->second.mBoundSphere));
+
+        const BoneInfluence& bi = it->second;
+
+        const std::map<unsigned short, float>& weights = it->second.mWeights;
+        for (std::map<unsigned short, float>::const_iterator weightIt = weights.begin(); weightIt != weights.end(); ++weightIt)
+        {
+            std::vector<BoneBindMatrixWeight>& vec = vertex2BoneMap[weightIt->first];
+            vec.push_back(std::make_tuple(bone, bi.mInvBindMatrix, weightIt->second));
+        }
+    }
+    typedef std::map<std::vector<BoneBindMatrixWeight>, VertexList> Bone2VertexMap;
+    Bone2VertexMap bone2VertexMap;
+    for (Vertex2BoneMap::iterator it = vertex2BoneMap.begin(); it != vertex2BoneMap.end(); ++it)
+    {
+        bone2VertexMap[it->second].push_back(it->first);
+    }
+
+    mBone2VertexVector.clear();
+    mBone2VertexVector.reserve(bone2VertexMap.size());
+    for (auto &pair : bone2VertexMap)
+    {
+        mBone2VertexVector.push_back(pair);
+    }
 }
 
 void RigGeometry::accept(osg::NodeVisitor &nv)
