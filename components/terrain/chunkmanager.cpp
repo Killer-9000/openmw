@@ -118,7 +118,8 @@ void ChunkManager::createCompositeMapGeometry(float chunkSize, const osg::Vec2f&
         memcpy(data, colours->getDataPointer(), colours->getTotalDataSize());
 
         osg::ref_ptr<osg::Texture2D> colorMapTexture = new osg::Texture2D(colorMap);
-        mSceneManager->applyFilterSettings(colorMapTexture);
+        colorMapTexture->setFilter(osg::Texture::MIN_FILTER, osg::Texture::LINEAR);
+        colorMapTexture->setFilter(osg::Texture::MAG_FILTER, osg::Texture::LINEAR);
         colorMapTexture->setWrap(osg::Texture::WRAP_S, osg::Texture::CLAMP_TO_EDGE);
         colorMapTexture->setWrap(osg::Texture::WRAP_T, osg::Texture::CLAMP_TO_EDGE);
         colorMapTexture->setResizeNonPowerOfTwoHint(false);
