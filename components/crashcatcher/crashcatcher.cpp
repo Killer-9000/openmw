@@ -272,7 +272,7 @@ static void crash_catcher(int signum, siginfo_t *siginfo, void *context)
         close(fd[0]);
         close(fd[1]);
 
-        execlp(argv0, argv0, crash_switch, nullptr);
+        execl(argv0, argv0, crash_switch, nullptr);
 
         safe_write(STDERR_FILENO, exec_err, sizeof(exec_err)-1);
         _exit(1);
@@ -429,7 +429,20 @@ int crashCatcherInstallHandlers(int argc, char **argv, int num_signals, int *sig
 
     cc_user_info = user_info;
 
-    snprintf(argv0, sizeof(argv0), "%s", argv[0]);
+    if(argv[0][0] == '/')
+        snprintf(argv0, sizeof(argv0), "%s", argv[0]);
+    else
+    {
+        {
+            /* we don't want to disable "ignoring return value" warnings, so we make
+             * a special exception here. */
+            char * unused;
+            unused = getcwd(argv0, sizeof(argv0));
+            UNUSED(unused);
+        }
+        retval = strlen(argv0);
+        snprintf(argv0+retval, sizeof(argv0)-retval, "/%s", argv[0]);
+    }
 
     /* Set an alternate signal stack so SIGSEGVs caused by stack overflows
      * still run */
