@@ -37,6 +37,7 @@ namespace bfs = boost::filesystem;
 #endif
 
 #if defined(__FreeBSD__)
+#include <sys/sysctl.h>
 #include <sys/user.h>
 #include <libutil.h>
 #endif
@@ -418,16 +419,26 @@ static void crash_handler(const char *logfile)
     exit(0);
 }
 
-int crashCatcherInstallHandlers(int argc, char **argv, int num_signals, int *signals, const char *logfile, int (*user_info)(char*, char*))
+static void getExecPath(char **argv)
 {
-    struct sigaction sa;
-    stack_t altss;
-    int retval;
+#if defined (__linux__)
+    if (readlink("/proc/self/exe", argv0, sizeof(argv0)) != -1)
+        return;
+#elif defined (__FreeBSD__)
+    int mib[4];
+    size_t size;
 
-    if(argc == 2 && strcmp(argv[1], crash_switch) == 0)
-        crash_handler(logfile);
+    size = sizeof(argv0);
+    mib[0] = CTL_KERN;
+    mib[1] = KERN_PROC;
+    mib[2] = KERN_PROC_PATHNAME;
+    mib[3] = -1;
+    if (!sysctl(mib, 4, argv0, &size, nullptr, 0))
+        return;
+#endif
+    int cwdlen;
 
-    cc_user_info = user_info;
+    memset(argv0, 0, sizeof(argv0));
 
     if(argv[0][0] == '/')
         snprintf(argv0, sizeof(argv0), "%s", argv[0]);
@@ -440,9 +451,23 @@ int crashCatcherInstallHandlers(int argc, char **argv, int num_signals, int *sig
             unused = getcwd(argv0, sizeof(argv0));
             UNUSED(unused);
         }
-        retval = strlen(argv0);
-        snprintf(argv0+retval, sizeof(argv0)-retval, "/%s", argv[0]);
+        cwdlen = strlen(argv0);
+        snprintf(argv0+cwdlen, sizeof(argv0)-cwdlen, "/%s", argv[0]);
     }
+}
+
+int crashCatcherInstallHandlers(int argc, char **argv, int num_signals, int *signals, const char *logfile, int (*user_info)(char*, char*))
+{
+    struct sigaction sa;
+    stack_t altss;
+    int retval;
+
+    if(argc == 2 && strcmp(argv[1], crash_switch) == 0)
+        crash_handler(logfile);
+
+    cc_user_info = user_info;
+
+    getExecPath(argv);
 
     /* Set an alternate signal stack so SIGSEGVs caused by stack overflows
      * still run */
