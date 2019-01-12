@@ -39,7 +39,6 @@ namespace bfs = boost::filesystem;
 #if defined(__FreeBSD__)
 #include <sys/sysctl.h>
 #include <sys/user.h>
-#include <libutil.h>
 #endif
 
 #define UNUSED(x) (void)(x)
@@ -543,16 +542,15 @@ static bool is_debugger_present()
 
     return (info.kp_proc.p_flag & P_TRACED) != 0;
 #elif defined(__FreeBSD__)
-    struct kinfo_proc *info;
-    bool traced = false;
+    struct kinfo_proc info;
+    size_t size = sizeof(info);
+    int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid() };
 
-    info = kinfo_getproc(getpid());
-    if (info)
-    {
-        traced = (info->ki_flag & P_TRACED) != 0;
-        free(info);
-    }
-    return traced;
+    if (sysctl(mib, sizeof(mib) / sizeof(*mib), &info, &size, nullptr, 0) == 0)
+        return (info.ki_flag & P_TRACED) != 0;
+    else
+        perror("Failed to retrieve process info");
+    return false;
 #else
     return false;
 #endif
