@@ -34,14 +34,13 @@ namespace bfs = boost::filesystem;
 
 #if defined(__APPLE__)
 #include <sys/sysctl.h>
+#include <libproc.h>
 #endif
 
 #if defined(__FreeBSD__)
 #include <sys/sysctl.h>
 #include <sys/user.h>
 #endif
-
-#define UNUSED(x) (void)(x)
 
 static const char crash_switch[] = "--cc-handle-crash";
 
@@ -420,36 +419,32 @@ static void crash_handler(const char *logfile)
 
 static void getExecPath(char **argv)
 {
-#if defined (__linux__)
-    if (readlink("/proc/self/exe", argv0, sizeof(argv0)) != -1)
-        return;
-#elif defined (__FreeBSD__)
-    int mib[4];
-    size_t size;
+#if defined (__FreeBSD__)
+    int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1 };
+    size_t size = sizeof(argv0);
 
-    size = sizeof(argv0);
-    mib[0] = CTL_KERN;
-    mib[1] = KERN_PROC;
-    mib[2] = KERN_PROC_PATHNAME;
-    mib[3] = -1;
-    if (!sysctl(mib, 4, argv0, &size, nullptr, 0))
+    if (sysctl(mib, 4, argv0, &size, nullptr, 0) == 0)
+        return;
+#endif
+
+#if defined (__APPLE__)
+    if(proc_pidpath(getpid(), argv0, sizeof(argv0)) > 0)
         return;
 #endif
     int cwdlen;
-
+    const char *statusPaths[] = {"/proc/self/exe", "/proc/self/file", "/proc/curproc/exe", "/proc/curproc/file"};
     memset(argv0, 0, sizeof(argv0));
+
+    for (int i = 0; i < sizeof(statusPaths)/sizeof(*statusPaths); ++i)
+    {
+        if (readlink(statusPaths[i], argv0, sizeof(argv0)) != -1)
+            return;
+    }
 
     if(argv[0][0] == '/')
         snprintf(argv0, sizeof(argv0), "%s", argv[0]);
-    else
+    else if (getcwd(argv0, sizeof(argv0)) != NULL)
     {
-        {
-            /* we don't want to disable "ignoring return value" warnings, so we make
-             * a special exception here. */
-            char * unused;
-            unused = getcwd(argv0, sizeof(argv0));
-            UNUSED(unused);
-        }
         cwdlen = strlen(argv0);
         snprintf(argv0+cwdlen, sizeof(argv0)-cwdlen, "/%s", argv[0]);
     }
