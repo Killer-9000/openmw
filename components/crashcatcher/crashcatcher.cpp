@@ -436,9 +436,9 @@ static void getExecPath(char **argv)
     const char *statusPaths[] = {"/proc/self/exe", "/proc/self/file", "/proc/curproc/exe", "/proc/curproc/file"};
     memset(argv0, 0, sizeof(argv0));
 
-    for (int i = 0; i < sizeof(statusPaths)/sizeof(*statusPaths); ++i)
+    for(const char *path : statusPaths)
     {
-        if (readlink(statusPaths[i], argv0, sizeof(argv0)) != -1)
+        if (readlink(path, argv0, sizeof(argv0)) != -1)
             return;
     }
 
