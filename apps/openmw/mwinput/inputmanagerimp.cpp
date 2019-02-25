@@ -67,6 +67,7 @@ namespace MWInput
         , mGuiCursorX(0)
         , mGuiCursorY(0)
         , mMouseWheel(0)
+        , mGamepadZoom(0)
         , mUserFileExists(userFileExists)
         , mAlwaysRunActive(Settings::Manager::getBool("always run", "Input"))
         , mSneakToggles(Settings::Manager::getBool("toggle sneak", "Input"))
@@ -625,6 +626,13 @@ namespace MWInput
                             MWBase::Environment::get().getWorld()->togglePOV();
                         }
                         mPreviewPOVDelay = 0.f;
+                        mGamepadZoom = 0;
+                    }
+
+                    if(mGamepadZoom)
+                    {
+                        MWBase::Environment::get().getWorld()->changeVanityModeScale(mGamepadZoom);
+                        MWBase::Environment::get().getWorld()->setCameraDistance(mGamepadZoom, true, true);
                     }
                 }
             }
@@ -641,6 +649,8 @@ namespace MWInput
                 updateIdleTime(dt);
             }
         }
+        else
+            mGamepadZoom = 0;
         mAttemptJump = false; // Can only jump on first frame input is on
     }
 
@@ -944,7 +954,29 @@ namespace MWInput
     void InputManager::axisMoved(int deviceID, const SDL_ControllerAxisEvent &arg )
     {
         if (!mControlsDisabled && mJoystickEnabled)
+        {
+            if(arg.axis == SDL_CONTROLLER_AXIS_TRIGGERRIGHT)
+            {
+                mGamepadZoom = 0;
+                if(!MWBase::Environment::get().getWindowManager()->isGuiMode() && mPreviewPOVDelay == 1.f && arg.value)
+                {
+                    mGamepadZoom = static_cast<float>(arg.value / 10000 * 8.5f);
+                    return; // Do not propogate event.
+                }
+            }
+
+            else if(arg.axis == SDL_CONTROLLER_AXIS_TRIGGERLEFT)
+            {
+                mGamepadZoom = 0;
+                if(!MWBase::Environment::get().getWindowManager()->isGuiMode() && mPreviewPOVDelay == 1.f && arg.value)
+                {
+                    mGamepadZoom = static_cast<float>(-(arg.value / 10000 * 8.5f));
+                    return; // Do not propogate event.
+                }
+            }
+
             mInputBinder->axisMoved(deviceID, arg);
+        }
     }
 
     void InputManager::controllerAdded(int deviceID, const SDL_ControllerDeviceEvent &arg)
