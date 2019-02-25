@@ -16,6 +16,17 @@
 
 namespace DetourNavigator
 {
+
+    inline osg::Vec3f makeOsgVec3f(const float* values)
+    {
+        return osg::Vec3f(values[0], values[1], values[2]);
+    }
+
+    inline osg::Vec3f makeOsgVec3f(const btVector3& value)
+    {
+        return osg::Vec3f(value.x(), value.y(), value.z());
+    }
+
     inline float getHeight(const Settings& settings,const osg::Vec3f& agentHalfExtents)
     {
         return 2.0f * agentHalfExtents.z() * settings.mRecastScaleFactor;

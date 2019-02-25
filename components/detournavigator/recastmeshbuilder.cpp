@@ -15,14 +15,6 @@
 
 #include <algorithm>
 
-namespace
-{
-    osg::Vec3f makeOsgVec3f(const btVector3& value)
-    {
-        return osg::Vec3f(value.x(), value.y(), value.z());
-    }
-}
-
 namespace DetourNavigator
 {
     using BulletHelpers::makeProcessTriangleCallback;
