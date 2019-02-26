@@ -5,6 +5,8 @@
 #include "settingsutils.hpp"
 #include "tileposition.hpp"
 
+#include <components/misc/convert.hpp>
+
 #include <BulletCollision/CollisionShapes/btCollisionShape.h>
 
 #include <osg/Vec3f>
@@ -44,7 +46,7 @@ namespace DetourNavigator
         btVector3 aabbMax;
         shape.getAabb(transform, aabbMin, aabbMax);
 
-        getTilesPositions(makeOsgVec3f(aabbMin), makeOsgVec3f(aabbMax), settings, std::forward<Callback>(callback));
+        getTilesPositions(Misc::Convert::makeOsgVec3f(aabbMin), Misc::Convert::makeOsgVec3f(aabbMax), settings, std::forward<Callback>(callback));
     }
 
     template <class Callback>
@@ -61,7 +63,7 @@ namespace DetourNavigator
         aabbMax.setX(std::max(aabbMin.x(), aabbMax.x()));
         aabbMax.setY(std::max(aabbMin.y(), aabbMax.y()));
 
-        getTilesPositions(makeOsgVec3f(aabbMin), makeOsgVec3f(aabbMax), settings, std::forward<Callback>(callback));
+        getTilesPositions(Misc::Convert::makeOsgVec3f(aabbMin), Misc::Convert::makeOsgVec3f(aabbMax), settings, std::forward<Callback>(callback));
     }
 }
 

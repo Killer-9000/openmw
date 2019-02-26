@@ -14,6 +14,8 @@
 
 #include <LinearMath/btVector3.h>
 
+#include <components/misc/convert.hpp>
+
 #include <boost/optional.hpp>
 
 #include <osg/Vec3f>
