@@ -196,6 +196,8 @@ namespace MWInput
 
     void InputManager::handleGuiArrowKey(int action)
     {
+        // Temporary shut-down of this function until deemed necessary.
+        return;
         if (SDL_IsTextInputActive())
             return;
 
@@ -223,9 +225,14 @@ namespace MWInput
         MWBase::Environment::get().getWindowManager()->injectKeyPress(key, 0, false);
     }
 
-    bool InputManager::gamepadToGuiControl(const SDL_ControllerButtonEvent &arg)
+    bool InputManager::gamepadToGuiControl(const SDL_ControllerButtonEvent &arg, bool release=false)
     {
-        return false; // Temporary until keyboard controls are working.
+        // Presumption of GUI mode will be removed in the future.
+        // MyGUI KeyCodes *may* change.
+        // Currently button releases are ignored.
+        if (SDL_IsTextInputActive() || release)
+            return false;
+
         MyGUI::KeyCode key = MyGUI::KeyCode::None;
         switch (arg.button)
         {
@@ -242,9 +249,15 @@ namespace MWInput
                 key = MyGUI::KeyCode::ArrowLeft;
                 break;
             case SDL_CONTROLLER_BUTTON_A:
+                // If we are using the joystick as a GUI mouse, A/B must be handled via mouse.
+                if(mGamepadGuiCursorEnabled)
+                    return false;
                 key = MyGUI::KeyCode::Space;
                 break;
             case SDL_CONTROLLER_BUTTON_B:
+                // If we are using the joystick as a GUI mouse, A/B must be handled via mouse.
+                if (mGamepadGuiCursorEnabled)
+                    return false;
                 key = MyGUI::KeyCode::Escape;
                 break;
             case SDL_CONTROLLER_BUTTON_X:
@@ -259,27 +272,36 @@ namespace MWInput
             case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER:
                 key = MyGUI::KeyCode::Slash;
                 break;
+            case SDL_CONTROLLER_BUTTON_LEFTSTICK:
+                mGamepadGuiCursorEnabled = !mGamepadGuiCursorEnabled;
+                return true;
             default:
                 return false;
         }
 
+        MWBase::Environment::get().getWindowManager()->injectKeyPress(key, 0, false);
         return true;
     }
 
     bool InputManager::gamepadToGuiControl(const SDL_ControllerAxisEvent &arg)
     {
-        return false; // Temporary until keyboard controls are working.
         switch (arg.axis)
         {
             case SDL_CONTROLLER_AXIS_TRIGGERRIGHT:
+                if (arg.value == 32767) // Treat like a button.
+                    MWBase::Environment::get().getWindowManager()->injectKeyPress(MyGUI::KeyCode::Minus, 0, false);
                 break;
             case SDL_CONTROLLER_AXIS_TRIGGERLEFT:
+                if (arg.value == 32767) // Treat like a button.
+                    MWBase::Environment::get().getWindowManager()->injectKeyPress(MyGUI::KeyCode::Equals, 0, false);
                 break;
             case SDL_CONTROLLER_AXIS_LEFTX:
             case SDL_CONTROLLER_AXIS_LEFTY:
-                break;
             case SDL_CONTROLLER_AXIS_RIGHTX:
             case SDL_CONTROLLER_AXIS_RIGHTY:
+                // If we are using the joystick as a GUI mouse, process mouse movement elsewhere.
+                if (mGamepadGuiCursorEnabled)
+                    return false;
                 break;
             default:
                 return false;
@@ -468,6 +490,9 @@ namespace MWInput
 
     void InputManager::updateCursorMode()
     {
+        if (mJoystickLastUsed && !mGamepadGuiCursorEnabled)
+            return;
+
         bool grab = !MWBase::Environment::get().getWindowManager()->containsMode(MWGui::GM_MainMenu)
              && MWBase::Environment::get().getWindowManager()->getMode() != MWGui::GM_Console;
 
@@ -505,6 +530,9 @@ namespace MWInput
     {
         mControlsDisabled = disableControls;
 
+        if (mJoystickLastUsed)
+             MWBase::Environment::get().getWindowManager()->setCursorVisible(mGamepadGuiCursorEnabled);
+
         mInputManager->setMouseVisible(MWBase::Environment::get().getWindowManager()->getCursorVisible());
 
         mInputManager->capture(disableEvents);
@@ -520,7 +548,7 @@ namespace MWInput
 
         updateCursorMode();
 
-        if (mGuiCursorEnabled)
+        if (mGuiCursorEnabled && !(mJoystickLastUsed && !mGamepadGuiCursorEnabled))
         {
             float xAxis = mInputBinder->getChannel(A_MoveLeftRight)->getValue()*2.0f-1.0f;
             float yAxis = mInputBinder->getChannel(A_MoveForwardBackward)->getValue()*2.0f-1.0f;
@@ -984,7 +1012,7 @@ namespace MWInput
         mJoystickLastUsed = true;
         if (MWBase::Environment::get().getWindowManager()->isGuiMode())
         {
-            if (gamepadToGuiControl(arg))
+            if (gamepadToGuiControl(arg, false))
                 return;
             else if (mGamepadGuiCursorEnabled)
             {
@@ -1034,7 +1062,7 @@ namespace MWInput
         mJoystickLastUsed = true;
         if (MWBase::Environment::get().getWindowManager()->isGuiMode())
         {
-            if (gamepadToGuiControl(arg))
+            if (gamepadToGuiControl(arg, true))
                 return;
             else if(mGamepadGuiCursorEnabled)
             {
