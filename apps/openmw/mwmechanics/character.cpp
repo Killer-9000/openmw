@@ -1967,11 +1967,11 @@ void CharacterController::update(float duration, bool animationOnly)
             if(std::abs(vec.x()/2.0f) > std::abs(vec.y()))
                 analogueMovement = xAxis;
 
-            speed *= (analogueMovement);
-
             // Due to the half way split between walking/running, we multiply speed by 2 while walking, unless a keyboard was used.
-            if(!isrunning && analogueMovement < 1)
+            if(!isrunning && !sneak && !flying && analogueMovement <= 0.5f)
                 speed *= 2;
+
+            speed *= (analogueMovement);
         }
 
         vec.x() *= speed;
