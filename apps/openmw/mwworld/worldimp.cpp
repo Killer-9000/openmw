@@ -1104,7 +1104,7 @@ namespace MWWorld
         return mDistanceToFacedObject;
    }
 
-    osg::Matrixf World::getActorHeadTransform(const MWWorld::ConstPtr& actor) const
+    osg::Matrix World::getActorHeadTransform(const MWWorld::ConstPtr& actor) const
     {
         const MWRender::Animation *anim = mRendering->getAnimation(actor);
         if(anim)
@@ -1118,7 +1118,7 @@ namespace MWWorld
                     return osg::computeLocalToWorld(nodepaths[0]);
             }
         }
-        return osg::Matrixf::translate(actor.getRefData().getPosition().asVec3());
+        return osg::Matrix::translate(actor.getRefData().getPosition().asVec3());
     }
 
     std::pair<MWWorld::Ptr,osg::Vec3f> World::getHitContact(const MWWorld::ConstPtr &ptr, float distance, std::vector<MWWorld::Ptr> &targets)

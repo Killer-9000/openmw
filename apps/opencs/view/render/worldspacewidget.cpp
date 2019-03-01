@@ -383,11 +383,11 @@ CSVRender::WorldspaceHitResult CSVRender::WorldspaceWidget::mousePick (const QPo
     int y = height() - localPos.y();
 
     // Convert from screen space to world space
-    osg::Matrixd wpvMat;
+    osg::Matrix wpvMat;
     wpvMat.preMult (mView->getCamera()->getViewport()->computeWindowMatrix());
     wpvMat.preMult (mView->getCamera()->getProjectionMatrix());
     wpvMat.preMult (mView->getCamera()->getViewMatrix());
-    wpvMat = osg::Matrixd::inverse (wpvMat);
+    wpvMat = osg::Matrix::inverse (wpvMat);
 
     osg::Vec3d start = wpvMat.preMult (osg::Vec3d(x, y, 0));
     osg::Vec3d end = wpvMat.preMult (osg::Vec3d(x, y, 1));

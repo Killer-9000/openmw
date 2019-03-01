@@ -56,7 +56,7 @@ namespace
             osg::NodePathList nodepaths = node->getParentalNodePaths();
             if (nodepaths.empty())
                 return;
-            osg::Matrixf worldMat = osg::computeLocalToWorld(nodepaths[0]);
+            osg::Matrix worldMat = osg::computeLocalToWorld(nodepaths[0]);
             worldMat.orthoNormalize(worldMat); // scale is already applied on the particle node
             for (int i=0; i<partsys->numParticles(); ++i)
             {

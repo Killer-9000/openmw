@@ -28,7 +28,7 @@ namespace
             auto texMat = mTexMatMap.find(blendmapScale);
             if (texMat == mTexMatMap.end())
             {
-                osg::Matrixf matrix;
+                osg::Matrix matrix;
                 float scale = (blendmapScale/(static_cast<float>(blendmapScale)+1.f));
                 matrix.preMultTranslate(osg::Vec3f(0.5f, 0.5f, 0.f));
                 matrix.preMultScale(osg::Vec3f(scale, scale, 1.f));

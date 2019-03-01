@@ -178,7 +178,7 @@ Bone::~Bone()
     mChildren.clear();
 }
 
-void Bone::update(const osg::Matrixf* parentMatrixInSkeletonSpace)
+void Bone::update(const osg::Matrix* parentMatrixInSkeletonSpace)
 {
     if (!mNode)
     {

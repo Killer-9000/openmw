@@ -107,12 +107,12 @@ namespace SceneUtil
         void update();
 
         /// Internal use only, called automatically by the LightSource's UpdateCallback
-        void addLight(LightSource* lightSource, const osg::Matrixf& worldMat, unsigned int frameNum);
+        void addLight(LightSource* lightSource, const osg::Matrix& worldMat, unsigned int frameNum);
 
         struct LightSourceTransform
         {
             LightSource* mLightSource;
-            osg::Matrixf mWorldMatrix;
+            osg::Matrix mWorldMatrix;
         };
 
         const std::vector<LightSourceTransform>& getLights() const;

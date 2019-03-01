@@ -515,7 +515,7 @@ namespace MWWorld
             bool isWaterWalkingCastableOnTarget(const MWWorld::ConstPtr &target) const override;
             bool isOnGround(const MWWorld::Ptr &ptr) const override;
 
-            osg::Matrixf getActorHeadTransform(const MWWorld::ConstPtr& actor) const override;
+            osg::Matrix getActorHeadTransform(const MWWorld::ConstPtr& actor) const override;
 
             void togglePOV() override;
 

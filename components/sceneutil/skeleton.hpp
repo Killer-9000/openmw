@@ -16,14 +16,14 @@ namespace SceneUtil
         Bone();
         ~Bone();
 
-        osg::Matrixf mMatrixInSkeletonSpace;
+        osg::Matrix mMatrixInSkeletonSpace;
 
         osg::MatrixTransform* mNode;
 
         std::vector<Bone*> mChildren;
 
         /// Update the skeleton-space matrix of this bone and all its children.
-        void update(const osg::Matrixf* parentMatrixInSkeletonSpace);
+        void update(const osg::Matrix* parentMatrixInSkeletonSpace);
 
     private:
         Bone(const Bone&);

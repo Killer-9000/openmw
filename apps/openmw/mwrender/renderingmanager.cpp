@@ -819,10 +819,10 @@ namespace MWRender
 
         for (int i = 0; i < 6; ++i)      // for each cubemap side
         {
-            osg::Matrixd transform = osg::Matrixd::rotate(osg::Vec3(0,0,-1),directions[i]);
+            osg::Matrix transform = osg::Matrix::rotate(osg::Vec3(0,0,-1),directions[i]);
 
             if (!rawCubemap)
-                transform *= osg::Matrixd::rotate(rotations[i],osg::Vec3(0,0,-1));
+                transform *= osg::Matrix::rotate(rotations[i],osg::Vec3(0,0,-1));
 
             osg::Image *sideImage = images[i].get();
             screenshot(sideImage,cubeSize,cubeSize,transform);
@@ -930,7 +930,7 @@ namespace MWRender
         mRootNode->removeChild(camera);
     }
 
-    void RenderingManager::screenshot(osg::Image *image, int w, int h, osg::Matrixd cameraTransform)
+    void RenderingManager::screenshot(osg::Image *image, int w, int h, osg::Matrix cameraTransform)
     {
         osg::ref_ptr<osg::Camera> rttCamera (new osg::Camera);
         rttCamera->setProjectionMatrixAsPerspective(mFieldOfView, w/float(h), mNearClip, mViewDistance);

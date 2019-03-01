@@ -289,7 +289,7 @@ void VDSMCameraCullCallback::operator()(osg::Node* node, osg::NodeVisitor* nv)
         // make sure that the near plane is computed correctly.
         cv->computeNearPlane();
 
-        osg::Matrixd projection = *(cv->getProjectionMatrix());
+        osg::Matrix projection = *(cv->getProjectionMatrix());
 
         OSG_INFO<<"RTT Projection matrix "<<projection<<std::endl;
 
@@ -331,7 +331,7 @@ void VDSMCameraCullCallback::operator()(osg::Node* node, osg::NodeVisitor* nv)
     _projectionMatrix = cv->getProjectionMatrix();
 }
 
-MWShadowTechnique::ComputeLightSpaceBounds::ComputeLightSpaceBounds(osg::Viewport* viewport, const osg::Matrixd& projectionMatrix, osg::Matrixd& viewMatrix) :
+MWShadowTechnique::ComputeLightSpaceBounds::ComputeLightSpaceBounds(osg::Viewport* viewport, const osg::Matrix& projectionMatrix, osg::Matrix& viewMatrix) :
     osg::NodeVisitor(osg::NodeVisitor::TRAVERSE_ACTIVE_CHILDREN)
 {
     setCullingMode(osg::CullSettings::VIEW_FRUSTUM_CULLING);
@@ -461,7 +461,7 @@ MWShadowTechnique::LightData::LightData(MWShadowTechnique::ViewDependentData* vd
 {
 }
 
-void MWShadowTechnique::LightData::setLightData(osg::RefMatrix* lm, const osg::Light* l, const osg::Matrixd& modelViewMatrix)
+void MWShadowTechnique::LightData::setLightData(osg::RefMatrix* lm, const osg::Light* l, const osg::Matrix& modelViewMatrix)
 {
     lightMatrix = lm;
     light = l;
@@ -474,7 +474,7 @@ void MWShadowTechnique::LightData::setLightData(osg::RefMatrix* lm, const osg::L
         lightDir.set(-lightPos.x(), -lightPos.y(), -lightPos.z());
         lightDir.normalize();
         OSG_INFO<<"   Directional light, lightPos="<<lightPos<<", lightDir="<<lightDir<<std::endl;
-        if (lightMatrix.valid() && *lightMatrix != osg::Matrixf(modelViewMatrix))
+        if (lightMatrix.valid() && *lightMatrix != osg::Matrix(modelViewMatrix))
         {
             OSG_INFO<<"   Light matrix "<<*lightMatrix<<std::endl;
             osg::Matrix lightToLocalMatrix(*lightMatrix * osg::Matrix::inverse(modelViewMatrix) );
@@ -639,7 +639,7 @@ MWShadowTechnique::Frustum::Frustum(osgUtil::CullVisitor* cv, double minZNear, d
     corners[6].set(1.0,1.0,1.0);
     corners[7].set(-1.0,1.0,1.0);
 
-    osg::Matrixd clipToWorld;
+    osg::Matrix clipToWorld;
     clipToWorld.invert(modelViewMatrix * projectionMatrix);
 
     // transform frustum corners from clipspace to world coords, and compute center
@@ -1037,8 +1037,8 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
 
         // 3.2 compute RTT camera view+projection matrix settings
         //
-        osg::Matrixd projectionMatrix;
-        osg::Matrixd viewMatrix;
+        osg::Matrix projectionMatrix;
+        osg::Matrix viewMatrix;
         if (!computeShadowCameraSettings(frustum, pl, projectionMatrix, viewMatrix))
         {
             OSG_NOTICE<<"No valid Camera settings, no shadow to render"<<std::endl;
@@ -1055,7 +1055,7 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
             ComputeLightSpaceBounds clsb(viewport.get(), projectionMatrix, viewMatrix);
             clsb.setTraversalMask(_shadowedScene->getCastsShadowTraversalMask());
 
-            osg::Matrixd invertModelView;
+            osg::Matrix invertModelView;
             invertModelView.invert(viewMatrix);
             osg::Polytope local_polytope(polytope);
             local_polytope.transformProvidingInverse(invertModelView);
@@ -1083,7 +1083,7 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
                 double yMid = (clsb._bb.yMin()+clsb._bb.yMax())*0.5f;
                 double yRange = (clsb._bb.yMax()-clsb._bb.yMin());
 
-                osg::Matrixd cornerConverter = osg::Matrixd::inverse(projectionMatrix) * osg::Matrixd::inverse(viewMatrix) * *cv.getModelViewMatrix();
+                osg::Matrix cornerConverter = osg::Matrix::inverse(projectionMatrix) * osg::Matrix::inverse(viewMatrix) * *cv.getModelViewMatrix();
                 double minZ = DBL_MAX;
                 double maxZ = -DBL_MAX;
                 clsb._bb._max[2] = 1.0;
@@ -1102,8 +1102,8 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
 
                 projectionMatrix =
                     projectionMatrix *
-                    osg::Matrixd::translate(osg::Vec3d(-xMid,-yMid,0.0)) *
-                    osg::Matrixd::scale(osg::Vec3d(2.0/xRange, 2.0/yRange,1.0));
+                    osg::Matrix::translate(osg::Vec3d(-xMid,-yMid,0.0)) *
+                    osg::Matrix::scale(osg::Vec3d(2.0/xRange, 2.0/yRange,1.0));
 
             }
 
@@ -1175,7 +1175,7 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
             }
 
             // transform polytope in model coords into light spaces eye coords.
-            osg::Matrixd invertModelView;
+            osg::Matrix invertModelView;
             invertModelView.invert(camera->getViewMatrix());
 
             osg::Polytope local_polytope(polytope);
@@ -1284,8 +1284,8 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
 
                     camera->setProjectionMatrix(
                         camera->getProjectionMatrix() *
-                        osg::Matrixd::translate(osg::Vec3d(0.0,-mid_r,0.0)) *
-                        osg::Matrixd::scale(osg::Vec3d(1.0,2.0/range_r,1.0)));
+                        osg::Matrix::translate(osg::Vec3d(0.0,-mid_r,0.0)) *
+                        osg::Matrix::scale(osg::Vec3d(1.0,2.0/range_r,1.0)));
                     
                 }
             }
@@ -1398,7 +1398,7 @@ bool MWShadowTechnique::selectActiveLights(osgUtil::CullVisitor* cv, ViewDepende
 
     OSG_INFO<<"selectActiveLights osgUtil::RenderStage="<<rs<<std::endl;
 
-    osg::Matrixd modelViewMatrix = *(cv->getModelViewMatrix());
+    osg::Matrix modelViewMatrix = *(cv->getModelViewMatrix());
 
     osgUtil::PositionalStateContainer::AttrMatrixList& aml =
         rs->getPositionalStateContainer()->getAttrMatrixList();
@@ -1683,7 +1683,7 @@ osg::Polytope MWShadowTechnique::computeLightViewFrustumPolytope(Frustum& frustu
     return lightVolumePolytope;
 }
 
-bool MWShadowTechnique::computeShadowCameraSettings(Frustum& frustum, LightData& positionedLight, osg::Matrixd& projectionMatrix, osg::Matrixd& viewMatrix)
+bool MWShadowTechnique::computeShadowCameraSettings(Frustum& frustum, LightData& positionedLight, osg::Matrix& projectionMatrix, osg::Matrix& viewMatrix)
 {
     OSG_INFO<<"standardShadowMapCameraSettings()"<<std::endl;
 
@@ -1696,7 +1696,7 @@ bool MWShadowTechnique::computeShadowCameraSettings(Frustum& frustum, LightData&
     if (gamma_v<osg::DegreesToRadians(settings->getPerspectiveShadowMapCutOffAngle()) || gamma_v>osg::DegreesToRadians(180.0-settings->getPerspectiveShadowMapCutOffAngle()))
     {
         OSG_INFO<<"View direction and Light direction below tolerance"<<std::endl;
-        osg::Vec3d viewSide = osg::Matrixd::transform3x3(frustum.modelViewMatrix, osg::Vec3d(1.0,0.0,0.0));
+        osg::Vec3d viewSide = osg::Matrix::transform3x3(frustum.modelViewMatrix, osg::Vec3d(1.0,0.0,0.0));
         lightSide = positionedLight.lightDir ^ (viewSide ^ positionedLight.lightDir);
         lightSide.normalize();
     }
@@ -1924,7 +1924,7 @@ struct ConvexHull
         Vertices internalEdgeVertices;
         for (auto vertex : connectedVertices)
         {
-            osg::Matrixd matrix;
+            osg::Matrix matrix;
             osg::Vec3d dir = vertex - mainVertex;
             matrix.makeLookAt(mainVertex, vertex, dir.z() == 0 ? osg::Vec3d(0, 0, 1) : osg::Vec3d(1, 0, 0));
             Vertices testVertices;
@@ -2055,7 +2055,7 @@ struct ConvexHull
         _edges = finalEdges;
     }
 
-    void transform(const osg::Matrixd& m)
+    void transform(const osg::Matrix& m)
     {
         for(Edges::iterator itr = _edges.begin();
             itr != _edges.end();
@@ -2328,7 +2328,7 @@ struct RenderLeafBounds
         //OSG_NOTICE<<std::endl<<"RenderLeafBounds"<<std::endl;
     }
 
-    void set(const osg::Matrixd& p)
+    void set(const osg::Matrix& p)
     {
         computeRatios = false;
         light_p = p;
@@ -2340,7 +2340,7 @@ struct RenderLeafBounds
         min_z = DBL_MAX; max_z = -DBL_MAX;
     }
 
-    void set(const osg::Matrixd& p, osg::Vec3d& e_ls, double nr)
+    void set(const osg::Matrix& p, osg::Vec3d& e_ls, double nr)
     {
         computeRatios = true;
         light_p = p;
@@ -2443,11 +2443,11 @@ struct RenderLeafBounds
 
     unsigned int        numRenderLeaf;
 
-    osg::Matrixd        light_p;
+    osg::Matrix        light_p;
     osg::Vec3d          eye_ls;
     double              n;
 
-    osg::Matrixd        light_mvp;
+    osg::Matrix        light_mvp;
     osg::RefMatrix*     previous_modelview;
 
     double clip_min_x, clip_max_x;
@@ -2466,10 +2466,10 @@ struct RenderLeafBounds
 
 bool MWShadowTechnique::cropShadowCameraToMainFrustum(Frustum& frustum, osg::Camera* camera, double viewNear, double viewFar, std::vector<osg::Plane>& planeList)
 {
-    osg::Matrixd light_p = camera->getProjectionMatrix();
-    osg::Matrixd light_v = camera->getViewMatrix();
-    osg::Matrixd light_vp = light_v * light_p;
-    osg::Matrixd oldLightP = light_p;
+    osg::Matrix light_p = camera->getProjectionMatrix();
+    osg::Matrix light_v = camera->getViewMatrix();
+    osg::Matrix light_vp = light_v * light_p;
+    osg::Matrix oldLightP = light_p;
     
     ConvexHull convexHull;
     convexHull.setToFrustum(frustum);
@@ -2516,7 +2516,7 @@ bool MWShadowTechnique::cropShadowCameraToMainFrustum(Frustum& frustum, osg::Cam
         light_p.postMult(m);
         camera->setProjectionMatrix(light_p);
 
-        convexHull.transform(osg::Matrixd::inverse(oldLightP));
+        convexHull.transform(osg::Matrix::inverse(oldLightP));
 
         xMin = convexHull.min(0);
         xMax = convexHull.max(0);
@@ -2543,9 +2543,9 @@ bool MWShadowTechnique::adjustPerspectiveShadowMapCameraSettings(osgUtil::Render
     //frustum.projectionMatrix;
     //frustum.modelViewMatrix;
 
-    osg::Matrixd light_p = camera->getProjectionMatrix();
-    osg::Matrixd light_v = camera->getViewMatrix();
-    osg::Matrixd light_vp = light_v * light_p;
+    osg::Matrix light_p = camera->getProjectionMatrix();
+    osg::Matrix light_v = camera->getViewMatrix();
+    osg::Matrix light_vp = light_v * light_p;
     osg::Vec3d lightdir(0.0,0.0,-1.0);
 
     // check whether this light space projection is perspective or orthographic.
@@ -2793,7 +2793,7 @@ bool MWShadowTechnique::adjustPerspectiveShadowMapCameraSettings(osgUtil::Render
 
     osg::Vec3d virtual_eye(0.0,-1.0-n, eye_ls.z());
 
-    osg::Matrixd lightView;
+    osg::Matrix lightView;
     lightView.makeLookAt(virtual_eye, virtual_eye+lightdir, up);
 
 #if 0
@@ -2873,11 +2873,11 @@ bool MWShadowTechnique::adjustPerspectiveShadowMapCameraSettings(osgUtil::Render
 
     //best_z_ratio *= 10.0;
 
-    osg::Matrixd lightPerspective( 1.0/best_x_ratio,  0.0, 0.0,  0.0,
+    osg::Matrix lightPerspective( 1.0/best_x_ratio,  0.0, 0.0,  0.0,
                                    0.0,  a,   0.0,  1.0,
                                    0.0,  0.0, 1.0/best_z_ratio,  0.0,
                                    0.0,  b,   0.0,  0.0 );
-    osg::Matrixd light_persp = light_p * lightView * lightPerspective;
+    osg::Matrix light_persp = light_p * lightView * lightPerspective;
 
 #if 0
     OSG_NOTICE<<"light_p = "<<light_p<<std::endl;
@@ -3110,7 +3110,7 @@ SceneUtil::MWShadowTechnique::DebugHUD::DebugHUD(int numberOfShadowMapsPerLight)
         addAnotherShadowMap();
 }
 
-void SceneUtil::MWShadowTechnique::DebugHUD::draw(osg::ref_ptr<osg::Texture2D> texture, unsigned int shadowMapNumber, const osg::Matrixd &matrix, osgUtil::CullVisitor& cv)
+void SceneUtil::MWShadowTechnique::DebugHUD::draw(osg::ref_ptr<osg::Texture2D> texture, unsigned int shadowMapNumber, const osg::Matrix &matrix, osgUtil::CullVisitor& cv)
 {
     // It might be possible to change shadow settings at runtime
     if (shadowMapNumber > mDebugCameras.size())

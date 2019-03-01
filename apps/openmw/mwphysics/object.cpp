@@ -108,7 +108,7 @@ namespace MWPhysics
             }
 
             osg::NodePath& nodePath = nodePathFound->second;
-            osg::Matrixf matrix = osg::computeLocalToWorld(nodePath);
+            osg::Matrix matrix = osg::computeLocalToWorld(nodePath);
             matrix.orthoNormalize(matrix);
 
             btTransform transform;

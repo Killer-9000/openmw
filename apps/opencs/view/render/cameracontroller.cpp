@@ -9,7 +9,7 @@
 #include <osg/ComputeBoundsVisitor>
 #include <osg/Drawable>
 #include <osg/Group>
-#include <osg/Matrixd>
+#include <osg/Matrix>
 #include <osg/Quat>
 
 #include <osgUtil/LineSegmentIntersector>
@@ -344,7 +344,7 @@ namespace CSVRender
 
     void FreeCameraController::yaw(double value)
     {
-        getCamera()->getViewMatrix() *= osg::Matrixd::rotate(value, LocalUp);
+        getCamera()->getViewMatrix() *= osg::Matrix::rotate(value, LocalUp);
         mModified = true;
     }
 
@@ -368,19 +368,19 @@ namespace CSVRender
                 value = (pitchAngle > 0 ? 1 : -1) * Constraint - pitchAngle;
         }
 
-        getCamera()->getViewMatrix() *= osg::Matrixd::rotate(value, LocalLeft);
+        getCamera()->getViewMatrix() *= osg::Matrix::rotate(value, LocalLeft);
         mModified = true;
     }
 
     void FreeCameraController::roll(double value)
     {
-        getCamera()->getViewMatrix() *= osg::Matrixd::rotate(value, LocalForward);
+        getCamera()->getViewMatrix() *= osg::Matrix::rotate(value, LocalForward);
         mModified = true;
     }
 
     void FreeCameraController::translate(const osg::Vec3d& offset)
     {
-        getCamera()->getViewMatrix() *= osg::Matrixd::translate(offset);
+        getCamera()->getViewMatrix() *= osg::Matrix::translate(offset);
         mModified = true;
     }
 
@@ -711,7 +711,7 @@ namespace CSVRender
 
     void OrbitCameraController::roll(double value)
     {
-        getCamera()->getViewMatrix() *= osg::Matrixd::rotate(value, LocalForward);
+        getCamera()->getViewMatrix() *= osg::Matrix::rotate(value, LocalForward);
     }
 
     void OrbitCameraController::translate(const osg::Vec3d& offset)

@@ -48,7 +48,7 @@ osg::Quat RotateController::getWorldOrientation(osg::Node *node)
     osg::Quat worldOrient;
     if (!nodepaths.empty())
     {
-        osg::Matrixf worldMat = osg::computeLocalToWorld(nodepaths[0]);
+        osg::Matrix worldMat = osg::computeLocalToWorld(nodepaths[0]);
         worldOrient = worldMat.getRotate();
     }
     return worldOrient;

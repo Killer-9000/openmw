@@ -85,7 +85,7 @@ namespace SceneUtil {
         class ComputeLightSpaceBounds : public osg::NodeVisitor, public osg::CullStack
         {
         public:
-            ComputeLightSpaceBounds(osg::Viewport* viewport, const osg::Matrixd& projectionMatrix, osg::Matrixd& viewMatrix);
+            ComputeLightSpaceBounds(osg::Viewport* viewport, const osg::Matrix& projectionMatrix, osg::Matrix& viewMatrix);
 
             void apply(osg::Node& node);
 
@@ -112,8 +112,8 @@ namespace SceneUtil {
         {
             Frustum(osgUtil::CullVisitor* cv, double minZNear, double maxZFar);
 
-            osg::Matrixd projectionMatrix;
-            osg::Matrixd modelViewMatrix;
+            osg::Matrix projectionMatrix;
+            osg::Matrix modelViewMatrix;
 
             typedef std::vector<osg::Vec3d> Vertices;
             Vertices corners;
@@ -139,7 +139,7 @@ namespace SceneUtil {
         {
             LightData(ViewDependentData* vdd);
 
-            virtual void setLightData(osg::RefMatrix* lm, const osg::Light* l, const osg::Matrixd& modelViewMatrix);
+            virtual void setLightData(osg::RefMatrix* lm, const osg::Light* l, const osg::Matrix& modelViewMatrix);
 
             ViewDependentData*                  _viewDependentData;
 
@@ -212,7 +212,7 @@ namespace SceneUtil {
 
         virtual osg::Polytope computeLightViewFrustumPolytope(Frustum& frustum, LightData& positionedLight);
 
-        virtual bool computeShadowCameraSettings(Frustum& frustum, LightData& positionedLight, osg::Matrixd& projectionMatrix, osg::Matrixd& viewMatrix);
+        virtual bool computeShadowCameraSettings(Frustum& frustum, LightData& positionedLight, osg::Matrix& projectionMatrix, osg::Matrix& viewMatrix);
 
         virtual bool cropShadowCameraToMainFrustum(Frustum& frustum, osg::Camera* camera, double viewNear, double viewFar, std::vector<osg::Plane>& planeList);
 
@@ -260,7 +260,7 @@ namespace SceneUtil {
         public:
             DebugHUD(int numberOfShadowMapsPerLight);
 
-            virtual void draw(osg::ref_ptr<osg::Texture2D> texture, unsigned int shadowMapNumber, const osg::Matrixd &matrix, osgUtil::CullVisitor& cv);
+            virtual void draw(osg::ref_ptr<osg::Texture2D> texture, unsigned int shadowMapNumber, const osg::Matrix &matrix, osgUtil::CullVisitor& cv);
 
             virtual void releaseGLObjects(osg::State* state = 0) const;
 

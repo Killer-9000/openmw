@@ -25,7 +25,7 @@
 #define OPENMW_COMPONENTS_NIF_NIFTYPES_HPP
 
 #include <osg/Vec3f>
-#include <osg/Matrixf>
+#include <osg/Matrix>
 
 // Common types used in NIF files
 
@@ -59,9 +59,9 @@ struct Transformation
     Matrix3 rotation; // this can contain scale components too, including negative and nonuniform scales
     float scale;
 
-    osg::Matrixf toMatrix() const
+    osg::Matrix toMatrix() const
     {
-        osg::Matrixf transform;
+        osg::Matrix transform;
         transform.setTrans(pos);
 
         for (int i=0;i<3;++i)

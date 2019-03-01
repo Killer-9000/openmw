@@ -6,6 +6,8 @@
 #include <set>
 #include <deque>
 
+#include <osg/Matrix>
+
 #include <components/esm/cellid.hpp>
 
 #include "../mwworld/ptr.hpp"
@@ -15,7 +17,6 @@
 namespace osg
 {
     class Vec3f;
-    class Matrixf;
     class Quat;
     class Image;
 }
@@ -406,7 +407,7 @@ namespace MWBase
             virtual bool isWaterWalkingCastableOnTarget(const MWWorld::ConstPtr &target) const = 0;
             virtual bool isOnGround(const MWWorld::Ptr &ptr) const = 0;
 
-            virtual osg::Matrixf getActorHeadTransform(const MWWorld::ConstPtr& actor) const = 0;
+            virtual osg::Matrix getActorHeadTransform(const MWWorld::ConstPtr& actor) const = 0;
 
             virtual void togglePOV() = 0;
             virtual bool isFirstPerson() const = 0;

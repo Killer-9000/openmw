@@ -17,7 +17,7 @@
 namespace
 {
 
-osg::Matrixf getWorldTransform(const Nif::Node *node)
+osg::Matrix getWorldTransform(const Nif::Node *node)
 {
     if(node->parent != nullptr)
         return node->trafo.toMatrix() * getWorldTransform(node->parent);
@@ -36,7 +36,7 @@ bool pathFileNameStartsWithX(const std::string& path)
     return letterPos < path.size() && (path[letterPos] == 'x' || path[letterPos] == 'X');
 }
 
-void fillTriangleMeshWithTransform(btTriangleMesh& mesh, const Nif::NiTriShapeData& data, const osg::Matrixf &transform)
+void fillTriangleMeshWithTransform(btTriangleMesh& mesh, const Nif::NiTriShapeData& data, const osg::Matrix &transform)
 {
     mesh.preallocateVertices(static_cast<int>(data.vertices.size()));
     mesh.preallocateIndices(static_cast<int>(data.triangles.size()));
@@ -56,7 +56,7 @@ void fillTriangleMeshWithTransform(btTriangleMesh& mesh, const Nif::NiTriShapeDa
 
 void fillTriangleMesh(btTriangleMesh& mesh, const Nif::NiTriShapeData& data)
 {
-    fillTriangleMeshWithTransform(mesh, data, osg::Matrixf());
+    fillTriangleMeshWithTransform(mesh, data, osg::Matrix());
 }
 
 }
@@ -264,7 +264,7 @@ void BulletNifLoader::handleNode(const std::string& fileName, const Nif::Node *n
     }
 }
 
-void BulletNifLoader::handleNiTriShape(const Nif::NiTriShape *shape, int flags, const osg::Matrixf &transform,
+void BulletNifLoader::handleNiTriShape(const Nif::NiTriShape *shape, int flags, const osg::Matrix &transform,
                                        bool isAnimated, bool avoid)
 {
     assert(shape != nullptr);

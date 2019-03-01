@@ -2,7 +2,7 @@
 #define OPENMW_COMPONENTS_NIFOSG_RIGGEOMETRY_H
 
 #include <osg/Geometry>
-#include <osg/Matrixf>
+#include <osg/Matrix>
 
 namespace SceneUtil
 {
@@ -27,7 +27,7 @@ namespace SceneUtil
 
         struct BoneInfluence
         {
-            osg::Matrixf mInvBindMatrix;
+            osg::Matrix mInvBindMatrix;
             osg::BoundingSpheref mBoundSphere;
             // <vertex index, weight>
             std::vector<std::pair<unsigned short, float>> mWeights;
@@ -79,7 +79,7 @@ namespace SceneUtil
 
         osg::ref_ptr<InfluenceMap> mInfluenceMap;
 
-        typedef std::pair<std::string, osg::Matrixf> BoneBindMatrixPair;
+        typedef std::pair<std::string, osg::Matrix> BoneBindMatrixPair;
 
         typedef std::pair<BoneBindMatrixPair, float> BoneWeight;
 

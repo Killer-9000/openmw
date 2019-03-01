@@ -1,6 +1,6 @@
 #include "nifloader.hpp"
 
-#include <osg/Matrixf>
+#include <osg/Matrix>
 #include <osg/MatrixTransform>
 #include <osg/Geometry>
 #include <osg/Array>

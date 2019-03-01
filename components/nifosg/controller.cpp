@@ -255,7 +255,7 @@ void UVController::apply(osg::StateSet* stateset, osg::NodeVisitor* nv)
         flipMat.preMultTranslate(osg::Vec3f(0,1,0));
         flipMat.preMultScale(osg::Vec3f(1,-1,1));
 
-        osg::Matrixf mat = osg::Matrixf::scale(uScale, vScale, 1);
+        osg::Matrix mat = osg::Matrix::scale(uScale, vScale, 1);
         mat.setTrans(uTrans, vTrans, 0);
 
         mat = flipMat * mat * flipMat;

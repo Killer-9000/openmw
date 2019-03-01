@@ -9,11 +9,11 @@
 
 namespace
 {
-    inline void accumulateMatrix(const osg::Matrixf& invBindMatrix, const osg::Matrixf& matrix, const float weight, osg::Matrixf& result)
+    inline void accumulateMatrix(const osg::Matrix& invBindMatrix, const osg::Matrix& matrix, const float weight, osg::Matrix& result)
     {
-        osg::Matrixf m = invBindMatrix * matrix;
-        float* ptr = m.ptr();
-        float* ptrresult = result.ptr();
+        osg::Matrix m = invBindMatrix * matrix;
+        auto* ptr = m.ptr();
+        auto* ptrresult = result.ptr();
         ptrresult[0] += ptr[0] * weight;
         ptrresult[1] += ptr[1] * weight;
         ptrresult[2] += ptr[2] * weight;
@@ -206,7 +206,7 @@ void RigGeometry::cull(osg::NodeVisitor* nv)
     int index = mBoneSphereVector->mData.size();
     for (auto &pair : mBone2VertexVector->mData)
     {
-        osg::Matrixf resultMat (0, 0, 0, 0,
+        osg::Matrix resultMat (0, 0, 0, 0,
                                 0, 0, 0, 0,
                                 0, 0, 0, 0,
                                 0, 0, 0, 1);
@@ -228,12 +228,12 @@ void RigGeometry::cull(osg::NodeVisitor* nv)
         {
             (*positionDst)[vertex] = resultMat.preMult((*positionSrc)[vertex]);
             if (normalDst)
-                (*normalDst)[vertex] = osg::Matrixf::transform3x3((*normalSrc)[vertex], resultMat);
+                (*normalDst)[vertex] = osg::Matrix::transform3x3((*normalSrc)[vertex], resultMat);
 
             if (tangentDst)
             {
                 const osg::Vec4f& srcTangent = (*tangentSrc)[vertex];
-                osg::Vec3f transformedTangent = osg::Matrixf::transform3x3(osg::Vec3f(srcTangent.x(), srcTangent.y(), srcTangent.z()), resultMat);
+                osg::Vec3f transformedTangent = osg::Matrix::transform3x3(osg::Vec3f(srcTangent.x(), srcTangent.y(), srcTangent.z()), resultMat);
                 (*tangentDst)[vertex] = osg::Vec4f(transformedTangent, srcTangent.w());
             }
         }

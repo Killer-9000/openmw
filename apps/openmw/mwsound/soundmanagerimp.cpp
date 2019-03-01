@@ -4,7 +4,7 @@
 #include <map>
 #include <numeric>
 
-#include <osg/Matrixf>
+#include <osg/Matrix>
 
 #include <components/misc/rng.hpp>
 #include <components/debug/debuglog.hpp>

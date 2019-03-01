@@ -33,7 +33,7 @@ struct GetTriangleFunctor
         mTriMesh = triMesh;
     }
 
-    void setMatrix(const osg::Matrixf& matrix)
+    void setMatrix(const osg::Matrix& matrix)
     {
         mMatrix = matrix;
     }
@@ -54,7 +54,7 @@ struct GetTriangleFunctor
     }
 
     btTriangleMesh* mTriMesh;
-    osg::Matrixf mMatrix;
+    osg::Matrix mMatrix;
 };
 
 /// Creates a BulletShape out of a Node hierarchy.
@@ -73,7 +73,7 @@ public:
         if (!mTriangleMesh)
             mTriangleMesh.reset(new btTriangleMesh);
 
-        osg::Matrixf worldMat = osg::computeLocalToWorld(getNodePath());
+        osg::Matrix worldMat = osg::computeLocalToWorld(getNodePath());
         osg::TriangleFunctor<GetTriangleFunctor> functor;
         functor.setTriMesh(mTriangleMesh.get());
         functor.setMatrix(worldMat);

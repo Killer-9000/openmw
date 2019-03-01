@@ -198,7 +198,7 @@ namespace SceneUtil
         }
     }
 
-    void LightManager::addLight(LightSource* lightSource, const osg::Matrixf& worldMat, unsigned int frameNum)
+    void LightManager::addLight(LightSource* lightSource, const osg::Matrix& worldMat, unsigned int frameNum)
     {
         LightSourceTransform l;
         l.mLightSource = lightSource;
@@ -276,7 +276,7 @@ namespace SceneUtil
 
             for (std::vector<LightSourceTransform>::iterator lightIt = mLights.begin(); lightIt != mLights.end(); ++lightIt)
             {
-                osg::Matrixf worldViewMat = lightIt->mWorldMatrix * (*viewMatrix);
+                osg::Matrix worldViewMat = lightIt->mWorldMatrix * (*viewMatrix);
                 osg::BoundingSphere viewBound = osg::BoundingSphere(osg::Vec3f(0,0,0), lightIt->mLightSource->getRadius());
                 transformBoundingSphere(worldViewMat, viewBound);
 
@@ -429,7 +429,7 @@ namespace SceneUtil
             }
             else
                 nodeBound = node->getBound();
-            osg::Matrixf mat = *cv->getModelViewMatrix();
+            osg::Matrix mat = *cv->getModelViewMatrix();
             transformBoundingSphere(mat, nodeBound);
 
             mLightList.clear();

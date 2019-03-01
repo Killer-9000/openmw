@@ -469,11 +469,11 @@ namespace MWWorld
 
             if (it->mThrown)            
                 orient.set(
-                    osg::Matrixd::rotate(it->mEffectAnimationTime->getTime() * -10.0,osg::Vec3f(0,0,1)) *
-                    osg::Matrixd::rotate(osg::PI / 2.0,osg::Vec3f(0,1,0)) *
-                    osg::Matrixd::rotate(-1 * osg::PI / 2.0,osg::Vec3f(1,0,0)) *
-                    osg::Matrixd::inverse(
-                        osg::Matrixd::lookAt(
+                    osg::Matrix::rotate(it->mEffectAnimationTime->getTime() * -10.0,osg::Vec3f(0,0,1)) *
+                    osg::Matrix::rotate(osg::PI / 2.0,osg::Vec3f(0,1,0)) *
+                    osg::Matrix::rotate(-1 * osg::PI / 2.0,osg::Vec3f(1,0,0)) *
+                    osg::Matrix::inverse(
+                        osg::Matrix::lookAt(
                             osg::Vec3f(0,0,0),
                             it->mVelocity,
                             osg::Vec3f(0,0,1))

@@ -2808,7 +2808,7 @@ void CharacterController::updateHeadTracking(float duration)
         osg::NodePathList nodepaths = head->getParentalNodePaths();
         if (nodepaths.empty())
             return;
-        osg::Matrixf mat = osg::computeLocalToWorld(nodepaths[0]);
+        osg::Matrix mat = osg::computeLocalToWorld(nodepaths[0]);
         osg::Vec3f headPos = mat.getTrans();
 
         osg::Vec3f direction;
