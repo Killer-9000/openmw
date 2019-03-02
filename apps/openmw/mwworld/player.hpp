@@ -42,7 +42,7 @@ namespace MWWorld
         CellStore*              mMarkedCell;
 
         bool                    mAutoMove;
-        float                     mForwardBackward;
+        float                   mForwardBackward;
         bool                    mTeleported;
 
         int                     mCurrentCrimeId;    // the id assigned witnesses
