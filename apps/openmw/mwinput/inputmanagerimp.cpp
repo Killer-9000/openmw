@@ -230,7 +230,7 @@ namespace MWInput
         // Presumption of GUI mode will be removed in the future.
         // MyGUI KeyCodes *may* change.
         // Currently button releases are ignored.
-        if (SDL_IsTextInputActive() || release)
+        if (release)
             return false;
 
         MyGUI::KeyCode key = MyGUI::KeyCode::None;
@@ -250,7 +250,7 @@ namespace MWInput
                 break;
             case SDL_CONTROLLER_BUTTON_A:
                 // If we are using the joystick as a GUI mouse, A/B must be handled via mouse.
-                if(mGamepadGuiCursorEnabled)
+                if (mGamepadGuiCursorEnabled)
                     return false;
                 key = MyGUI::KeyCode::Space;
                 break;
@@ -258,13 +258,11 @@ namespace MWInput
                 // If we are using the joystick as a GUI mouse, A/B must be handled via mouse.
                 if (mGamepadGuiCursorEnabled)
                     return false;
-                if(MyGUI::InputManager::getInstance().isModalAny())
+                if (MyGUI::InputManager::getInstance().isModalAny())
                     MWBase::Environment::get().getWindowManager()->exitCurrentModal();
                 else
                     MWBase::Environment::get().getWindowManager()->exitCurrentGuiMode();
                 return true;
-                key = MyGUI::KeyCode::Escape;
-                break;
             case SDL_CONTROLLER_BUTTON_X:
                 key = MyGUI::KeyCode::Semicolon;
                 break;
@@ -279,10 +277,15 @@ namespace MWInput
                 break;
             case SDL_CONTROLLER_BUTTON_LEFTSTICK:
                 mGamepadGuiCursorEnabled = !mGamepadGuiCursorEnabled;
+                MWBase::Environment::get().getWindowManager()->setCursorActive(mGamepadGuiCursorEnabled);
                 return true;
             default:
                 return false;
         }
+
+        // Some keys will work even when Text Input windows/modals are in focus.
+        if (SDL_IsTextInputActive())
+            return false;
 
         MWBase::Environment::get().getWindowManager()->injectKeyPress(key, 0, false);
         return true;
@@ -495,9 +498,6 @@ namespace MWInput
 
     void InputManager::updateCursorMode()
     {
-        if (mJoystickLastUsed && !mGamepadGuiCursorEnabled)
-            return;
-
         bool grab = !MWBase::Environment::get().getWindowManager()->containsMode(MWGui::GM_MainMenu)
              && MWBase::Environment::get().getWindowManager()->getMode() != MWGui::GM_Console;
 
@@ -534,9 +534,6 @@ namespace MWInput
     void InputManager::update(float dt, bool disableControls, bool disableEvents)
     {
         mControlsDisabled = disableControls;
-
-        if (mJoystickLastUsed)
-             MWBase::Environment::get().getWindowManager()->setCursorVisible(mGamepadGuiCursorEnabled);
 
         mInputManager->setMouseVisible(MWBase::Environment::get().getWindowManager()->getCursorVisible());
 
@@ -786,7 +783,7 @@ namespace MWInput
         mMouseLookEnabled = !guiMode;
         if (guiMode)
             MWBase::Environment::get().getWindowManager()->showCrosshair(false);
-        MWBase::Environment::get().getWindowManager()->setCursorVisible(guiMode);
+        MWBase::Environment::get().getWindowManager()->setCursorVisible(guiMode && (mJoystickLastUsed && !mGamepadGuiCursorEnabled));
         // if not in gui mode, the camera decides whether to show crosshair or not.
     }
 
@@ -966,6 +963,8 @@ namespace MWInput
 
         if (mGuiCursorEnabled)
         {
+            if (!mGamepadGuiCursorEnabled)
+                mGamepadGuiCursorEnabled = true;
             // We keep track of our own mouse position, so that moving the mouse while in
             // game mode does not move the position of the GUI cursor
             mGuiCursorX = static_cast<float>(arg.x) * mInvUiScalingFactor;
