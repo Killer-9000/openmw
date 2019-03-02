@@ -258,6 +258,11 @@ namespace MWInput
                 // If we are using the joystick as a GUI mouse, A/B must be handled via mouse.
                 if (mGamepadGuiCursorEnabled)
                     return false;
+                if(MyGUI::InputManager::getInstance().isModalAny())
+                    MWBase::Environment::get().getWindowManager()->exitCurrentModal();
+                else
+                    MWBase::Environment::get().getWindowManager()->exitCurrentGuiMode();
+                return true;
                 key = MyGUI::KeyCode::Escape;
                 break;
             case SDL_CONTROLLER_BUTTON_X:
