@@ -1049,7 +1049,7 @@ namespace MWInput
         OIS::KeyCode kc = mInputManager->sdl2OISKeyCode(SDLK_ESCAPE);
         setPlayerControlsEnabled(!MyGUI::InputManager::getInstance().injectKeyPress(MyGUI::KeyCode::Enum(kc), 0));
 
-        if(!mControlsDisabled)
+        if (!mControlsDisabled)
             mInputBinder->buttonPressed(deviceID, arg);
     }
 
@@ -1068,7 +1068,7 @@ namespace MWInput
         {
             if (gamepadToGuiControl(arg, true))
                 return;
-            else if(mGamepadGuiCursorEnabled)
+            else if (mGamepadGuiCursorEnabled)
             {
                 // Temporary mouse bindings until keyboard controls are available:
                 if (arg.button == SDL_CONTROLLER_BUTTON_A || arg.button == SDL_CONTROLLER_BUTTON_B) // We'll pretend that A is left click and B is right click
@@ -1088,7 +1088,7 @@ namespace MWInput
 
         //esc, to leave initial movie screen
         OIS::KeyCode kc = mInputManager->sdl2OISKeyCode(SDLK_ESCAPE);
-        setPlayerControlsEnabled(!MyGUI::InputManager::getInstance().injectKeyPress(MyGUI::KeyCode::Enum(kc)));
+        setPlayerControlsEnabled(!MyGUI::InputManager::getInstance().injectKeyRelease(MyGUI::KeyCode::Enum(kc)));
 
         mInputBinder->buttonReleased(deviceID, arg);
     }
@@ -1101,8 +1101,7 @@ namespace MWInput
         mJoystickLastUsed = true;
         if (MWBase::Environment::get().getWindowManager()->isGuiMode())
         {
-            if(gamepadToGuiControl(arg))
-                return;
+            gamepadToGuiControl(arg);
         }
         else
         {
@@ -1110,12 +1109,12 @@ namespace MWInput
             {
                 if(arg.axis == SDL_CONTROLLER_AXIS_TRIGGERRIGHT)
                 {
-                    mGamepadZoom = 0 + static_cast<float>(arg.value / 10000 * 8.5f);
+                    mGamepadZoom = static_cast<float>(arg.value / 10000 * 8.5f);
                     return; // Do not propogate event.
                 }
                 else if(arg.axis == SDL_CONTROLLER_AXIS_TRIGGERLEFT)
                 {
-                    mGamepadZoom = 0 + static_cast<float>(-(arg.value / 10000 * 8.5f));
+                    mGamepadZoom = static_cast<float>(-(arg.value / 10000 * 8.5f));
                     return; // Do not propogate event.
                 }
             }
@@ -1160,7 +1159,11 @@ namespace MWInput
         MWGui::GuiMode mode = MWBase::Environment::get().getWindowManager()->getMode();
 
         if (mode == MWGui::GM_Settings || (!state && mode == MWGui::GM_MainMenu))
+        {
+            if (MyGUI::InputManager::getInstance().isModalAny())
+                MWBase::Environment::get().getWindowManager()->exitCurrentModal();
             MWBase::Environment::get().getWindowManager()->popGuiMode();
+        }
         if(state || mode == MWGui::GM_MainMenu)
             return;
 
@@ -1172,11 +1175,17 @@ namespace MWInput
         MWGui::GuiMode mode = MWBase::Environment::get().getWindowManager()->getMode();
         if (mode == MWGui::GM_Settings)
         {
+            if (MyGUI::InputManager::getInstance().isModalAny())
+                MWBase::Environment::get().getWindowManager()->exitCurrentModal();
             MWBase::Environment::get().getWindowManager()->popGuiMode();
             return;
         }
         else if (mode == MWGui::GM_MainMenu && !(MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_NoGame))
+        {
+            if (MyGUI::InputManager::getInstance().isModalAny())
+                MWBase::Environment::get().getWindowManager()->exitCurrentModal();
             MWBase::Environment::get().getWindowManager()->popGuiMode();
+        }
 
         MWBase::Environment::get().getWindowManager()->pushGuiMode(MWGui::GM_Settings);
     }
