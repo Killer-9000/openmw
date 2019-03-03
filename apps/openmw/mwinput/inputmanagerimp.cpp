@@ -249,15 +249,12 @@ namespace MWInput
                 key = MyGUI::KeyCode::ArrowLeft;
                 break;
             case SDL_CONTROLLER_BUTTON_A:
-                // If we are using the joystick as a GUI mouse, A/B must be handled via mouse.
+                // If we are using the joystick as a GUI mouse, A must be handled via mouse.
                 if (mGamepadGuiCursorEnabled)
                     return false;
                 key = MyGUI::KeyCode::Space;
                 break;
             case SDL_CONTROLLER_BUTTON_B:
-                // If we are using the joystick as a GUI mouse, A/B must be handled via mouse.
-                if (mGamepadGuiCursorEnabled)
-                    return false;
                 if (MyGUI::InputManager::getInstance().isModalAny())
                     MWBase::Environment::get().getWindowManager()->exitCurrentModal();
                 else
@@ -1020,12 +1017,10 @@ namespace MWInput
                 return;
             else if (mGamepadGuiCursorEnabled)
             {
-                // Temporary mouse bindings until keyboard controls are available:
-                if (arg.button == SDL_CONTROLLER_BUTTON_A || arg.button == SDL_CONTROLLER_BUTTON_B) // We'll pretend that A is left click and B is right click
+                // Temporary mouse binding until keyboard controls are available:
+                if (arg.button == SDL_CONTROLLER_BUTTON_A) // We'll pretend that A is left click.
                 {
-                    bool exitInventory = MWBase::Environment::get().getWindowManager()->getMode() == MWGui::GM_Inventory;
-                    bool mousePressSuccess = MyGUI::InputManager::getInstance().injectMousePress(static_cast<int>(mGuiCursorX), static_cast<int>(mGuiCursorY),
-                                             sdlButtonToMyGUI((arg.button == SDL_CONTROLLER_BUTTON_B) ? SDL_BUTTON_RIGHT : SDL_BUTTON_LEFT));
+                    bool mousePressSuccess = MyGUI::InputManager::getInstance().injectMousePress(static_cast<int>(mGuiCursorX), static_cast<int>(mGuiCursorY), sdlButtonToMyGUI(SDL_BUTTON_LEFT));
                     if (MyGUI::InputManager::getInstance().getMouseFocusWidget())
                     {
                         MyGUI::Button* b = MyGUI::InputManager::getInstance().getMouseFocusWidget()->castType<MyGUI::Button>(false);
@@ -1033,12 +1028,7 @@ namespace MWInput
                             MWBase::Environment::get().getWindowManager()->playSound("Menu Click");
                     }
 
-                    exitInventory = exitInventory && mousePressSuccess && (arg.button == SDL_CONTROLLER_BUTTON_B);
                     setPlayerControlsEnabled(!mousePressSuccess);
-
-                    // If player is leaving gui, we need to release the mouse button. Temporary until keyboard controls are in.
-                    if(exitInventory)
-                        MyGUI::InputManager::getInstance().injectMouseRelease(static_cast<int>(mGuiCursorX), static_cast<int>(mGuiCursorY), sdlButtonToMyGUI(SDL_BUTTON_RIGHT));
                 }
             }
         }
@@ -1070,12 +1060,10 @@ namespace MWInput
                 return;
             else if (mGamepadGuiCursorEnabled)
             {
-                // Temporary mouse bindings until keyboard controls are available:
-                if (arg.button == SDL_CONTROLLER_BUTTON_A || arg.button == SDL_CONTROLLER_BUTTON_B) // We'll pretend that A is left click and B is right click
+                // Temporary mouse binding until keyboard controls are available:
+                if (arg.button == SDL_CONTROLLER_BUTTON_A) // We'll pretend that A is left click.
                 {
-                    bool mousePressSuccess = MyGUI::InputManager::getInstance().injectMouseRelease(static_cast<int>(mGuiCursorX), static_cast<int>(mGuiCursorY),
-                                             sdlButtonToMyGUI((arg.button == SDL_CONTROLLER_BUTTON_B) ? SDL_BUTTON_RIGHT : SDL_BUTTON_LEFT));
-
+                    bool mousePressSuccess = MyGUI::InputManager::getInstance().injectMouseRelease(static_cast<int>(mGuiCursorX), static_cast<int>(mGuiCursorY), sdlButtonToMyGUI(SDL_BUTTON_LEFT));
                     if (mInputBinder->detectingBindingState()) // If the player just triggered binding, don't let button release bind.
                         return;
 
