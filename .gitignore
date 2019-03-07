@@ -28,6 +28,8 @@ Doxygen
 .idea
 cmake-build-*
 files/windows/*.aps
+/.vs
+
 ## qt-creator
 CMakeLists.txt.user*
 
