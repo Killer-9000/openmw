@@ -208,6 +208,9 @@ void CSVDoc::View::setupWorldMenu()
 
     QAction* regionMap = createMenuEntry(CSMWorld::UniversalId::Type_RegionMap, world, "document-world-regionmap");
     connect(regionMap, &QAction::triggered, this, &View::addRegionMapSubView);
+
+    QAction *procGen = createMenuEntry(CSMWorld::UniversalId::Type_ObjectProcGenTool, world, "document-world-proceduralgeneration");
+    connect (procGen, &QAction::triggered, this, &View::showProcGenTool());
 }
 
 void CSVDoc::View::setupMechanicsMenu()
@@ -491,6 +494,7 @@ void CSVDoc::View::updateActions()
     mMerge->setEnabled(mDocument->getContentFiles().size() > 1 && !(mDocument->getState() & CSMDoc::State_Merging));
 }
 
+<<<<<<< HEAD
 CSVDoc::View::View(ViewManager& viewManager, CSMDoc::Document* document, int totalViews)
     : mViewManager(viewManager)
     , mDocument(document)
@@ -498,6 +502,11 @@ CSVDoc::View::View(ViewManager& viewManager, CSMDoc::Document* document, int tot
     , mViewTotal(totalViews)
     , mScroll(nullptr)
     , mScrollbarOnly(false)
+=======
+CSVDoc::View::View (ViewManager& viewManager, CSMDoc::Document *document, int totalViews)
+    : mViewManager (viewManager), mDocument (document), mViewIndex (totalViews-1),
+      mViewTotal (totalViews), mScroll(nullptr), mScrollbarOnly(false), mProcGenTool(*document, this)
+>>>>>>> e191a3413 (Fundamentals of tool for procedural generating references)
 {
     CSMPrefs::Category& windows = CSMPrefs::State::get()["Windows"];
 
@@ -1164,4 +1173,14 @@ void CSVDoc::View::onRequestFocus(const std::string& id)
     {
         addSubView(CSMWorld::UniversalId(CSMWorld::UniversalId::Type_Reference, id));
     }
+}
+
+void CSVDoc::View::showProcGenTool()
+{
+    if (mProcGenTool.isHidden())
+        mProcGenTool.show();
+
+    mProcGenTool.move (QCursor::pos());
+    mProcGenTool.raise();
+    mProcGenTool.activateWindow();
 }

@@ -18,7 +18,7 @@ opencs_hdrs (model/doc
 
 opencs_units (model/world
     idtable idtableproxymodel regionmap data commanddispatcher idtablebase resourcetable nestedtableproxymodel idtree infotableproxymodel landtexturetableproxymodel
-    actoradapter idcollection
+    actoradapter idcollection objectprocgentool
     )
 
 
