@@ -96,6 +96,16 @@ namespace MWGui
             MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mUntilHealedButton);
         else
             MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mWaitButton);
+
+        MWBase::World::RestPermitted canRest = MWBase::Environment::get().getWorld()->canRest();
+
+        if (mPtr.isEmpty() && canRest == MWBase::World::Rest_PlayerIsInAir)
+        {
+            // Resting in air is not allowed either, unless you're using a bed.
+            // This needs to be in setPtr because setPtr is not called until after onOpen
+            MWBase::Environment::get().getWindowManager()->messageBox("#{sNotifyMessage1}");
+            MWBase::Environment::get().getWindowManager()->popGuiMode();
+        }
     }
 
     bool WaitDialog::exit()
@@ -140,13 +150,7 @@ namespace MWGui
             // resting underwater not allowed
             MWBase::Environment::get().getWindowManager()->messageBox ("#{sNotifyMessage1}");
             MWBase::Environment::get().getWindowManager()->popGuiMode ();
-        }
-        else if (mPtr.isEmpty() && canRest == MWBase::World::Rest_PlayerIsInAir)
-        {
-            // Resting in air is not allowed either, unless you're using a bed
-            MWBase::Environment::get().getWindowManager()->messageBox ("#{sNotifyMessage1}");
-            MWBase::Environment::get().getWindowManager()->popGuiMode ();
-        }
+        }  
 
         onHourSliderChangedPosition(mHourSlider, 0);
         mHourSlider->setScrollPosition (0);
