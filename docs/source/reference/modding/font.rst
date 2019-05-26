@@ -24,7 +24,7 @@ This is the recommended way to install replacement fonts.
 -	To replace the primary "Magic Cards" font:
 
 	1.	Download `Pelagiad <https://isaskar.github.io/Pelagiad/>`_ by Isak Larborn (aka Isaskar).
-	2.	Create ``Fonts`` folder at the location of your ``openmw.cfg``.
+	2.	Create ``Fonts`` folder at the location of your ``openmw.cfg``. Default location of your  ``openmw.cfg`` file is listed in `Paths <https://openmw.readthedocs.io/en/latest/reference/modding/paths.html/>`_. Creating the ``Fonts`` folder in your OpenMW install directory will not work. 
 	3.	Copy ``openmw_font.xml`` and ``Pelagiad.ttf`` files into the folder.
 	4.	Either remove the ``MonoFont`` entry from the created ``openmw_font.xml`` or copy the ``DejaVuLGCSansMono.ttf`` to the ``Fonts`` folder (prefer latter option on Windows).
 	5.	If desired, you can now delete the original ``Magic_Cards.*`` files from your ``Data Files/Fonts`` directory.
