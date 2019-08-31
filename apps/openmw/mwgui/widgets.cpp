@@ -375,9 +375,7 @@ namespace MWGui
             if (!mEffectParams.mKnown)
             {
                 mTextWidget->setCaption ("?");
-
-                // Compensates for the missing image when effect is not known
-                mTextWidget->setCoord(12, mTextWidget->getCoord().top, mTextWidget->getCoord().width, mTextWidget->getCoord().height);
+                mTextWidget->setCoord(12, mTextWidget->getCoord().top, mTextWidget->getCoord().width, mTextWidget->getCoord().height); // Compensates for the missing image when effect is not known
                 mRequestedWidth = mTextWidget->getTextSize().width + 24;
                 mImageWidget->setImageTexture ("");
                 return;
