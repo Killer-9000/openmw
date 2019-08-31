@@ -378,7 +378,6 @@ namespace MWGui
 
                 // Compensates for the missing image when effect is not known
                 mTextWidget->setCoord(12, mTextWidget->getCoord().top, mTextWidget->getCoord().width, mTextWidget->getCoord().height);
-                 
                 mRequestedWidth = mTextWidget->getTextSize().width + 24;
                 mImageWidget->setImageTexture ("");
                 return;
