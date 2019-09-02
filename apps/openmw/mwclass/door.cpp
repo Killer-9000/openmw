@@ -384,14 +384,10 @@ namespace MWClass
         DoorCustomData& customData = ptr.getRefData().getCustomData()->asDoorCustomData();
 
         if (customData.mDoorState == MWWorld::DoorState::Closing && state == MWWorld::DoorState::Idle)
-        {
             onDoorClosed(ptr);
-        }
 
         if (customData.mDoorState == MWWorld::DoorState::Opening && state == MWWorld::DoorState::Idle)
-        {
             onDoorOpened(ptr);
-        }
 
         customData.mDoorState = state;
     }
