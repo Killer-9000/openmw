@@ -223,9 +223,6 @@ namespace MWClass
                 {
                     MWBase::Environment::get().getSoundManager()->fadeOutSound3D(ptr,
                                                 openSound, 0.5f);
-                    float offset = 1.0f - doorRot/(osg::PI * 0.5f);
-                    action->setSoundOffset(std::max(offset, 0.0f));
-                    action->setSound(closeSound);
                 }
 
                 return action;
@@ -385,6 +382,17 @@ namespace MWClass
 
         ensureCustomData(ptr);
         DoorCustomData& customData = ptr.getRefData().getCustomData()->asDoorCustomData();
+
+        if (customData.mDoorState == MWWorld::DoorState::Closing && state == MWWorld::DoorState::Idle)
+        {
+            onDoorClosed(ptr);
+        }
+
+        if (customData.mDoorState == MWWorld::DoorState::Opening && state == MWWorld::DoorState::Idle)
+        {
+            onDoorOpened(ptr);
+        }
+
         customData.mDoorState = state;
     }
 
@@ -412,4 +420,18 @@ namespace MWClass
         state2.mDoorState = static_cast<int>(customData.mDoorState);
     }
 
+    void Door::onDoorOpened(const MWWorld::Ptr &ptr) const { }
+
+    void Door::onDoorClosed(const MWWorld::Ptr &ptr) const
+    {
+        const float doorSoundOffset = 0.7f; // Sound offset to compensate for the sound being played the moment the door is recognized as shut.
+
+        MWWorld::LiveCellRef<ESM::Door> *ref = ptr.get<ESM::Door>();
+        const std::string &closeSound = ref->mBase->mCloseSound;
+        std::shared_ptr<MWWorld::Action> action(new MWWorld::ActionDoor(ptr));
+        action->setSoundOffset(doorSoundOffset);
+        action->setSound(closeSound);
+
+        action->execute(nullptr);
+    }
 }

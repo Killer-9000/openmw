@@ -71,6 +71,14 @@ namespace MWClass
             virtual void writeAdditionalState (const MWWorld::ConstPtr& ptr, ESM::ObjectState& state)
                 const;
             ///< Write additional state from \a ptr into \a state.
+
+            virtual void onDoorOpened(const MWWorld::Ptr &ptr)
+                const;
+            ///< Event that executes when door transitions from Opening to Idle
+
+            virtual void onDoorClosed(const MWWorld::Ptr &ptr)
+                const;
+            ///< Event that executes when door transitions from Closing to Idle
     };
 }
 
