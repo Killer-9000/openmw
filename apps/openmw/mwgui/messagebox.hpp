@@ -53,6 +53,7 @@ namespace MWGui
             MessageBox* mStaticMessageBox;
             float mMessageBoxSpeed;
             int mLastButtonPressed;
+            bool messageIsDuplicate(MessageBox *msgbox);
     };
 
     class MessageBox : public Layout
@@ -65,6 +66,8 @@ namespace MWGui
 
             float mCurrentTime;
             float mMaxTime;
+
+            bool operator == (const MessageBox& other) const;
 
         protected:
             MessageBoxManager& mMessageBoxManager;

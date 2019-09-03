@@ -101,6 +101,12 @@ namespace MWGui
         std::string realMessage = MyGUI::LanguageManager::getInstance().replaceTags(message);
         box->mMaxTime = realMessage.length()*mMessageBoxSpeed;
 
+        if (messageIsDuplicate(box))
+        {
+            delete box;
+            return;
+        }
+
         if(stat)
             mStaticMessageBox = box;
 
@@ -144,6 +150,19 @@ namespace MWGui
     bool MessageBoxManager::isInteractiveMessageBox ()
     {
         return mInterMessageBoxe != nullptr;
+    }
+
+    bool MessageBoxManager::messageIsDuplicate(MessageBox *msgbox)
+    {
+        std::vector<MessageBox*>::iterator it;
+        for (it = mMessageBoxes.begin(); it != mMessageBoxes.end(); ++it)
+        {
+            if (*(*it) == *msgbox)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
 
@@ -197,6 +216,11 @@ namespace MWGui
         pos.top = (gameWindowSize.height - mMainWidget->getHeight() - height - mBottomPadding);
 
         mMainWidget->setPosition(pos);
+    }
+
+    bool MessageBox::operator==(const MessageBox & other) const
+    {
+        return mMessage == other.mMessage && mCurrentTime == other.mCurrentTime;
     }
 
     int MessageBox::getHeight ()
