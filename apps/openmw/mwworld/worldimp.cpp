@@ -1651,6 +1651,16 @@ namespace MWWorld
             }
         }
 
+        // Cancel door closing sound if collision is detected
+        if (collisions.size() > 0)
+        {
+            MWWorld::LiveCellRef<ESM::Door> *ref = door.get<ESM::Door>();
+            const std::string &closeSound = ref->mBase->mCloseSound;
+
+            if (MWBase::Environment::get().getSoundManager()->getSoundPlaying(door, closeSound))
+                MWBase::Environment::get().getSoundManager()->stopSound3D(door, closeSound);
+        }
+
         // the rotation order we want to use
         mWorldScene->updateObjectRotation(door, false);
         return reached;
