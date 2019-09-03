@@ -101,7 +101,7 @@ namespace MWGui
         std::string realMessage = MyGUI::LanguageManager::getInstance().replaceTags(message);
         box->mMaxTime = realMessage.length()*mMessageBoxSpeed;
 
-        if (messageIsDuplicate(box))
+        if (isDuplicateMessage(box))
         {
             delete box;
             return;
@@ -152,7 +152,7 @@ namespace MWGui
         return mInterMessageBoxe != nullptr;
     }
 
-    bool MessageBoxManager::messageIsDuplicate(MessageBox *msgbox)
+    bool MessageBoxManager::isDuplicateMessage(MessageBox *msgbox)
     {
         std::vector<MessageBox*>::iterator it;
         for (it = mMessageBoxes.begin(); it != mMessageBoxes.end(); ++it)

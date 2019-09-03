@@ -53,7 +53,7 @@ namespace MWGui
             MessageBox* mStaticMessageBox;
             float mMessageBoxSpeed;
             int mLastButtonPressed;
-            bool messageIsDuplicate(MessageBox *msgbox);
+            bool isDuplicateMessage(MessageBox *msgbox);
     };
 
     class MessageBox : public Layout
