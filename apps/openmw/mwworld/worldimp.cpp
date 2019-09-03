@@ -1632,6 +1632,7 @@ namespace MWWorld
         bool reached = (targetRot == maxRot && state != MWWorld::DoorState::Idle) || targetRot == minRot;
 
         /// \todo should use convexSweepTest here
+        bool collisionWithPlayer = false;
         std::vector<MWWorld::Ptr> collisions = mPhysics->getCollisions(door, MWPhysics::CollisionType_Door, MWPhysics::CollisionType_Actor);
         for (MWWorld::Ptr& ptr : collisions)
         {
@@ -1644,21 +1645,42 @@ namespace MWWorld
                     if(seq.getTypeId() != MWMechanics::AiPackage::TypeIdAvoidDoor) //Only add it once
                         seq.stack(MWMechanics::AiAvoidDoor(door),ptr);
                 }
-
+                else
+                    collisionWithPlayer = true;
+                
                 // we need to undo the rotation
                 rotateObject(door, objPos.rot[0], objPos.rot[1], oldRot);
                 reached = false;
             }
         }
 
-        // Cancel door closing sound if collision is detected
-        if (collisions.size() > 0)
+        // Cancel door closing sound if collision with player is detected
+        if (collisionWithPlayer)
         {
-            MWWorld::LiveCellRef<ESM::Door> *ref = door.get<ESM::Door>();
-            const std::string &closeSound = ref->mBase->mCloseSound;
+            const ESM::Door* ref = door.get<ESM::Door>()->mBase;
 
-            if (MWBase::Environment::get().getSoundManager()->getSoundPlaying(door, closeSound))
-                MWBase::Environment::get().getSoundManager()->stopSound3D(door, closeSound);
+            switch (state)
+            {
+            case MWWorld::DoorState::Opening:
+            {
+                const std::string& openSound = ref->mOpenSound;
+
+                if (!openSound.empty() && MWBase::Environment::get().getSoundManager()->getSoundPlaying(door, openSound))
+                    MWBase::Environment::get().getSoundManager()->stopSound3D(door, openSound);
+                break;
+            }
+            case MWWorld::DoorState::Closing: {
+                const std::string& closeSound = ref->mCloseSound;
+
+                if (!closeSound.empty() && MWBase::Environment::get().getSoundManager()->getSoundPlaying(door, closeSound))
+                    MWBase::Environment::get().getSoundManager()->stopSound3D(door, closeSound);
+
+                break;
+            }
+            case MWWorld::DoorState::Idle:
+            default:
+                break;
+            }
         }
 
         // the rotation order we want to use
