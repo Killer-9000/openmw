@@ -1647,6 +1647,7 @@ namespace MWWorld
                     if(seq.getTypeId() != MWMechanics::AiPackage::TypeIdAvoidDoor) //Only add it once
                         seq.stack(MWMechanics::AiAvoidDoor(door),ptr);
                 }
+
                 // we need to undo the rotation
                 rotateObject(door, objPos.rot[0], objPos.rot[1], oldRot);
                 reached = false;
