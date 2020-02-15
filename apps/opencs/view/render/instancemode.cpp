@@ -11,6 +11,8 @@
 #include <memory>
 #include <utility>
 
+#include <osg/Math>
+
 #include "../../model/prefs/state.hpp"
 
 #include <osg/BoundingBox>
