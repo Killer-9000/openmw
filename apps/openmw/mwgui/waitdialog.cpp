@@ -25,6 +25,8 @@
 
 #include "../mwstate/charactermanager.hpp"
 
+#include "../mwinput/actions.hpp"
+
 namespace MWGui
 {
 
