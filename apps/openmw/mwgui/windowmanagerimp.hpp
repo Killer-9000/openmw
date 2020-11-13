@@ -381,6 +381,7 @@ namespace MWGui
 
     bool injectKeyPress(MyGUI::KeyCode key, unsigned int text, bool repeat=false) override;
     bool injectKeyRelease(MyGUI::KeyCode key) override;
+    void consumeKeyPress(bool consume = true) override;
 
   private:
     unsigned int mOldUpdateMask; unsigned int mOldCullMask;
@@ -550,6 +551,8 @@ namespace MWGui
     void updatePinnedWindows();
 
     void enableScene(bool enable);
+    bool activationKeyTest(MyGUI::KeyCode key, unsigned int text, bool repeat);
+    bool mKeyPressConsumed;
   };
 }
 
