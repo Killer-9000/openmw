@@ -33,7 +33,7 @@ namespace MWInput
 
         void processChangedSettings(const Settings::CategorySettingVector& changed);
 
-        void setJoystickLastUsed(bool enabled) { mJoystickLastUsed = enabled; }
+        void setJoystickLastUsed(bool enabled);
         bool joystickLastUsed() { return mJoystickLastUsed; }
 
         void setGuiCursorEnabled(bool enabled) { mGuiCursorEnabled = enabled; }

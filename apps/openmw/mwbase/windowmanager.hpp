@@ -278,6 +278,7 @@ namespace MWBase
 
             /// Should the cursor be visible?
             virtual bool getCursorVisible() = 0;
+            virtual void toggleSelectionHighlights(bool toggle) = 0;
 
             /// Clear all savegame-specific data
             virtual void clear() = 0;

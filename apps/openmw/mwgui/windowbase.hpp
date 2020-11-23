@@ -53,11 +53,16 @@ namespace MWGui
         /// Called when GUI viewport changes size
         virtual void onResChange(int width, int height) {}
 
+        /// Place gamepad highlight on a given child widget.
+        void widgetHighlight(MyGUI::Widget *target);
+        void hideWidgetHighlight(bool hide);
     protected:
         virtual void onTitleDoubleClicked();
 
     private:
         void onDoubleClick(MyGUI::Widget* _sender);
+        MyGUI::Widget *mCurrentHighlight;
+        bool mIsHighlightHidden;
     };
 
     /*
