@@ -41,6 +41,8 @@ namespace MWInput
         void setGamepadGuiCursorEnabled(bool enabled) { mGamepadGuiCursorEnabled = enabled; }
         bool gamepadGuiCursorEnabled() { return mGamepadGuiCursorEnabled; }
 
+        float getAxisRatio(int action);
+
     private:
         // Return true if GUI consumes input.
         bool gamepadToGuiControl(const SDL_ControllerButtonEvent &arg);
@@ -60,8 +62,8 @@ namespace MWInput
         bool mJoystickLastUsed;
         bool mSneakGamepadShortcut;
         bool mGamepadPreviewMode;
-        bool mRTriggerHeld;
-        bool mLTriggerHeld;
+        float mRTriggerPressureVal;
+        float mLTriggerPressureVal;
     };
 }
 #endif
