@@ -18,8 +18,6 @@
 #include "../mwmechanics/movement.hpp"
 #include "../mwmechanics/npcstats.hpp"
 
-#include "../mwphysics/raycasting.hpp"
-
 #include "npcanimation.hpp"
 
 namespace
@@ -72,7 +70,6 @@ namespace MWRender
       mVanityToggleQueued(false),
       mVanityToggleQueuedValue(false),
       mViewModeToggleQueued(false),
-      mCameraDistance(0.f),
       mMaxNextCameraDistance(800.f),
       mFocalPointCurrentOffset(osg::Vec2d()),
       mFocalPointTargetOffset(osg::Vec2d()),
@@ -90,7 +87,7 @@ namespace MWRender
       mDeferredRotation(osg::Vec3f()),
       mDeferredRotationDisabled(false)
     {
-        mCameraDistance = mBaseCameraDistance;
+        mCameraDistance.second = mBaseCameraDistance;
 
         mUpdateCallback = new UpdateRenderCameraCallback(this);
         mCamera->addUpdateCallback(mUpdateCallback);
@@ -121,7 +118,7 @@ namespace MWRender
             // Needed because character's head can be a bit higher than collision area.
             position.z() -= 10.f;
 
-            position += getFocalPointOffset() + mFocalPointAdjustment;
+            position += getFocalPointOffset() + mFocalPointAdjustment.second;
         }
         return position;
     }
@@ -142,7 +139,7 @@ namespace MWRender
         if (!isFirstPerson())
         {
             osg::Quat orient =  osg::Quat(getPitch(), osg::Vec3d(1,0,0)) * osg::Quat(getYaw(), osg::Vec3d(0,0,1));
-            offset = orient * osg::Vec3d(0.f, -mCameraDistance, 0.f);
+            offset = orient * osg::Vec3d(0.f, -mCameraDistance.second, 0.f);
         }
         camera = focal + offset;
     }
@@ -239,13 +236,13 @@ namespace MWRender
         float maxDelta = 300.f * duration;
         mSmoothedSpeed += osg::clampBetween(speed - mSmoothedSpeed, -maxDelta, maxDelta);
 
-        mMaxNextCameraDistance = mCameraDistance + duration * (100.f + mBaseCameraDistance);
+        mMaxNextCameraDistance = mCameraDistance.second + duration * (100.f + mBaseCameraDistance);
         updateStandingPreviewMode();
     }
 
     void Camera::updatePosition()
     {
-        mFocalPointAdjustment = osg::Vec3d();
+        mFocalPointAdjustment.second = osg::Vec3d();
         if (isFirstPerson())
             return;
 
@@ -260,23 +257,35 @@ namespace MWRender
         float offsetLen = focalOffset.length();
         if (offsetLen > 0)
         {
-            MWPhysics::RayCastingResult result = rayCasting->castSphere(focal - focalOffset, focal, focalObstacleLimit);
-            if (result.mHit)
+            if (mFocalPointAdjustment.first.valid())
             {
-                double adjustmentCoef = -(result.mHitPos + result.mHitNormal * focalObstacleLimit - focal).length() / offsetLen;
-                mFocalPointAdjustment = focalOffset * std::max(-1.0, adjustmentCoef);
+                auto result = mFocalPointAdjustment.first.get();
+                if (result.mHit)
+                {
+                    double adjustmentCoef = -(result.mHitPos + result.mHitNormal * focalObstacleLimit - focal).length() / offsetLen;
+                    mFocalPointAdjustment.second = focalOffset * std::max(-1.0, adjustmentCoef);
+                }
             }
+            MWPhysics::AsyncRayTestTask::Request request;
+            mFocalPointAdjustment.first = request.get_future();
+            rayCasting->asyncRayTest({MWPhysics::RayType::Sphere, focal - focalOffset, focal, focalObstacleLimit, std::move(request)});
         }
 
         // Calculate camera distance.
-        mCameraDistance = mBaseCameraDistance + getCameraDistanceCorrection();
+        mCameraDistance.second = mBaseCameraDistance + getCameraDistanceCorrection();
         if (mDynamicCameraDistanceEnabled)
-            mCameraDistance = std::min(mCameraDistance, mMaxNextCameraDistance);
+            mCameraDistance.second = std::min(mCameraDistance.second, mMaxNextCameraDistance);
         osg::Vec3d cameraPos;
         getPosition(focal, cameraPos);
-        MWPhysics::RayCastingResult result = rayCasting->castSphere(focal, cameraPos, cameraObstacleLimit);
-        if (result.mHit)
-            mCameraDistance = (result.mHitPos + result.mHitNormal * cameraObstacleLimit - focal).length();
+        if (mCameraDistance.first.valid())
+        {
+            auto result = mCameraDistance.first.get();
+            if (result.mHit)
+                mCameraDistance.second = (result.mHitPos + result.mHitNormal * cameraObstacleLimit - focal).length();
+        }
+        MWPhysics::AsyncRayTestTask::Request request;
+        mCameraDistance.first = request.get_future();
+        rayCasting->asyncRayTest({MWPhysics::RayType::Sphere, focal, cameraPos, cameraObstacleLimit, std::move(request)});
     }
 
     void Camera::updateStandingPreviewMode()
@@ -441,7 +450,7 @@ namespace MWRender
     {
         if (isFirstPerson())
             return 0.f;
-        return mCameraDistance;
+        return mCameraDistance.second;
     }
 
     void Camera::adjustCameraDistance(float delta)
@@ -451,7 +460,7 @@ namespace MWRender
             if(isNearest() && delta < 0.f && getMode() != Mode::Preview && getMode() != Mode::Vanity)
                 toggleViewMode();
             else
-                mBaseCameraDistance = std::min(mCameraDistance - getCameraDistanceCorrection(), mBaseCameraDistance) + delta;
+                mBaseCameraDistance = std::min(mCameraDistance.second - getCameraDistanceCorrection(), mBaseCameraDistance) + delta;
         }
         else if (delta > 0.f)
         {

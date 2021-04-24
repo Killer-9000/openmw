@@ -316,28 +316,9 @@ namespace MWPhysics
         return result;
     }
 
-    RayCastingResult PhysicsSystem::castSphere(const osg::Vec3f &from, const osg::Vec3f &to, float radius) const
+    void PhysicsSystem::asyncRayTest(AsyncRayTestTask&& job) const
     {
-        btCollisionWorld::ClosestConvexResultCallback callback(Misc::Convert::toBullet(from), Misc::Convert::toBullet(to));
-        callback.m_collisionFilterGroup = 0xff;
-        callback.m_collisionFilterMask = CollisionType_World|CollisionType_HeightMap|CollisionType_Door;
-
-        btSphereShape shape(radius);
-        const btQuaternion btrot = btQuaternion::getIdentity();
-
-        btTransform from_ (btrot, Misc::Convert::toBullet(from));
-        btTransform to_ (btrot, Misc::Convert::toBullet(to));
-
-        mTaskScheduler->convexSweepTest(&shape, from_, to_, callback);
-
-        RayCastingResult result;
-        result.mHit = callback.hasHit();
-        if (result.mHit)
-        {
-            result.mHitPos = Misc::Convert::toOsg(callback.m_hitPointWorld);
-            result.mHitNormal = Misc::Convert::toOsg(callback.m_hitNormalWorld);
-        }
-        return result;
+        mTaskScheduler->addAsyncTest(std::move(job));
     }
 
     bool PhysicsSystem::getLineOfSight(const MWWorld::ConstPtr &actor1, const MWWorld::ConstPtr &actor2) const

@@ -8,6 +8,7 @@
 #include <osg/Vec3d>
 
 #include "../mwworld/ptr.hpp"
+#include "../mwphysics/raycasting.hpp"
 
 namespace osg
 {
@@ -52,10 +53,10 @@ namespace MWRender
         bool mVanityToggleQueuedValue;
         bool mViewModeToggleQueued;
 
-        float mCameraDistance;
+        MWPhysics::AsyncRayCastingResult<float> mCameraDistance;
         float mMaxNextCameraDistance;
 
-        osg::Vec3d mFocalPointAdjustment;
+        MWPhysics::AsyncRayCastingResult<osg::Vec3d> mFocalPointAdjustment;
         osg::Vec2d mFocalPointCurrentOffset;
         osg::Vec2d mFocalPointTargetOffset;
         float mFocalPointTransitionSpeedCoef;
