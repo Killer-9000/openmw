@@ -19,6 +19,8 @@
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
 
+#include <components/debug/debuglog.hpp>
+
 #include "../doc/document.hpp"
 #include "../world/idtable.hpp"
 #include "columnbase.hpp"
@@ -418,8 +420,9 @@ void CSMWorld::ObjectProcGenTool::placeObjectsNow()
 
     for (int cellX = mCellXSpinBoxCornerA->value(); cellX <= mCellXSpinBoxCornerB->value(); ++cellX)
     {
-        for (int cellY = mCellXSpinBoxCornerA->value(); cellY <= mCellXSpinBoxCornerB->value(); ++cellY)
+        for (int cellY = mCellYSpinBoxCornerA->value(); cellY <= mCellYSpinBoxCornerB->value(); ++cellY)
         {
+            Log(Debug::Warning) << "Generating objects for cell " << cellX << ", " << cellY;
             std::string cellId (CSMWorld::CellCoordinates::generateId(cellX, cellY));
             CSMWorld::LandTexturesColumn::DataType landTexPointer = landTable.data(landTable.getModelIndex(cellId, textureColumn)).value<CSMWorld::LandTexturesColumn::DataType>();
                 for(std::vector<int>::size_type objectCount = 0; objectCount != mGeneratedObjects.size(); objectCount++)
