@@ -29,9 +29,9 @@ namespace CSMWorld
 
         private:
         void createInterface();
-        void placeObject(QString objectId, float xWorldPos, float yWorldPos,
+        void placeObject(const QVector<float>& landPointer, int landshapeColumn, QString objectId, float xWorldPos, float yWorldPos,
             float xRot, float yRot, float zRot, float followLandShapeFactor, float zDisplacement, int minZHeight, int maxZHeight,
-            int maximumSlope);
+            int maximumSlope, float scale);
         osg::Vec3f quatToEuler(const osg::Quat& quat) const;
         osg::Quat eulerToQuat(const osg::Vec3f& euler) const;
 
@@ -68,6 +68,8 @@ namespace CSMWorld
         std::vector<QSpinBox*> mMinZHeight;
         std::vector<QSpinBox*> mMaxZHeight;
         std::vector<QSpinBox*> mMaximumSlope;
+        std::vector<QDoubleSpinBox*> mMinScales;
+        std::vector<QDoubleSpinBox*> mMaxScales;
 
         const int landSize {ESM::Land::LAND_SIZE};
 

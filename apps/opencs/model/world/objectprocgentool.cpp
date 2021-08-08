@@ -217,6 +217,23 @@ void CSMWorld::ObjectProcGenTool::createNewGenerationObject()
     mMaximumSlope.back()->setRange(0, 360);
     mMaximumSlope.back()->setValue(360);
 
+    QLabel* minScaleLabel;
+    minScaleLabel = new QLabel(tr("Min scale:"));
+    mMinScales.emplace_back(new QDoubleSpinBox);
+    mMinScales.back()->setDecimals(2);
+    mMinScales.back()->setRange(0.00f, 2.00f);
+    mMinScales.back()->setValue(1.00f);
+
+    QLabel* maxScaleLabel;
+    maxScaleLabel = new QLabel(tr("Max scale:"));
+    mMaxScales.emplace_back(new QDoubleSpinBox);
+    mMaxScales.back()->setDecimals(2);
+    mMaxScales.back()->setRange(0.00f, 2.00f);
+    mMaxScales.back()->setValue(1.00f);
+
+
+    mRandomRotation.back()->setRange(0.00f, 3.12f); //radians
+    mRandomRotation.back()->setValue(0.08f);
     generatedObjectGroupBoxLayout->addWidget(mGeneratedObjects.back());
     generatedObjectGroupBoxLayout->addWidget(chanceLabel);
     generatedObjectGroupBoxLayout->addWidget(mGeneratedObjectChanceSpinBoxes.back());
@@ -238,6 +255,10 @@ void CSMWorld::ObjectProcGenTool::createNewGenerationObject()
     generatedObjectGroupBoxLayout->addWidget(mFollowLandShapeFactor.back());
     generatedObjectGroupBoxLayout->addWidget(maximumSlopeLabel);
     generatedObjectGroupBoxLayout->addWidget(mMaximumSlope.back());
+    generatedObjectGroupBoxLayout->addWidget(minScaleLabel);
+    generatedObjectGroupBoxLayout->addWidget(mMinScales.back());
+    generatedObjectGroupBoxLayout->addWidget(maxScaleLabel);
+    generatedObjectGroupBoxLayout->addWidget(mMaxScales.back());
 
     generatedObjectGroupBox->setLayout(generatedObjectGroupBoxLayout);
     mGeneratedObjectsLayout->addWidget(generatedObjectGroupBox);
@@ -360,6 +381,16 @@ void CSMWorld::ObjectProcGenTool::loadGenerationSettings()
             if (setting == "maximumSlope")
             {
                 mMaximumSlope[objectCount]->setValue(boost::lexical_cast<double>(value));
+            }
+
+            if (setting == "minScale")
+            {
+                mMinScales[objectCount]->setValue(boost::lexical_cast<double>(value));
+            }
+
+            if (setting == "maxScale")
+            {
+                mMaxScales[objectCount]->setValue(boost::lexical_cast<double>(value));
                 newObject = true;
             }
 
@@ -399,6 +430,10 @@ void CSMWorld::ObjectProcGenTool::saveGenerationSettings()
         settingsFile << "followLandShapeFactor = " << mFollowLandShapeFactor[i]->value() << "\n";
         settingsFile << "# Maximum terrain slope (in degrees). \n";
         settingsFile << "maximumSlope = " << mMaximumSlope[i]->value() << "\n";
+        settingsFile << "# Minimum scale of object. \n";
+        settingsFile << "minScale = " << mMinScales[i]->value() << "\n";
+        settingsFile << "# Maximum scale of object. \n";
+        settingsFile << "maxScale = " << mMaxScales[i]->value() << "\n";
         settingsFile << "\n";
     }
     settingsFile.close();
@@ -418,6 +453,7 @@ void CSMWorld::ObjectProcGenTool::placeObjectsNow()
 
     mDocument.getUndoStack().beginMacro ("Procedurally generate object references");
 
+    int landshapeColumn = landTable.findColumnIndex(CSMWorld::Columns::ColumnId_LandHeightsIndex);
     for (int cellX = mCellXSpinBoxCornerA->value(); cellX <= mCellXSpinBoxCornerB->value(); ++cellX)
     {
         for (int cellY = mCellYSpinBoxCornerA->value(); cellY <= mCellYSpinBoxCornerB->value(); ++cellY)
@@ -429,21 +465,34 @@ void CSMWorld::ObjectProcGenTool::placeObjectsNow()
                 {
                     std::uniform_real_distribution<double> distZRotation(-3.12 * mRandomZRotationCheckBox[objectCount]->isChecked(), 3.12 * mRandomZRotationCheckBox[objectCount]->isChecked());
                     std::uniform_real_distribution<double> distXAndYRotation(-mRandomRotation[objectCount]->value(), mRandomRotation[objectCount]->value());
+                    std::uniform_real_distribution<double> distScales(mMinScales[objectCount]->value(), mMaxScales[objectCount]->value());
                     std::uniform_int_distribution<int> distDisplacement(-mRandomDisplacement[objectCount]->value(), mRandomDisplacement[objectCount]->value());
                     std::size_t hashlocation = mGeneratedObjectTerrainTexType[objectCount]->currentText().toStdString().find("#");
+
+                    float scale = 1.0f;
+                    if (std::abs(mMinScales[objectCount] - mMaxScales[objectCount]) >= 0.01f)
+                    {
+                        scale = distScales(mt);
+                    }
+
+                    //Calculate land height, similar method is in CSVRender::TerrainSelection::calculateLandHeight
+                    const QVector<float>& landPointer = landTable.data(landTable.getModelIndex(cellId, landshapeColumn)).value<QVector<float>>();
+
                     for (int xInCell = 0; xInCell < landTextureSize; ++xInCell)
                     {
                         for (int yInCell = 0; yInCell < landTextureSize; ++yInCell)
                         {
                         if(landTexPointer[yInCell * landTextureSize + xInCell] == stoi(mGeneratedObjectTerrainTexType[objectCount]->currentText().toStdString().substr (hashlocation+1))+1 &&
                             distZeroToOne(mt) < mGeneratedObjectChanceSpinBoxes[objectCount]->value())
-                                placeObject(mGeneratedObjects[objectCount]->currentText(),
+                                placeObject(landPointer, landshapeColumn,
+                                    mGeneratedObjects[objectCount]->currentText(),
                                     cellSize * static_cast<float>((cellX * landTextureSize) + xInCell + textureXOffset) / landTextureSize + distDisplacement(mt) , // Calculate worldPos from landtex coordinate
                                     cellSize * static_cast<float>((cellY * landTextureSize) + yInCell + textureYOffset) / landTextureSize + distDisplacement(mt), // Calculate worldPos from landtex coordinate
                                     distXAndYRotation(mt), distXAndYRotation(mt), distZRotation(mt),
                                     mFollowLandShapeFactor[objectCount]->value(), mZDisplacement[objectCount]->value(),
                                     mMinZHeight[objectCount]->value(), mMaxZHeight[objectCount]->value(),
-                                    mMaximumSlope[objectCount]->value());
+                                    mMaximumSlope[objectCount]->value(),
+                                    scale);
                     }
                 }
             }
@@ -484,9 +533,9 @@ osg::Quat CSMWorld::ObjectProcGenTool::eulerToQuat(const osg::Vec3f& euler) cons
     return zr * yr * xr;
 }
 
-void CSMWorld::ObjectProcGenTool::placeObject(QString objectId, float xWorldPos, float yWorldPos,
+void CSMWorld::ObjectProcGenTool::placeObject(const QVector<float>& landPointer, int landshapeColumn, QString objectId, float xWorldPos, float yWorldPos,
     float xRot, float yRot, float zRot, float followLandShapeFactor, float zDisplacement, int minZHeight, int maxZHeight,
-    int maximumSlope)
+    int maximumSlope, float scale)
 {
     CSMWorld::IdTable& referencesTable = dynamic_cast<CSMWorld::IdTable&> (
         *mDocument.getData().getTableModel (CSMWorld::UniversalId::Type_References));
@@ -508,9 +557,6 @@ void CSMWorld::ObjectProcGenTool::placeObject(QString objectId, float xWorldPos,
     int localX (x - cellX * (landSize - 1));
     int localY (y - cellY * (landSize - 1));
 
-    //Calculate land height, similar method is in CSVRender::TerrainSelection::calculateLandHeight
-    int landshapeColumn = landTable.findColumnIndex(CSMWorld::Columns::ColumnId_LandHeightsIndex);
-    const CSMWorld::LandHeightsColumn::DataType landPointer = landTable.data(landTable.getModelIndex(cellId, landshapeColumn)).value<CSMWorld::LandHeightsColumn::DataType>();
     float zWorldPos = landPointer[localY*landSize + localX];
 
     if (zWorldPos < minZHeight || zWorldPos > maxZHeight ) return;
@@ -608,6 +654,8 @@ void CSMWorld::ObjectProcGenTool::placeObject(QString objectId, float xWorldPos,
     createCommand->addValue (referencesTable.findColumnIndex (
         CSMWorld::Columns::ColumnId_ReferenceableId),
         objectId);
+    createCommand->addValue (referencesTable.findColumnIndex (
+            CSMWorld::Columns::ColumnId_Scale), scale);
 
     mDocument.getUndoStack().push (createCommand.release());
 }
