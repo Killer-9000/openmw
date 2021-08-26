@@ -476,7 +476,7 @@ void CSMWorld::ObjectProcGenTool::placeObjectsNow()
                     }
 
                     //Calculate land height, similar method is in CSVRender::TerrainSelection::calculateLandHeight
-                    const QVector<float>& landPointer = landTable.data(landTable.getModelIndex(cellId, landshapeColumn)).value<QVector<float>>();
+                    QVariant landPointer = landTable.data(landTable.getModelIndex(cellId, landshapeColumn));
 
                     for (int xInCell = 0; xInCell < landTextureSize; ++xInCell)
                     {
@@ -485,6 +485,7 @@ void CSMWorld::ObjectProcGenTool::placeObjectsNow()
                         if(landTexPointer[yInCell * landTextureSize + xInCell] == stoi(mGeneratedObjectTerrainTexType[objectCount]->currentText().toStdString().substr (hashlocation+1))+1 &&
                             distZeroToOne(mt) < mGeneratedObjectChanceSpinBoxes[objectCount]->value())
                                 placeObject(landPointer, landshapeColumn,
+                                    cellX, cellY,
                                     mGeneratedObjects[objectCount]->currentText(),
                                     cellSize * static_cast<float>((cellX * landTextureSize) + xInCell + textureXOffset) / landTextureSize + distDisplacement(mt) , // Calculate worldPos from landtex coordinate
                                     cellSize * static_cast<float>((cellY * landTextureSize) + yInCell + textureYOffset) / landTextureSize + distDisplacement(mt), // Calculate worldPos from landtex coordinate
@@ -533,7 +534,7 @@ osg::Quat CSMWorld::ObjectProcGenTool::eulerToQuat(const osg::Vec3f& euler) cons
     return zr * yr * xr;
 }
 
-void CSMWorld::ObjectProcGenTool::placeObject(const QVector<float>& landPointer, int landshapeColumn, QString objectId, float xWorldPos, float yWorldPos,
+void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshapeColumn, int originalCellX, int originalCellY, QString objectId, float xWorldPos, float yWorldPos,
     float xRot, float yRot, float zRot, float followLandShapeFactor, float zDisplacement, int minZHeight, int maxZHeight,
     int maximumSlope, float scale)
 {
@@ -544,8 +545,8 @@ void CSMWorld::ObjectProcGenTool::placeObject(const QVector<float>& landPointer,
 
     const float xd = static_cast<float>(xWorldPos * (landSize - 1) / cellSize);
     const float yd = static_cast<float>(yWorldPos * (landSize - 1) / cellSize);
-    int x = static_cast<int>(std::floor(xd));
-    int y = static_cast<int>(std::floor(yd));
+    int x = std::floor(xd);
+    int y = std::floor(yd);
     float xFloatDifference = xd - x;
     float yFloatDifference = yd - y;
 
@@ -557,7 +558,12 @@ void CSMWorld::ObjectProcGenTool::placeObject(const QVector<float>& landPointer,
     int localX (x - cellX * (landSize - 1));
     int localY (y - cellY * (landSize - 1));
 
-    float zWorldPos = landPointer[localY*landSize + localX];
+    if (cellX != originalCellX || cellY != originalCellY) // If the random XY-shifting causes a cell change
+    {
+        landPointer = landTable.data(landTable.getModelIndex(cellId, landshapeColumn));
+    }
+
+    float zWorldPos = landPointer.value<QVector<float>>()[localY*landSize + localX];
 
     if (zWorldPos < minZHeight || zWorldPos > maxZHeight ) return;
 
@@ -566,28 +572,28 @@ void CSMWorld::ObjectProcGenTool::placeObject(const QVector<float>& landPointer,
     float zWorldPosYPlus1 = zWorldPos;
     float zWorldPosXPlus1YPlus1 = zWorldPos;
 
-    if (localX < landSize - 2) zWorldPosXPlus1 = landPointer[localY*landSize + localX + 1];
+    if (localX < landSize - 1) zWorldPosXPlus1 = landPointer.value<QVector<float>>()[localY*landSize + localX + 1];
     else
     {
         std::string rightCellId (CSMWorld::CellCoordinates::generateId(cellX + 1, cellY));
         const CSMWorld::LandHeightsColumn::DataType rightLandPointer = landTable.data(landTable.getModelIndex(rightCellId, landshapeColumn)).value<CSMWorld::LandHeightsColumn::DataType>();
         zWorldPosXPlus1 = rightLandPointer[localY*landSize + 1];
     }
-    if (localY < landSize - 2) zWorldPosYPlus1 = landPointer[(localY + 1)*landSize + localX];
+    if (localY < landSize - 1) zWorldPosYPlus1 = landPointer.value<QVector<float>>()[(localY + 1)*landSize + localX];
     else
     {
         std::string downCellId (CSMWorld::CellCoordinates::generateId(cellX, cellY + 1));
         const CSMWorld::LandHeightsColumn::DataType downLandPointer = landTable.data(landTable.getModelIndex(downCellId, landshapeColumn)).value<CSMWorld::LandHeightsColumn::DataType>();
         zWorldPosYPlus1 = downLandPointer[localX + 1];
     }
-    if (localX < landSize - 2 && localY < landSize - 2) zWorldPosXPlus1YPlus1 = landPointer[(localY + 1)*landSize + localX + 1];
-    else if (localY < landSize - 2)
+    if (localX < landSize - 1 && localY < landSize - 1) zWorldPosXPlus1YPlus1 = landPointer.value<QVector<float>>()[(localY + 1)*landSize + localX + 1];
+    else if (localY < landSize - 1)
     {
         std::string rightCellId (CSMWorld::CellCoordinates::generateId(cellX + 1, cellY));
         const CSMWorld::LandHeightsColumn::DataType rightLandPointer = landTable.data(landTable.getModelIndex(rightCellId, landshapeColumn)).value<CSMWorld::LandHeightsColumn::DataType>();
         zWorldPosXPlus1YPlus1 = rightLandPointer[localY*landSize + 1];
     }
-    else if (localX < landSize - 2)
+    else if (localX < landSize - 1)
     {
         std::string downCellId (CSMWorld::CellCoordinates::generateId(cellX, cellY + 1));
         const CSMWorld::LandHeightsColumn::DataType downLandPointer = landTable.data(landTable.getModelIndex(downCellId, landshapeColumn)).value<CSMWorld::LandHeightsColumn::DataType>();

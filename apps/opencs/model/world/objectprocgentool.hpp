@@ -29,7 +29,7 @@ namespace CSMWorld
 
         private:
         void createInterface();
-        void placeObject(const QVector<float>& landPointer, int landshapeColumn, QString objectId, float xWorldPos, float yWorldPos,
+        void placeObject(QVariant landPointer, int landshapeColumn, int originalCellX, int originalCellY, QString objectId, float xWorldPos, float yWorldPos,
             float xRot, float yRot, float zRot, float followLandShapeFactor, float zDisplacement, int minZHeight, int maxZHeight,
             int maximumSlope, float scale);
         osg::Vec3f quatToEuler(const osg::Quat& quat) const;
