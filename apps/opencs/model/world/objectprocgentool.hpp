@@ -71,6 +71,8 @@ namespace CSMWorld
         std::vector<QDoubleSpinBox*> mMinScales;
         std::vector<QDoubleSpinBox*> mMaxScales;
 
+        int mRefNum;
+
         const int landSize {ESM::Land::LAND_SIZE};
 
         private slots:

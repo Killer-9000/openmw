@@ -33,7 +33,7 @@ const int landSize {ESM::Land::LAND_SIZE};
 const int landTextureSize {ESM::Land::LAND_TEXTURE_SIZE};
 
 CSMWorld::ObjectProcGenTool::ObjectProcGenTool(CSMDoc::Document& document, QWidget* parent) : QWidget(parent, Qt::Window)
-    , mDocument(document)
+    , mDocument(document), mRefNum (0)
 {
     createInterface();
 
@@ -538,6 +538,7 @@ void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshap
     float xRot, float yRot, float zRot, float followLandShapeFactor, float zDisplacement, int minZHeight, int maxZHeight,
     int maximumSlope, float scale)
 {
+    ++mRefNum;
     CSMWorld::IdTable& referencesTable = dynamic_cast<CSMWorld::IdTable&> (
         *mDocument.getData().getTableModel (CSMWorld::UniversalId::Type_References));
     CSMWorld::IdTable& landTable = dynamic_cast<CSMWorld::IdTable&> (
@@ -660,6 +661,8 @@ void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshap
     createCommand->addValue (referencesTable.findColumnIndex (
         CSMWorld::Columns::ColumnId_ReferenceableId),
         objectId);
+    createCommand->addValue (referencesTable.findColumnIndex (
+        CSMWorld::Columns::ColumnId_RefNum), mRefNum);
     createCommand->addValue (referencesTable.findColumnIndex (
             CSMWorld::Columns::ColumnId_Scale), scale);
 
