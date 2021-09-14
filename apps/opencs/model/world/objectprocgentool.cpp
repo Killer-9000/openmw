@@ -2,6 +2,7 @@
 
 #include <random>
 #include <fstream>
+#include <cmath>
 
 #include <QWidget>
 #include <QLabel>
@@ -231,6 +232,17 @@ void CSMWorld::ObjectProcGenTool::createNewGenerationObject()
     mMaxScales.back()->setRange(0.00f, 2.00f);
     mMaxScales.back()->setValue(1.00f);
 
+    QLabel* patchSizeMinLabel;
+    patchSizeMinLabel = new QLabel(tr("Patch size min:"));
+    mPatchSizeMin.emplace_back(new QSpinBox);
+    mPatchSizeMin.back()->setRange(0, 99999999);
+    mPatchSizeMin.back()->setValue(1);
+
+    QLabel* patchSizeMaxLabel;
+    patchSizeMaxLabel = new QLabel(tr("Patch size max:"));
+    mPatchSizeMax.emplace_back(new QSpinBox);
+    mPatchSizeMax.back()->setRange(0, 99999999);
+    mPatchSizeMax.back()->setValue(1);
 
     mRandomRotation.back()->setRange(0.00f, 3.12f); //radians
     mRandomRotation.back()->setValue(0.08f);
@@ -259,6 +271,10 @@ void CSMWorld::ObjectProcGenTool::createNewGenerationObject()
     generatedObjectGroupBoxLayout->addWidget(mMinScales.back());
     generatedObjectGroupBoxLayout->addWidget(maxScaleLabel);
     generatedObjectGroupBoxLayout->addWidget(mMaxScales.back());
+    generatedObjectGroupBoxLayout->addWidget(patchSizeMinLabel);
+    generatedObjectGroupBoxLayout->addWidget(mPatchSizeMin.back());
+    generatedObjectGroupBoxLayout->addWidget(patchSizeMaxLabel);
+    generatedObjectGroupBoxLayout->addWidget(mPatchSizeMax.back());
 
     generatedObjectGroupBox->setLayout(generatedObjectGroupBoxLayout);
     mGeneratedObjectsLayout->addWidget(generatedObjectGroupBox);
@@ -282,6 +298,11 @@ void CSMWorld::ObjectProcGenTool::deleteGenerationObject()
         mGeneratedObjectTerrainTexType.pop_back();
         mGeneratedObjectChanceSpinBoxes.pop_back();
         mGeneratedObjects.pop_back();
+        mMaximumSlope.pop_back();
+        mMinScales.pop_back();
+        mMaxScales.pop_back();
+        mPatchSizeMin.pop_back();
+        mPatchSizeMax.pop_back();
     }
 }
 
@@ -309,6 +330,12 @@ void CSMWorld::ObjectProcGenTool::loadGenerationSettings()
             if (line[i] == '#') // skip comment
                 continue;
 
+            if (line.find("endRecord") != std::string::npos)
+            {
+                ++objectCount;
+                continue;
+            }
+
             size_t settingEnd = line.find('=', i);
             if (settingEnd == std::string::npos)
             {
@@ -323,7 +350,6 @@ void CSMWorld::ObjectProcGenTool::loadGenerationSettings()
             size_t valueBegin = settingEnd+1;
             std::string value = line.substr(valueBegin);
             boost::algorithm::trim(value);
-            bool newObject = false;
 
             if (setting == "objectName")
             {
@@ -391,10 +417,16 @@ void CSMWorld::ObjectProcGenTool::loadGenerationSettings()
             if (setting == "maxScale")
             {
                 mMaxScales[objectCount]->setValue(boost::lexical_cast<double>(value));
-                newObject = true;
-            }
 
-            if (newObject) ++objectCount;
+            }
+            if (setting == "patchSizeMin")
+            {
+                mPatchSizeMin[objectCount]->setValue(boost::lexical_cast<double>(value));
+            }
+            if (setting == "patchSizeMax")
+            {
+                mPatchSizeMax[objectCount]->setValue(boost::lexical_cast<double>(value));
+            }
         }
     }
     settingsFile.close();
@@ -413,7 +445,7 @@ void CSMWorld::ObjectProcGenTool::saveGenerationSettings()
         settingsFile << "objectSpawnChance = " << mGeneratedObjectChanceSpinBoxes[i]->value() << "\n";
         settingsFile << "# Id of the suitable terrain texture \n";
         settingsFile << "terrainTextureId = " << mGeneratedObjectTerrainTexType[i]->currentText().toUtf8().constData() << "\n";
-        settingsFile << "# Random Z rotation (in radians). Randomized for + and -, therefore the value here should be halved. \n";
+        settingsFile << "# Random Z rotation (bool). \n";
         settingsFile << "randomZRotation = " << mRandomZRotationCheckBox[i]->isChecked() << "\n";
         settingsFile << "# Random X and Y rotation (in radians). Randomized for + and -, therefore the value here should be halved. \n";
         settingsFile << "randomXYRotation = " << mRandomRotation[i]->value() << "\n";
@@ -434,6 +466,12 @@ void CSMWorld::ObjectProcGenTool::saveGenerationSettings()
         settingsFile << "minScale = " << mMinScales[i]->value() << "\n";
         settingsFile << "# Maximum scale of object. \n";
         settingsFile << "maxScale = " << mMaxScales[i]->value() << "\n";
+        settingsFile << "# Patch size min (instances per spawn group). \n";
+        settingsFile << "patchSizeMin = " << mPatchSizeMin[i]->value() << "\n";
+        settingsFile << "# Patch size max (instances per spawn group). \n";
+        settingsFile << "patchSizeMax = " << mPatchSizeMax[i]->value() << "\n";
+        settingsFile << "# END OF THE RECORD \n";
+        settingsFile << "endRecord" << "\n";
         settingsFile << "\n";
     }
     settingsFile.close();
@@ -461,39 +499,53 @@ void CSMWorld::ObjectProcGenTool::placeObjectsNow()
             Log(Debug::Warning) << "Generating objects for cell " << cellX << ", " << cellY;
             std::string cellId (CSMWorld::CellCoordinates::generateId(cellX, cellY));
             CSMWorld::LandTexturesColumn::DataType landTexPointer = landTable.data(landTable.getModelIndex(cellId, textureColumn)).value<CSMWorld::LandTexturesColumn::DataType>();
-                for(std::vector<int>::size_type objectCount = 0; objectCount != mGeneratedObjects.size(); objectCount++)
+
+            for(std::vector<int>::size_type objectCount = 0; objectCount != mGeneratedObjects.size(); objectCount++)
+            {
+                std::uniform_real_distribution<double> distZRotation(-3.12 * mRandomZRotationCheckBox[objectCount]->isChecked(), 3.12 * mRandomZRotationCheckBox[objectCount]->isChecked());
+                std::uniform_real_distribution<double> distXAndYRotation(-mRandomRotation[objectCount]->value(), mRandomRotation[objectCount]->value());
+                std::uniform_real_distribution<double> distScales(mMinScales[objectCount]->value(), mMaxScales[objectCount]->value());
+                std::uniform_int_distribution<int> distDisplacement(-mRandomDisplacement[objectCount]->value(), mRandomDisplacement[objectCount]->value());
+                std::size_t hashlocation = mGeneratedObjectTerrainTexType[objectCount]->currentText().toStdString().find("#");
+
+                float scale = 1.0f;
+                if (std::abs(mMinScales[objectCount] - mMaxScales[objectCount]) >= 0.01f)
                 {
-                    std::uniform_real_distribution<double> distZRotation(-3.12 * mRandomZRotationCheckBox[objectCount]->isChecked(), 3.12 * mRandomZRotationCheckBox[objectCount]->isChecked());
-                    std::uniform_real_distribution<double> distXAndYRotation(-mRandomRotation[objectCount]->value(), mRandomRotation[objectCount]->value());
-                    std::uniform_real_distribution<double> distScales(mMinScales[objectCount]->value(), mMaxScales[objectCount]->value());
-                    std::uniform_int_distribution<int> distDisplacement(-mRandomDisplacement[objectCount]->value(), mRandomDisplacement[objectCount]->value());
-                    std::size_t hashlocation = mGeneratedObjectTerrainTexType[objectCount]->currentText().toStdString().find("#");
+                    scale = distScales(mt);
+                }
 
-                    float scale = 1.0f;
-                    if (std::abs(mMinScales[objectCount] - mMaxScales[objectCount]) >= 0.01f)
+                //Calculate land height, similar method is in CSVRender::TerrainSelection::calculateLandHeight
+                QVariant landPointer = landTable.data(landTable.getModelIndex(cellId, landshapeColumn));
+
+                for (int xInCell = 0; xInCell < landTextureSize; ++xInCell)
+                {
+                    for (int yInCell = 0; yInCell < landTextureSize; ++yInCell)
                     {
-                        scale = distScales(mt);
-                    }
+                        if(landTexPointer[yInCell * landTextureSize + xInCell] != stoi(mGeneratedObjectTerrainTexType[objectCount]->currentText().toStdString().substr (hashlocation+1))+1)
+                            continue;
 
-                    //Calculate land height, similar method is in CSVRender::TerrainSelection::calculateLandHeight
-                    QVariant landPointer = landTable.data(landTable.getModelIndex(cellId, landshapeColumn));
-
-                    for (int xInCell = 0; xInCell < landTextureSize; ++xInCell)
-                    {
-                        for (int yInCell = 0; yInCell < landTextureSize; ++yInCell)
+                        if (distZeroToOne(mt) < mGeneratedObjectChanceSpinBoxes[objectCount]->value())
                         {
-                        if(landTexPointer[yInCell * landTextureSize + xInCell] == stoi(mGeneratedObjectTerrainTexType[objectCount]->currentText().toStdString().substr (hashlocation+1))+1 &&
-                            distZeroToOne(mt) < mGeneratedObjectChanceSpinBoxes[objectCount]->value())
+                            int patchSize = mPatchSizeMin[objectCount]->value() + distZeroToOne(mt) * mPatchSizeMax[objectCount]->value();
+                            for (int patchCounter = 0; patchCounter < patchSize ; ++patchCounter)
+                            {
+                                double angleOfDisplacement = distZeroToOne(mt) * osg::PI * 2;
+                                double displacement = distDisplacement(mt);
+                                double xDisplacement = sin(angleOfDisplacement) * displacement;
+                                double yDisplacement = cos(angleOfDisplacement) * displacement;
+
                                 placeObject(landPointer, landshapeColumn,
                                     cellX, cellY,
                                     mGeneratedObjects[objectCount]->currentText(),
-                                    cellSize * static_cast<float>((cellX * landTextureSize) + xInCell + textureXOffset) / landTextureSize + distDisplacement(mt) , // Calculate worldPos from landtex coordinate
-                                    cellSize * static_cast<float>((cellY * landTextureSize) + yInCell + textureYOffset) / landTextureSize + distDisplacement(mt), // Calculate worldPos from landtex coordinate
+                                    cellSize * static_cast<float>((cellX * landTextureSize) + xInCell + textureXOffset) / landTextureSize + xDisplacement , // Calculate worldPos from landtex coordinate
+                                    cellSize * static_cast<float>((cellY * landTextureSize) + yInCell + textureYOffset) / landTextureSize + yDisplacement, // Calculate worldPos from landtex coordinate
                                     distXAndYRotation(mt), distXAndYRotation(mt), distZRotation(mt),
                                     mFollowLandShapeFactor[objectCount]->value(), mZDisplacement[objectCount]->value(),
                                     mMinZHeight[objectCount]->value(), mMaxZHeight[objectCount]->value(),
                                     mMaximumSlope[objectCount]->value(),
                                     scale);
+                            }
+                        }
                     }
                 }
             }

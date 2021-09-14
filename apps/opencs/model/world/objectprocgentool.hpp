@@ -70,6 +70,8 @@ namespace CSMWorld
         std::vector<QSpinBox*> mMaximumSlope;
         std::vector<QDoubleSpinBox*> mMinScales;
         std::vector<QDoubleSpinBox*> mMaxScales;
+        std::vector<QSpinBox*> mPatchSizeMin;
+        std::vector<QSpinBox*> mPatchSizeMax;
 
         int mRefNum;
 
