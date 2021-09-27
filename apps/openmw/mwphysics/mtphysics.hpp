@@ -28,6 +28,8 @@ namespace MWRender
 
 namespace MWPhysics
 {
+    class AsyncRayTest;
+
     class PhysicsTaskScheduler
     {
         public:
@@ -46,6 +48,7 @@ namespace MWPhysics
             // Thread safe wrappers
             void rayTest(const btVector3& rayFromWorld, const btVector3& rayToWorld, btCollisionWorld::RayResultCallback& resultCallback) const;
             void convexSweepTest(const btConvexShape* castShape, const btTransform& from, const btTransform& to, btCollisionWorld::ConvexResultCallback& resultCallback) const;
+            void addAsyncTest(AsyncRayTestTask&& job);
             void contactTest(btCollisionObject* colObj, btCollisionWorld::ContactResultCallback& resultCallback);
             std::optional<btVector3> getHitPoint(const btTransform& from, btCollisionObject* target);
             void aabbTest(const btVector3& aabbMin, const btVector3& aabbMax, btBroadphaseAabbCallback& callback);
@@ -91,6 +94,8 @@ namespace MWPhysics
             std::unique_ptr<Misc::Barrier> mPreStepBarrier;
             std::unique_ptr<Misc::Barrier> mPostStepBarrier;
             std::unique_ptr<Misc::Barrier> mPostSimBarrier;
+
+            std::unique_ptr<AsyncRayTest> mAsyncTest;
 
             int mNumThreads;
             int mNumJobs;

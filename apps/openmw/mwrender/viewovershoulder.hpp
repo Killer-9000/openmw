@@ -23,6 +23,10 @@ namespace MWRender
             float mOverShoulderHorizontalOffset;
             float mOverShoulderVerticalOffset;
             bool mDefaultShoulderIsRight;
+            MWPhysics::AsyncRayCastingResult<float> mRayRight;
+            MWPhysics::AsyncRayCastingResult<float> mRayLeft;
+            MWPhysics::AsyncRayCastingResult<float> mRayRightForward;
+            MWPhysics::AsyncRayCastingResult<float> mRayLeftForward;
     };
 
 }

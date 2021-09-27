@@ -13,6 +13,7 @@
 #include "../mwworld/class.hpp"
 
 #include "actor.hpp"
+#include "asynctest.hpp"
 #include "contacttestwrapper.h"
 #include "movementsolver.hpp"
 #include "mtphysics.hpp"
@@ -147,6 +148,8 @@ namespace MWPhysics
         mPostStepBarrier = std::make_unique<Misc::Barrier>(mNumThreads);
 
         mPostSimBarrier = std::make_unique<Misc::Barrier>(mNumThreads);
+
+        mAsyncTest = std::make_unique<AsyncRayTest>();
     }
 
     PhysicsTaskScheduler::~PhysicsTaskScheduler()
@@ -278,6 +281,7 @@ namespace MWPhysics
         mAsyncBudget.reset(0.0f);
         mActors.clear();
         mActorsFrameData.clear();
+        mAsyncTest->clear();
         for (const auto& [_, actor] : actors)
         {
             actor->updatePosition();
@@ -295,6 +299,11 @@ namespace MWPhysics
     {
         MaybeSharedLock lock(mCollisionWorldMutex, mThreadSafeBullet);
         mCollisionWorld->convexSweepTest(castShape, from, to, resultCallback);
+    }
+
+    void PhysicsTaskScheduler::addAsyncTest(AsyncRayTestTask&& job)
+    {
+        mAsyncTest->add(std::move(job));
     }
 
     void PhysicsTaskScheduler::contactTest(btCollisionObject* colObj, btCollisionWorld::ContactResultCallback& resultCallback)
@@ -445,6 +454,7 @@ namespace MWPhysics
                 MovementSolver::move(mActorsFrameData[job], mPhysicsDt, mCollisionWorld, *mWorldFrameData);
             }
 
+            mAsyncTest->process(mCollisionWorld);
             mPostStepBarrier->wait([this] { afterPostStep(); });
 
             if (!mRemainingSteps)
@@ -522,6 +532,8 @@ namespace MWPhysics
 
             updateActorsPositions();
         }
+        mAsyncTest->ready();
+        mAsyncTest->process(mCollisionWorld);
 
         for (size_t i = 0; i < mActors.size(); ++i)
         {

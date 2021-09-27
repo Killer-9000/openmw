@@ -83,28 +83,42 @@ namespace MWRender
         const float limitToSwitch = 120; // switch to other shoulder if wall is closer than this limit
         const float limitToSwitchBack = 300; // switch back to default shoulder if there is no walls at this distance
 
+        if (mRayLeft.first.valid() && mRayLeftForward.first.valid() && mRayRight.first.valid() && mRayRightForward.first.valid())
+        {
+            const auto getDist = [maxDist=limitToSwitchBack + 1](MWPhysics::AsyncRayCastingResult<float>& r)
+            {
+                auto result = r.first.get();
+                if (!result.mHit)
+                    return maxDist;
+                return (result.mHitPos - result.mOrigin).length();
+            };
+            float distRight = std::min(getDist(mRayRight), getDist(mRayRightForward));
+            float distLeft = std::min(getDist(mRayLeft), getDist(mRayLeftForward));
+
+            if (distLeft < limitToSwitch && distRight > limitToSwitchBack)
+                mMode = Mode::RightShoulder;
+            else if (distRight < limitToSwitch && distLeft > limitToSwitchBack)
+                mMode = Mode::LeftShoulder;
+            else if (distRight > limitToSwitchBack && distLeft > limitToSwitchBack)
+                mMode = mDefaultShoulderIsRight ? Mode::RightShoulder : Mode::LeftShoulder;
+        }
+
         auto orient = osg::Quat(mCamera->getYaw(), osg::Vec3d(0,0,1));
         osg::Vec3d playerPos = mCamera->getFocalPoint() - mCamera->getFocalPointOffset();
 
         MWBase::World* world = MWBase::Environment::get().getWorld();
         osg::Vec3d sideOffset = orient * osg::Vec3d(world->getHalfExtents(mCamera->getTrackingPtr()).x() - 1, 0, 0);
-        float rayRight = world->getDistToNearestRayHit(
-            playerPos + sideOffset, orient * osg::Vec3d(1, 0, 0), limitToSwitchBack + 1);
-        float rayLeft = world->getDistToNearestRayHit(
-            playerPos - sideOffset, orient * osg::Vec3d(-1, 0, 0), limitToSwitchBack + 1);
-        float rayRightForward = world->getDistToNearestRayHit(
-            playerPos + sideOffset, orient * osg::Vec3d(1, 3, 0), limitToSwitchBack + 1);
-        float rayLeftForward = world->getDistToNearestRayHit(
-            playerPos - sideOffset, orient * osg::Vec3d(-1, 3, 0), limitToSwitchBack + 1);
-        float distRight = std::min(rayRight, rayRightForward);
-        float distLeft = std::min(rayLeft, rayLeftForward);
-
-        if (distLeft < limitToSwitch && distRight > limitToSwitchBack)
-            mMode = Mode::RightShoulder;
-        else if (distRight < limitToSwitch && distLeft > limitToSwitchBack)
-            mMode = Mode::LeftShoulder;
-        else if (distRight > limitToSwitchBack && distLeft > limitToSwitchBack)
-            mMode = mDefaultShoulderIsRight ? Mode::RightShoulder : Mode::LeftShoulder;
+        const auto makeRequest = [](MWPhysics::AsyncRayCastingResult<float>& r, osg::Vec3f from, osg::Vec3f to)
+        {
+            const auto* rayCasting = MWBase::Environment::get().getWorld()->getRayCasting();
+            MWPhysics::AsyncRayTestTask::Request request;
+            r.first = request.get_future();
+            rayCasting->asyncRayTest({MWPhysics::RayType::Ray, from, to, 0, std::move(request)});
+        };
+        makeRequest(mRayRight, playerPos + sideOffset, orient * osg::Vec3d(1, 0, 0));
+        makeRequest(mRayLeft, playerPos - sideOffset, orient * osg::Vec3d(-1, 0, 0));
+        makeRequest(mRayRightForward, playerPos + sideOffset, orient * osg::Vec3d(1, 3, 0));
+        makeRequest(mRayLeftForward, playerPos - sideOffset, orient * osg::Vec3d(-1, 3, 0));
     }
 
 }
