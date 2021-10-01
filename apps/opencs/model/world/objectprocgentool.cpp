@@ -212,6 +212,12 @@ void CSMWorld::ObjectProcGenTool::createNewGenerationObject()
     mMaxZHeight.back()->setRange(-99999999, 99999999);
     mMaxZHeight.back()->setValue(100000);
 
+    QLabel* minimumSlopeLabel;
+    minimumSlopeLabel = new QLabel(tr("Minimum slope:"));
+    mMinimumSlope.emplace_back(new QSpinBox);
+    mMinimumSlope.back()->setRange(0, 360);
+    mMinimumSlope.back()->setValue(360);
+
     QLabel* maximumSlopeLabel;
     maximumSlopeLabel = new QLabel(tr("Maximum slope:"));
     mMaximumSlope.emplace_back(new QSpinBox);
@@ -265,6 +271,8 @@ void CSMWorld::ObjectProcGenTool::createNewGenerationObject()
     generatedObjectGroupBoxLayout->addWidget(mMaxZHeight.back());
     generatedObjectGroupBoxLayout->addWidget(followLandShapeLabel);
     generatedObjectGroupBoxLayout->addWidget(mFollowLandShapeFactor.back());
+    generatedObjectGroupBoxLayout->addWidget(minimumSlopeLabel);
+    generatedObjectGroupBoxLayout->addWidget(mMinimumSlope.back());
     generatedObjectGroupBoxLayout->addWidget(maximumSlopeLabel);
     generatedObjectGroupBoxLayout->addWidget(mMaximumSlope.back());
     generatedObjectGroupBoxLayout->addWidget(minScaleLabel);
@@ -298,6 +306,7 @@ void CSMWorld::ObjectProcGenTool::deleteGenerationObject()
         mGeneratedObjectTerrainTexType.pop_back();
         mGeneratedObjectChanceSpinBoxes.pop_back();
         mGeneratedObjects.pop_back();
+        mMinimumSlope.pop_back();
         mMaximumSlope.pop_back();
         mMinScales.pop_back();
         mMaxScales.pop_back();
@@ -404,6 +413,11 @@ void CSMWorld::ObjectProcGenTool::loadGenerationSettings()
                 mFollowLandShapeFactor[objectCount]->setValue(boost::lexical_cast<double>(value));
             }
 
+            if (setting == "minimumSlope")
+            {
+                mMinimumSlope[objectCount]->setValue(boost::lexical_cast<double>(value));
+            }
+
             if (setting == "maximumSlope")
             {
                 mMaximumSlope[objectCount]->setValue(boost::lexical_cast<double>(value));
@@ -460,6 +474,8 @@ void CSMWorld::ObjectProcGenTool::saveGenerationSettings()
         settingsFile << "# Used to control object leaning towards downhill. Value 0.0 is vertical, value of 1.0 is normal to ground. \n";
         settingsFile << "# Values above 1.0 are leaning more towards horizontal. \n";
         settingsFile << "followLandShapeFactor = " << mFollowLandShapeFactor[i]->value() << "\n";
+        settingsFile << "# Minimum terrain slope (in degrees). \n";
+        settingsFile << "minimumSlope = " << mMinimumSlope[i]->value() << "\n";
         settingsFile << "# Maximum terrain slope (in degrees). \n";
         settingsFile << "maximumSlope = " << mMaximumSlope[i]->value() << "\n";
         settingsFile << "# Minimum scale of object. \n";
@@ -542,6 +558,7 @@ void CSMWorld::ObjectProcGenTool::placeObjectsNow()
                                     distXAndYRotation(mt), distXAndYRotation(mt), distZRotation(mt),
                                     mFollowLandShapeFactor[objectCount]->value(), mZDisplacement[objectCount]->value(),
                                     mMinZHeight[objectCount]->value(), mMaxZHeight[objectCount]->value(),
+                                    mMinimumSlope[objectCount]->value(),
                                     mMaximumSlope[objectCount]->value(),
                                     scale);
                             }
@@ -588,7 +605,7 @@ osg::Quat CSMWorld::ObjectProcGenTool::eulerToQuat(const osg::Vec3f& euler) cons
 
 void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshapeColumn, int originalCellX, int originalCellY, QString objectId, float xWorldPos, float yWorldPos,
     float xRot, float yRot, float zRot, float followLandShapeFactor, float zDisplacement, int minZHeight, int maxZHeight,
-    int maximumSlope, float scale)
+    int minimumSlope, int maximumSlope, float scale)
 {
     ++mRefNum;
     CSMWorld::IdTable& referencesTable = dynamic_cast<CSMWorld::IdTable&> (
@@ -674,6 +691,7 @@ void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshap
     float xAngleInDegrees = std::abs(std::atan(xSlope / (cellSize / landSize)) * (180 / osg::PI));
     float yAngleInDegrees = std::abs(std::atan(ySlope / (cellSize / landSize)) * (180 / osg::PI));
 
+    if (xAngleInDegrees < minimumSlope || yAngleInDegrees > minimumSlope) return;
     if (xAngleInDegrees > maximumSlope || yAngleInDegrees > maximumSlope) return;
 
     zWorldPos = finalInterpolation;

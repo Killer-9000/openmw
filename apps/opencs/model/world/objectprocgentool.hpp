@@ -67,6 +67,7 @@ namespace CSMWorld
         std::vector<QSpinBox*> mZDisplacement;
         std::vector<QSpinBox*> mMinZHeight;
         std::vector<QSpinBox*> mMaxZHeight;
+        std::vector<QSpinBox*> mMinimumSlope;
         std::vector<QSpinBox*> mMaximumSlope;
         std::vector<QDoubleSpinBox*> mMinScales;
         std::vector<QDoubleSpinBox*> mMaxScales;
