@@ -216,7 +216,7 @@ void CSMWorld::ObjectProcGenTool::createNewGenerationObject()
     minimumSlopeLabel = new QLabel(tr("Minimum slope:"));
     mMinimumSlope.emplace_back(new QSpinBox);
     mMinimumSlope.back()->setRange(0, 360);
-    mMinimumSlope.back()->setValue(360);
+    mMinimumSlope.back()->setValue(0);
 
     QLabel* maximumSlopeLabel;
     maximumSlopeLabel = new QLabel(tr("Maximum slope:"));
