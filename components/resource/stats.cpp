@@ -403,6 +403,7 @@ void StatsHandler::setUpScene(osgViewer::ViewerBase *viewer)
             "",
             "Physics Actors",
             "Physics Objects",
+            "Physics Convex Objects",
             "Physics Projectiles",
             "Physics HeightFields",
         });

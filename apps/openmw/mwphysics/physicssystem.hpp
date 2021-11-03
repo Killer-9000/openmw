@@ -279,6 +279,7 @@ namespace MWPhysics
 
             using ObjectMap = std::unordered_map<const MWWorld::LiveCellRefBase*, std::shared_ptr<Object>>;
             ObjectMap mObjects;
+            size_t mConvexObjects = 0;
 
             std::set<Object*> mAnimatedObjects; // stores pointers to elements in mObjects
 

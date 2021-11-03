@@ -17,6 +17,7 @@ class btBoxShape;
 class btCollisionShape;
 class btCompoundShape;
 class btConcaveShape;
+class btConvexHullShape;
 class btHeightfieldTerrainShape;
 class btTriangleCallback;
 
@@ -47,6 +48,8 @@ namespace DetourNavigator
         void addObject(const btHeightfieldTerrainShape& shape, const btTransform& transform, const AreaType areaType);
 
         void addObject(const btBoxShape& shape, const btTransform& transform, const AreaType areaType);
+
+        void addObject(const btConvexHullShape& shape, const btTransform& transform, const AreaType areaType);
 
         void addWater(const int mCellSize, const osg::Vec3f& shift);
 
