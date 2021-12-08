@@ -10,6 +10,8 @@
 #include <BulletCollision/CollisionShapes/btBoxShape.h>
 #include <BulletCollision/CollisionShapes/btCompoundShape.h>
 #include <BulletCollision/CollisionShapes/btConcaveShape.h>
+#include <BulletCollision/CollisionShapes/btConvexHullShape.h>
+#include <BulletCollision/CollisionShapes/btConvexPolyhedron.h>
 #include <BulletCollision/CollisionShapes/btHeightfieldTerrainShape.h>
 #include <LinearMath/btTransform.h>
 #include <LinearMath/btAabbUtil2.h>
@@ -138,6 +140,8 @@ namespace DetourNavigator
             return addObject(static_cast<const btConcaveShape&>(shape), transform, areaType);
         else if (shape.getShapeType() == BOX_SHAPE_PROXYTYPE)
             return addObject(static_cast<const btBoxShape&>(shape), transform, areaType);
+        else if (shape.getShapeType() == CONVEX_HULL_SHAPE_PROXYTYPE)
+            return addObject(static_cast<const btConvexHullShape&>(shape), transform, areaType);
         std::ostringstream message;
         message << "Unsupported shape type: " << BroadphaseNativeTypes(shape.getShapeType());
         throw InvalidArgument(message.str());
@@ -197,6 +201,32 @@ namespace DetourNavigator
                 vertices[j] = transform(position);
             }
             mTriangles.emplace_back(makeRecastMeshTriangle(vertices.data(), areaType));
+        }
+    }
+
+    void RecastMeshBuilder::addObject(const btConvexHullShape& shape, const btTransform& transform,
+                                      const AreaType areaType)
+    {
+        const auto* poly = shape.getConvexPolyhedron();
+
+        for (int i = 0; i < poly->m_faces.size(); i++)
+        {
+            const auto& indices = poly->m_faces[i].m_indices;
+
+            if (indices.size() <= 2)
+                continue;
+
+            std::array<btVector3, 3> vertices;
+            // faces are not always triangles. Triangulate from first vertex.
+            vertices[0] = transform(poly->m_vertices[indices[0]]);
+            for (int j = 0; j < indices.size() - 2; j++)
+            {
+                vertices[1] = transform(poly->m_vertices[indices[j + 1]]);
+                vertices[2] = transform(poly->m_vertices[indices[j + 2]]);
+                RecastMeshTriangle triangle = makeRecastMeshTriangle(vertices.data(), areaType);
+                std::reverse(triangle.mVertices.begin(), triangle.mVertices.end());
+                mTriangles.emplace_back(triangle);
+            }
         }
     }
 

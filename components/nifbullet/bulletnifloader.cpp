@@ -46,7 +46,8 @@ void fillTriangleMesh(btTriangleMesh& mesh, const Nif::NiTriShapeData& data, con
         mesh.addTriangle(
             Misc::Convert::toBullet(vertices[triangles[i + 0]] * transform),
             Misc::Convert::toBullet(vertices[triangles[i + 1]] * transform),
-            Misc::Convert::toBullet(vertices[triangles[i + 2]] * transform)
+            Misc::Convert::toBullet(vertices[triangles[i + 2]] * transform),
+            true
         );
     }
 }
@@ -85,7 +86,8 @@ void fillTriangleMesh(btTriangleMesh& mesh, const Nif::NiTriStripsData& data, co
                     mesh.addTriangle(
                         Misc::Convert::toBullet(vertices[a] * transform),
                         Misc::Convert::toBullet(vertices[b] * transform),
-                        Misc::Convert::toBullet(vertices[c] * transform)
+                        Misc::Convert::toBullet(vertices[c] * transform),
+                        true
                     );
                 }
                 else
@@ -93,7 +95,8 @@ void fillTriangleMesh(btTriangleMesh& mesh, const Nif::NiTriStripsData& data, co
                     mesh.addTriangle(
                         Misc::Convert::toBullet(vertices[a] * transform),
                         Misc::Convert::toBullet(vertices[c] * transform),
-                        Misc::Convert::toBullet(vertices[b] * transform)
+                        Misc::Convert::toBullet(vertices[b] * transform),
+                        true
                     );
                 }
             }
@@ -223,23 +226,18 @@ osg::ref_ptr<Resource::BulletShape> BulletNifLoader::load(const Nif::File& nif)
         {
             btTransform trans;
             trans.setIdentity();
-            std::unique_ptr<btCollisionShape> child(new Resource::TriangleMeshShape(mStaticMesh.get(), true));
-            mCompoundShape->addChildShape(trans, child.get());
-            child.release();
-            mStaticMesh.release();
+            mCompoundShape->addChildShape(trans, Resource::createShapeFromMesh(mStaticMesh.release(), true).release());
         }
         mShape->mCollisionShape = std::move(mCompoundShape);
     }
     else if (mStaticMesh != nullptr && mStaticMesh->getNumTriangles() > 0)
     {
-        mShape->mCollisionShape.reset(new Resource::TriangleMeshShape(mStaticMesh.get(), true));
-        mStaticMesh.release();
+        mShape->mCollisionShape = Resource::createShapeFromMesh(mStaticMesh.release(), true);
     }
 
     if (mAvoidStaticMesh != nullptr && mAvoidStaticMesh->getNumTriangles() > 0)
     {
-        mShape->mAvoidCollisionShape.reset(new Resource::TriangleMeshShape(mAvoidStaticMesh.get(), false));
-        mAvoidStaticMesh.release();
+        mShape->mAvoidCollisionShape = Resource::createShapeFromMesh(mAvoidStaticMesh.release(), false);
     }
 
     return mShape;
@@ -409,8 +407,7 @@ void BulletNifLoader::handleNiTriShape(const Nif::NiGeometry& niGeometry, const 
         if (!mCompoundShape)
             mCompoundShape.reset(new btCompoundShape);
 
-        std::unique_ptr<Resource::TriangleMeshShape> childShape(new Resource::TriangleMeshShape(childMesh.get(), true));
-        childMesh.release();
+        auto childShape(Resource::createShapeFromMesh(childMesh.release(), true));
 
         float scale = niGeometry.trafo.scale;
         for (const Nif::Node* parent = niGeometry.parent; parent != nullptr; parent = parent->parent)
@@ -423,8 +420,7 @@ void BulletNifLoader::handleNiTriShape(const Nif::NiGeometry& niGeometry, const 
 
         mShape->mAnimatedShapes.emplace(niGeometry.recIndex, mCompoundShape->getNumChildShapes());
 
-        mCompoundShape->addChildShape(trans, childShape.get());
-        childShape.release();
+        mCompoundShape->addChildShape(trans, childShape.release());
     }
     else if (avoid)
         fillTriangleMesh(mAvoidStaticMesh, niGeometry, transform);

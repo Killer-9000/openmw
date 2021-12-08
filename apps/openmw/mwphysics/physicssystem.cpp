@@ -487,6 +487,8 @@ namespace MWPhysics
         assert(!getObject(ptr));
 
         auto obj = std::make_shared<Object>(ptr, shapeInstance, rotation, collisionType, mTaskScheduler.get());
+        if (obj->getCollisionObject()->getCollisionShape()->isConvex())
+            mConvexObjects++;
         mObjects.emplace(ptr.mRef, obj);
 
         if (obj->isAnimated())
@@ -499,6 +501,8 @@ namespace MWPhysics
         {
             mAnimatedObjects.erase(foundObject->second.get());
 
+            if (foundObject->second->getCollisionObject()->getCollisionShape()->isConvex())
+                mConvexObjects--;
             mObjects.erase(foundObject);
         }
         else if (auto foundActor = mActors.find(ptr.mRef); foundActor != mActors.end())
@@ -911,6 +915,7 @@ namespace MWPhysics
     {
         stats.setAttribute(frameNumber, "Physics Actors", mActors.size());
         stats.setAttribute(frameNumber, "Physics Objects", mObjects.size());
+        stats.setAttribute(frameNumber, "Physics Convex Objects", mConvexObjects);
         stats.setAttribute(frameNumber, "Physics Projectiles", mProjectiles.size());
         stats.setAttribute(frameNumber, "Physics HeightFields", mHeightFields.size());
     }

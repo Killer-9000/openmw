@@ -12,6 +12,7 @@
 #include <BulletCollision/CollisionShapes/btBvhTriangleMeshShape.h>
 
 class btCollisionShape;
+class btTriangleMesh;
 
 namespace NifBullet
 {
@@ -92,6 +93,7 @@ namespace Resource
         }
     };
 
+    CollisionShapePtr createShapeFromMesh(btTriangleMesh* mesh, bool useQuantizedAabbCompression);
 
 }
 
