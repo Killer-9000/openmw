@@ -693,7 +693,7 @@ void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshap
     float xAngleInDegrees = std::abs(std::atan(xSlope / cellSizeToLandSize) * (180 / osg::PI));
     float yAngleInDegrees = std::abs(std::atan(ySlope / cellSizeToLandSize) * (180 / osg::PI));
 
-    if (xAngleInDegrees < minimumSlope || yAngleInDegrees > minimumSlope) return;
+    if (xAngleInDegrees < minimumSlope || yAngleInDegrees < minimumSlope) return;
     if (xAngleInDegrees > maximumSlope || yAngleInDegrees > maximumSlope) return;
 
     // Calculate a z-angle "towards downslope", for plants pointing downhill
