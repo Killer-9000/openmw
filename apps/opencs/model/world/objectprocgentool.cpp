@@ -699,16 +699,6 @@ void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshap
     if (xAngleInDegrees < minimumSlope || yAngleInDegrees < minimumSlope) return;
     if (xAngleInDegrees > maximumSlope || yAngleInDegrees > maximumSlope) return;
 
-    // Calculate a z-angle "towards downslope", for plants pointing downhill
-    // Important to use zWorldPos value before setting it to interpolated height
-    /*osg::Plane plane ( osg::Vec3f (0, 0, zWorldPos),
-                 osg::Vec3f (cellSizeToLandSize, 0, zWorldPosXPlus1),
-                 osg::Vec3f (0, cellSizeToLandSize, zWorldPosYPlus1) );*/
-    /*osg::Vec3f xVector (cellSizeToLandSize, 0, zWorldPos - zWorldPosXPlus1);
-    osg::Vec3f yVector (0, cellSizeToLandSize, zWorldPos - zWorldPosYPlus1);
-    osg::Vec3f xyVector = xVector + yVector;*/
-    //osg::Vec3f normal = plane.getNormal();
-
     // set z to interpolated height
     zWorldPos = finalInterpolation;
 
@@ -725,16 +715,6 @@ void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshap
         yRot = euler.y();
         zRot = euler.z();
     }
-
-    // OVERRIDE ROTATIONS WITH NORMALS (TEMPORARY, DELETE/CHANGE THIS)
-    /*xRot = std::acos(normal[0]);
-    yRot = std::acos(-normal[1]);*/
-    // sin alpha = viereinen kateetti / hypotenuusa
-    // alpha = arcsin (kateetti / hypotenuusa)
-    /*float arcSine = std::asin (normal[0] / 1);
-    float arcCosine = std::acos (-normal[1] / 1);
-    std::cout << "normal[0]" << normal[0] << "normal[1]" << normal[1] << "arcSine " << arcSine << "arcCosine " << arcCosine << std::endl;
-    zRot = 0;*/
 
     std::unique_ptr<CSMWorld::CreateCommand> createCommand (
         new CSMWorld::CreateCommand (
