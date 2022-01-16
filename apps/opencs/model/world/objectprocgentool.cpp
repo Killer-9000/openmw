@@ -29,9 +29,7 @@
 #include "commands.hpp"
 #include "cellcoordinates.hpp"
 
-const int cellSize {ESM::Land::REAL_SIZE};
 const int landSize {ESM::Land::LAND_SIZE};
-const int landTextureSize {ESM::Land::LAND_TEXTURE_SIZE};
 
 CSMWorld::ObjectProcGenTool::ObjectProcGenTool(CSMDoc::Document& document, QWidget* parent) : QWidget(parent, Qt::Window)
     , mDocument(document), mRefNum (0)
@@ -495,6 +493,9 @@ void CSMWorld::ObjectProcGenTool::saveGenerationSettings()
 
 void CSMWorld::ObjectProcGenTool::placeObjectsNow()
 {
+    const float cellSizeToLandtextureSize = ESM::Land::REAL_SIZE / ESM::Land::LAND_TEXTURE_SIZE;
+    const float landTextureSize = 16.0f;
+
     std::random_device rd;
     std::mt19937 mt(rd());
     std::uniform_real_distribution<double> distZeroToOne(0.0, 1.0);
@@ -553,8 +554,8 @@ void CSMWorld::ObjectProcGenTool::placeObjectsNow()
                                 placeObject(landPointer, landshapeColumn,
                                     cellX, cellY,
                                     mGeneratedObjects[objectCount]->currentText(),
-                                    cellSize * static_cast<float>((cellX * landTextureSize) + xInCell + textureXOffset) / landTextureSize + xDisplacement , // Calculate worldPos from landtex coordinate
-                                    cellSize * static_cast<float>((cellY * landTextureSize) + yInCell + textureYOffset) / landTextureSize + yDisplacement, // Calculate worldPos from landtex coordinate
+                                    cellSizeToLandtextureSize * static_cast<float>((cellX * landTextureSize) + xInCell + textureXOffset) + xDisplacement, // Calculate worldPos from landtex coordinate
+                                    cellSizeToLandtextureSize * static_cast<float>((cellY * landTextureSize) + yInCell + textureYOffset) + yDisplacement, // Calculate worldPos from landtex coordinate
                                     distXAndYRotation(mt), distXAndYRotation(mt), distZRotation(mt),
                                     mFollowLandShapeFactor[objectCount]->value(), mZDisplacement[objectCount]->value(),
                                     mMinZHeight[objectCount]->value(), mMaxZHeight[objectCount]->value(),
@@ -612,6 +613,8 @@ void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshap
         *mDocument.getData().getTableModel (CSMWorld::UniversalId::Type_References));
     CSMWorld::IdTable& landTable = dynamic_cast<CSMWorld::IdTable&> (
         *mDocument.getData().getTableModel (CSMWorld::UniversalId::Type_Land));
+
+    const float cellSize = static_cast<float>(ESM::Land::REAL_SIZE);
 
     const float xd = static_cast<float>(xWorldPos * (landSize - 1) / cellSize);
     const float yd = static_cast<float>(yWorldPos * (landSize - 1) / cellSize);
