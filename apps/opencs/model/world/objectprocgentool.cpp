@@ -29,8 +29,6 @@
 #include "commands.hpp"
 #include "cellcoordinates.hpp"
 
-const int landSize {ESM::Land::LAND_SIZE};
-
 CSMWorld::ObjectProcGenTool::ObjectProcGenTool(CSMDoc::Document& document, QWidget* parent) : QWidget(parent, Qt::Window)
     , mDocument(document), mRefNum (0)
 {
@@ -614,7 +612,8 @@ void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshap
     CSMWorld::IdTable& landTable = dynamic_cast<CSMWorld::IdTable&> (
         *mDocument.getData().getTableModel (CSMWorld::UniversalId::Type_Land));
 
-    const float cellSize = static_cast<float>(ESM::Land::REAL_SIZE);
+    const float cellSize = ESM::Land::REAL_SIZE;
+    const int landSize = ESM::Land::LAND_SIZE;
 
     const float xd = static_cast<float>(xWorldPos * (landSize - 1) / cellSize);
     const float yd = static_cast<float>(yWorldPos * (landSize - 1) / cellSize);
