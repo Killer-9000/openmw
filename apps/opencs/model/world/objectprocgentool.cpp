@@ -549,17 +549,23 @@ void CSMWorld::ObjectProcGenTool::placeObjectsNow()
                                 double xDisplacement = sin(angleOfDisplacement) * displacement;
                                 double yDisplacement = cos(angleOfDisplacement) * displacement;
 
-                                placeObject(landPointer, landshapeColumn,
-                                    cellX, cellY,
-                                    mGeneratedObjects[objectCount]->currentText(),
-                                    cellSizeToLandtextureSize * static_cast<float>((cellX * landTextureSize) + xInCell + textureXOffset) + xDisplacement, // Calculate worldPos from landtex coordinate
-                                    cellSizeToLandtextureSize * static_cast<float>((cellY * landTextureSize) + yInCell + textureYOffset) + yDisplacement, // Calculate worldPos from landtex coordinate
-                                    distXAndYRotation(mt), distXAndYRotation(mt), distZRotation(mt),
-                                    mFollowLandShapeFactor[objectCount]->value(), mZDisplacement[objectCount]->value(),
-                                    mMinZHeight[objectCount]->value(), mMaxZHeight[objectCount]->value(),
-                                    mMinimumSlope[objectCount]->value(),
-                                    mMaximumSlope[objectCount]->value(),
-                                    scale);
+                                GenerationData generationData;
+
+                                generationData.objectId = mGeneratedObjects[objectCount]->currentText();
+                                generationData.xWorldPos = cellSizeToLandtextureSize * cellX * landTextureSize + xInCell + textureXOffset + xDisplacement;
+                                generationData.yWorldPos = cellSizeToLandtextureSize * cellY * landTextureSize + yInCell + textureYOffset + yDisplacement;
+                                generationData.xRotation = distXAndYRotation(mt);
+                                generationData.yRotation = distXAndYRotation(mt);
+                                generationData.zRotation = distZRotation(mt);
+                                generationData.followLandShapeFactor = mFollowLandShapeFactor[objectCount]->value();
+                                generationData.zDisplacement = mZDisplacement[objectCount]->value();
+                                generationData.minZHeight = mMinZHeight[objectCount]->value();
+                                generationData.maxZHeight = mMaxZHeight[objectCount]->value();
+                                generationData.minimumSlope = mMinimumSlope[objectCount]->value();
+                                generationData.maximumSlope = mMaximumSlope[objectCount]->value();
+                                generationData.scale = scale;
+
+                                placeObject(landPointer, landshapeColumn, cellX, cellY, generationData);
                             }
                         }
                     }
@@ -602,9 +608,7 @@ osg::Quat CSMWorld::ObjectProcGenTool::eulerToQuat(const osg::Vec3f& euler) cons
     return zr * yr * xr;
 }
 
-void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshapeColumn, int originalCellX, int originalCellY, QString objectId, float xWorldPos, float yWorldPos,
-    float xRot, float yRot, float zRot, float followLandShapeFactor, float zDisplacement, int minZHeight, int maxZHeight,
-    int minimumSlope, int maximumSlope, float scale)
+void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshapeColumn, int originalCellX, int originalCellY, const GenerationData& generationData)
 {
     ++mRefNum;
     CSMWorld::IdTable& referencesTable = dynamic_cast<CSMWorld::IdTable&> (
@@ -615,8 +619,8 @@ void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshap
     const float cellSize = ESM::Land::REAL_SIZE;
     const int landSize = ESM::Land::LAND_SIZE;
 
-    const float xd = static_cast<float>(xWorldPos * (landSize - 1) / cellSize);
-    const float yd = static_cast<float>(yWorldPos * (landSize - 1) / cellSize);
+    const float xd = static_cast<float>(generationData.xWorldPos * (landSize - 1) / cellSize);
+    const float yd = static_cast<float>(generationData.yWorldPos * (landSize - 1) / cellSize);
     int x = std::floor(xd);
     int y = std::floor(yd);
     float xFloatDifference = xd - x;
@@ -637,7 +641,7 @@ void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshap
 
     float zWorldPos = landPointer.value<QVector<float>>()[localY*landSize + localX];
 
-    if (zWorldPos < minZHeight || zWorldPos > maxZHeight ) return;
+    if (zWorldPos < generationData.minZHeight || zWorldPos > generationData.maxZHeight ) return;
 
     //These are used to interpolate correct height and slope
     float zWorldPosXPlus1 = zWorldPos;
@@ -695,24 +699,21 @@ void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshap
     float xAngleInDegrees = std::abs(std::atan(xSlope / cellSizeToLandSize) * (180 / osg::PI));
     float yAngleInDegrees = std::abs(std::atan(ySlope / cellSizeToLandSize) * (180 / osg::PI));
 
-    if (xAngleInDegrees < minimumSlope || yAngleInDegrees < minimumSlope) return;
-    if (xAngleInDegrees > maximumSlope || yAngleInDegrees > maximumSlope) return;
-
-    // set z to interpolated height
-    zWorldPos = finalInterpolation;
+    if (xAngleInDegrees < generationData.minimumSlope || yAngleInDegrees < generationData.minimumSlope) return;
+    if (xAngleInDegrees > generationData.maximumSlope || yAngleInDegrees > generationData.maximumSlope) return;
 
     //Quat rotation code is modified from CSVRender::InstanceMode::drag.
-    osg::Quat rotationX = osg::Quat( -std::atan(xSlope / cellSizeToLandSize) * followLandShapeFactor , osg::Y_AXIS);
-    osg::Quat rotationY = osg::Quat( std::atan(ySlope / cellSizeToLandSize) * followLandShapeFactor , osg::X_AXIS);
-    osg::Quat currentRot = eulerToQuat(osg::Vec3f(xRot, yRot, zRot));
+    osg::Quat rotationX = osg::Quat( -std::atan(xSlope / cellSizeToLandSize) * generationData.followLandShapeFactor , osg::Y_AXIS);
+    osg::Quat rotationY = osg::Quat( std::atan(ySlope / cellSizeToLandSize) * generationData.followLandShapeFactor , osg::X_AXIS);
+    osg::Quat currentRot = eulerToQuat(osg::Vec3f(generationData.xRotation, generationData.yRotation, generationData.zRotation));
     osg::Quat combined = currentRot * rotationY;
     combined *= rotationX;
     osg::Vec3f euler = quatToEuler(combined);
     if (!euler.isNaN())
     {
-        xRot = euler.x();
-        yRot = euler.y();
-        zRot = euler.z();
+        float newXRot = euler.x();
+        float newYRot = euler.y();
+        float newZRot = euler.z();
     }
 
     std::unique_ptr<CSMWorld::CreateCommand> createCommand (
@@ -726,20 +727,20 @@ void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshap
     createCommand->addValue (referencesTable.findColumnIndex (
         CSMWorld::Columns::ColumnId_PositionYPos), yWorldPos);
     createCommand->addValue (referencesTable.findColumnIndex (
-        CSMWorld::Columns::ColumnId_PositionZPos), zWorldPos + zDisplacement);
+        CSMWorld::Columns::ColumnId_PositionZPos), finalInterpolation + zDisplacement);
     createCommand->addValue (referencesTable.findColumnIndex (
-        CSMWorld::Columns::ColumnId_PositionXRot), osg::RadiansToDegrees(xRot));
+        CSMWorld::Columns::ColumnId_PositionXRot), osg::RadiansToDegrees(newXRot));
     createCommand->addValue (referencesTable.findColumnIndex (
-        CSMWorld::Columns::ColumnId_PositionYRot), osg::RadiansToDegrees(yRot));
+        CSMWorld::Columns::ColumnId_PositionYRot), osg::RadiansToDegrees(newYRot));
     createCommand->addValue (referencesTable.findColumnIndex (
-        CSMWorld::Columns::ColumnId_PositionZRot), osg::RadiansToDegrees(zRot));
+        CSMWorld::Columns::ColumnId_PositionZRot), osg::RadiansToDegrees(newZRot));
     createCommand->addValue (referencesTable.findColumnIndex (
         CSMWorld::Columns::ColumnId_ReferenceableId),
-        objectId);
+        generationData.objectId);
     createCommand->addValue (referencesTable.findColumnIndex (
         CSMWorld::Columns::ColumnId_RefNum), mRefNum);
     createCommand->addValue (referencesTable.findColumnIndex (
-            CSMWorld::Columns::ColumnId_Scale), scale);
+            CSMWorld::Columns::ColumnId_Scale), generationData.scale);
 
     mDocument.getUndoStack().push (createCommand.release());
 }

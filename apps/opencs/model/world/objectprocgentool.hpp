@@ -28,10 +28,26 @@ namespace CSMWorld
         ~ObjectProcGenTool ();
 
         private:
+
+        struct GenerationData
+        {
+            QString objectId;
+            float xWorldPos;
+            float yWorldPos;
+            float xRotation;
+            float yRotation;
+            float zRotation;
+            float followLandShapeFactor;
+            float zDisplacement;
+            float minZHeight;
+            float maxZHeight;
+            float minimumSlope;
+            float maximumSlope;
+            float scale;
+        };
+
         void createInterface();
-        void placeObject(QVariant landPointer, int landshapeColumn, int originalCellX, int originalCellY, QString objectId, float xWorldPos, float yWorldPos,
-            float xRot, float yRot, float zRot, float followLandShapeFactor, float zDisplacement, int minZHeight, int maxZHeight,
-            int minimumSlope, int maximumSlope, float scale);
+        void placeObject(QVariant landPointer, int landshapeColumn, int originalCellX, int originalCellY, GenerationData generationData);
         osg::Vec3f quatToEuler(const osg::Quat& quat) const;
         osg::Quat eulerToQuat(const osg::Vec3f& euler) const;
 
