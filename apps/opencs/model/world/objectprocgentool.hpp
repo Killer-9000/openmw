@@ -47,7 +47,7 @@ namespace CSMWorld
         };
 
         void createInterface();
-        void placeObject(QVariant landPointer, int landshapeColumn, int originalCellX, int originalCellY, GenerationData generationData);
+        void placeObject(QVariant landPointer, int landshapeColumn, int originalCellX, int originalCellY, const GenerationData& generationData);
         osg::Vec3f quatToEuler(const osg::Quat& quat) const;
         osg::Quat eulerToQuat(const osg::Vec3f& euler) const;
 

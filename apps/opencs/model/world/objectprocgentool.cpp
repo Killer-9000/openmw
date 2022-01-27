@@ -552,8 +552,8 @@ void CSMWorld::ObjectProcGenTool::placeObjectsNow()
                                 GenerationData generationData;
 
                                 generationData.objectId = mGeneratedObjects[objectCount]->currentText();
-                                generationData.xWorldPos = cellSizeToLandtextureSize * cellX * landTextureSize + xInCell + textureXOffset + xDisplacement;
-                                generationData.yWorldPos = cellSizeToLandtextureSize * cellY * landTextureSize + yInCell + textureYOffset + yDisplacement;
+                                generationData.xWorldPos = cellSizeToLandtextureSize * (cellX * landTextureSize + xInCell + textureXOffset) + xDisplacement;
+                                generationData.yWorldPos = cellSizeToLandtextureSize * (cellY * landTextureSize + yInCell + textureYOffset) + yDisplacement;
                                 generationData.xRotation = distXAndYRotation(mt);
                                 generationData.yRotation = distXAndYRotation(mt);
                                 generationData.zRotation = distZRotation(mt);
@@ -709,11 +709,14 @@ void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshap
     osg::Quat combined = currentRot * rotationY;
     combined *= rotationX;
     osg::Vec3f euler = quatToEuler(combined);
+    float newXRot(0.0f);
+    float newYRot(0.0f);
+    float newZRot(0.0f);
     if (!euler.isNaN())
     {
-        float newXRot = euler.x();
-        float newYRot = euler.y();
-        float newZRot = euler.z();
+        newXRot = euler.x();
+        newYRot = euler.y();
+        newZRot = euler.z();
     }
 
     std::unique_ptr<CSMWorld::CreateCommand> createCommand (
@@ -723,11 +726,11 @@ void CSMWorld::ObjectProcGenTool::placeObject(QVariant landPointer, int landshap
     createCommand->addValue (referencesTable.findColumnIndex (
         CSMWorld::Columns::ColumnId_Cell), QString::fromStdString (cellId));
     createCommand->addValue (referencesTable.findColumnIndex (
-        CSMWorld::Columns::ColumnId_PositionXPos), xWorldPos);
+        CSMWorld::Columns::ColumnId_PositionXPos), generationData.xWorldPos );
     createCommand->addValue (referencesTable.findColumnIndex (
-        CSMWorld::Columns::ColumnId_PositionYPos), yWorldPos);
+        CSMWorld::Columns::ColumnId_PositionYPos), generationData.yWorldPos);
     createCommand->addValue (referencesTable.findColumnIndex (
-        CSMWorld::Columns::ColumnId_PositionZPos), finalInterpolation + zDisplacement);
+        CSMWorld::Columns::ColumnId_PositionZPos), finalInterpolation + generationData.zDisplacement);
     createCommand->addValue (referencesTable.findColumnIndex (
         CSMWorld::Columns::ColumnId_PositionXRot), osg::RadiansToDegrees(newXRot));
     createCommand->addValue (referencesTable.findColumnIndex (
