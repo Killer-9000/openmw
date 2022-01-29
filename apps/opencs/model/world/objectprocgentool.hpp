@@ -48,6 +48,7 @@ namespace CSMWorld
         QSpinBox* mMinimumPatchSize;
         QSpinBox* mMaximumPatchSize;
         int mLevel = 0;
+        QCheckBox* mInheritLocation;
 
         public slots:
         void setLevel(int level);
@@ -126,7 +127,7 @@ namespace CSMWorld
         void deleteGenerationObject();
         void loadGenerationSettings();
         void saveGenerationSettings();
-        void generateChildObject(int objectCount, float xWorldPos, float yWorldPos, int cellX, int cellY, QVariant landPointer, int landshapeColumn);
+        void generateChildObject(int objectCount, float xWorldPos, float yWorldPos, int cellX, int cellY, QVariant landPointer, int landshapeColumn, GenerationData* parentData);
         void generateObjectsForCell(int objectCount, int cellX, int cellY);
         void placeObjectsNow();
     };

@@ -166,6 +166,9 @@ CSMWorld::ProceduralGenerationObject::ProceduralGenerationObject(CSMDoc::Documen
     mMaximumPatchSize->setRange(0, 99999999);
     mMaximumPatchSize->setValue(1);
 
+    mInheritLocation = new QCheckBox("Inherit parent location", this);
+    mInheritLocation->setChecked(false);
+
     mGeneratedObjectGroupBoxLayout->addWidget(removeLevel);
     mGeneratedObjectGroupBoxLayout->addWidget(mLevelLabel);
     mGeneratedObjectGroupBoxLayout->addWidget(addLevel);
@@ -199,6 +202,7 @@ CSMWorld::ProceduralGenerationObject::ProceduralGenerationObject(CSMDoc::Documen
     mGeneratedObjectGroupBoxLayout->addWidget(mMinimumPatchSize);
     mGeneratedObjectGroupBoxLayout->addWidget(patchSizeMaxLabel);
     mGeneratedObjectGroupBoxLayout->addWidget(mMaximumPatchSize);
+    mGeneratedObjectGroupBoxLayout->addWidget(mInheritLocation);
 
     setLayout(mGeneratedObjectGroupBoxLayout);
 }
@@ -494,6 +498,10 @@ void CSMWorld::ObjectProcGenTool::loadGenerationSettings()
             {
                 generationObject->setLevel(static_cast<int>(boost::lexical_cast<double>(value)));
             }
+            if (setting == "inheritLocation")
+            {
+                generationObject->mInheritLocation->setChecked(boost::lexical_cast<bool>(value));
+            }
         }
     }
     settingsFile.close();
@@ -541,6 +549,8 @@ void CSMWorld::ObjectProcGenTool::saveGenerationSettings()
         settingsFile << "patchSizeMax = " << generationObject->mMaximumPatchSize->value() << "\n";
         settingsFile << "# Level in hierarchy (integer). \n";
         settingsFile << "level = " << generationObject->mLevel << "\n";
+        settingsFile << "# Inherit parent location \n";
+        settingsFile << "inheritLocation = " << generationObject->mInheritLocation->isChecked() << "\n";
         settingsFile << "# END OF THE RECORD \n";
         settingsFile << "endRecord" << "\n";
         settingsFile << "\n";
@@ -548,7 +558,7 @@ void CSMWorld::ObjectProcGenTool::saveGenerationSettings()
     settingsFile.close();
 }
 
-void CSMWorld::ObjectProcGenTool::generateChildObject(int objectCount, float xWorldPos, float yWorldPos, int cellX, int cellY, QVariant landPointer, int landshapeColumn)
+void CSMWorld::ObjectProcGenTool::generateChildObject(int objectCount, float xWorldPos, float yWorldPos, int cellX, int cellY, QVariant landPointer, int landshapeColumn, GenerationData* parentData)
 {
     ProceduralGenerationObject* generationObject = mGenerationObjects[objectCount];
 
@@ -578,15 +588,28 @@ void CSMWorld::ObjectProcGenTool::generateChildObject(int objectCount, float xWo
             GenerationData generationData;
 
             generationData.mObjectId = generationObject->mObjectNameList->currentText();
-            generationData.mXWorldPos = xWorldPos + xDisplacement;
-            generationData.mYWorldPos = yWorldPos + yDisplacement;
-            generationData.mXRotation = distXAndYRotation(mt);
-            generationData.mYRotation = distXAndYRotation(mt);
-            generationData.mZRotation = distZRotation(mt);
-            generationData.mFollowLandShapeFactor = generationObject->mFollowLandShapeFactor->value();
-            generationData.mZDisplacement = generationObject->mZDisplacement->value();
+            if (generationObject->mInheritLocation->isChecked())
+            {
+                generationData.mXWorldPos = parentData->mXWorldPos;
+                generationData.mYWorldPos = parentData->mYWorldPos;
+                generationData.mXRotation = parentData->mXRotation;
+                generationData.mYRotation = parentData->mYRotation;
+                generationData.mZRotation = parentData->mZRotation;
+                generationData.mFollowLandShapeFactor = parentData->mFollowLandShapeFactor;
+                generationData.mZDisplacement = parentData->mZDisplacement;
+            }
+            else
+            {
+                generationData.mXWorldPos = xWorldPos + xDisplacement;
+                generationData.mYWorldPos = yWorldPos + yDisplacement;
+                generationData.mXRotation = distXAndYRotation(mt);
+                generationData.mYRotation = distXAndYRotation(mt);
+                generationData.mZRotation = distZRotation(mt);
+                generationData.mFollowLandShapeFactor = generationObject->mFollowLandShapeFactor->value();
+                generationData.mZDisplacement = generationObject->mZDisplacement->value();
+            }
             generationData.mMinZHeight = generationObject->mMinimumZHeight->value();
-            generationData.mMaxZHeight =generationObject->mMaximumZHeight->value();
+            generationData.mMaxZHeight = generationObject->mMaximumZHeight->value();
             generationData.mMinimumSlope = generationObject->mMinimumSlope->value();
             generationData.mMaximumSlope =generationObject->mMaximumSlope->value();
             generationData.mScale = scale;
@@ -603,7 +626,7 @@ void CSMWorld::ObjectProcGenTool::generateChildObject(int objectCount, float xWo
                     continue;
                 }
                 childCount++;
-                generateChildObject(childCount, generationData.mXWorldPos, generationData.mYWorldPos, cellX, cellY, landPointer, landshapeColumn);
+                generateChildObject(childCount, generationData.mXWorldPos, generationData.mYWorldPos, cellX, cellY, landPointer, landshapeColumn, &generationData);
             }
         }
     }
@@ -685,7 +708,7 @@ void CSMWorld::ObjectProcGenTool::generateObjectsForCell(int objectCount, int ce
                             continue;
                         }
                         ++childCount;
-                        generateChildObject(childCount, generationData.mXWorldPos, generationData.mYWorldPos, cellX, cellY, landPointer, landshapeColumn);
+                        generateChildObject(childCount, generationData.mXWorldPos, generationData.mYWorldPos, cellX, cellY, landPointer, landshapeColumn, &generationData);
                     }
                 }
             }
