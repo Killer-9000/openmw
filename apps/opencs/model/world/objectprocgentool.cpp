@@ -139,6 +139,7 @@ bool CSMWorld::ObjectProcGenTool::terrainTextureIsAlreadyInList(QAbstractItemMod
     }
     return false;
 }
+
 void CSMWorld::ObjectProcGenTool::createNewGenerationObject()
 {
     QGroupBox* generatedObjectGroupBox; //layout holding single generation object
@@ -153,25 +154,44 @@ void CSMWorld::ObjectProcGenTool::createNewGenerationObject()
     generatedObjectGroupBox->setStyleSheet("QGroupBox#generatedObjectGroupBox {padding: 0px; margin: 0px;border: 0px;}");
     generatedObjectGroupBox->adjustSize();
 
-    mGeneratedObjects.emplace_back(new QComboBox(this));
+    ProceduralGenerationObject generationObject;
+
+    /*QComboBox* objectName;
+    QDoubleSpinBox* objectChanceSpinBox;
+    QComboBox* generatedObjectTerrainTexType;
+    QDoubleSpinBox* followLandShapeFactor;
+    QCheckBox* randomZRotationCheckBox;
+    QDoubleSpinBox* randomRotation;
+    QSpinBox* randomDisplacement;
+    QSpinBox* zDisplacement;
+    QSpinBox* minZHeight;
+    QSpinBox* maxZHeight;
+    QSpinBox* minimumSlope;
+    QSpinBox* maximumSlope;
+    QDoubleSpinBox* minScale;
+    QDoubleSpinBox* maxScale;
+    QSpinBox* patchSizeMin;
+    QSpinBox* patchSizeMax;*/
+
+    generationObject.objectNameList = new QComboBox(this);
     CSMWorld::IdTable& referenceablesTable = dynamic_cast<CSMWorld::IdTable&> (
         *mDocument.getData().getTableModel (CSMWorld::UniversalId::Type_Referenceables));
     for (int j = 0; j < referenceablesTable.rowCount(); ++j)
     {
-        mGeneratedObjects.back()->addItem(QString::fromStdString(referenceablesTable.getId(j)));
+        generationObject.objectNameList->addItem(QString::fromStdString(referenceablesTable.getId(j)));
     }
 
     QLabel* chanceLabel;
     chanceLabel = new QLabel(tr("%"));
-    mGeneratedObjectChanceSpinBoxes.emplace_back(new QDoubleSpinBox);
-    mGeneratedObjectChanceSpinBoxes.back()->setRange(0.f, 1.f);
-    mGeneratedObjectChanceSpinBoxes.back()->setSingleStep(0.1f);
-    mGeneratedObjectChanceSpinBoxes.back()->setValue(0.7f);
-    mGeneratedObjectChanceSpinBoxes.back()->setDecimals(5);
+    generationObject.probability = new QDoubleSpinBox;
+    generationObject.probability->setRange(0.f, 1.f);
+    generationObject.probability->setSingleStep(0.1f);
+    generationObject.probability->setValue(0.7f);
+    generationObject.probability->setDecimals(5);
 
     QLabel* ltexLabel;
     ltexLabel = new QLabel(tr("Tex:"));
-    mGeneratedObjectTerrainTexType.emplace_back(new QComboBox);
+    generationObject.textureList = new QComboBox;
     CSMWorld::IdTable& ltexTable = dynamic_cast<CSMWorld::IdTable&> (
         *mDocument.getData().getTableModel (CSMWorld::UniversalId::Type_LandTextures));
     for (int j = 0; j < ltexTable.rowCount(); ++j)
@@ -179,154 +199,138 @@ void CSMWorld::ObjectProcGenTool::createNewGenerationObject()
         std::string terrainId = ltexTable.getId(j);
         std::size_t hashlocation = terrainId.find("#");
         int terrainNum = stoi(terrainId.substr(hashlocation + 1)) + 1;
-        QAbstractItemModel* model = mGeneratedObjectTerrainTexType.back()->model();
+        QAbstractItemModel* model = generationObject.textureList->model();
         if (terrainTextureIsAlreadyInList(model, terrainNum))
             continue;
 
-        mGeneratedObjectTerrainTexType.back()->addItem(QString::fromStdString(ltexTable.getId(j).substr(hashlocation)));
+        generationObject.textureList->addItem(QString::fromStdString(ltexTable.getId(j).substr(hashlocation)));
     }
 
     QLabel* followLandShapeLabel;
     followLandShapeLabel = new QLabel(tr("Rotate to land shape factor:"));
-    mFollowLandShapeFactor.emplace_back(new QDoubleSpinBox);
-    mFollowLandShapeFactor.back()->setDecimals(2);
-    mFollowLandShapeFactor.back()->setRange(-3.00f, 3.00f); //1.0f makes object point to normal direction
-    mFollowLandShapeFactor.back()->setValue(0.25f);
+    generationObject.followLandShapeFactor = new QDoubleSpinBox;
+    generationObject.followLandShapeFactor->setDecimals(2);
+    generationObject.followLandShapeFactor->setRange(-3.00f, 3.00f); //1.0f makes object point to normal direction
+    generationObject.followLandShapeFactor->setValue(0.25f);
 
-    mRandomZRotationCheckBox.emplace_back(new QCheckBox("Random z-rotation", this));
-    mRandomZRotationCheckBox.back()->setChecked(true);
+    generationObject.randomZRotation = new QCheckBox("Random z-rotation", this);
+    generationObject.randomZRotation->setChecked(true);
 
     QLabel* randomRotationLabel;
     randomRotationLabel = new QLabel(tr("Random xy-rotation"));
-    mRandomRotation.emplace_back(new QDoubleSpinBox);
-    mRandomRotation.back()->setDecimals(2);
-    mRandomRotation.back()->setRange(0.00f, 3.12f); //radians
-    mRandomRotation.back()->setValue(0.08f);
+    generationObject.randomXYRotation = new QDoubleSpinBox;
+    generationObject.randomXYRotation->setDecimals(2);
+    generationObject.randomXYRotation->setRange(0.00f, 3.12f); //radians
+    generationObject.randomXYRotation->setValue(0.08f);
 
     QLabel* randomDisplacementLabel;
     randomDisplacementLabel = new QLabel(tr("Random displacement:"));
-    mRandomDisplacement.emplace_back(new QSpinBox);
-    mRandomDisplacement.back()->setRange(0, 99999999); //in worldspace units
-    mRandomDisplacement.back()->setValue(500);
+    generationObject.randomXYDisplacement = new QSpinBox;
+    generationObject.randomXYDisplacement->setRange(0, 99999999); //in worldspace units
+    generationObject.randomXYDisplacement->setValue(500);
 
     QLabel* zDisplacementLabel;
     zDisplacementLabel = new QLabel(tr("Z displacement:"));
-    mZDisplacement.emplace_back(new QSpinBox);
-    mZDisplacement.back()->setRange(-99999999, 99999999); //in worldspace units
-    mZDisplacement.back()->setValue(0);
+    generationObject.zDisplacement = new QSpinBox;
+    generationObject.zDisplacement->setRange(-99999999, 99999999); //in worldspace units
+    generationObject.zDisplacement->setValue(0);
 
     QLabel* minZHeightLabel;
     minZHeightLabel = new QLabel(tr("Min Z:"));
-    mMinZHeight.emplace_back(new QSpinBox);
-    mMinZHeight.back()->setRange(-99999999, 99999999);
-    mMinZHeight.back()->setValue(-100000);
+    generationObject.minimumZHeight =  new QSpinBox;
+    generationObject.minimumZHeight->setRange(-99999999, 99999999);
+    generationObject.minimumZHeight->setValue(-100000);
 
     QLabel* maxZHeightLabel;
     maxZHeightLabel = new QLabel(tr("Max Z:"));
-    mMaxZHeight.emplace_back(new QSpinBox);
-    mMaxZHeight.back()->setRange(-99999999, 99999999);
-    mMaxZHeight.back()->setValue(100000);
+    generationObject.maximumZHeight = new QSpinBox;
+    generationObject.maximumZHeight->setRange(-99999999, 99999999);
+    generationObject.maximumZHeight->setValue(100000);
 
     QLabel* minimumSlopeLabel;
     minimumSlopeLabel = new QLabel(tr("Minimum slope:"));
-    mMinimumSlope.emplace_back(new QSpinBox);
-    mMinimumSlope.back()->setRange(0, 360);
-    mMinimumSlope.back()->setValue(0);
+    generationObject.minimumSlope = new QSpinBox;
+    generationObject.minimumSlope->setRange(0, 360);
+    generationObject.minimumSlope->setValue(0);
 
     QLabel* maximumSlopeLabel;
     maximumSlopeLabel = new QLabel(tr("Maximum slope:"));
-    mMaximumSlope.emplace_back(new QSpinBox);
-    mMaximumSlope.back()->setRange(0, 360);
-    mMaximumSlope.back()->setValue(360);
+    generationObject.maximumSlope = new QSpinBox;
+    generationObject.maximumSlope->setRange(0, 360);
+    generationObject.maximumSlope->setValue(360);
 
     QLabel* minScaleLabel;
     minScaleLabel = new QLabel(tr("Min scale:"));
-    mMinScales.emplace_back(new QDoubleSpinBox);
-    mMinScales.back()->setDecimals(2);
-    mMinScales.back()->setRange(0.00f, 2.00f);
-    mMinScales.back()->setValue(1.00f);
+    generationObject.minimumScale = new QDoubleSpinBox;
+    generationObject.minimumScale->setDecimals(2);
+    generationObject.minimumScale->setRange(0.00f, 2.00f);
+    generationObject.minimumScale->setValue(1.00f);
 
     QLabel* maxScaleLabel;
     maxScaleLabel = new QLabel(tr("Max scale:"));
-    mMaxScales.emplace_back(new QDoubleSpinBox);
-    mMaxScales.back()->setDecimals(2);
-    mMaxScales.back()->setRange(0.00f, 2.00f);
-    mMaxScales.back()->setValue(1.00f);
+    generationObject.maximumScale = new QDoubleSpinBox;
+    generationObject.maximumScale->setDecimals(2);
+    generationObject.maximumScale->setRange(0.00f, 2.00f);
+    generationObject.maximumScale->setValue(1.00f);
 
     QLabel* patchSizeMinLabel;
     patchSizeMinLabel = new QLabel(tr("Patch size min:"));
-    mPatchSizeMin.emplace_back(new QSpinBox);
-    mPatchSizeMin.back()->setRange(0, 99999999);
-    mPatchSizeMin.back()->setValue(1);
+    generationObject.minimumPatchSize = new QSpinBox;
+    generationObject.minimumPatchSize->setRange(0, 99999999);
+    generationObject.minimumPatchSize->setValue(1);
 
     QLabel* patchSizeMaxLabel;
     patchSizeMaxLabel = new QLabel(tr("Patch size max:"));
-    mPatchSizeMax.emplace_back(new QSpinBox);
-    mPatchSizeMax.back()->setRange(0, 99999999);
-    mPatchSizeMax.back()->setValue(1);
+    generationObject.maximumPatchSize = new QSpinBox;
+    generationObject.maximumPatchSize->setRange(0, 99999999);
+    generationObject.maximumPatchSize->setValue(1);
 
-    mRandomRotation.back()->setRange(0.00f, 3.12f); //radians
-    mRandomRotation.back()->setValue(0.08f);
-    generatedObjectGroupBoxLayout->addWidget(mGeneratedObjects.back());
+    generatedObjectGroupBoxLayout->addWidget(generationObject.objectNameList);
     generatedObjectGroupBoxLayout->addWidget(chanceLabel);
-    generatedObjectGroupBoxLayout->addWidget(mGeneratedObjectChanceSpinBoxes.back());
+    generatedObjectGroupBoxLayout->addWidget(generationObject.probability);
     generatedObjectGroupBoxLayout->addWidget(ltexLabel);
-    generatedObjectGroupBoxLayout->addWidget(mGeneratedObjectTerrainTexType.back());
-
-    generatedObjectGroupBoxLayout->addWidget(mRandomZRotationCheckBox.back());
+    generatedObjectGroupBoxLayout->addWidget(generationObject.textureList);
+    generatedObjectGroupBoxLayout->addWidget(generationObject.randomZRotation);
     generatedObjectGroupBoxLayout->addWidget(randomRotationLabel);
-    generatedObjectGroupBoxLayout->addWidget(mRandomRotation.back());
+    generatedObjectGroupBoxLayout->addWidget(generationObject.randomXYRotation);
     generatedObjectGroupBoxLayout->addWidget(randomDisplacementLabel);
-    generatedObjectGroupBoxLayout->addWidget(mRandomDisplacement.back());
+    generatedObjectGroupBoxLayout->addWidget(generationObject.randomXYDisplacement);
     generatedObjectGroupBoxLayout->addWidget(zDisplacementLabel);
-    generatedObjectGroupBoxLayout->addWidget(mZDisplacement.back());
+    generatedObjectGroupBoxLayout->addWidget(generationObject.zDisplacement);
     generatedObjectGroupBoxLayout->addWidget(minZHeightLabel);
-    generatedObjectGroupBoxLayout->addWidget(mMinZHeight.back());
+    generatedObjectGroupBoxLayout->addWidget(generationObject.minimumZHeight);
     generatedObjectGroupBoxLayout->addWidget(maxZHeightLabel);
-    generatedObjectGroupBoxLayout->addWidget(mMaxZHeight.back());
+    generatedObjectGroupBoxLayout->addWidget(generationObject.maximumZHeight);
     generatedObjectGroupBoxLayout->addWidget(followLandShapeLabel);
-    generatedObjectGroupBoxLayout->addWidget(mFollowLandShapeFactor.back());
+    generatedObjectGroupBoxLayout->addWidget(generationObject.followLandShapeFactor);
     generatedObjectGroupBoxLayout->addWidget(minimumSlopeLabel);
-    generatedObjectGroupBoxLayout->addWidget(mMinimumSlope.back());
+    generatedObjectGroupBoxLayout->addWidget(generationObject.minimumSlope);
     generatedObjectGroupBoxLayout->addWidget(maximumSlopeLabel);
-    generatedObjectGroupBoxLayout->addWidget(mMaximumSlope.back());
+    generatedObjectGroupBoxLayout->addWidget(generationObject.maximumSlope);
     generatedObjectGroupBoxLayout->addWidget(minScaleLabel);
-    generatedObjectGroupBoxLayout->addWidget(mMinScales.back());
+    generatedObjectGroupBoxLayout->addWidget(generationObject.minimumScale);
     generatedObjectGroupBoxLayout->addWidget(maxScaleLabel);
-    generatedObjectGroupBoxLayout->addWidget(mMaxScales.back());
+    generatedObjectGroupBoxLayout->addWidget(generationObject.maximumScale);
     generatedObjectGroupBoxLayout->addWidget(patchSizeMinLabel);
-    generatedObjectGroupBoxLayout->addWidget(mPatchSizeMin.back());
+    generatedObjectGroupBoxLayout->addWidget(generationObject.minimumPatchSize);
     generatedObjectGroupBoxLayout->addWidget(patchSizeMaxLabel);
-    generatedObjectGroupBoxLayout->addWidget(mPatchSizeMax.back());
+    generatedObjectGroupBoxLayout->addWidget(generationObject.maximumPatchSize);
 
     generatedObjectGroupBox->setLayout(generatedObjectGroupBoxLayout);
     mGeneratedObjectsLayout->addWidget(generatedObjectGroupBox);
+
+    mGenerationObjects.emplace_back(generationObject);
 }
 
 void CSMWorld::ObjectProcGenTool::deleteGenerationObject()
 {
-    if(mGeneratedObjects.size() > 1)
+    if(mGenerationObjects.size() > 1)
     {
         QWidget *toBeDeleted;
         if ((toBeDeleted = mGeneratedObjectsLayout->takeAt(mGeneratedObjectsLayout->count() - 1)->widget()) != 0)
             delete toBeDeleted;
 
-        mMaxZHeight.pop_back();
-        mMinZHeight.pop_back();
-        mZDisplacement.pop_back();
-        mRandomDisplacement.pop_back();
-        mRandomRotation.pop_back();
-        mRandomZRotationCheckBox.pop_back();
-        mFollowLandShapeFactor.pop_back();
-        mGeneratedObjectTerrainTexType.pop_back();
-        mGeneratedObjectChanceSpinBoxes.pop_back();
-        mGeneratedObjects.pop_back();
-        mMinimumSlope.pop_back();
-        mMaximumSlope.pop_back();
-        mMinScales.pop_back();
-        mMaxScales.pop_back();
-        mPatchSizeMin.pop_back();
-        mPatchSizeMax.pop_back();
+        mGenerationObjects.pop_back();
     }
 }
 
@@ -336,6 +340,7 @@ void CSMWorld::ObjectProcGenTool::loadGenerationSettings()
     std::ifstream settingsFile (fileName.toUtf8().constData());
     std::string line;
     long unsigned int objectCount = 0;
+
     if (settingsFile.is_open())
     {
         while(!settingsFile.eof() && !settingsFile.fail())
@@ -375,86 +380,88 @@ void CSMWorld::ObjectProcGenTool::loadGenerationSettings()
             std::string value = line.substr(valueBegin);
             boost::algorithm::trim(value);
 
+            if(mGenerationObjects.size() <= objectCount) createNewGenerationObject();
+            ProceduralGenerationObject* generationObject = &mGenerationObjects[objectCount];
+
             if (setting == "objectName")
             {
-                if(mGeneratedObjects.size() <= objectCount) createNewGenerationObject();
-                int index = mGeneratedObjects[objectCount]->findText(QString::fromStdString(value));
-                mGeneratedObjects[objectCount]->setCurrentIndex(index);
+                int index = generationObject->objectNameList->findText(QString::fromStdString(value));
+                generationObject->objectNameList->setCurrentIndex(index);
             }
 
             if (setting == "objectSpawnChance")
             {
-                mGeneratedObjectChanceSpinBoxes[objectCount]->setValue(boost::lexical_cast<double>(value));
+                generationObject->probability->setValue(boost::lexical_cast<double>(value));
             }
 
             if (setting == "terrainTextureId")
             {
-                int index = mGeneratedObjectTerrainTexType[objectCount]->findText(QString::fromStdString(value));
-                mGeneratedObjectTerrainTexType[objectCount]->setCurrentIndex(index);
+                int index = generationObject->textureList->findText(QString::fromStdString(value));
+                generationObject->textureList->setCurrentIndex(index);
             }
 
             if (setting == "randomZRotation")
             {
-                mRandomZRotationCheckBox[objectCount]->setChecked(boost::lexical_cast<bool>(value));
+                generationObject->randomZRotation->setChecked(boost::lexical_cast<bool>(value));
             }
 
             if (setting == "randomXYRotation")
             {
-                mRandomRotation[objectCount]->setValue(boost::lexical_cast<double>(value));
+                generationObject->randomXYRotation->setValue(boost::lexical_cast<double>(value));
             }
 
             if (setting == "randomDisplacement")
             {
-                mRandomDisplacement[objectCount]->setValue(boost::lexical_cast<double>(value));
+                generationObject->randomXYDisplacement->setValue(boost::lexical_cast<double>(value));
             }
 
             if (setting == "zDisplacement")
             {
-                mZDisplacement[objectCount]->setValue(boost::lexical_cast<double>(value));
+                generationObject->zDisplacement->setValue(boost::lexical_cast<double>(value));
             }
 
             if (setting == "minZHeight")
             {
-                mMinZHeight[objectCount]->setValue(boost::lexical_cast<double>(value));
+                generationObject->minimumZHeight->setValue(boost::lexical_cast<double>(value));
             }
 
             if (setting == "maxZHeight")
             {
-                mMaxZHeight[objectCount]->setValue(boost::lexical_cast<double>(value));
+                generationObject->maximumZHeight->setValue(boost::lexical_cast<double>(value));
             }
 
             if (setting == "followLandShapeFactor")
             {
-                mFollowLandShapeFactor[objectCount]->setValue(boost::lexical_cast<double>(value));
+                generationObject->followLandShapeFactor->setValue(boost::lexical_cast<double>(value));
             }
 
             if (setting == "minimumSlope")
             {
-                mMinimumSlope[objectCount]->setValue(boost::lexical_cast<double>(value));
+                generationObject->minimumSlope->setValue(boost::lexical_cast<double>(value));
             }
 
             if (setting == "maximumSlope")
             {
-                mMaximumSlope[objectCount]->setValue(boost::lexical_cast<double>(value));
+                generationObject->maximumSlope->setValue(boost::lexical_cast<double>(value));
             }
 
             if (setting == "minScale")
             {
-                mMinScales[objectCount]->setValue(boost::lexical_cast<double>(value));
+                generationObject->minimumScale->setValue(boost::lexical_cast<double>(value));
             }
 
             if (setting == "maxScale")
             {
-                mMaxScales[objectCount]->setValue(boost::lexical_cast<double>(value));
+                generationObject->maximumScale->setValue(boost::lexical_cast<double>(value));
 
             }
             if (setting == "patchSizeMin")
             {
-                mPatchSizeMin[objectCount]->setValue(boost::lexical_cast<double>(value));
+                generationObject->minimumPatchSize->setValue(boost::lexical_cast<double>(value));
             }
             if (setting == "patchSizeMax")
             {
-                mPatchSizeMax[objectCount]->setValue(boost::lexical_cast<double>(value));
+                generationObject->maximumPatchSize->setValue(boost::lexical_cast<double>(value));
             }
         }
     }
@@ -466,41 +473,41 @@ void CSMWorld::ObjectProcGenTool::saveGenerationSettings()
     std::ofstream settingsFile;
     settingsFile.open ("procgendata.txt");
     settingsFile << "# This file was saved in OpenCS, and holds settings for procedurally generated objects. \n";
-    for(long unsigned int i = 0; i < mGeneratedObjects.size(); ++i)
+    for(auto const& generationObject : mGenerationObjects)
     {
         settingsFile << "# Id of object \n";
-        settingsFile << "objectName = " << mGeneratedObjects[i]->currentText().toUtf8().constData() << "\n";
+        settingsFile << "objectName = " << generationObject.objectNameList->currentText().toUtf8().constData() << "\n";
         settingsFile << "# Spawn chance of object, float, min 0.0, max 1.0 \n";
-        settingsFile << "objectSpawnChance = " << mGeneratedObjectChanceSpinBoxes[i]->value() << "\n";
+        settingsFile << "objectSpawnChance = " << generationObject.probability->value() << "\n";
         settingsFile << "# Id of the suitable terrain texture \n";
-        settingsFile << "terrainTextureId = " << mGeneratedObjectTerrainTexType[i]->currentText().toUtf8().constData() << "\n";
+        settingsFile << "terrainTextureId = " <<  generationObject.textureList->currentText().toUtf8().constData() << "\n";
         settingsFile << "# Random Z rotation (bool). \n";
-        settingsFile << "randomZRotation = " << mRandomZRotationCheckBox[i]->isChecked() << "\n";
+        settingsFile << "randomZRotation = " << generationObject.randomZRotation->isChecked() << "\n";
         settingsFile << "# Random X and Y rotation (in radians). Randomized for + and -, therefore the value here should be halved. \n";
-        settingsFile << "randomXYRotation = " << mRandomRotation[i]->value() << "\n";
+        settingsFile << "randomXYRotation = " <<  generationObject.randomXYRotation->value() << "\n";
         settingsFile << "# Random displacement. Randomized for + and -, therefore the value here should be halved. \n";
-        settingsFile << "randomDisplacement = " << mRandomDisplacement[i]->value() << "\n";
+        settingsFile << "randomDisplacement = " <<  generationObject.randomXYDisplacement->value() << "\n";
         settingsFile << "# Fixed Z displacement, used to push object into ground or vice versa. \n";
-        settingsFile << "zDisplacement = " << mZDisplacement[i]->value() << "\n";
+        settingsFile << "zDisplacement = " <<  generationObject.zDisplacement->value() << "\n";
         settingsFile << "# Minimum Z-level that is allowed for generation, e.g. waterlevel (z = 0.0). \n";
-        settingsFile << "minZHeight = " << mMinZHeight[i]->value() << "\n";
+        settingsFile << "minZHeight = " <<  generationObject.minimumZHeight->value() << "\n";
         settingsFile << "# Maximum Z-level that is allowed for generation, e.g. waterlevel (z = 0.0). \n";
-        settingsFile << "maxZHeight = " << mMaxZHeight[i]->value() << "\n";
+        settingsFile << "maxZHeight = " <<  generationObject.maximumZHeight->value() << "\n";
         settingsFile << "# Used to control object leaning towards downhill. Value 0.0 is vertical, value of 1.0 is normal to ground. \n";
         settingsFile << "# Values above 1.0 are leaning more towards horizontal. \n";
-        settingsFile << "followLandShapeFactor = " << mFollowLandShapeFactor[i]->value() << "\n";
+        settingsFile << "followLandShapeFactor = " << generationObject.followLandShapeFactor->value() << "\n";
         settingsFile << "# Minimum terrain slope (in degrees). \n";
-        settingsFile << "minimumSlope = " << mMinimumSlope[i]->value() << "\n";
+        settingsFile << "minimumSlope = " << generationObject.minimumSlope->value() << "\n";
         settingsFile << "# Maximum terrain slope (in degrees). \n";
-        settingsFile << "maximumSlope = " << mMaximumSlope[i]->value() << "\n";
+        settingsFile << "maximumSlope = " << generationObject.maximumSlope->value() << "\n";
         settingsFile << "# Minimum scale of object. \n";
-        settingsFile << "minScale = " << mMinScales[i]->value() << "\n";
+        settingsFile << "minScale = " << generationObject.minimumScale->value() << "\n";
         settingsFile << "# Maximum scale of object. \n";
-        settingsFile << "maxScale = " << mMaxScales[i]->value() << "\n";
+        settingsFile << "maxScale = " <<  generationObject.maximumScale->value() << "\n";
         settingsFile << "# Patch size min (instances per spawn group). \n";
-        settingsFile << "patchSizeMin = " << mPatchSizeMin[i]->value() << "\n";
+        settingsFile << "patchSizeMin = " <<  generationObject.minimumPatchSize->value() << "\n";
         settingsFile << "# Patch size max (instances per spawn group). \n";
-        settingsFile << "patchSizeMax = " << mPatchSizeMax[i]->value() << "\n";
+        settingsFile << "patchSizeMax = " << generationObject.maximumPatchSize->value() << "\n";
         settingsFile << "# END OF THE RECORD \n";
         settingsFile << "endRecord" << "\n";
         settingsFile << "\n";
@@ -534,19 +541,15 @@ void CSMWorld::ObjectProcGenTool::placeObjectsNow()
             std::string cellId (CSMWorld::CellCoordinates::generateId(cellX, cellY));
             CSMWorld::LandTexturesColumn::DataType landTexPointer = landTable.data(landTable.getModelIndex(cellId, textureColumn)).value<CSMWorld::LandTexturesColumn::DataType>();
 
-            for(std::vector<int>::size_type objectCount = 0; objectCount != mGeneratedObjects.size(); objectCount++)
+            for(std::vector<int>::size_type objectCount = 0; objectCount != mGenerationObjects.size(); objectCount++)
             {
-                std::uniform_real_distribution<double> distZRotation(-3.12 * mRandomZRotationCheckBox[objectCount]->isChecked(), 3.12 * mRandomZRotationCheckBox[objectCount]->isChecked());
-                std::uniform_real_distribution<double> distXAndYRotation(-mRandomRotation[objectCount]->value(), mRandomRotation[objectCount]->value());
-                std::uniform_real_distribution<double> distScales(mMinScales[objectCount]->value(), mMaxScales[objectCount]->value());
-                std::uniform_int_distribution<int> distDisplacement(-mRandomDisplacement[objectCount]->value(), mRandomDisplacement[objectCount]->value());
-                std::size_t hashlocation = mGeneratedObjectTerrainTexType[objectCount]->currentText().toStdString().find("#");
+                ProceduralGenerationObject* generationObject = &mGenerationObjects[objectCount];
 
-                float scale = 1.0f;
-                if (std::abs(mMinScales[objectCount] - mMaxScales[objectCount]) >= 0.01f)
-                {
-                    scale = distScales(mt);
-                }
+                std::uniform_real_distribution<double> distZRotation(-3.12 * generationObject->randomZRotation->isChecked(), 3.12 * generationObject->randomZRotation->isChecked());
+                std::uniform_real_distribution<double> distXAndYRotation(-generationObject->randomXYRotation->value(), generationObject->randomXYRotation->value());
+                std::uniform_real_distribution<double> distScales(generationObject->minimumScale->value(), generationObject->maximumScale->value());
+                std::uniform_int_distribution<int> distDisplacement(-generationObject->randomXYDisplacement->value(), generationObject->randomXYDisplacement->value());
+                std::size_t hashlocation = generationObject->textureList->currentText().toStdString().find("#");
 
                 //Calculate land height, similar method is in CSVRender::TerrainSelection::calculateLandHeight
                 QVariant landPointer = landTable.data(landTable.getModelIndex(cellId, landshapeColumn));
@@ -555,12 +558,12 @@ void CSMWorld::ObjectProcGenTool::placeObjectsNow()
                 {
                     for (int yInCell = 0; yInCell < landTextureSize; ++yInCell)
                     {
-                        if(landTexPointer[yInCell * landTextureSize + xInCell] != stoi(mGeneratedObjectTerrainTexType[objectCount]->currentText().toStdString().substr (hashlocation+1))+1)
+                        if(landTexPointer[yInCell * landTextureSize + xInCell] != stoi(generationObject->textureList->currentText().toStdString().substr (hashlocation+1))+1)
                             continue;
 
-                        if (distZeroToOne(mt) < mGeneratedObjectChanceSpinBoxes[objectCount]->value())
+                        if (distZeroToOne(mt) < generationObject->probability->value())
                         {
-                            int patchSize = mPatchSizeMin[objectCount]->value() + distZeroToOne(mt) * mPatchSizeMax[objectCount]->value();
+                            int patchSize = generationObject->minimumPatchSize->value() + distZeroToOne(mt) * generationObject->maximumPatchSize->value();
                             for (int patchCounter = 0; patchCounter < patchSize ; ++patchCounter)
                             {
                                 double angleOfDisplacement = distZeroToOne(mt) * osg::PI * 2;
@@ -568,20 +571,24 @@ void CSMWorld::ObjectProcGenTool::placeObjectsNow()
                                 double xDisplacement = sin(angleOfDisplacement) * displacement;
                                 double yDisplacement = cos(angleOfDisplacement) * displacement;
 
+                                float scale = 1.0f;
+                                if (generationObject->maximumScale->value() - generationObject->minimumScale->value() >= 0.01f)
+                                    scale = distScales(mt);
+
                                 GenerationData generationData;
 
-                                generationData.objectId = mGeneratedObjects[objectCount]->currentText();
+                                generationData.objectId = generationObject->objectNameList->currentText();
                                 generationData.xWorldPos = cellSizeToLandtextureSize * (cellX * landTextureSize + xInCell + textureXOffset) + xDisplacement;
                                 generationData.yWorldPos = cellSizeToLandtextureSize * (cellY * landTextureSize + yInCell + textureYOffset) + yDisplacement;
                                 generationData.xRotation = distXAndYRotation(mt);
                                 generationData.yRotation = distXAndYRotation(mt);
                                 generationData.zRotation = distZRotation(mt);
-                                generationData.followLandShapeFactor = mFollowLandShapeFactor[objectCount]->value();
-                                generationData.zDisplacement = mZDisplacement[objectCount]->value();
-                                generationData.minZHeight = mMinZHeight[objectCount]->value();
-                                generationData.maxZHeight = mMaxZHeight[objectCount]->value();
-                                generationData.minimumSlope = mMinimumSlope[objectCount]->value();
-                                generationData.maximumSlope = mMaximumSlope[objectCount]->value();
+                                generationData.followLandShapeFactor = generationObject->followLandShapeFactor->value();
+                                generationData.zDisplacement = generationObject->zDisplacement->value();
+                                generationData.minZHeight = generationObject->minimumZHeight->value();
+                                generationData.maxZHeight =generationObject->maximumZHeight->value();
+                                generationData.minimumSlope = generationObject->minimumSlope->value();
+                                generationData.maximumSlope =generationObject->maximumSlope->value();
                                 generationData.scale = scale;
 
                                 placeObject(landPointer, landshapeColumn, cellX, cellY, generationData);

@@ -19,6 +19,7 @@
 
 namespace CSMWorld
 {
+
     class ObjectProcGenTool : public QWidget
     {
         Q_OBJECT
@@ -28,6 +29,26 @@ namespace CSMWorld
         ~ObjectProcGenTool ();
 
         private:
+
+        struct ProceduralGenerationObject
+        {
+            QComboBox* objectNameList;
+            QDoubleSpinBox* probability;
+            QComboBox* textureList;
+            QDoubleSpinBox* followLandShapeFactor;
+            QCheckBox* randomZRotation;
+            QDoubleSpinBox* randomXYRotation;
+            QSpinBox* randomXYDisplacement;
+            QSpinBox* zDisplacement;
+            QSpinBox* minimumZHeight;
+            QSpinBox* maximumZHeight;
+            QSpinBox* minimumSlope;
+            QSpinBox* maximumSlope;
+            QDoubleSpinBox* minimumScale;
+            QDoubleSpinBox* maximumScale;
+            QSpinBox* minimumPatchSize;
+            QSpinBox* maximumPatchSize;
+        };
 
         struct GenerationData
         {
@@ -74,22 +95,7 @@ namespace CSMWorld
         QHBoxLayout *mCellCoordinatesQHBoxLayout;
         QVBoxLayout *mGeneratedObjectsLayout; //Layout holding all generated objects
 
-        std::vector<QComboBox*> mGeneratedObjects; //Name of object, also used for checking number of objects
-        std::vector<QDoubleSpinBox*> mGeneratedObjectChanceSpinBoxes;
-        std::vector<QComboBox*> mGeneratedObjectTerrainTexType;
-        std::vector<QDoubleSpinBox*> mFollowLandShapeFactor;
-        std::vector<QCheckBox*> mRandomZRotationCheckBox;
-        std::vector<QDoubleSpinBox*> mRandomRotation;
-        std::vector<QSpinBox*> mRandomDisplacement;
-        std::vector<QSpinBox*> mZDisplacement;
-        std::vector<QSpinBox*> mMinZHeight;
-        std::vector<QSpinBox*> mMaxZHeight;
-        std::vector<QSpinBox*> mMinimumSlope;
-        std::vector<QSpinBox*> mMaximumSlope;
-        std::vector<QDoubleSpinBox*> mMinScales;
-        std::vector<QDoubleSpinBox*> mMaxScales;
-        std::vector<QSpinBox*> mPatchSizeMin;
-        std::vector<QSpinBox*> mPatchSizeMax;
+        std::vector<ProceduralGenerationObject> mGenerationObjects;
 
         int mRefNum;
 
