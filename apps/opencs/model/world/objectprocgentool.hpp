@@ -46,6 +46,7 @@ namespace CSMWorld
             float scale;
         };
 
+        bool terrainTextureIsAlreadyInList(QAbstractItemModel* model, int terrainNum);
         void createInterface();
         void placeObject(QVariant landPointer, int landshapeColumn, int originalCellX, int originalCellY, const GenerationData& generationData);
         osg::Vec3f quatToEuler(const osg::Quat& quat) const;

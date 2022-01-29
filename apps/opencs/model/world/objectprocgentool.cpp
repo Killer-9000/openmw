@@ -127,6 +127,18 @@ void CSMWorld::ObjectProcGenTool::createInterface()
     mSpinBoxGroup->setLayout(mMainLayout);
 }
 
+bool CSMWorld::ObjectProcGenTool::terrainTextureIsAlreadyInList(QAbstractItemModel* model, int terrainNum)
+{
+    for(int row = 0; row < model->rowCount(); ++row)
+    {
+        QModelIndex index = model->index(row, 0);
+        std::string storedTerrainId = model->data(index).toString().toStdString();
+        std::size_t hashlocation = storedTerrainId.find("#");
+        int storedTerrainNum = stoi(storedTerrainId.substr(hashlocation + 1)) + 1;
+        if(terrainNum == storedTerrainNum) return true;
+    }
+    return false;
+}
 void CSMWorld::ObjectProcGenTool::createNewGenerationObject()
 {
     QGroupBox* generatedObjectGroupBox; //layout holding single generation object
@@ -164,7 +176,14 @@ void CSMWorld::ObjectProcGenTool::createNewGenerationObject()
         *mDocument.getData().getTableModel (CSMWorld::UniversalId::Type_LandTextures));
     for (int j = 0; j < ltexTable.rowCount(); ++j)
     {
-        mGeneratedObjectTerrainTexType.back()->addItem(QString::fromStdString(ltexTable.getId(j)));
+        std::string terrainId = ltexTable.getId(j);
+        std::size_t hashlocation = terrainId.find("#");
+        int terrainNum = stoi(terrainId.substr(hashlocation + 1)) + 1;
+        QAbstractItemModel* model = mGeneratedObjectTerrainTexType.back()->model();
+        if (terrainTextureIsAlreadyInList(model, terrainNum))
+            continue;
+
+        mGeneratedObjectTerrainTexType.back()->addItem(QString::fromStdString(ltexTable.getId(j).substr(hashlocation)));
     }
 
     QLabel* followLandShapeLabel;
