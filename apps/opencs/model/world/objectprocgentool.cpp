@@ -34,22 +34,16 @@ CSMWorld::ProceduralGenerationObject::ProceduralGenerationObject(CSMDoc::Documen
 
     mGeneratedObjectGroupBoxLayout = new QHBoxLayout;
 
-    mGeneratedObjectGroupBoxLayout->setSpacing(0);
-    mGeneratedObjectGroupBoxLayout->setContentsMargins(0 + (10 * mLevel), 0, 0, 0);
-
     setObjectName("generatedObjectGroupBox");
-    setStyleSheet("QGroupBox#generatedObjectGroupBox {padding: 0px; margin: 0px;border: 0px;}");
-    adjustSize();
+    setStyleSheet("QGroupBox {padding: 1px; margin: 1px; border: 1px; text-align: left;}");
+    setStyleSheet("QLabel {padding: 1px; margin: 1px; border: 1px; text-align: left;}");
+    setStyleSheet("QPushButton {padding: 3px; margin: 3px; border: 1px solid black; text-align: left;}");
 
+    mLevelLabel = new QLabel();
     QPushButton *removeLevel = new QPushButton("<", this);
     QPushButton *addLevel = new QPushButton(">", this);
-    removeLevel->setFixedSize(QSize(11, 11));
-    removeLevel->setContentsMargins(0, 0, 0, 0);
-    removeLevel->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
-    addLevel->setFixedSize(QSize(11, 11));
-    addLevel->setContentsMargins(0, 0, 0, 0);
-    addLevel->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
-    mLevelLabel = new QLabel(QString::number(mLevel));
+
+    updateLevel();
 
     connect (removeLevel, &QAbstractButton::clicked, this, &ProceduralGenerationObject::removeLevel);
     connect (addLevel, &QAbstractButton::clicked, this, &ProceduralGenerationObject::addLevel);
@@ -169,9 +163,6 @@ CSMWorld::ProceduralGenerationObject::ProceduralGenerationObject(CSMDoc::Documen
     mInheritLocation = new QCheckBox("Inherit parent location", this);
     mInheritLocation->setChecked(false);
 
-    mGeneratedObjectGroupBoxLayout->addWidget(removeLevel);
-    mGeneratedObjectGroupBoxLayout->addWidget(mLevelLabel);
-    mGeneratedObjectGroupBoxLayout->addWidget(addLevel);
     mGeneratedObjectGroupBoxLayout->addWidget(mObjectNameList);
     mGeneratedObjectGroupBoxLayout->addWidget(chanceLabel);
     mGeneratedObjectGroupBoxLayout->addWidget(mProbability);
@@ -202,6 +193,9 @@ CSMWorld::ProceduralGenerationObject::ProceduralGenerationObject(CSMDoc::Documen
     mGeneratedObjectGroupBoxLayout->addWidget(mMinimumPatchSize);
     mGeneratedObjectGroupBoxLayout->addWidget(patchSizeMaxLabel);
     mGeneratedObjectGroupBoxLayout->addWidget(mMaximumPatchSize);
+    mGeneratedObjectGroupBoxLayout->addWidget(removeLevel);
+    mGeneratedObjectGroupBoxLayout->addWidget(mLevelLabel);
+    mGeneratedObjectGroupBoxLayout->addWidget(addLevel);
     mGeneratedObjectGroupBoxLayout->addWidget(mInheritLocation);
 
     setLayout(mGeneratedObjectGroupBoxLayout);
@@ -244,8 +238,11 @@ bool CSMWorld::ProceduralGenerationObject::terrainTextureIsAlreadyInList(QAbstra
 
 void CSMWorld::ProceduralGenerationObject::updateLevel()
 {
-    mLevelLabel->setText(QString::number(mLevel));
-    mGeneratedObjectGroupBoxLayout->setContentsMargins(0 + (10 * mLevel), 0, 0, 0);
+    QString levelLabel = "";
+    levelLabel.append(QString::number(mLevel));
+    if (mLevel > 0) levelLabel.append(" (child)");
+        else levelLabel.append(" (parent)");
+    mLevelLabel->setText(levelLabel);
 }
 
 CSMWorld::ObjectProcGenTool::ObjectProcGenTool(CSMDoc::Document& document, QWidget* parent) : QWidget(parent, Qt::Window)
@@ -256,6 +253,7 @@ CSMWorld::ObjectProcGenTool::ObjectProcGenTool(CSMDoc::Document& document, QWidg
     QHBoxLayout *layout = new QHBoxLayout;
     layout->addWidget(mSpinBoxGroup);
     setLayout(layout);
+    adjustSize();
 
     connect(mActionButton, SIGNAL(clicked()), this, SLOT(placeObjectsNow()));
     connect(mNewGenerationObjectButton, SIGNAL(clicked()), this, SLOT(createNewGenerationObject()));
@@ -323,6 +321,14 @@ void CSMWorld::ObjectProcGenTool::createInterface()
     mCellCoordinatesQVBoxLayoutB->addWidget(mCellYSpinBoxCornerB);
     mCellCoordinatesQHBoxLayout->addLayout(mCellCoordinatesQVBoxLayoutA);
     mCellCoordinatesQHBoxLayout->addLayout(mCellCoordinatesQVBoxLayoutB);
+    mCellXSpinBoxCornerA->setStyleSheet("QSpinBox {padding: 1px; margin: 1px; border: 1px; text-align: left;}");
+    mCellYSpinBoxCornerA->setStyleSheet("QSpinBox {padding: 1px; margin: 1px; border: 1px; text-align: left;}");
+    mCellXSpinBoxCornerB->setStyleSheet("QSpinBox {padding: 1px; margin: 1px; border: 1px; text-align: left;}");
+    mCellYSpinBoxCornerB->setStyleSheet("QSpinBox {padding: 1px; margin: 1px; border: 1px; text-align: left;}");
+    mCellXSpinBoxCornerA->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+    mCellYSpinBoxCornerA->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+    mCellXSpinBoxCornerB->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
+    mCellYSpinBoxCornerB->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Maximum);
 
     QGroupBox* generatedObjectsGroupBox; //layout holding all generation objects
     generatedObjectsGroupBox = new QGroupBox;
