@@ -7,8 +7,8 @@
 #include <QList>
 #include <QMainWindow>
 
-#include <apps/opencs/model/world/universalid.hpp>
 #include "apps/opencs/model/world/objectprocgentool.hpp"
+#include <apps/opencs/model/world/universalid.hpp>
 
 #include "subviewfactory.hpp"
 

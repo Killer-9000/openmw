@@ -209,8 +209,9 @@ void CSVDoc::View::setupWorldMenu()
     QAction* regionMap = createMenuEntry(CSMWorld::UniversalId::Type_RegionMap, world, "document-world-regionmap");
     connect(regionMap, &QAction::triggered, this, &View::addRegionMapSubView);
 
-    QAction *procGen = createMenuEntry(CSMWorld::UniversalId::Type_ObjectProcGenTool, world, "document-world-proceduralgeneration");
-    connect (procGen, &QAction::triggered, this, &View::showProcGenTool);
+    QAction* procGen
+        = createMenuEntry(CSMWorld::UniversalId::Type_ObjectProcGenTool, world, "document-world-proceduralgeneration");
+    connect(procGen, &QAction::triggered, this, &View::showProcGenTool);
 }
 
 void CSVDoc::View::setupMechanicsMenu()
@@ -1175,7 +1176,7 @@ void CSVDoc::View::showProcGenTool()
     if (mProcGenTool.isHidden())
         mProcGenTool.show();
 
-    mProcGenTool.move (QCursor::pos());
+    mProcGenTool.move(QCursor::pos());
     mProcGenTool.raise();
     mProcGenTool.activateWindow();
 }

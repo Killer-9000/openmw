@@ -3,16 +3,16 @@
 
 #include <random>
 
-#include <QObject>
-#include <QWidget>
-#include <QLabel>
-#include <QSpinBox>
 #include <QCheckBox>
-#include <QVBoxLayout>
-#include <QHBoxLayout>
-#include <QGroupBox>
-#include <QPushButton>
 #include <QComboBox>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QObject>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QVBoxLayout>
+#include <QWidget>
 
 #include <osg/Quat>
 
@@ -27,7 +27,7 @@ namespace CSMWorld
     {
         Q_OBJECT
 
-        public:
+    public:
         ProceduralGenerationObject(CSMDoc::Document& document, QWidget* parent = nullptr);
         ~ProceduralGenerationObject();
 
@@ -50,12 +50,12 @@ namespace CSMWorld
         int mLevel = 0;
         QCheckBox* mInheritLocation;
 
-        public slots:
+    public slots:
         void setLevel(int level);
         void addLevel();
         void removeLevel();
 
-        private:
+    private:
         QHBoxLayout* mGeneratedObjectGroupBoxLayout;
         QLabel* mLevelLabel;
         void updateLevel();
@@ -66,12 +66,11 @@ namespace CSMWorld
     {
         Q_OBJECT
 
-        public:
+    public:
         ObjectProcGenTool(CSMDoc::Document& document, QWidget* parent = nullptr);
-        ~ObjectProcGenTool ();
+        ~ObjectProcGenTool();
 
-        private:
-
+    private:
         struct GenerationData
         {
             QString mObjectId;
@@ -90,44 +89,46 @@ namespace CSMWorld
         };
 
         void createInterface();
-        void placeObject(QVariant landPointer, int landshapeColumn, int originalCellX, int originalCellY, const GenerationData& generationData);
+        void placeObject(QVariant landPointer, int landshapeColumn, int originalCellX, int originalCellY,
+            const GenerationData& generationData);
         osg::Vec3f quatToEuler(const osg::Quat& quat) const;
         osg::Quat eulerToQuat(const osg::Vec3f& euler) const;
 
         CSMDoc::Document& mDocument;
-        QGroupBox *mSpinBoxGroup;
+        QGroupBox* mSpinBoxGroup;
 
-        QLabel *mCornerALabel;
-        QLabel *mCornerBLabel;
-        QSpinBox *mCellXSpinBoxCornerA;
-        QSpinBox *mCellYSpinBoxCornerA;
-        QSpinBox *mCellXSpinBoxCornerB;
-        QSpinBox *mCellYSpinBoxCornerB;
+        QLabel* mCornerALabel;
+        QLabel* mCornerBLabel;
+        QSpinBox* mCellXSpinBoxCornerA;
+        QSpinBox* mCellYSpinBoxCornerA;
+        QSpinBox* mCellXSpinBoxCornerB;
+        QSpinBox* mCellYSpinBoxCornerB;
 
-        QPushButton *mDeleteGenerationObjectButton;
-        QPushButton *mNewGenerationObjectButton;
-        QPushButton *mLoadGenerationSettingsButton;
-        QPushButton *mSaveGenerationSettingsButton;
-        QPushButton *mActionButton;
+        QPushButton* mDeleteGenerationObjectButton;
+        QPushButton* mNewGenerationObjectButton;
+        QPushButton* mLoadGenerationSettingsButton;
+        QPushButton* mSaveGenerationSettingsButton;
+        QPushButton* mActionButton;
 
-        QVBoxLayout *mMainLayout;
-        QVBoxLayout *mCellCoordinatesQVBoxLayoutA;
-        QVBoxLayout *mCellCoordinatesQVBoxLayoutB;
-        QHBoxLayout *mCellCoordinatesQHBoxLayout;
-        QVBoxLayout *mGeneratedObjectsLayout; //Layout holding all generated objects
+        QVBoxLayout* mMainLayout;
+        QVBoxLayout* mCellCoordinatesQVBoxLayoutA;
+        QVBoxLayout* mCellCoordinatesQVBoxLayoutB;
+        QHBoxLayout* mCellCoordinatesQHBoxLayout;
+        QVBoxLayout* mGeneratedObjectsLayout; // Layout holding all generated objects
 
         std::vector<ProceduralGenerationObject*> mGenerationObjects;
 
         int mRefNum;
 
-        const int landSize {ESM::Land::LAND_SIZE};
+        const int landSize{ ESM::Land::LAND_SIZE };
 
-        private slots:
+    private slots:
         void createNewGenerationObject();
         void deleteGenerationObject();
         void loadGenerationSettings();
         void saveGenerationSettings();
-        void generateChildObject(int objectCount, float xWorldPos, float yWorldPos, int cellX, int cellY, QVariant landPointer, int landshapeColumn, GenerationData* parentData);
+        void generateChildObject(int objectCount, float xWorldPos, float yWorldPos, int cellX, int cellY,
+            QVariant landPointer, int landshapeColumn, GenerationData* parentData);
         void generateObjectsForCell(int objectCount, int cellX, int cellY);
         void placeObjectsNow();
     };
