@@ -39,7 +39,6 @@ namespace CSVDoc
     {
         Q_OBJECT
 
-<<<<<<< HEAD
         ViewManager& mViewManager;
         CSMDoc::Document* mDocument;
         int mViewIndex;
@@ -59,28 +58,7 @@ namespace CSVDoc
         GlobalDebugProfileMenu* mGlobalDebugProfileMenu;
         QScrollArea* mScroll;
         bool mScrollbarOnly;
-=======
-            ViewManager& mViewManager;
-            CSMDoc::Document *mDocument;
-            int mViewIndex;
-            int mViewTotal;
-            QList<SubView *> mSubViews;
-            QAction *mUndo;
-            QAction *mRedo;
-            QAction *mSave;
-            QAction *mVerify;
-            QAction *mShowStatusBar;
-            QAction *mStopDebug;
-            QAction *mMerge;
-            std::vector<QAction *> mEditingActions;
-            Operations *mOperations;
-            SubViewFactoryManager mSubViewFactory;
-            QMainWindow mSubViewWindow;
-            GlobalDebugProfileMenu *mGlobalDebugProfileMenu;
-            QScrollArea *mScroll;
-            bool mScrollbarOnly;
-            CSMWorld::ObjectProcGenTool mProcGenTool;
->>>>>>> e191a3413 (Fundamentals of tool for procedural generating references)
+        CSMWorld::ObjectProcGenTool mProcGenTool;
 
     private:
         void closeEvent(QCloseEvent* event) override;
@@ -279,15 +257,11 @@ namespace CSVDoc
 
         void loadErrorLog();
 
-<<<<<<< HEAD
         void run(const std::string& profile, const std::string& startupInstruction = "");
-=======
-            void showProcGenTool();
-
-            void toggleShowStatusBar (bool show);
->>>>>>> e191a3413 (Fundamentals of tool for procedural generating references)
 
         void stop();
+
+        void showProcGenTool();
 
         void closeRequest(SubView* subView);
 
