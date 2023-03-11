@@ -156,8 +156,8 @@ target_link_libraries(openmw
     components
 )
 
-if(WIN32)
-    target_link_libraries(openmw "freetype")
+if(USING_VCPKG)
+    target_link_libraries(openmw Freetype::Freetype)
 endif()
 
 if (CMAKE_VERSION VERSION_GREATER_EQUAL 3.16 AND MSVC)
@@ -196,12 +196,12 @@ if (USE_SYSTEM_TINYXML)
 endif()
 
 if (NOT UNIX)
-target_link_libraries(openmw ${SDL2MAIN_LIBRARY})
+    target_link_libraries(openmw ${SDL2MAIN_LIBRARY})
 endif()
 
 # Fix for not visible pthreads functions for linker with glibc 2.15
 if (UNIX AND NOT APPLE)
-target_link_libraries(openmw ${CMAKE_THREAD_LIBS_INIT})
+    target_link_libraries(openmw ${CMAKE_THREAD_LIBS_INIT})
 endif()
 
 if(APPLE)
@@ -234,8 +234,8 @@ if(APPLE)
 endif(APPLE)
 
 if (BUILD_WITH_CODE_COVERAGE)
-  add_definitions (--coverage)
-  target_link_libraries(openmw gcov)
+    add_definitions (--coverage)
+    target_link_libraries(openmw gcov)
 endif()
 
 if (WIN32)
