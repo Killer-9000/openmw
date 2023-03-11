@@ -153,9 +153,12 @@ target_link_libraries(openmw
     ${RecastNavigation_LIBRARIES}
     "osg-ffmpeg-videoplayer"
     "oics"
-    "freetype"
     components
 )
+
+if(WIN32)
+    target_link_libraries(openmw "freetype")
+endif()
 
 if (CMAKE_VERSION VERSION_GREATER_EQUAL 3.16 AND MSVC)
     target_precompile_headers(openmw PRIVATE
