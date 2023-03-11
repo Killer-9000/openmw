@@ -57,6 +57,13 @@ option(BUILD_BULLETOBJECTTOOL   "Build Bullet object tool" ON)
 
 set(OpenGL_GL_PREFERENCE LEGACY)  # Use LEGACY as we use GL2; GLNVD is for GL3 and up.
 
+# variable to easily check if vcpkg is being used
+if(CMAKE_TOOLCHAIN_FILE MATCHES ".*[vV][cC][pP][kK][gG].*")
+    set(USING_VCPKG TRUE)
+else()
+    set(USING_VCPKG FALSE)
+endif()
+
 if (NOT BUILD_LAUNCHER AND NOT BUILD_OPENCS AND NOT BUILD_WIZARD)
    set(USE_QT FALSE)
 else()
@@ -150,7 +157,8 @@ endif()
 option(OSG_STATIC "Link static build of OpenSceneGraph into the binaries" ${_osg_static_default})
 
 option(OPENMW_USE_SYSTEM_MYGUI "Use system provided mygui library" ON)
-if(OPENMW_USE_SYSTEM_MYGUI)
+# on windows the "system provided" mygui from vcpkg is static
+if(OPENMW_USE_SYSTEM_MYGUI AND NOT USING_VCPKG)
     set(_mygui_static_default OFF)
 else()
     set(_mygui_static_default ON)
@@ -237,10 +245,10 @@ find_package(LZ4 REQUIRED)
 
 if (USE_QT)
     find_package(QT REQUIRED COMPONENTS Core NAMES Qt6 Qt5)
-	if (QT_VERSION_MAJOR VERSION_EQUAL 5)
+    if (QT_VERSION_MAJOR VERSION_EQUAL 5)
         find_package(Qt5 5.15 COMPONENTS Core Widgets Network OpenGL REQUIRED)
-	else()
-		find_package(Qt6 COMPONENTS Core Widgets Network OpenGL REQUIRED)
+    else()
+        find_package(Qt6 COMPONENTS Core Widgets Network OpenGL REQUIRED)
     endif()
     message(STATUS "Using Qt${QT_VERSION}")
 endif()
@@ -276,7 +284,7 @@ if(NOT COLLADA_DOM_VERSION_MINOR)
     set(COLLADA_DOM_VERSION_MINOR 5)
 endif()
 
-find_package(collada_dom 2.5)
+find_package(collada-dom 2.5)
 
 option(OPENMW_USE_SYSTEM_ICU "Use system ICU library instead of internal. If disabled, requires autotools" ON)
 if(OPENMW_USE_SYSTEM_ICU)

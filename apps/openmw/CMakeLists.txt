@@ -153,6 +153,7 @@ target_link_libraries(openmw
     ${RecastNavigation_LIBRARIES}
     "osg-ffmpeg-videoplayer"
     "oics"
+    "freetype"
     components
 )
 
