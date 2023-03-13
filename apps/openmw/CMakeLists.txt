@@ -157,6 +157,7 @@ target_link_libraries(openmw
 )
 
 if(USING_VCPKG)
+    find_package(Freetype REQUIRED)
     target_link_libraries(openmw Freetype::Freetype)
 endif()
 

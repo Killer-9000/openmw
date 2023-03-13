@@ -156,10 +156,6 @@ else()
     set(USING_VCPKG FALSE)
 endif()
 
-if(USING_VCPKG)
-    find_package(Freetype REQUIRED)
-endif()
-
 option(OPENMW_USE_SYSTEM_MYGUI "Use system provided mygui library" ON)
 # on windows the "system provided" mygui from vcpkg is static
 if(OPENMW_USE_SYSTEM_MYGUI AND NOT USING_VCPKG)
@@ -288,7 +284,11 @@ if(NOT COLLADA_DOM_VERSION_MINOR)
     set(COLLADA_DOM_VERSION_MINOR 5)
 endif()
 
-find_package(collada-dom 2.5)
+find_package(collada-dom 2.5
+    NAMES
+    collada-dom
+    collada_dom
+)
 
 option(OPENMW_USE_SYSTEM_ICU "Use system ICU library instead of internal. If disabled, requires autotools" ON)
 if(OPENMW_USE_SYSTEM_ICU)
