@@ -514,7 +514,9 @@ if(OSG_STATIC)
     get_whole_archive_options(_opts ${_osg_plugins_static_files})
     target_link_options(components_osg_plugins INTERFACE ${_opts})
     target_link_libraries(components components_osg_plugins)
+endif(OSG_STATIC)
 
+if(OSG_STATIC OR USING_VCPKG)
     if(OPENMW_USE_SYSTEM_OSG)
         # OSG plugin pkgconfig files are missing these dependencies.
         # https://github.com/openscenegraph/OpenSceneGraph/issues/1052
@@ -523,7 +525,7 @@ if(OSG_STATIC)
         find_package(PNG REQUIRED)
         target_link_libraries(components Freetype::Freetype JPEG::JPEG PNG::PNG)
     endif()
-endif(OSG_STATIC)
+endif(OSG_STATIC OR USING_VCPKG)
 
 if(USE_QT)
     set_property(TARGET components_qt PROPERTY AUTOMOC ON)

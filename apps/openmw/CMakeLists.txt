@@ -156,11 +156,6 @@ target_link_libraries(openmw
     components
 )
 
-if(USING_VCPKG)
-    find_package(Freetype REQUIRED)
-    target_link_libraries(openmw Freetype::Freetype)
-endif()
-
 if (CMAKE_VERSION VERSION_GREATER_EQUAL 3.16 AND MSVC)
     target_precompile_headers(openmw PRIVATE
         <boost/filesystem.hpp>
