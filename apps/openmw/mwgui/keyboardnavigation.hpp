@@ -7,6 +7,8 @@
 namespace MWGui
 {
 
+    class InventoryWindow;
+
     class KeyboardNavigation : public MyGUI::IUnlinkWidget
     {
     public:
@@ -32,6 +34,7 @@ namespace MWGui
 
     private:
         bool switchFocus(int direction, bool wrap);
+        bool switchFocusGroup(bool next);
 
         bool selectFirstWidget();
 

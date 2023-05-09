@@ -1,4 +1,5 @@
 #include "keyboardnavigation.hpp"
+#include "inventorywindow.hpp"
 
 #include <MyGUI_Gui.h>
 #include <MyGUI_InputManager.h>
@@ -182,7 +183,7 @@ namespace MWGui
             case MyGUI::KeyCode::ArrowDown:
                 return switchFocus(D_Down, false);
             case MyGUI::KeyCode::Tab:
-                return switchFocus(MyGUI::InputManager::getInstance().isShiftPressed() ? D_Prev : D_Next, true);
+                return switchFocusGroup(MyGUI::InputManager::getInstance().isShiftPressed() ? false : true);
             case MyGUI::KeyCode::Return:
             case MyGUI::KeyCode::NumpadEnter:
             case MyGUI::KeyCode::Space:
@@ -203,6 +204,20 @@ namespace MWGui
     {
         if (!MWBase::Environment::get().getWindowManager()->isGuiMode())
             return false;
+
+        if (MWBase::Environment::get().getWindowManager()->getMode() == GM_Inventory)
+        {
+            MWGui::InventoryWindow* window = MWBase::Environment::get().getWindowManager()->getInventoryWindow();
+            if (direction == D_Right)
+            {
+                window->nextWidget();
+            }
+            else if (direction == D_Left)
+            {
+                window->prevWidget();
+            }
+            return true;
+        }
 
         MyGUI::Widget* focus = MyGUI::InputManager::getInstance().getKeyFocusWidget();
 
@@ -263,6 +278,23 @@ namespace MWGui
             return false;
 
         MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(keyFocusList[index]);
+        return true;
+    }
+
+    bool KeyboardNavigation::switchFocusGroup(bool next)
+    {
+        if (MWBase::Environment::get().getWindowManager()->getMode() == GM_Inventory)
+        {
+            MWGui::InventoryWindow* window = MWBase::Environment::get().getWindowManager()->getInventoryWindow();
+            if (next)
+            {
+                window->nextGroup();
+            }
+            else
+            {
+                window->prevGroup();
+            }
+        }
         return true;
     }
 

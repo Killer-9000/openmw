@@ -44,6 +44,12 @@ namespace MWGui
         /// Clear any state specific to the running game
         virtual void clear() {}
 
+        virtual bool prevGroup() { return true; }
+        virtual bool nextGroup() { return true; }
+        virtual bool prevWidget() { return true; }
+        virtual bool nextWidget() { return true; }
+        virtual bool useGroups() { return false; }
+
         /// Called when GUI viewport changes size
         virtual void onResChange(int width, int height) {}
 
@@ -65,6 +71,11 @@ namespace MWGui
         WindowModal(const std::string& parLayout);
         void onOpen() override;
         void onClose() override;
+        bool prevGroup() override { return true; }
+        bool nextGroup() override { return true; }
+        bool prevWidget() override { return true; }
+        bool nextWidget() override { return true; }
+        bool useGroups() override { return false; }
         bool exit() override { return true; }
     };
 

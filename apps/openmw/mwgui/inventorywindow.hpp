@@ -3,6 +3,7 @@
 
 #include "mode.hpp"
 #include "windowpinnablebase.hpp"
+#include "focusgroups.hpp"
 
 #include "../mwrender/characterpreview.hpp"
 #include "../mwworld/ptr.hpp"
@@ -29,6 +30,7 @@ namespace MWGui
     class TradeItemModel;
     class DragAndDrop;
     class ItemModel;
+    class FocusGroups;
 
     class InventoryWindow : public WindowPinnableBase
     {
@@ -65,6 +67,12 @@ namespace MWGui
         /// Cycle to previous/next weapon
         void cycle(bool next);
 
+        bool prevGroup() override;
+        bool nextGroup() override;
+        bool prevWidget() override;
+        bool nextWidget() override;
+        bool useGroups() override;
+
     protected:
         void onTitleDoubleClicked() override;
 
@@ -95,6 +103,8 @@ namespace MWGui
 
         MyGUI::EditBox* mFilterEdit;
 
+        MWGui::FocusGroups mFocusGroups;
+
         GuiMode mGuiMode;
 
         int mLastXSize;
@@ -118,6 +128,7 @@ namespace MWGui
 
         void onWindowResize(MyGUI::Window* _sender);
         void onFilterChanged(MyGUI::Widget* _sender);
+        void checkForFilterChange(MyGUI::Widget* _sender);
         void onNameFilterChanged(MyGUI::EditBox* _sender);
         void onAvatarClicked(MyGUI::Widget* _sender);
         void onPinToggled() override;
@@ -132,6 +143,8 @@ namespace MWGui
         osg::Vec2f mapPreviewWindowToViewport(int x, int y) const;
 
         void adjustPanes();
+
+        void focusChange(MyGUI::Widget* _sender, MyGUI::KeyCode key, MyGUI::Char code);
 
         /// Unequips count items from mSelectedItem, if it is equipped, and then updates mSelectedItem in case the items
         /// were re-stacked
