@@ -784,6 +784,8 @@ namespace MWGui
         getWidget(mPlayerArrowLocal, "CompassLocal");
         getWidget(mPlayerArrowGlobal, "CompassGlobal");
 
+        mFocusGroups = MWGui::FocusGroups{ { mLocalMap, mGlobalMap } };
+
         mPlayerArrowGlobal->setDepth(Global_CompassLayer);
         mPlayerArrowGlobal->setNeedMouseFocus(false);
         mGlobalMapImage->setDepth(Global_MapLayer);
@@ -1191,6 +1193,8 @@ namespace MWGui
         mGlobalMap->setVisible(mGlobal);
         mLocalMap->setVisible(!mGlobal);
 
+        mFocusGroups.nextWidget(true);
+
         Settings::Manager::setBool("global", "Map", mGlobal);
 
         mButton->setCaptionWithReplacing(mGlobal ? "#{sLocal}" : "#{sWorld}");
@@ -1352,6 +1356,44 @@ namespace MWGui
     void MapWindow::asyncPrepareSaveMap()
     {
         mGlobalMapRender->asyncWritePng();
+    }
+
+    MyGUI::Widget* MapWindow::getDefaultKeyFocus()
+    {
+        return mFocusGroups.getWidget();
+    }
+
+    bool MapWindow::prevGroup()
+    {
+        bool changed = mFocusGroups.prevGroup(false);
+        if (changed)
+        {
+            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mFocusGroups.getWidget());
+        }
+        return changed;
+    }
+    bool MapWindow::nextGroup()
+    {
+        bool changed = mFocusGroups.nextGroup(false);
+        if (changed)
+        {
+            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mFocusGroups.getWidget());
+        }
+        return changed;
+    }
+    bool MapWindow::prevWidget()
+    {
+        onWorldButtonClicked(nullptr);
+        return true;
+    }
+    bool MapWindow::nextWidget()
+    {
+        onWorldButtonClicked(nullptr);
+        return true;
+    }
+    bool MapWindow::useGroups()
+    {
+        return true;
     }
 
     // -------------------------------------------------------------------

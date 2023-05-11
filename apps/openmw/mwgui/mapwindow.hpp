@@ -8,6 +8,7 @@
 
 #include <MyGUI_ITexture.h>
 
+#include "focusgroups.hpp"
 #include "windowpinnablebase.hpp"
 
 #include <components/esm3/custommarkerstate.hpp>
@@ -270,6 +271,14 @@ namespace MWGui
 
         void asyncPrepareSaveMap();
 
+        MyGUI::Widget* getDefaultKeyFocus() override;
+
+        bool prevGroup() override;
+        bool nextGroup() override;
+        bool prevWidget() override;
+        bool nextWidget() override;
+        bool useGroups() override;
+
     private:
         void onDragStart(MyGUI::Widget* _sender, int _left, int _top, MyGUI::MouseButton _id);
         void onMouseDrag(MyGUI::Widget* _sender, int _left, int _top, MyGUI::MouseButton _id);
@@ -311,6 +320,8 @@ namespace MWGui
 
         MyGUI::Button* mEventBoxGlobal;
         MyGUI::Button* mEventBoxLocal;
+
+        MWGui::FocusGroups mFocusGroups;
 
         float mGlobalMapZoom = 1.0f;
         std::unique_ptr<MWRender::GlobalMap> mGlobalMapRender;
