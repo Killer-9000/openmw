@@ -183,6 +183,8 @@ namespace MWGui
         MWGui::TradeWindow* getTradeWindow() override;
         MWGui::PostProcessorHud* getPostProcessorHud() override;
 
+        MWGui::WindowBase* getNextWindowForFocus(const MWGui::WindowBase* current) override;
+
         /// Make the player use an item, while updating GUI state accordingly
         void useItem(const MWWorld::Ptr& item, bool bypassBeastRestrictions = false) override;
 
@@ -414,6 +416,7 @@ namespace MWGui
         MWWorld::Ptr mSelectedWeapon;
 
         std::vector<WindowModal*> mCurrentModals;
+        std::vector<WindowBase*> mNonModalsShowing;
 
         // Markers placed manually by the player. Must be shared between both map views (the HUD map and the map
         // window).

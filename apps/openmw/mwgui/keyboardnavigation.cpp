@@ -44,6 +44,7 @@ namespace MWGui
     KeyboardNavigation::KeyboardNavigation()
         : mCurrentFocus(nullptr)
         , mModalWindow(nullptr)
+        , mWindow(nullptr)
         , mEnabled(true)
     {
         MyGUI::WidgetManager::getInstance().registerUnlinker(this);
@@ -106,11 +107,13 @@ namespace MWGui
         if (!mEnabled)
             return;
 
+        /*
         if (!MWBase::Environment::get().getWindowManager()->isGuiMode())
         {
             MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(nullptr);
             return;
         }
+        */
 
         MyGUI::Widget* focus = MyGUI::InputManager::getInstance().getKeyFocusWidget();
 
@@ -150,6 +153,11 @@ namespace MWGui
     void KeyboardNavigation::setModalWindow(MyGUI::Widget* window)
     {
         mModalWindow = window;
+    }
+
+    void KeyboardNavigation::setWindow(MWGui::WindowBase* window)
+    {
+        mWindow = window;
     }
 
     void KeyboardNavigation::setEnabled(bool enabled)
@@ -202,21 +210,12 @@ namespace MWGui
 
     bool KeyboardNavigation::switchFocus(int direction, bool wrap)
     {
-        if (!MWBase::Environment::get().getWindowManager()->isGuiMode())
-            return false;
+        // if (!MWBase::Environment::get().getWindowManager()->isGuiMode())
+        //     return false;
 
-        if (MWBase::Environment::get().getWindowManager()->getMode() == GM_Inventory)
+        if (mWindow && mWindow->useGroups())
         {
-            MWGui::InventoryWindow* window = MWBase::Environment::get().getWindowManager()->getInventoryWindow();
-            if (direction == D_Right)
-            {
-                window->nextWidget();
-            }
-            else if (direction == D_Left)
-            {
-                window->prevWidget();
-            }
-            return true;
+            mWindow->nextWidget();
         }
 
         MyGUI::Widget* focus = MyGUI::InputManager::getInstance().getKeyFocusWidget();
@@ -283,16 +282,22 @@ namespace MWGui
 
     bool KeyboardNavigation::switchFocusGroup(bool next)
     {
-        if (MWBase::Environment::get().getWindowManager()->getMode() == GM_Inventory)
+        if (mWindow && mWindow->useGroups())
         {
-            MWGui::InventoryWindow* window = MWBase::Environment::get().getWindowManager()->getInventoryWindow();
-            if (next)
+            if (!mWindow->nextGroup())
             {
-                window->nextGroup();
-            }
-            else
-            {
-                window->prevGroup();
+                WindowBase* next = MWBase::Environment::get().getWindowManager()->getNextWindowForFocus(mWindow);
+                if (next)
+                {
+                    setWindow(next);
+                    setModalWindow(next->mMainWidget);
+                    setDefaultFocus(next->mMainWidget, next->getDefaultKeyFocus());
+                }
+                else
+                {
+                    setWindow(nullptr);
+                    setModalWindow(nullptr);
+                }
             }
         }
         return true;

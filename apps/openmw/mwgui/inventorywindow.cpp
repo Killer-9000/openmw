@@ -92,7 +92,6 @@ namespace MWGui
 
         mMainWidget->castType<MyGUI::Window>()->eventWindowChangeCoord
             += MyGUI::newDelegate(this, &InventoryWindow::onWindowResize);
-        mMainWidget->castType<MyGUI::Window>()->eventKeyButtonPressed += MyGUI::newDelegate(this, &InventoryWindow::focusChange);
 
         getWidget(mAvatar, "Avatar");
         getWidget(mAvatarImage, "AvatarImage");
@@ -107,10 +106,11 @@ namespace MWGui
         getWidget(mArmorRating, "ArmorRating");
         getWidget(mFilterEdit, "FilterEdit");
 
-        mFocusGroups = MWGui::FocusGroups{ // group 1
-            { mFilterAll, mFilterWeapon, mFilterApparel, mFilterMagic, mFilterMisc },
+        mFocusGroups = FocusGroups{
+            // group 1
+            { mFilterEdit },
             // group 2
-            { mFilterEdit }
+            { mFilterAll, mFilterWeapon, mFilterApparel, mFilterMagic, mFilterMisc },
         };
 
         mAvatarImage->eventMouseButtonClick += MyGUI::newDelegate(this, &InventoryWindow::onAvatarClicked);
@@ -331,14 +331,6 @@ namespace MWGui
         }
     }
 
-    void InventoryWindow::focusChange(MyGUI::Widget* _sender, MyGUI::KeyCode key, MyGUI::Char code)
-    {
-        if (key == MyGUI::KeyCode::Tab)
-        {
-            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mFilterAll);
-        }
-    }
-
     void InventoryWindow::ensureSelectedItemUnequipped(int count)
     {
         const ItemStack& item = mTradeModel->getItem(mSelectedItem);
@@ -458,6 +450,11 @@ namespace MWGui
         if (mArmorRating->getTextSize().width > mArmorRating->getSize().width)
             mArmorRating->setCaptionWithReplacing(
                 MyGUI::utility::toString(static_cast<int>(mPtr.getClass().getArmorRating(mPtr))));
+    }
+
+    MyGUI::Widget* InventoryWindow::getDefaultKeyFocus()
+    {
+        return mFocusGroups.getWidget();
     }
 
     void InventoryWindow::updatePreviewSize()
@@ -849,7 +846,7 @@ namespace MWGui
 
     bool InventoryWindow::prevGroup()
     {
-        bool changed = mFocusGroups.prevGroup(true);
+        bool changed = mFocusGroups.prevGroup(false);
         if (changed)
         {
             MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mFocusGroups.getWidget());
@@ -859,7 +856,7 @@ namespace MWGui
     }
     bool InventoryWindow::nextGroup()
     {
-        bool changed = mFocusGroups.nextGroup(true);
+        bool changed = mFocusGroups.nextGroup(false);
         if (changed)
         {
             MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mFocusGroups.getWidget());
@@ -869,7 +866,7 @@ namespace MWGui
     }
     bool InventoryWindow::prevWidget()
     {
-        bool changed = mFocusGroups.prevWidget(true);
+        bool changed = mFocusGroups.prevWidget(false);
         if (changed)
         {
             MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mFocusGroups.getWidget());

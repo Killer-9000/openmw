@@ -61,6 +61,7 @@ namespace MWGui
 {
     class Layout;
 
+    class WindowBase;
     class Console;
     class SpellWindow;
     class TradeWindow;
@@ -156,6 +157,8 @@ namespace MWBase
         virtual MWGui::ConfirmationDialog* getConfirmationDialog() = 0;
         virtual MWGui::TradeWindow* getTradeWindow() = 0;
         virtual MWGui::PostProcessorHud* getPostProcessorHud() = 0;
+
+        virtual MWGui::WindowBase* getNextWindowForFocus(const MWGui::WindowBase* current) = 0;
 
         /// Make the player use an item, while updating GUI state accordingly
         virtual void useItem(const MWWorld::Ptr& item, bool force = false) = 0;

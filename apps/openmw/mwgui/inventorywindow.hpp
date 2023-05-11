@@ -1,9 +1,9 @@
 #ifndef MGUI_Inventory_H
 #define MGUI_Inventory_H
 
+#include "focusgroups.hpp"
 #include "mode.hpp"
 #include "windowpinnablebase.hpp"
-#include "focusgroups.hpp"
 
 #include "../mwrender/characterpreview.hpp"
 #include "../mwworld/ptr.hpp"
@@ -72,6 +72,8 @@ namespace MWGui
         bool prevWidget() override;
         bool nextWidget() override;
         bool useGroups() override;
+
+        MyGUI::Widget* getDefaultKeyFocus() override;
 
     protected:
         void onTitleDoubleClicked() override;
@@ -143,8 +145,6 @@ namespace MWGui
         osg::Vec2f mapPreviewWindowToViewport(int x, int y) const;
 
         void adjustPanes();
-
-        void focusChange(MyGUI::Widget* _sender, MyGUI::KeyCode key, MyGUI::Char code);
 
         /// Unequips count items from mSelectedItem, if it is equipped, and then updates mSelectedItem in case the items
         /// were re-stacked

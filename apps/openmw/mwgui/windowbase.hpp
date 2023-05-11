@@ -49,6 +49,7 @@ namespace MWGui
         virtual bool prevWidget() { return true; }
         virtual bool nextWidget() { return true; }
         virtual bool useGroups() { return false; }
+        virtual MyGUI::Widget* getFocusWidgets() { return nullptr; }
 
         /// Called when GUI viewport changes size
         virtual void onResChange(int width, int height) {}
