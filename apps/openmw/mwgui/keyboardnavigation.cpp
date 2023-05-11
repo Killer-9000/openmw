@@ -191,7 +191,7 @@ namespace MWGui
             case MyGUI::KeyCode::ArrowDown:
                 return switchFocus(D_Down, false);
             case MyGUI::KeyCode::Tab:
-                return switchFocusGroup(MyGUI::InputManager::getInstance().isShiftPressed() ? false : true);
+                return switchFocusGroup(MyGUI::InputManager::getInstance().isControlPressed() ? false : true);
             case MyGUI::KeyCode::Return:
             case MyGUI::KeyCode::NumpadEnter:
             case MyGUI::KeyCode::Space:
@@ -284,14 +284,14 @@ namespace MWGui
     {
         if (mWindow && mWindow->useGroups())
         {
-            if (!mWindow->nextGroup())
+            if (next && !mWindow->nextGroup() || !next && !mWindow->prevGroup())
             {
-                WindowBase* next = MWBase::Environment::get().getWindowManager()->getNextWindowForFocus(mWindow);
-                if (next)
+                WindowBase* window = MWBase::Environment::get().getWindowManager()->getWindowForFocus(mWindow, next);
+                if (window)
                 {
-                    setWindow(next);
-                    setModalWindow(next->mMainWidget);
-                    setDefaultFocus(next->mMainWidget, next->getDefaultKeyFocus());
+                    setWindow(window);
+                    setModalWindow(window->mMainWidget);
+                    setDefaultFocus(window->mMainWidget, window->getDefaultKeyFocus());
                 }
                 else
                 {

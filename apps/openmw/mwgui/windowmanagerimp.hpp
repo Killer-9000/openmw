@@ -183,7 +183,7 @@ namespace MWGui
         MWGui::TradeWindow* getTradeWindow() override;
         MWGui::PostProcessorHud* getPostProcessorHud() override;
 
-        MWGui::WindowBase* getNextWindowForFocus(const MWGui::WindowBase* current) override;
+        MWGui::WindowBase* getWindowForFocus(const MWGui::WindowBase* current, bool next) override;
 
         /// Make the player use an item, while updating GUI state accordingly
         void useItem(const MWWorld::Ptr& item, bool bypassBeastRestrictions = false) override;

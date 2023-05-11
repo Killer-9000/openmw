@@ -23,7 +23,10 @@ namespace MWGui
     class FocusGroups
     {
     public:
-        FocusGroups() : mIndex(0) {};
+        FocusGroups()
+            : mIndex(0)
+        {
+        }
         FocusGroups(std::initializer_list<FocusGroup> groups);
 
         bool prevGroup(bool wrap);

@@ -158,7 +158,7 @@ namespace MWBase
         virtual MWGui::TradeWindow* getTradeWindow() = 0;
         virtual MWGui::PostProcessorHud* getPostProcessorHud() = 0;
 
-        virtual MWGui::WindowBase* getNextWindowForFocus(const MWGui::WindowBase* current) = 0;
+        virtual MWGui::WindowBase* getWindowForFocus(const MWGui::WindowBase* current, bool next) = 0;
 
         /// Make the player use an item, while updating GUI state accordingly
         virtual void useItem(const MWWorld::Ptr& item, bool force = false) = 0;

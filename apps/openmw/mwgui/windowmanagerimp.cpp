@@ -1507,20 +1507,36 @@ namespace MWGui
         return mPostProcessorHud;
     }
 
-    MWGui::WindowBase* WindowManager::getNextWindowForFocus(const MWGui::WindowBase* current)
+    MWGui::WindowBase* WindowManager::getWindowForFocus(const MWGui::WindowBase* current, bool next)
     {
         if (mNonModalsShowing.size() > 1)
         {
             auto find = std::find(mNonModalsShowing.begin(), mNonModalsShowing.end(), current);
             if (find != mNonModalsShowing.end())
             {
-                find++;
-                if (find != mNonModalsShowing.end())
-                    return *find;
+                if (next)
+                {
+                    find++;
+                    if (find != mNonModalsShowing.end())
+                        return *find;
+                    else
+                        return mNonModalsShowing.front();
+                }
                 else
-                    return mNonModalsShowing.front();
+                {
+                    if (find != mNonModalsShowing.begin())
+                    {
+                        find--;
+                        return *find;
+                    }
+                    else
+                    {
+                        return mNonModalsShowing.back();
+                    }
+                }
             }
         }
+        /*
         if (mCurrentModals.size() > 1)
         {
             auto find = std::find(mCurrentModals.begin(), mCurrentModals.end(), current);
@@ -1533,6 +1549,7 @@ namespace MWGui
                     return mCurrentModals.front();
             }
         }
+        */
         return nullptr;
     }
 
