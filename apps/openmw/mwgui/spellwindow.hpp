@@ -3,6 +3,7 @@
 
 #include <memory>
 
+#include "focusgroups.hpp"
 #include "spellicons.hpp"
 #include "spellmodel.hpp"
 #include "windowpinnablebase.hpp"
@@ -22,6 +23,14 @@ namespace MWGui
 
         /// Cycle to next/previous spell
         void cycle(bool next);
+
+        MyGUI::Widget* getDefaultKeyFocus() override;
+
+        bool prevGroup() override;
+        bool nextGroup() override;
+        bool prevWidget() override;
+        bool nextWidget() override;
+        bool useGroups() override;
 
     protected:
         MyGUI::Widget* mEffectBox;
@@ -46,6 +55,8 @@ namespace MWGui
 
     private:
         float mUpdateTimer;
+
+        FocusGroups mFocusGroups;
     };
 }
 

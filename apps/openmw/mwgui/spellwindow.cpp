@@ -45,6 +45,8 @@ namespace MWGui
         getWidget(mEffectBox, "EffectsBox");
         getWidget(mFilterEdit, "FilterEdit");
 
+        mFocusGroups = FocusGroups{ { mFilterEdit }, { mSpellView } };
+
         mSpellView->eventSpellClicked += MyGUI::newDelegate(this, &SpellWindow::onModelIndexSelected);
         mFilterEdit->eventEditTextChange += MyGUI::newDelegate(this, &SpellWindow::onFilterChanged);
         deleteButton->eventMouseButtonClick += MyGUI::newDelegate(this, &SpellWindow::onDeleteClicked);
@@ -258,5 +260,49 @@ namespace MWGui
             onEnchantedItemSelected(spell.mItem, spell.mActive);
         else
             onSpellSelected(spell.mId);
+    }
+
+    MyGUI::Widget* SpellWindow::getDefaultKeyFocus()
+    {
+        return mFocusGroups.getWidget();
+    }
+
+    bool SpellWindow::prevGroup()
+    {
+        bool changed = mFocusGroups.prevGroup(false);
+        if (changed)
+        {
+            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mFocusGroups.getWidget());
+        }
+        return changed;
+    }
+    bool SpellWindow::nextGroup()
+    {
+        bool changed = mFocusGroups.nextGroup(false);
+        if (changed)
+        {
+            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mFocusGroups.getWidget());
+        }
+        return changed;
+    }
+    bool SpellWindow::prevWidget()
+    {
+        if (mFocusGroups.getWidget() == mSpellView)
+        {
+            cycle(false);
+        }
+        return true;
+    }
+    bool SpellWindow::nextWidget()
+    {
+        if (mFocusGroups.getWidget() == mSpellView)
+        {
+            cycle(true);
+        }
+        return true;
+    }
+    bool SpellWindow::useGroups()
+    {
+        return true;
     }
 }
