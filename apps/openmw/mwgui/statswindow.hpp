@@ -1,6 +1,7 @@
 #ifndef MWGUI_STATS_WINDOW_H
 #define MWGUI_STATS_WINDOW_H
 
+#include "focusgroups.hpp"
 #include "statswatcher.hpp"
 #include "windowpinnablebase.hpp"
 #include <components/esm/refid.hpp>
@@ -46,6 +47,14 @@ namespace MWGui
 
         void onOpen() override { onWindowResize(mMainWidget->castType<MyGUI::Window>()); }
 
+        MyGUI::Widget* getDefaultKeyFocus() override;
+
+        bool prevGroup() override;
+        bool nextGroup() override;
+        bool prevWidget() override;
+        bool nextWidget() override;
+        bool useGroups() override;
+
     private:
         void addSkills(const SkillList& skills, const std::string& titleId, const std::string& titleDefault,
             MyGUI::IntCoord& coord1, MyGUI::IntCoord& coord2);
@@ -67,6 +76,8 @@ namespace MWGui
 
         MyGUI::ScrollView* mSkillView;
 
+        MWGui::FocusGroups mFocusGroups;
+
         SkillList mMajorSkills, mMinorSkills, mMiscSkills;
         std::map<int, MWMechanics::SkillValue> mSkillValues;
         std::map<int, std::pair<MyGUI::TextBox*, MyGUI::TextBox*>> mSkillWidgetMap;
@@ -83,6 +94,9 @@ namespace MWGui
     protected:
         void onPinToggled() override;
         void onTitleDoubleClicked() override;
+
+    private:
+        const int mScrollWheelChange = 50;
     };
 }
 #endif
