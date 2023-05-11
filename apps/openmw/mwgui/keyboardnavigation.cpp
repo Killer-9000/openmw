@@ -215,7 +215,11 @@ namespace MWGui
 
         if (mWindow && mWindow->useGroups())
         {
-            mWindow->nextWidget();
+            if (direction == D_Right)
+                mWindow->nextWidget();
+            else if (direction == D_Left)
+                mWindow->prevWidget();
+            return true;
         }
 
         MyGUI::Widget* focus = MyGUI::InputManager::getInstance().getKeyFocusWidget();
@@ -284,7 +288,7 @@ namespace MWGui
     {
         if (mWindow && mWindow->useGroups())
         {
-            if (next && !mWindow->nextGroup() || !next && !mWindow->prevGroup())
+            if ((next && !mWindow->nextGroup()) || (!next && !mWindow->prevGroup()))
             {
                 WindowBase* window = MWBase::Environment::get().getWindowManager()->getWindowForFocus(mWindow, next);
                 if (window)
