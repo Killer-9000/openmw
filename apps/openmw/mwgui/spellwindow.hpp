@@ -3,7 +3,6 @@
 
 #include <memory>
 
-#include "focusgroups.hpp"
 #include "spellicons.hpp"
 #include "spellmodel.hpp"
 #include "windowpinnablebase.hpp"
@@ -19,6 +18,7 @@ namespace MWGui
 
         void updateSpells();
 
+        void onClose() override;
         void onFrame(float dt) override;
 
         /// Cycle to next/previous spell
@@ -55,8 +55,6 @@ namespace MWGui
 
     private:
         float mUpdateTimer;
-
-        FocusGroups mFocusGroups;
     };
 }
 

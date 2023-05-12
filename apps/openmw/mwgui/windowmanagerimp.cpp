@@ -1553,6 +1553,13 @@ namespace MWGui
         return nullptr;
     }
 
+    void WindowManager::setWindowFocus(MWGui::WindowBase* window)
+    {
+        mKeyboardNavigation->setWindow(window);
+        mKeyboardNavigation->setModalWindow(window->mMainWidget);
+        mKeyboardNavigation->setDefaultFocus(window->mMainWidget, window->getDefaultKeyFocus());
+    }
+
     void WindowManager::useItem(const MWWorld::Ptr& item, bool bypassBeastRestrictions)
     {
         if (mInventoryWindow)

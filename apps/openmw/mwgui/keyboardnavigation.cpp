@@ -160,6 +160,11 @@ namespace MWGui
         mWindow = window;
     }
 
+    void KeyboardNavigation::resetFocusGroups(bool allGroups)
+    {
+        mWindow->resetFocusGroups(allGroups);
+    }
+
     void KeyboardNavigation::setEnabled(bool enabled)
     {
         mEnabled = enabled;

@@ -32,6 +32,8 @@ namespace MWGui
         void setModalWindow(MyGUI::Widget* window);
         void setWindow(MWGui::WindowBase* modalWindow);
 
+        void resetFocusGroups(bool allGroups);
+
         void setEnabled(bool enabled);
 
     private:

@@ -1,7 +1,6 @@
 #ifndef MGUI_Inventory_H
 #define MGUI_Inventory_H
 
-#include "focusgroups.hpp"
 #include "mode.hpp"
 #include "windowpinnablebase.hpp"
 
@@ -30,7 +29,6 @@ namespace MWGui
     class TradeItemModel;
     class DragAndDrop;
     class ItemModel;
-    class FocusGroups;
 
     class InventoryWindow : public WindowPinnableBase
     {
@@ -38,6 +36,7 @@ namespace MWGui
         InventoryWindow(DragAndDrop* dragAndDrop, osg::Group* parent, Resource::ResourceSystem* resourceSystem);
 
         void onOpen() override;
+        void onClose() override;
 
         /// start trading, disables item drag&drop
         void setTrading(bool trading);
@@ -104,8 +103,6 @@ namespace MWGui
         MyGUI::Button* mFilterMisc;
 
         MyGUI::EditBox* mFilterEdit;
-
-        MWGui::FocusGroups mFocusGroups;
 
         GuiMode mGuiMode;
 

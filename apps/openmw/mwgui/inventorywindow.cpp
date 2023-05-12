@@ -249,6 +249,7 @@ namespace MWGui
     {
         if (mDragAndDrop->mIsOnDragAndDrop)
             mDragAndDrop->drop(mTradeModel, mItemView);
+        MWBase::Environment::get().getWindowManager()->setWindowFocus(this);
     }
 
     void InventoryWindow::onItemSelected(int index)
@@ -261,6 +262,7 @@ namespace MWGui
         if (mDragAndDrop->mIsOnDragAndDrop)
         {
             mDragAndDrop->drop(mTradeModel, mItemView);
+            MWBase::Environment::get().getWindowManager()->setWindowFocus(this);
             return;
         }
 
@@ -320,6 +322,7 @@ namespace MWGui
             else
                 dialog->eventOkClicked += MyGUI::newDelegate(this, &InventoryWindow::dragItem);
             mSelectedItem = index;
+            MWBase::Environment::get().getWindowManager()->setWindowFocus(dialog);
         }
         else
         {
@@ -367,6 +370,7 @@ namespace MWGui
     void InventoryWindow::dragItem(MyGUI::Widget* sender, int count)
     {
         ensureSelectedItemUnequipped(count);
+        MWBase::Environment::get().getWindowManager()->setWindowFocus(this);
         mDragAndDrop->startDrag(mSelectedItem, mSortModel, mTradeModel, mItemView, count);
         notifyContentChanged();
     }
@@ -390,6 +394,8 @@ namespace MWGui
             mTradeModel->borrowItemFromUs(mSelectedItem, count);
             MWBase::Environment::get().getWindowManager()->getTradeWindow()->borrowItem(mSelectedItem, count);
         }
+
+        MWBase::Environment::get().getWindowManager()->setWindowFocus(this);
 
         mItemView->update();
         notifyContentChanged();
@@ -418,6 +424,11 @@ namespace MWGui
             notifyContentChanged();
         }
         adjustPanes();
+    }
+
+    void InventoryWindow::onClose()
+    {
+        mFocusGroups.reset(false);
     }
 
     void InventoryWindow::onWindowResize(MyGUI::Window* _sender)

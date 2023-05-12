@@ -1,4 +1,4 @@
-#include "spellwindow.hpp"
+#include "spellwindow.hpp" #include "spellwindow.hpp"
 
 #include <MyGUI_EditBox.h>
 #include <MyGUI_InputManager.h>
@@ -81,6 +81,11 @@ namespace MWGui
             MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(nullptr);
 
         updateSpells();
+    }
+
+    void SpellWindow::onClose()
+    {
+        mFocusGroups.reset(true);
     }
 
     void SpellWindow::onFrame(float dt)

@@ -160,6 +160,8 @@ namespace MWBase
 
         virtual MWGui::WindowBase* getWindowForFocus(const MWGui::WindowBase* current, bool next) = 0;
 
+        virtual void setWindowFocus(MWGui::WindowBase* window) = 0;
+
         /// Make the player use an item, while updating GUI state accordingly
         virtual void useItem(const MWWorld::Ptr& item, bool force = false) = 0;
 
