@@ -15,6 +15,8 @@ namespace MWGui
 
         MyGUI::Widget* get();
 
+        void reset();
+
     private:
         int mIndex;
         std::vector<MyGUI::Widget*> mWidgets;
@@ -35,6 +37,8 @@ namespace MWGui
         bool nextWidget(bool wrap);
 
         MyGUI::Widget* getWidget();
+
+        void reset(bool allGroups);
 
     private:
         int mIndex;

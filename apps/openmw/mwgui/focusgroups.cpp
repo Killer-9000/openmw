@@ -36,6 +36,11 @@ namespace MWGui
         return mWidgets.at(mIndex);
     }
 
+    void FocusGroup::reset()
+    {
+        mIndex = 0;
+    }
+
     FocusGroups::FocusGroups(std::initializer_list<FocusGroup> groups)
         : mIndex(0)
         , mFocusGroups(groups)
@@ -78,5 +83,17 @@ namespace MWGui
     MyGUI::Widget* FocusGroups::getWidget()
     {
         return mFocusGroups.at(mIndex).get();
+    }
+
+    void FocusGroups::reset(bool allGroups)
+    {
+        mIndex = 0;
+        if (allGroups)
+        {
+            for (auto fg : mFocusGroups)
+            {
+                fg.reset();
+            }
+        }
     }
 }
