@@ -21,6 +21,12 @@ namespace MWGui
         getWidget(mOkButton, "OkButton");
         getWidget(mCancelButton, "CancelButton");
 
+        mFocusGroups = FocusGroups{
+            { mItemEdit },
+            { mSlider },
+            { mOkButton, mCancelButton },
+        };
+
         mCancelButton->eventMouseButtonClick += MyGUI::newDelegate(this, &CountDialog::onCancelButtonClicked);
         mOkButton->eventMouseButtonClick += MyGUI::newDelegate(this, &CountDialog::onOkButtonClicked);
         mItemEdit->eventValueChanged += MyGUI::newDelegate(this, &CountDialog::onEditValueChanged);
@@ -57,12 +63,13 @@ namespace MWGui
     void CountDialog::onCancelButtonClicked(MyGUI::Widget* _sender)
     {
         setVisible(false);
+        mFocusGroups.reset(true);
     }
 
     void CountDialog::onOkButtonClicked(MyGUI::Widget* _sender)
     {
         eventOkClicked(nullptr, mSlider->getScrollPosition() + 1);
-
+        mFocusGroups.reset(true);
         setVisible(false);
     }
 
@@ -85,5 +92,65 @@ namespace MWGui
     void CountDialog::onSliderMoved(MyGUI::ScrollBar* _sender, size_t _position)
     {
         mItemEdit->setValue(_position + 1);
+    }
+
+    bool CountDialog::prevGroup()
+    {
+        bool changed = mFocusGroups.prevGroup(true);
+        if (changed)
+        {
+            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mFocusGroups.getWidget());
+        }
+        return changed;
+    }
+    bool CountDialog::nextGroup()
+    {
+        bool changed = mFocusGroups.nextGroup(true);
+        if (changed)
+        {
+            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mFocusGroups.getWidget());
+        }
+        return changed;
+    }
+    bool CountDialog::prevWidget()
+    {
+        if (mFocusGroups.getWidget() == mSlider)
+        {
+            auto value = mSlider->getScrollPosition() - 1;
+            mSlider->setScrollPosition(value < 0 ? 0 : value);
+            mItemEdit->setValue(mSlider->getScrollPosition() + 1);
+            return true;
+        }
+        bool changed = mFocusGroups.prevWidget(true);
+        if (changed)
+        {
+            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mFocusGroups.getWidget());
+        }
+        return changed;
+    }
+    bool CountDialog::nextWidget()
+    {
+        if (mFocusGroups.getWidget() == mSlider)
+        {
+            auto value = mSlider->getScrollPosition() + 1;
+            auto maxValue = mSlider->getScrollRange() - 1;
+            mSlider->setScrollPosition(value > maxValue ? maxValue : value);
+            mItemEdit->setValue(mSlider->getScrollPosition() + 1);
+            return true;
+        }
+        bool changed = mFocusGroups.nextWidget(true);
+        if (changed)
+        {
+            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mFocusGroups.getWidget());
+        }
+        return changed;
+    }
+    bool CountDialog::useGroups()
+    {
+        return true;
+    }
+    MyGUI::Widget* CountDialog::getFocusWidget()
+    {
+        return mFocusGroups.getWidget();
     }
 }
