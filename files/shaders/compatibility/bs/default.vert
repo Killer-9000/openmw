@@ -31,6 +31,10 @@ varying float linearDepth;
 varying vec3 passViewPos;
 varying vec3 passNormal;
 
+uniform bool useTreeAnim;
+uniform float osg_SimulationTime;
+#define WIND_AMPLITUDE 0.5
+
 #include "lib/light/lighting.glsl"
 #include "lib/view/depth.glsl"
 
@@ -39,9 +43,15 @@ varying vec3 passNormal;
 
 void main(void)
 {
-    gl_Position = modelToClip(gl_Vertex);
+    vec4 modelPos = gl_Vertex;
+    if (useTreeAnim) {
+        modelPos.xyz += sin(osg_SimulationTime * (WIND_AMPLITUDE + 1.0) * 1.5 + gl_Vertex.yzx * 0.01)
+            * 0.01 * WIND_AMPLITUDE * gl_Color.a * gl_Vertex.z;
+    }
 
-    vec4 viewPos = modelToView(gl_Vertex);
+    gl_Position = modelToClip(modelPos);
+
+    vec4 viewPos = modelToView(modelPos);
     gl_ClipVertex = viewPos;
     euclideanDepth = length(viewPos.xyz);
     linearDepth = getLinearDepth(gl_Position.z, viewPos.z);
