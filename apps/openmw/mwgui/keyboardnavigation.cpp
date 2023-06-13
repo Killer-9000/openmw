@@ -1,4 +1,5 @@
 #include "keyboardnavigation.hpp"
+#include "inventorywindow.hpp"
 
 #include <MyGUI_Gui.h>
 #include <MyGUI_InputManager.h>
@@ -43,6 +44,7 @@ namespace MWGui
     KeyboardNavigation::KeyboardNavigation()
         : mCurrentFocus(nullptr)
         , mModalWindow(nullptr)
+        , mWindow(nullptr)
         , mEnabled(true)
     {
         MyGUI::WidgetManager::getInstance().registerUnlinker(this);
@@ -105,11 +107,13 @@ namespace MWGui
         if (!mEnabled)
             return;
 
+        /*
         if (!MWBase::Environment::get().getWindowManager()->isGuiMode())
         {
             MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(nullptr);
             return;
         }
+        */
 
         MyGUI::Widget* focus = MyGUI::InputManager::getInstance().getKeyFocusWidget();
 
@@ -151,6 +155,16 @@ namespace MWGui
         mModalWindow = window;
     }
 
+    void KeyboardNavigation::setWindow(MWGui::WindowBase* window)
+    {
+        mWindow = window;
+    }
+
+    void KeyboardNavigation::resetFocusGroups(bool allGroups)
+    {
+        mWindow->resetFocusGroups(allGroups);
+    }
+
     void KeyboardNavigation::setEnabled(bool enabled)
     {
         mEnabled = enabled;
@@ -182,7 +196,7 @@ namespace MWGui
             case MyGUI::KeyCode::ArrowDown:
                 return switchFocus(D_Down, false);
             case MyGUI::KeyCode::Tab:
-                return switchFocus(MyGUI::InputManager::getInstance().isShiftPressed() ? D_Prev : D_Next, true);
+                return switchFocusGroup(MyGUI::InputManager::getInstance().isControlPressed() ? false : true);
             case MyGUI::KeyCode::Return:
             case MyGUI::KeyCode::NumpadEnter:
             case MyGUI::KeyCode::Space:
@@ -201,8 +215,17 @@ namespace MWGui
 
     bool KeyboardNavigation::switchFocus(int direction, bool wrap)
     {
-        if (!MWBase::Environment::get().getWindowManager()->isGuiMode())
-            return false;
+        // if (!MWBase::Environment::get().getWindowManager()->isGuiMode())
+        //     return false;
+
+        if (mWindow && mWindow->useGroups())
+        {
+            if (direction == D_Right)
+                mWindow->nextWidget();
+            else if (direction == D_Left)
+                mWindow->prevWidget();
+            return true;
+        }
 
         MyGUI::Widget* focus = MyGUI::InputManager::getInstance().getKeyFocusWidget();
 
@@ -263,6 +286,29 @@ namespace MWGui
             return false;
 
         MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(keyFocusList[index]);
+        return true;
+    }
+
+    bool KeyboardNavigation::switchFocusGroup(bool next)
+    {
+        if (mWindow && mWindow->useGroups())
+        {
+            if ((next && !mWindow->nextGroup()) || (!next && !mWindow->prevGroup()))
+            {
+                WindowBase* window = MWBase::Environment::get().getWindowManager()->getWindowForFocus(mWindow, next);
+                if (window)
+                {
+                    setWindow(window);
+                    setModalWindow(window->mMainWidget);
+                    setDefaultFocus(window->mMainWidget, window->getDefaultKeyFocus());
+                }
+                else
+                {
+                    setWindow(nullptr);
+                    setModalWindow(nullptr);
+                }
+            }
+        }
         return true;
     }
 

@@ -36,6 +36,7 @@ namespace MWGui
         InventoryWindow(DragAndDrop* dragAndDrop, osg::Group* parent, Resource::ResourceSystem* resourceSystem);
 
         void onOpen() override;
+        void onClose() override;
 
         /// start trading, disables item drag&drop
         void setTrading(bool trading);
@@ -64,6 +65,14 @@ namespace MWGui
 
         /// Cycle to previous/next weapon
         void cycle(bool next);
+
+        bool prevGroup() override;
+        bool nextGroup() override;
+        bool prevWidget() override;
+        bool nextWidget() override;
+        bool useGroups() override;
+
+        MyGUI::Widget* getDefaultKeyFocus() override;
 
     protected:
         void onTitleDoubleClicked() override;
@@ -118,6 +127,7 @@ namespace MWGui
 
         void onWindowResize(MyGUI::Window* _sender);
         void onFilterChanged(MyGUI::Widget* _sender);
+        void checkForFilterChange(MyGUI::Widget* _sender);
         void onNameFilterChanged(MyGUI::EditBox* _sender);
         void onAvatarClicked(MyGUI::Widget* _sender);
         void onPinToggled() override;

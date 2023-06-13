@@ -1,6 +1,7 @@
 #ifndef MWGUI_WINDOW_BASE_H
 #define MWGUI_WINDOW_BASE_H
 
+#include "focusgroups.hpp"
 #include "layout.hpp"
 
 namespace MWWorld
@@ -44,6 +45,25 @@ namespace MWGui
         /// Clear any state specific to the running game
         virtual void clear() {}
 
+        /// Move focus to the previous focus group.
+        /// Returns true if the new focus group is different.
+        virtual bool prevGroup() { return true; }
+        /// Move focus to the next focus group.
+        /// Returns true if the new focus group is different.
+        virtual bool nextGroup() { return true; }
+        /// Move focus to the previous widget in the focus group.
+        /// Returns true if the new focused widget is different.
+        virtual bool prevWidget() { return true; }
+        /// Move focus to the next widget in the focus group.
+        /// Returns true if the new focused widget is different.
+        virtual bool nextWidget() { return true; }
+        /// Returns true if the object uses FocusGroups
+        virtual bool useGroups() { return false; }
+        /// Returns the current widget of the current FocusGroup.
+        virtual MyGUI::Widget* getFocusWidget() { return nullptr; }
+        /// Reset focus groups for this window.
+        virtual void resetFocusGroups(bool allGroups) { mFocusGroups.reset(allGroups); }
+
         /// Called when GUI viewport changes size
         virtual void onResChange(int width, int height) {}
 
@@ -51,6 +71,8 @@ namespace MWGui
 
     protected:
         virtual void onTitleDoubleClicked();
+
+        MWGui::FocusGroups mFocusGroups;
 
     private:
         void onDoubleClick(MyGUI::Widget* _sender);
@@ -65,7 +87,6 @@ namespace MWGui
         WindowModal(const std::string& parLayout);
         void onOpen() override;
         void onClose() override;
-        bool exit() override { return true; }
     };
 
     /// A window that cannot be the target of a drag&drop action.

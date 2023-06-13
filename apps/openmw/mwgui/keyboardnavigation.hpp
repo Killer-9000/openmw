@@ -1,11 +1,14 @@
 #ifndef OPENMW_MWGUI_KEYBOARDNAVIGATION_H
 #define OPENMW_MWGUI_KEYBOARDNAVIGATION_H
 
+#include "windowbase.hpp"
 #include <MyGUI_IUnlinkWidget.h>
 #include <MyGUI_KeyCode.h>
 
 namespace MWGui
 {
+
+    class InventoryWindow;
 
     class KeyboardNavigation : public MyGUI::IUnlinkWidget
     {
@@ -27,11 +30,15 @@ namespace MWGui
         void setDefaultFocus(MyGUI::Widget* window, MyGUI::Widget* defaultFocus);
 
         void setModalWindow(MyGUI::Widget* window);
+        void setWindow(MWGui::WindowBase* modalWindow);
+
+        void resetFocusGroups(bool allGroups);
 
         void setEnabled(bool enabled);
 
     private:
         bool switchFocus(int direction, bool wrap);
+        bool switchFocusGroup(bool next);
 
         bool selectFirstWidget();
 
@@ -42,6 +49,7 @@ namespace MWGui
 
         MyGUI::Widget* mCurrentFocus;
         MyGUI::Widget* mModalWindow;
+        MWGui::WindowBase* mWindow;
 
         bool mEnabled;
     };

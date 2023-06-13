@@ -154,6 +154,7 @@ namespace MWGui
         , mViewer(viewer)
         , mConsoleOnlyScripts(consoleOnlyScripts)
         , mCurrentModals()
+        , mNonModalsShowing()
         , mHud(nullptr)
         , mMap(nullptr)
         , mStatsWindow(nullptr)
@@ -670,6 +671,7 @@ namespace MWGui
                 && !(mForceHidden & GW_Inventory) && (mAllowed & GW_Inventory));
             mSpellWindow->setVisible(
                 mSpellWindow->pinned() && !isConsoleMode() && !(mForceHidden & GW_Magic) && (mAllowed & GW_Magic));
+
             return;
         }
         else if (getMode() != GM_Inventory)
@@ -697,6 +699,25 @@ namespace MWGui
             mInventoryWindow->setVisible(eff & GW_Inventory);
             mSpellWindow->setVisible(eff & GW_Magic);
             mStatsWindow->setVisible(eff & GW_Stats);
+
+            mNonModalsShowing.clear();
+
+            if (mInventoryWindow->isVisible())
+                mNonModalsShowing.push_back(mInventoryWindow);
+            if (mSpellWindow->isVisible())
+                mNonModalsShowing.push_back(mSpellWindow);
+            if (mMap->isVisible())
+                mNonModalsShowing.push_back(mMap);
+            if (mStatsWindow->isVisible())
+                mNonModalsShowing.push_back(mStatsWindow);
+
+            if (!mNonModalsShowing.empty())
+            {
+                auto window = mNonModalsShowing.front();
+                mKeyboardNavigation->setWindow(window);
+                mKeyboardNavigation->setModalWindow(window->mMainWidget);
+                mKeyboardNavigation->setDefaultFocus(window->mMainWidget, window->getDefaultKeyFocus());
+            }
         }
 
         switch (mode)
@@ -899,6 +920,7 @@ namespace MWGui
                 WindowModal* msgbox = *found;
                 std::swap(*found, mCurrentModals.back());
                 MyGUI::InputManager::getInstance().addWidgetModal(msgbox->mMainWidget);
+                mKeyboardNavigation->setWindow(msgbox);
                 mKeyboardNavigation->setModalWindow(msgbox->mMainWidget);
                 mKeyboardNavigation->setDefaultFocus(msgbox->mMainWidget, msgbox->getDefaultKeyFocus());
             }
@@ -1485,6 +1507,59 @@ namespace MWGui
         return mPostProcessorHud;
     }
 
+    MWGui::WindowBase* WindowManager::getWindowForFocus(const MWGui::WindowBase* current, bool next)
+    {
+        if (mNonModalsShowing.size() > 1)
+        {
+            auto find = std::find(mNonModalsShowing.begin(), mNonModalsShowing.end(), current);
+            if (find != mNonModalsShowing.end())
+            {
+                if (next)
+                {
+                    find++;
+                    if (find != mNonModalsShowing.end())
+                        return *find;
+                    else
+                        return mNonModalsShowing.front();
+                }
+                else
+                {
+                    if (find != mNonModalsShowing.begin())
+                    {
+                        find--;
+                        return *find;
+                    }
+                    else
+                    {
+                        return mNonModalsShowing.back();
+                    }
+                }
+            }
+        }
+        /*
+        if (mCurrentModals.size() > 1)
+        {
+            auto find = std::find(mCurrentModals.begin(), mCurrentModals.end(), current);
+            if (find != mCurrentModals.end())
+            {
+                find++;
+                if (find != mCurrentModals.end())
+                    return *find;
+                else
+                    return mCurrentModals.front();
+            }
+        }
+        */
+        return nullptr;
+    }
+
+    void WindowManager::setWindowFocus(MWGui::WindowBase* window)
+    {
+        mKeyboardNavigation->setWindow(window);
+        mKeyboardNavigation->setModalWindow(window->mMainWidget);
+        mKeyboardNavigation->setDefaultFocus(window->mMainWidget, window->getDefaultKeyFocus());
+    }
+
     void WindowManager::useItem(const MWWorld::Ptr& item, bool bypassBeastRestrictions)
     {
         if (mInventoryWindow)
@@ -1950,6 +2025,7 @@ namespace MWGui
         mCurrentModals.push_back(input);
         mKeyboardNavigation->restoreFocus(-1);
 
+        mKeyboardNavigation->setWindow(input);
         mKeyboardNavigation->setModalWindow(input->mMainWidget);
         mKeyboardNavigation->setDefaultFocus(input->mMainWidget, input->getDefaultKeyFocus());
     }
@@ -1974,11 +2050,17 @@ namespace MWGui
         }
         if (mCurrentModals.empty())
         {
+            mKeyboardNavigation->setWindow(nullptr);
             mKeyboardNavigation->setModalWindow(nullptr);
             mKeyboardNavigation->restoreFocus(getMode());
         }
         else
-            mKeyboardNavigation->setModalWindow(mCurrentModals.back()->mMainWidget);
+        {
+            auto modal = mCurrentModals.back();
+            mKeyboardNavigation->setWindow(modal);
+            mKeyboardNavigation->setModalWindow(modal->mMainWidget);
+            mKeyboardNavigation->setDefaultFocus(modal->mMainWidget, modal->getDefaultKeyFocus());
+        }
     }
 
     void WindowManager::onVideoKeyPressed(MyGUI::Widget* _sender, MyGUI::KeyCode _key, MyGUI::Char _char)

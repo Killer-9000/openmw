@@ -1,6 +1,7 @@
 #ifndef MWGUI_COUNTDIALOG_H
 #define MWGUI_COUNTDIALOG_H
 
+#include "focusgroups.hpp"
 #include "windowbase.hpp"
 
 namespace Gui
@@ -22,6 +23,13 @@ namespace MWGui
             signature : void method(MyGUI::Widget* _sender, int _count)\n
         */
         EventHandle_WidgetInt eventOkClicked;
+
+        bool prevGroup() override;
+        bool nextGroup() override;
+        bool prevWidget() override;
+        bool nextWidget() override;
+        bool useGroups() override;
+        MyGUI::Widget* getFocusWidget() override;
 
     private:
         MyGUI::ScrollBar* mSlider;

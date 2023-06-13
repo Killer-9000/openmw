@@ -270,6 +270,14 @@ namespace MWGui
 
         void asyncPrepareSaveMap();
 
+        MyGUI::Widget* getDefaultKeyFocus() override;
+
+        bool prevGroup() override;
+        bool nextGroup() override;
+        bool prevWidget() override;
+        bool nextWidget() override;
+        bool useGroups() override;
+
     private:
         void onDragStart(MyGUI::Widget* _sender, int _left, int _top, MyGUI::MouseButton _id);
         void onMouseDrag(MyGUI::Widget* _sender, int _left, int _top, MyGUI::MouseButton _id);

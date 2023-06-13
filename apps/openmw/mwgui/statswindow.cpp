@@ -67,6 +67,8 @@ namespace MWGui
         getWidget(mLeftPane, "LeftPane");
         getWidget(mRightPane, "RightPane");
 
+        mFocusGroups = MWGui::FocusGroups{ { mSkillView } };
+
         for (int i = 0; i < ESM::Skill::Length; ++i)
         {
             mSkillValues.insert(std::make_pair(i, MWMechanics::SkillValue()));
@@ -728,5 +730,51 @@ namespace MWGui
         }
         else if (!mPinned)
             MWBase::Environment::get().getWindowManager()->toggleVisible(GW_Stats);
+    }
+
+    MyGUI::Widget* StatsWindow::getDefaultKeyFocus()
+    {
+        return mFocusGroups.getWidget();
+    }
+
+    bool StatsWindow::prevGroup()
+    {
+        bool changed = mFocusGroups.prevGroup(false);
+        if (changed)
+        {
+            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mFocusGroups.getWidget());
+        }
+        return changed;
+    }
+    bool StatsWindow::nextGroup()
+    {
+        bool changed = mFocusGroups.nextGroup(false);
+        if (changed)
+        {
+            MWBase::Environment::get().getWindowManager()->setKeyFocusWidget(mFocusGroups.getWidget());
+        }
+        return changed;
+    }
+    bool StatsWindow::prevWidget()
+    {
+        if (mFocusGroups.getWidget() == mSkillView)
+        {
+            mSkillView->setViewOffset(
+                MyGUI::IntPoint(0, static_cast<int>(mSkillView->getViewOffset().top + mScrollWheelChange * 0.3)));
+        }
+        return true;
+    }
+    bool StatsWindow::nextWidget()
+    {
+        if (mFocusGroups.getWidget() == mSkillView)
+        {
+            mSkillView->setViewOffset(
+                MyGUI::IntPoint(0, static_cast<int>(mSkillView->getViewOffset().top - mScrollWheelChange * 0.3)));
+        }
+        return true;
+    }
+    bool StatsWindow::useGroups()
+    {
+        return true;
     }
 }

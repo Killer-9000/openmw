@@ -18,10 +18,19 @@ namespace MWGui
 
         void updateSpells();
 
+        void onClose() override;
         void onFrame(float dt) override;
 
         /// Cycle to next/previous spell
         void cycle(bool next);
+
+        MyGUI::Widget* getDefaultKeyFocus() override;
+
+        bool prevGroup() override;
+        bool nextGroup() override;
+        bool prevWidget() override;
+        bool nextWidget() override;
+        bool useGroups() override;
 
     protected:
         MyGUI::Widget* mEffectBox;
