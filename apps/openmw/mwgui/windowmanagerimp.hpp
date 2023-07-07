@@ -459,7 +459,6 @@ namespace MWGui
 
         MyGUI::Widget* mInputBlocker;
 
-        bool mCrosshairEnabled;
         bool mSubtitlesEnabled;
         bool mHitFaderEnabled;
         bool mWerewolfOverlayEnabled;

@@ -8,7 +8,7 @@ local async = require('openmw.async')
 
 local Actor = require('openmw.types').Actor
 
-local settings = require('scripts.omw.camera.settings').thirdPerson
+local settings = require('scripts.omw.camera.settings')
 local head_bobbing = require('scripts.omw.camera.head_bobbing')
 local third_person = require('scripts.omw.camera.third_person')
 local pov_auto_switch = require('scripts.omw.camera.first_person_auto_switch')
@@ -21,19 +21,19 @@ local showCrosshairInThirdPerson = false
 local slowViewChange = false
 
 local function updateSettings()
-    previewIfStandStill = settings:get('previewIfStandStill')
-    showCrosshairInThirdPerson = settings:get('viewOverShoulder')
-    camera.allowCharacterDeferredRotation(settings:get('deferredPreviewRotation'))
+    previewIfStandStill = settings.thirdPerson:get('previewIfStandStill')
+    showCrosshairInThirdPerson = settings.thirdPerson:get('viewOverShoulder')
+    camera.allowCharacterDeferredRotation(settings.thirdPerson:get('deferredPreviewRotation'))
     local collisionType = util.bitAnd(nearby.COLLISION_TYPE.Default, util.bitNot(nearby.COLLISION_TYPE.Actor))
     collisionType = util.bitOr(collisionType, nearby.COLLISION_TYPE.Camera)
-    if settings:get('ignoreNC') then
+    if settings.thirdPerson:get('ignoreNC') then
         collisionType = util.bitOr(collisionType, nearby.COLLISION_TYPE.VisualOnly)
     end
     camera.setCollisionType(collisionType)
-    move360.enabled = settings:get('move360')
-    move360.turnSpeed = settings:get('move360TurnSpeed')
-    pov_auto_switch.enabled = settings:get('povAutoSwitch')
-    slowViewChange = settings:get('slowViewChange')
+    move360.enabled = settings.thirdPerson:get('move360')
+    move360.turnSpeed = settings.thirdPerson:get('move360TurnSpeed')
+    pov_auto_switch.enabled = settings.thirdPerson:get('povAutoSwitch')
+    slowViewChange = settings.thirdPerson:get('slowViewChange')
 end
 
 local primaryMode
@@ -54,7 +54,7 @@ local function init()
     updateSettings()
 end
 
-settings:subscribe(async:callback(updateSettings))
+settings.thirdPerson:subscribe(async:callback(updateSettings))
 
 local smoothedSpeed = 0
 local previewTimer = 0
@@ -212,6 +212,9 @@ local function onFrame(dt)
             math.min(camera.getThirdPersonDistance() + maxIncrease, third_person.preferredDistance))
     end
     move360.onFrame(dt)
+    if not settings.general:get('showCrosshair') then
+        camera.showCrosshair(false)
+    end
 end
 
 return {

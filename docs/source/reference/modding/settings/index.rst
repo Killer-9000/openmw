@@ -55,7 +55,6 @@ The ranges included with each setting are the physically possible ranges, not re
 	groundcover
 	map
 	GUI
-	HUD
 	game
 	general
 	lua

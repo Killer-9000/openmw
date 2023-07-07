@@ -9,6 +9,7 @@ I.Settings.registerPage({
   description = 'settingsPageDescription',
 })
 
+local generalGroup = 'SettingsOMWCameraGeneral'
 local thirdPersonGroup = 'SettingsOMWCameraThirdPerson'
 local headBobbingGroup = 'SettingsOMWCameraHeadBobbing'
 
@@ -33,12 +34,25 @@ local function floatSetting(prefix, key, default)
 end
 
 I.Settings.registerGroup({
+    key = generalGroup,
+    page = 'OMWCamera',
+    l10n = 'OMWCamera',
+    name = 'generalSettings',
+    permanentStorage = true,
+    order = 0,
+    settings = {
+        -- TODO: Move to HUD settings page after HUD dehardcoding
+        boolSetting('', 'showCrosshair', true),
+    },
+})
+
+I.Settings.registerGroup({
     key = thirdPersonGroup,
     page = 'OMWCamera',
     l10n = 'OMWCamera',
     name = 'thirdPersonSettings',
     permanentStorage = true,
-    order = 0,
+    order = 1,
     settings = {
         boolSetting('', 'viewOverShoulder', false),
         floatSetting('', 'shoulderOffsetX', 30),
@@ -61,7 +75,7 @@ I.Settings.registerGroup({
     l10n = 'OMWCamera',
     name = 'headBobbingSettings',
     permanentStorage = true,
-    order = 1,
+    order = 2,
     settings = {
         boolSetting('headBobbing_', 'enabled', false),
         floatSetting('headBobbing_', 'step', 90),
@@ -71,6 +85,7 @@ I.Settings.registerGroup({
 })
 
 local settings = {
+    general = storage.playerSection(generalGroup),
     thirdPerson = storage.playerSection(thirdPersonGroup),
     headBobbing = storage.playerSection(headBobbingGroup),
 }
