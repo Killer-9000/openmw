@@ -8,7 +8,6 @@
 #include "categories/general.hpp"
 #include "categories/groundcover.hpp"
 #include "categories/gui.hpp"
-#include "categories/hud.hpp"
 #include "categories/input.hpp"
 #include "categories/lua.hpp"
 #include "categories/map.hpp"
@@ -43,7 +42,6 @@ namespace Settings
         FogCategory mFog{ mIndex };
         MapCategory mMap{ mIndex };
         GUICategory mGUI{ mIndex };
-        HUDCategory mHUD{ mIndex };
         GameCategory mGame{ mIndex };
         GeneralCategory mGeneral{ mIndex };
         ShadersCategory mShaders{ mIndex };
@@ -118,11 +116,6 @@ namespace Settings
     inline GUICategory& gui()
     {
         return values().mGUI;
-    }
-
-    inline HUDCategory& hud()
-    {
-        return values().mHUD;
     }
 
     inline GameCategory& game()

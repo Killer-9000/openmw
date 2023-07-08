@@ -182,7 +182,6 @@ namespace MWGui
         , mContainerWindow(nullptr)
         , mTranslationDataStorage(translationDataStorage)
         , mInputBlocker(nullptr)
-        , mCrosshairEnabled(Settings::Manager::getBool("crosshair", "HUD"))
         , mSubtitlesEnabled(Settings::Manager::getBool("subtitles", "GUI"))
         , mHitFaderEnabled(Settings::Manager::getBool("hit fader", "GUI"))
         , mWerewolfOverlayEnabled(Settings::Manager::getBool("werewolf overlay", "GUI"))
@@ -1157,9 +1156,7 @@ namespace MWGui
         bool changeRes = false;
         for (const auto& setting : changed)
         {
-            if (setting.first == "HUD" && setting.second == "crosshair")
-                mCrosshairEnabled = Settings::Manager::getBool("crosshair", "HUD");
-            else if (setting.first == "GUI" && setting.second == "subtitles")
+            if (setting.first == "GUI" && setting.second == "subtitles")
                 mSubtitlesEnabled = Settings::Manager::getBool("subtitles", "GUI");
             else if (setting.first == "GUI" && setting.second == "menu transparency")
                 setMenuTransparency(Settings::Manager::getFloat("menu transparency", "GUI"));
@@ -1591,7 +1588,7 @@ namespace MWGui
     void WindowManager::showCrosshair(bool show)
     {
         if (mHud)
-            mHud->setCrosshairVisible(show && mCrosshairEnabled);
+            mHud->setCrosshairVisible(show);
     }
 
     void WindowManager::updateActivatedQuickKey()

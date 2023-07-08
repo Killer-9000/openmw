@@ -51,7 +51,6 @@ add_component_dir (settings
     categories/general
     categories/groundcover
     categories/gui
-    categories/hud
     categories/input
     categories/lua
     categories/map

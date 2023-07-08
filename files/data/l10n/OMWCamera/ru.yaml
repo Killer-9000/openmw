@@ -1,6 +1,12 @@
 Camera: "Камера OpenMW"
 settingsPageDescription: "Настройки камеры для OpenMW"
 
+# To be translared:
+#generalSettings: "General settings"
+
+#showCrosshair: "Show crosshair"
+#showCrosshairDescription: "Show crosshair in first person and in third person if 'view over the shoulder' is enabled"
+
 thirdPersonSettings: "Режим от третьего лица"
 
 viewOverShoulder: "Взгляд через плечо"

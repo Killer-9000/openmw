@@ -1,13 +1,18 @@
 Camera: "OpenMW Camera"
 settingsPageDescription: "OpenMW Camera settings"
 
+generalSettings: "General settings"
+
+showCrosshair: "Show crosshair"
+showCrosshairDescription: "Show crosshair in first person and in third person if 'view over the shoulder' is enabled"
+
 thirdPersonSettings: "Third person mode"
 
 viewOverShoulder: "View over the shoulder"
 viewOverShoulderDescription: |
     Controls third person view mode.
       No: view is centered on the character's head. Crosshair is hidden.
-      Yes: while weapon sheathed the camera is positioned behind the character's shoulder, crosshair is always visible.
+      Yes: while weapon sheathed the camera is positioned behind the character's shoulder.
 
 shoulderOffsetX: "Shoulder view horizontal offset"
 shoulderOffsetXDescription: >
