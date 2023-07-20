@@ -14,7 +14,6 @@ about creating new content for OpenMW, please refer to
 	not errors in the manual.
 
 .. toctree::
-	:caption: Table of Contents
 	:maxdepth: 2
 
 	foreword

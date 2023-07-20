@@ -46,7 +46,6 @@ The ranges included with each setting are the physically possible ranges, not re
 	this guide should be plenty clear enough that you can find the setting you want to change and safely edit it.
 
 .. toctree::
-	:caption: Table of Contents
 	:maxdepth: 2
 
 	camera

@@ -1,0 +1,121 @@
+/* tt { font-family: monospace; }
+
+p,
+td,
+th { font-size: .95em; line-height: 1.2em;}
+
+p,
+ul
+{ margin: 10px 0 0 10px;} */
+
+strong { font-weight: bold;}
+
+em { font-style: italic;}
+
+/* h1 {
+    font-size: 1.5em;
+    margin: 25px 0 20px 0;
+}
+h2,
+h3,
+h4 { margin: 15px 0 10px 0; }
+h2 { font-size: 1.25em; }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1.06em; }
+
+hr {
+    color:#cccccc;
+    background: #00007f;
+    height: 1px;
+}
+
+blockquote { margin-left: 3em; }
+
+ul { list-style-type: disc; }
+
+p.name {
+    font-family: "Andale Mono", monospace;
+    padding-top: 1em;
+}
+
+p:first-child {
+    margin-top: 0px;
+}
+
+table.function_list {
+    border-width: 1px;
+    border-style: solid;
+    border-color: #cccccc;
+    border-collapse: collapse;
+}
+table.function_list td {
+    border-width: 1px;
+    padding: 3px;
+    border-style: solid;
+    border-color: #cccccc;
+}
+
+table.function_list td.name { background-color: #f0f0f0; }
+table.function_list td.summary { width: 100%; }
+
+dl.table dt,
+dl.function dt {border-top: 1px solid #ccc; padding-top: 1em;}
+dl.table dd,
+dl.function dd {padding-bottom: 1em; margin: 10px 0 0 20px;}
+dl.table h3,
+dl.function h3 {font-size: .95em;}
+
+
+
+pre.example {
+    background-color: #eeffcc;
+    border: 1px solid #e1e4e5;
+    padding: 10px;
+    margin: 10px 0 10px 0;
+    overflow-x: auto;
+}
+
+code {
+    background-color: inherit;
+    color: inherit;
+    border: none;
+    font-family: monospace;
+}
+
+pre.example code {
+    color: #404040;
+    background-color: #eeffcc;
+    border: none;
+    white-space: pre;
+    padding: 0px;
+}
+
+dt {
+    background: inherit;
+    color: inherit;
+    width: 100%;
+    padding: 0px;
+} */
+
+a:not(:link) {
+    font-weight: bold;
+    color: #000;
+    text-decoration: none;
+    cursor: inherit;
+}
+a:link { font-weight: bold; color: #6696b6; text-decoration: none; }
+a:visited { font-weight: bold; color: #4d6a91; text-decoration: none; }
+a:link:hover { text-decoration: underline; }
+
+dl,
+dd {margin: 0px; line-height: 1.2em;}
+li {list-style: bullet;}
+
+div.wy-nav-content {
+    background-color: #efefef;
+}
+
+span.caption-text {
+    color: #747575;
+}
+

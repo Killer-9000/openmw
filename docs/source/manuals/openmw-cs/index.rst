@@ -1,3 +1,4 @@
+#####################
 OpenMW CS User Manual
 #####################
 
@@ -14,7 +15,6 @@ few chapters to familiarise yourself with the new interface.
     the manual.
 
 .. toctree::
-    :caption: Table of Contents
     :maxdepth: 2
 
     foreword

@@ -12,8 +12,8 @@ Lua API reference
     events
     openmw_util
     openmw_storage
-    openmw_core
-    openmw_types
+    openmw-core/index
+    openmw-types/index
     openmw_async
     openmw_world
     openmw_self
