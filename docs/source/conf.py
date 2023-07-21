@@ -158,7 +158,7 @@ html_theme_options = {
     'display_version': True,
     'prev_next_buttons_location': 'bottom',
     'vcs_pageview_mode': '',
-    'style_nav_header_background': '#4d4d4d',
+    # 'style_nav_header_background': '#4d4d4d',
     # Toc options
     'collapse_navigation': True,
     'sticky_navigation': False,
