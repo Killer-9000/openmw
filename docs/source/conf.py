@@ -149,7 +149,7 @@ html_theme_path = ['_static']
 # Original CSS
 # html_css_files = ['luadocOriginal.css', 'figures.css']
 # Improved CSS
-html_css_files = ['luadocImproved.css', 'figures.css']
+html_css_files = ['luadocImproved.css', 'figures.css', 'header.jpeg']
 # For default theme, comment out both.
 
 # ReadMyDocs Theme options:
@@ -158,6 +158,7 @@ html_theme_options = {
     'display_version': True,
     'prev_next_buttons_location': 'bottom',
     'vcs_pageview_mode': '',
+    # Activate this to revert to plain grey header background:
     # 'style_nav_header_background': '#4d4d4d',
     # Toc options
     'collapse_navigation': True,
