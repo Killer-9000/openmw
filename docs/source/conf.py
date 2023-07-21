@@ -152,7 +152,7 @@ html_theme_path = ['_static']
 html_css_files = ['luadocImproved.css', 'figures.css', 'header.jpeg']
 # For default theme, comment out both.
 
-# ReadMyDocs Theme options:
+# ReadTheDocs Theme options:
 html_theme_options = {
     'logo_only': True,
     'display_version': True,

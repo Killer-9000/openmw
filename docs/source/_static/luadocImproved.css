@@ -1,3 +1,5 @@
+/* Edited copy of luadoc.css */
+
 /* tt { font-family: monospace; }
 
 p,
@@ -42,6 +44,8 @@ p:first-child {
     margin-top: 0px;
 }
 
+*/
+
 table.function_list {
     border-width: 1px;
     border-style: solid;
@@ -65,11 +69,9 @@ dl.function dd {padding-bottom: 1em; margin: 10px 0 0 20px;}
 dl.table h3,
 dl.function h3 {font-size: .95em;}
 
-
-
 pre.example {
-    background-color: #eeffcc;
-    border: 1px solid #e1e4e5;
+    background-color: #cacaca;
+    border: 1px solid #414141;
     padding: 10px;
     margin: 10px 0 10px 0;
     overflow-x: auto;
@@ -82,13 +84,16 @@ code {
     font-family: monospace;
 }
 
+
 pre.example code {
-    color: #404040;
-    background-color: #eeffcc;
+    color: #302f2f;
+    background-color: #cacaca;
     border: none;
     white-space: pre;
     padding: 0px;
+    font-weight: bold;
 }
+/*
 
 dt {
     background: inherit;
@@ -124,4 +129,20 @@ div.wy-side-nav-search {
     background-size: cover;
     background-position: center;
 }
+
+/* table.function_list {
+    background: #cfcfcf;
+    border-color: #4e4e4e;
+    border: 1px solid #6e6e6e;
+}
+
+td.name {
+    background-color: #cfcfcf;
+    border: 1px solid #9c9c9c;
+}
+
+td.summary {
+    background-color: #dfdfdf;
+    border: 1px solid #9c9c9c;
+} */
 
