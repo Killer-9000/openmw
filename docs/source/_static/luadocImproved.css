@@ -1,51 +1,10 @@
-/* Edited copy of luadoc.css */
-
-/* tt { font-family: monospace; }
-
-p,
-td,
-th { font-size: .95em; line-height: 1.2em;}
-
-p,
-ul
-{ margin: 10px 0 0 10px;} */
+/* Improved version of luadoc.css */
 
 strong { font-weight: bold;}
 
 em { font-style: italic;}
 
-/* h1 {
-    font-size: 1.5em;
-    margin: 25px 0 20px 0;
-}
-h2,
-h3,
-h4 { margin: 15px 0 10px 0; }
-h2 { font-size: 1.25em; }
-h3 { font-size: 1.15em; }
-h4 { font-size: 1.06em; }
-
-hr {
-    color:#cccccc;
-    background: #00007f;
-    height: 1px;
-}
-
-blockquote { margin-left: 3em; }
-
-ul { list-style-type: disc; }
-
-p.name {
-    font-family: "Andale Mono", monospace;
-    padding-top: 1em;
-}
-
-p:first-child {
-    margin-top: 0px;
-}
-
-*/
-
+/* Lua function tables */
 table.function_list {
     border-width: 1px;
     border-style: solid;
@@ -69,6 +28,7 @@ dl.function dd {padding-bottom: 1em; margin: 10px 0 0 20px;}
 dl.table h3,
 dl.function h3 {font-size: .95em;}
 
+/* Lua code blocks */
 pre.example {
     background-color: #cacaca;
     border: 1px solid #414141;
@@ -77,14 +37,17 @@ pre.example {
     overflow-x: auto;
 }
 
-code {
-    background-color: inherit;
-    color: inherit;
-    border: none;
-    font-family: monospace;
+/* Other code blocks */
+div.highlight {
+    background-color: #1b1b1b;
+    border: 1px solid #414141;
+    padding: 10px;
+    margin: 10px 0 10px 0;
+    overflow-x: auto;
+    color: #e4e4e4;
 }
 
-
+/* Lua code text */
 pre.example code {
     color: #302f2f;
     background-color: #cacaca;
@@ -93,15 +56,8 @@ pre.example code {
     padding: 0px;
     font-weight: bold;
 }
-/*
 
-dt {
-    background: inherit;
-    color: inherit;
-    width: 100%;
-    padding: 0px;
-} */
-
+/* Links */
 a:not(:link) {
     font-weight: bold;
     color: #000;
@@ -116,14 +72,17 @@ dl,
 dd {margin: 0px; line-height: 1.2em;}
 li {list-style: bullet;}
 
+/* Main Page */
 div.wy-nav-content {
     background-color: #efefef;
 }
 
+/* Section Headers */
 span.caption-text {
     color: #747575;
 }
 
+/* Search Bar Container */
 div.wy-side-nav-search {
     background-image: url("header.jpeg");
     background-size: cover;
