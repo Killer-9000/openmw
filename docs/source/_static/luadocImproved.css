@@ -101,8 +101,9 @@ div.wy-side-nav-search {
 /* List */
 li {
     margin: -4px 0;
-  }
+}
 
+/* Toctree List */
 div.toctree-wrapper.compound {
     background-color: #e2e2e2;
     padding: 16px;
