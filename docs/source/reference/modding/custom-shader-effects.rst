@@ -39,9 +39,9 @@ Variables.
 | falloff | Fades away geometry as camera gets closer. Geometry full fades when parallel to camera.                | boolean | false   |
 +---------+--------------------------------------------------------------------------------------------------------+---------+---------+
 
-Example usage.
+Example usage:
 
-::
+.. code-block:: c++
 
     omw:data {
         "shader" : {

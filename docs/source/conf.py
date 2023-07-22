@@ -20,6 +20,7 @@ import subprocess
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 project_root = os.path.abspath('../../')
 sys.path.insert(0, project_root)
+# sys.path.append(os.path.abspath("./_pygments"))
 
 # -- General configuration ------------------------------------------------
 
@@ -37,6 +38,8 @@ extensions = [
     'sphinx.ext.viewcode',
     'sphinx.ext.autosectionlabel',
 ]
+
+# pygments_style = 'anotherdark.AnotherdarkStyle'
 
 #autosectionlabel_prefix_document = True
 

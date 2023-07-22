@@ -31,20 +31,32 @@ dl.function h3 {font-size: .95em;}
 /* Lua code blocks */
 pre.example {
     background-color: #cacaca;
-    border: 1px solid #414141;
+    border: 1px solid #666666;
     padding: 10px;
     margin: 10px 0 10px 0;
     overflow-x: auto;
 }
 
 /* Other code blocks */
-div.highlight {
-    background-color: #1b1b1b;
+/* Option 1: Dark Console */
+/* div.highlight {
+    background-color: #333333;
     border: 1px solid #414141;
     padding: 10px;
     margin: 10px 0 10px 0;
     overflow-x: auto;
     color: #e4e4e4;
+    font-weight: bold;
+} */
+/* Option 2: Soft Beige */
+div.highlight {
+    background-color: #e0dad5;
+    border: 1px solid #2c2c2c;
+    padding: 10px;
+    margin: 10px 0 10px 0;
+    overflow-x: auto;
+    color: #131313;
+    font-weight: bold;
 }
 
 /* Lua code text */
