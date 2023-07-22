@@ -99,9 +99,16 @@ div.wy-side-nav-search {
 }
 
 /* List */
-li{
+li {
     margin: -4px 0;
   }
+
+div.toctree-wrapper.compound {
+    background-color: #e2e2e2;
+    padding: 16px;
+    border: 1px solid #cccccc;
+    margin-bottom: 16px;
+}
 
 /* table.function_list {
     background: #cfcfcf;
