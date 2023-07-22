@@ -7,14 +7,14 @@ Table of Contents:
 
 .. toctree::
    :caption: 📜 User Manuals
-   :maxdepth: 3
+   :maxdepth: 2
 
-   manuals/openmw-cs/index
    manuals/installation/index
+   manuals/openmw-cs/index
 
 .. toctree::
 	:caption: 📖 Reference Materials
-	:maxdepth: 3
+	:maxdepth: 2
 
 	reference/modding/index
 	reference/lua-scripting/index
