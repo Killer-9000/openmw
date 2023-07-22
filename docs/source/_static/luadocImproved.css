@@ -39,7 +39,7 @@ pre.example {
 
 /* Other code blocks */
 /* Option 1: Dark Console */
-/* div.highlight {
+div.highlight {
     background-color: #333333;
     border: 1px solid #414141;
     padding: 10px;
@@ -47,9 +47,9 @@ pre.example {
     overflow-x: auto;
     color: #e4e4e4;
     font-weight: bold;
-} */
+}
 /* Option 2: Soft Beige */
-div.highlight {
+/* div.highlight {
     background-color: #e0dad5;
     border: 1px solid #2c2c2c;
     padding: 10px;
@@ -57,7 +57,7 @@ div.highlight {
     overflow-x: auto;
     color: #131313;
     font-weight: bold;
-}
+} */
 
 /* Lua code text */
 pre.example code {
