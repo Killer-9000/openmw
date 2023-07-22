@@ -30,11 +30,12 @@ dl.function h3 {font-size: .95em;}
 
 /* Lua code blocks */
 pre.example {
-    background-color: #cacaca;
-    border: 1px solid #666666;
+    background-color: #333333;
+    border: 1px solid #414141;
     padding: 10px;
     margin: 10px 0 10px 0;
     overflow-x: auto;
+    font-weight: bold;
 }
 
 /* Other code blocks */
@@ -61,8 +62,8 @@ div.highlight {
 
 /* Lua code text */
 pre.example code {
-    color: #302f2f;
-    background-color: #cacaca;
+    color: #e4e4e4;
+    background-color: #333333;
     border: none;
     white-space: pre;
     padding: 0px;
