@@ -6,14 +6,14 @@ Table of Contents:
 ==================
 
 .. toctree::
-   :caption: User Manuals
+   :caption: 📜 User Manuals
    :maxdepth: 3
 
    manuals/openmw-cs/index
    manuals/installation/index
 
 .. toctree::
-	:caption: Reference Materials
+	:caption: 📖 Reference Materials
 	:maxdepth: 3
 
 	reference/modding/index

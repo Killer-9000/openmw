@@ -81,10 +81,6 @@ a:link { font-weight: bold; color: #6696b6; text-decoration: none; }
 a:visited { font-weight: bold; color: #4d6a91; text-decoration: none; }
 a:link:hover { text-decoration: underline; }
 
-dl,
-dd {margin: 0px; line-height: 1.2em;}
-li {list-style: bullet;}
-
 /* Main Page */
 div.wy-nav-content {
     background-color: #efefef;
@@ -101,6 +97,11 @@ div.wy-side-nav-search {
     background-size: cover;
     background-position: center;
 }
+
+/* List */
+li{
+    margin: -4px 0;
+  }
 
 /* table.function_list {
     background: #cfcfcf;
