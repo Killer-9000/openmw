@@ -152,8 +152,10 @@ html_theme_path = ['_static']
 # Original CSS
 # html_css_files = ['luadocOriginal.css', 'figures.css']
 # Improved CSS
-html_css_files = ['luadocImproved.css', 'figures.css', 'header.jpeg']
+html_css_files = ['luadocImproved.css', 'figures.css', 'header.jpeg', 'general.css', 'dark.css']
 # For default theme, comment out both.
+# Theme switcher .js files:
+html_js_files = ['default_light.js', 'theme_switcher.js' ]
 
 # ReadTheDocs Theme options:
 html_theme_options = {
@@ -170,6 +172,8 @@ html_theme_options = {
     'includehidden': True,
     'titles_only': False
 }
+
+
 
 def setup(app):
     # Reduntant?

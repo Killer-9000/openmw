@@ -1,4 +1,75 @@
-/* Improved version of luadoc.css */
+input[type='color'],
+input[type='date'],
+input[type='datetime-local'],
+input[type='datetime'],
+input[type='email'],
+input[type='month'],
+input[type='number'],
+input[type='password'],
+input[type='search'],
+input[type='tel'],
+input[type='text'],
+input[type='time'],
+input[type='url'],
+input[type='week'] {
+  box-shadow: none;
+}
+
+/* Dark mode button: */
+.theme-switcher {
+  background-color: transparent;
+  background-image: url("openmwMoon.png");
+  background-size: cover;
+  background-position: center;
+  border-radius: 50%;
+  position: fixed;
+  right: 0.8em;
+  top: 0.6em;
+  z-index: 3;
+  border: none;
+  height: 1.6em;
+  width: 1.6em;
+  font-size: 20px;
+  color: #404040;
+  transition: all 0.1s ease-in-out;
+}
+
+body,
+.wy-nav-content-wrap,
+.wy-nav-content,
+.section,
+.highlight,
+.rst-content div[class^='highlight'],
+.wy-nav-content a,
+.btn-neutral,
+.btn,
+footer,
+.wy-nav-side,
+.wy-menu-vertical li,
+.wy-menu-vertical a,
+.wy-side-nav-search .wy-dropdown,
+.wy-side-nav-search a,
+.wy-side-nav-search input,
+html.writer-html4 .rst-content dl:not(.docutils) > dt,
+html.writer-html5
+  .rst-content
+  dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple)
+  > dt,
+.rst-content code,
+.rst-content tt,
+html.writer-html4 .rst-content dl:not(.docutils) dl:not(.field-list) > dt,
+html.writer-html5
+  .rst-content
+  dl[class]:not(.option-list):not(.field-list):not(.footnote):not(.glossary):not(.simple)
+  dl:not(.field-list)
+  > dt,
+code,
+.rst-content code.xref,
+.rst-content tt.xref {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Copied from luadoc.css: */
 
 strong { font-weight: bold;}
 
@@ -127,3 +198,8 @@ td.summary {
     border: 1px solid #9c9c9c;
 } */
 
+.wy-nav-top {
+    background-image: url("header.jpeg");
+    background-size: cover;
+    background-position: center;
+  }
