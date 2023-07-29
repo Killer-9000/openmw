@@ -3,17 +3,29 @@ Lua API reference
 #################
 
 .. toctree::
-    :hidden:
+    :maxdepth: 1
+    :includehidden:
 
     engine_handlers
     user_interface
     aipackages
     setting_renderers
     events
+
+Jump to:
+
+* `Game object reference <openmw-core/index.html##(GameObject)>`_
+* `Cell reference <openmw-core/index.html##(Cell)>`_
+
+**API packages**
+  
+.. toctree::
+    :maxdepth: 1
+      
     openmw_util
     openmw_storage
-    openmw_core
-    openmw_types
+    openmw-core/index
+    openmw-types/index
     openmw_async
     openmw_world
     openmw_self
@@ -34,16 +46,6 @@ Lua API reference
     interface_mwui
     interface_settings
     iterables
-
-
-- :ref:`Engine handlers reference`
-- :ref:`User interface reference <User interface reference>`
-- `Game object reference <openmw_core.html##(GameObject)>`_
-- `Cell reference <openmw_core.html##(Cell)>`_
-- :ref:`Built-in AI packages`
-- :ref:`Built-in events`
-
-**API packages**
 
 API packages provide functions that can be called by scripts. I.e. it is a script-to-engine interaction.
 A package can be loaded with ``require('<package name>')``.

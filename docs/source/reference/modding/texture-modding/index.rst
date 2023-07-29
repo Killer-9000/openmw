@@ -8,7 +8,6 @@ Therefore, we've included the following in hopes of helping modders transition
 to texture modding in OpenMW.
 
 .. toctree::
-	:caption: Table of Contents
 	:maxdepth: 2
 
 	texture-basics

@@ -25,14 +25,18 @@ The Ubuntu Way
 ==============
 
 A `Launchpad PPA <https://launchpad.net/~openmw/+archive/openmw>`_ is available.
-Add it and install OpenMW::
+Add it and install OpenMW:
+
+.. code-block:: console
 
 	$ sudo add-apt-repository ppa:openmw/openmw
 	$ sudo apt-get update
 	$ sudo apt-get install openmw openmw-launcher
 
 .. note::
-	OpenMW-CS must be installed separately by typing::
+	OpenMW-CS must be installed separately by typing:
+
+	.. code-block:: console
 
 		$ sudo apt-get install openmw-cs
 
@@ -40,7 +44,9 @@ The Arch Linux Way
 ==================
 
 The binary package is available in the official [community] Repositories.
-To install, simply run the following as root (or in sudo)::
+To install, simply run the following as root (or in sudo):
+
+.. code-block:: console
 
 	# pacman -S openmw
 
@@ -48,7 +54,9 @@ The Void Linux Way
 ==================
 
 The binary package is available in the official Repository
-To install simply run the following as root (or in sudo)::
+To install simply run the following as root (or in sudo):
+
+.. code-block:: console
 
 	# xbps-install openmw
 
@@ -65,6 +73,8 @@ The Flatpak Way
 ===============
 
 OpenMW is available as a flatpak. With flatpak installed, run the command below. It should show up on your desktop.
-::
+:
+
+.. code-block:: console
 
 	# flatpak install openmw

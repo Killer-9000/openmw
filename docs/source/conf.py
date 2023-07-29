@@ -20,6 +20,7 @@ import subprocess
 # documentation root, use os.path.abspath to make it absolute, like shown here.
 project_root = os.path.abspath('../../')
 sys.path.insert(0, project_root)
+# sys.path.append(os.path.abspath("./_pygments"))
 
 # -- General configuration ------------------------------------------------
 
@@ -37,6 +38,8 @@ extensions = [
     'sphinx.ext.viewcode',
     'sphinx.ext.autosectionlabel',
 ]
+
+# pygments_style = 'anotherdark.AnotherdarkStyle'
 
 #autosectionlabel_prefix_document = True
 
@@ -143,17 +146,46 @@ html_theme = 'sphinx_rtd_theme'
 #html_theme_options = {}
 
 # Add any paths that contain custom themes here, relative to this directory.
-#html_theme_path = []
+html_theme_path = ['_static']
 
-#html_css_files = 'figures.css'         use this once Sphinx 1.8 is released!!!
+# Themes:
+# Original CSS
+# html_css_files = ['luadocOriginal.css', 'figures.css']
+# Improved CSS
+html_css_files = ['luadocImproved.css', 'figures.css', 'header.jpeg', 'general.css', 'dark.css']
+# For default theme, comment out both.
+# Theme switcher .js files:
+html_js_files = ['default_light.js', 'theme_switcher.js' ]
+
+# ReadTheDocs Theme options:
+html_theme_options = {
+    'logo_only': True,
+    'display_version': True,
+    'prev_next_buttons_location': 'bottom',
+    'vcs_pageview_mode': '',
+    # Activate this to revert to plain grey header background:
+    # 'style_nav_header_background': '#4d4d4d',
+    # Toc options
+    'collapse_navigation': True,
+    'sticky_navigation': False,
+    'navigation_depth': 4,
+    'includehidden': True,
+    'titles_only': False
+}
+
+
 
 def setup(app):
-    app.add_stylesheet('figures.css')
-    app.add_stylesheet('luadoc.css')
+    # Reduntant?
+    ##
+    # app.add_stylesheet('figures.css')
+    # app.add_stylesheet('luadoc.css')
+    ##
     try:
         subprocess.call(['bash', project_root + '/docs/source/generate_luadoc.sh'])
     except Exception as e:
         print('Can\'t generate Lua API documentation:', e)
+
 
 # The name for this set of Sphinx documents.  If None, it defaults to
 # "<project> v<release> documentation".
@@ -164,7 +196,7 @@ def setup(app):
 
 # The name of an image file (relative to this directory) to place at the top
 # of the sidebar.
-#html_logo = 'https://gitlab.com/OpenMW/openmw-docs/raw/master/docs/source/_static/images/openmw.png'
+html_logo = '../../files/launcher/images/openmw-header.png'
 
 # The name of an image file (within the static path) to use as favicon of the
 # docs.  This file should be a Windows icon file (.ico) being 16x16 or 32x32
