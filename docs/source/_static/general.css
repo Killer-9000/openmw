@@ -184,12 +184,17 @@ a:link:hover {
 
 /* Main Page */
 div.wy-nav-content {
-  background-color: #efefef;
+    background-color: #f5f0eb;
+  }
+
+section.wy-nav-content-wrap {
+  background-color: #f5f0eb;
 }
 
 /* Section Headers */
 span.caption-text {
   color: #747575;
+  font-family: mysticCards;
 }
 
 /* Search Bar Container */
@@ -234,6 +239,11 @@ td.summary {
   background-position: center;
 }
 
+@font-face {
+  font-family: mysticCards;
+  src: url(MysticCards.ttf);
+}
+
 /* Logo Hover Effect */
 img.logo {
   --a: 2deg;
@@ -252,3 +262,16 @@ img.logo:hover {
   --i: -1;
   -webkit-mask-position: 0 0;
 }
+
+.rst-content h1 {
+    font-family: mysticCards;
+}
+
+.rst-content h2 {
+    font-family: mysticCards;
+}
+
+/* Global Font */
+/* html * {
+    font-family: mysticCards;
+} */
