@@ -2,6 +2,27 @@
 Welcome to OpenMW's Documentation!
 ##################################
 
+.. role:: raw-html(raw)
+    :format: html
+
+🏠 **Homepage**: |homepage_link|
+:raw-html:`<br />`
+💬 **Forums**: |forum_link|
+:raw-html:`<br />`
+🦊 **Repository**: |repo_link|
+
+.. |homepage_link| raw:: html
+
+   <a href="https://openmw.org/" target="_blank">https://openmw.org/</a>
+
+.. |forum_link| raw:: html
+
+   <a href="https://openmw.org/" target="_blank">https://forum.openmw.org/</a>
+
+.. |repo_link| raw:: html
+
+   <a href="https://openmw.org/" target="_blank">https://gitlab.com/OpenMW</a>
+
 Table of Contents:
 ==================
 
