@@ -22,13 +22,13 @@
 -- The object the script is attached to (readonly)
 -- @field [parent=#self] openmw.core#GameObject object
 
---- NPC who owns the object or `nil` (mutable).
+--- [added in 0.49] NPC who owns the object or `nil` (mutable).
 -- @field [parent=#self] #string ownerRecordId
 
---- Faction who owns the object or `nil` (mutable).
+--- [added in 0.49] Faction who owns the object or `nil` (mutable).
 -- @field [parent=#self] #string ownerFactionId
 
---- Rank required to be allowed to pick up the object (mutable).
+--- [added in 0.49] Rank required to be allowed to pick up the object (mutable).
 -- @field [parent=#self] #number ownerFactionRank
 
 
@@ -44,7 +44,7 @@
 -- @field [parent=#ActorControls] #number yawChange Turn right (radians); if negative - turn left
 -- @field [parent=#ActorControls] #number pitchChange Look down (radians); if negative - look up
 -- @field [parent=#ActorControls] #boolean run true - run, false - walk
--- @field [parent=#ActorControls] #boolean sneak If true - sneak
+-- @field [parent=#ActorControls] #boolean sneak [added in 0.49] If true - sneak
 -- @field [parent=#ActorControls] #boolean jump If true - initiate a jump
 -- @field [parent=#ActorControls] #number use if 1 - activates the readied weapon/spell. For weapons, keeping at 1 will charge the attack until set to 0.
 

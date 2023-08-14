@@ -103,7 +103,7 @@
 
 
 ---
--- @{#ContentFiles}: functions working with the list of currently loaded content files.
+-- [added in 0.49] @{#ContentFiles}: functions working with the list of currently loaded content files.
 -- @field [parent=#core] #ContentFiles contentFiles
 
 ---
@@ -124,7 +124,7 @@
 -- @return #boolean
 
 ---
--- Construct FormId string from content file name and the index in the file.
+-- [added in 0.49] Construct FormId string from content file name and the index in the file.
 -- In ESM3 games (e.g. Morrowind) FormIds are used to reference game objects.
 -- In ESM4 games (e.g. Skyrim) FormIds are used both for game objects and as record ids.
 -- @function [parent=#core] getFormId
@@ -147,17 +147,17 @@
 -- Player, actors, items, and statics are game objects.
 -- @type GameObject
 -- @extends #userdata
--- @field #string id A unique id of this object (not record id), can be used as a key in a table.
--- @field #string contentFile Lower cased file name of the content file that defines this object; nil for dynamically created objects.
--- @field #boolean enabled Whether the object is enabled or disabled. Global scripts can set the value. Items in containers or inventories can't be disabled.
+-- @field #string id [added in 0.49] A unique id of this object (not record id), can be used as a key in a table.
+-- @field #string contentFile [added in 0.49] Lower cased file name of the content file that defines this object; nil for dynamically created objects.
+-- @field #boolean enabled [added in 0.49] Whether the object is enabled or disabled. Global scripts can set the value. Items in containers or inventories can't be disabled.
 -- @field openmw.util#Vector3 position Object position.
--- @field #number scale Object scale.
--- @field openmw.util#Transform rotation Object rotation.
--- @field openmw.util#Vector3 startingPosition The object original position
--- @field openmw.util#Transform startingRotation The object original rotation
--- @field #string ownerRecordId NPC who owns the object (nil if missing). Global and self scripts can set the value.
--- @field #string ownerFactionId Faction who owns the object (nil if missing). Global and self scripts can set the value.
--- @field #number ownerFactionRank Rank required to be allowed to pick up the object. Global and self scripts can set the value.
+-- @field #number scale [added in 0.49] Object scale.
+-- @field openmw.util#Transform rotation Object rotation [in 0.49 changed from Euler angles to `Transform`].
+-- @field openmw.util#Vector3 startingPosition [added in 0.49] The object original position
+-- @field openmw.util#Transform startingRotation [added in 0.49] The object original rotation
+-- @field #string ownerRecordId [added in 0.49] NPC who owns the object (nil if missing). Global and self scripts can set the value.
+-- @field #string ownerFactionId [added in 0.49] Faction who owns the object (nil if missing). Global and self scripts can set the value.
+-- @field #number ownerFactionRank [added in 0.49] Rank required to be allowed to pick up the object. Global and self scripts can set the value.
 -- @field #Cell cell The cell where the object currently is. During loading a game and for objects in an inventory or a container `cell` is nil.
 -- @field #any type Type of the object (one of the tables from the package @{openmw.types#types}).
 -- @field #number count Count (>1 means a stack of objects).
@@ -211,7 +211,7 @@
 -- @param #string scriptPath Path to the script in OpenMW virtual filesystem.
 
 ---
--- Sets the object's scale.
+-- [added in 0.49] Sets the object's scale.
 -- Can be called only from a global script.
 -- @function [parent=#GameObject] setScale
 -- @param self
@@ -228,7 +228,7 @@
 -- @param #any cellOrName A cell to define the destination worldspace; can be either #Cell, or cell name, or an empty string (empty string means the default exterior worldspace).
 -- If the worldspace has multiple cells (i.e. an exterior), the destination cell is calculated using `position`.
 -- @param openmw.util#Vector3 position New position.
--- @param #TeleportOptions options (optional) Either table @{#TeleportOptions} or @{openmw.util#Transform} rotation.
+-- @param #TeleportOptions options [added in 0.49] (optional) Either table @{#TeleportOptions} or @{openmw.util#Transform} rotation.
 
 ---
 -- Either table with options or @{openmw.util#Vector3} rotation.
@@ -237,7 +237,7 @@
 -- @field #boolean onGround If true, adjust destination position to the ground.
 
 ---
--- Moves object into a container or an inventory. Enables if was disabled.
+-- [added in 0.49] Moves object into a container or an inventory. Enables if was disabled.
 -- Can be called only from a global script.
 -- @function [parent=#GameObject] moveInto
 -- @param self
@@ -245,14 +245,14 @@
 -- @usage item:moveInto(types.Actor.inventory(actor))
 
 ---
--- Removes an object or reduces a stack of objects.
+-- [added in 0.49] Removes an object or reduces a stack of objects.
 -- Can be called only from a global script.
 -- @function [parent=#GameObject] remove
 -- @param self
 -- @param #number count (optional) the number of items to remove (if not specified then the whole stack)
 
 ---
--- Splits a stack of items. Original stack is reduced by `count`. Returns a new stack with `count` items.
+-- [added in 0.49] Splits a stack of items. Original stack is reduced by `count`. Returns a new stack with `count` items.
 -- Can be called only from a global script.
 -- @function [parent=#GameObject] split
 -- @param self
@@ -261,7 +261,7 @@
 -- money:split(50):moveInto(types.Container.content(cont))
 
 ---
--- The axis aligned bounding box in local coordinates.
+-- [added in 0.49] The axis aligned bounding box in local coordinates.
 -- @function [parent=#GameObject] getBoundingBox
 -- @param self
 -- @return openmw.util#Box
@@ -286,7 +286,7 @@
 -- @field #boolean hasSky True if in this cell sky should be rendered.
 
 ---
--- Returns true if the cell has given tag.
+-- [added in 0.49] Returns true if the cell has given tag.
 -- @function [parent=#Cell] hasTag
 -- @param self
 -- @param #string tag One of "QuasiExterior", "NoSleep".
@@ -405,13 +405,13 @@
 -- @usage inventory:find('gold_001')
 
 ---
--- Will resolve the inventory, filling it with levelled items if applicable, making its contents permanent. Must be used in a global script.
+-- [added in 0.49] Will resolve the inventory, filling it with levelled items if applicable, making its contents permanent. Must be used in a global script.
 -- @function [parent=#Inventory] resolve
 -- @param self
 -- @usage inventory:resolve()
 
 ---
--- Checks if the inventory has a resolved item list.
+-- [added in 0.49] Checks if the inventory has a resolved item list.
 -- @function [parent=#Inventory] isResolved
 -- @param self
 -- @return #boolean
@@ -475,7 +475,7 @@
 -- @field #string Unarmored "unarmored"
 
 
---- @{#Magic}: spells and spell effects
+--- [added in 0.49] @{#Magic}: spells and spell effects
 -- @field [parent=#core] #Magic magic
 
 

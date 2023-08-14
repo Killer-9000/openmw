@@ -2,7 +2,7 @@
 -- @module interfaces
 -- @usage local I = require('openmw.interfaces')
 
----
+--- [added in 0.49]
 -- @field [parent=#interfaces] scripts.omw.activationhandlers#scripts.omw.activationhandlers Activation
 
 ---

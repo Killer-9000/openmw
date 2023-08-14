@@ -11,15 +11,15 @@
 -- @field [parent=#world] openmw.core#ObjectList activeActors
 
 ---
--- List of players. Currently (since multiplayer is not yet implemented) always has one element.
+-- [added in 0.49] List of players. Currently (since multiplayer is not yet implemented) always has one element.
 -- @field [parent=#world] openmw.core#ObjectList players
 
 ---
--- Functions related to MWScript (see @{#MWScriptFunctions}).
+-- [added in 0.49] Functions related to MWScript (see @{#MWScriptFunctions}).
 -- @field [parent=#world] #MWScriptFunctions mwscript
 
 ---
--- Functions related to MWScript.
+-- [added in 0.49] Functions related to MWScript.
 -- @type MWScriptFunctions
 
 ---
@@ -107,7 +107,7 @@
 -- @return #boolean
 
 ---
--- Return an object by RefNum/FormId.
+-- [added in 0.49] Return an object by RefNum/FormId.
 -- Note: the function always returns @{openmw.core#GameObject} and doesn't validate that
 -- the object exists in the game world. If it doesn't exist or not yet loaded to memory),
 -- then `obj:isValid()` will be `false`.
@@ -117,7 +117,7 @@
 -- @usage local obj = world.getObjectByFormId(core.getFormId('Morrowind.esm', 128964))
 
 ---
--- Create a new instance of the given record.
+-- [added in 0.49] Create a new instance of the given record.
 -- After creation the object is in the disabled state. Use :teleport to place to the world or :moveInto to put it into a container or an inventory.
 -- @function [parent=#world] createObject
 -- @param #string recordId Record ID in lowercase
@@ -131,7 +131,7 @@
 -- money:moveInto(types.Actor.inventory(actor))
 
 ---
--- Creates a custom record in the world database.
+-- [added in 0.49] Creates a custom record in the world database.
 -- Eventually meant to support all records, but the current
 -- set of supported types is limited to:
 -- * @{openmw.types#PotionRecord},

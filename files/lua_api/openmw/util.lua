@@ -5,7 +5,7 @@
 
 
 ---
--- Rounds the given value to the nearest whole number.
+-- [added in 0.49] Rounds the given value to the nearest whole number.
 -- @function [parent=#util] round
 -- @param #number value
 -- @return #number The rounded value.
@@ -15,7 +15,7 @@
 -- print(roundedValue) -- prints 3
 
 ---
--- Remaps the value from one range to another.
+-- [added in 0.49] Remaps the value from one range to another.
 -- @function [parent=#util] remap
 -- @param #number value
 -- @param #number min
@@ -398,7 +398,7 @@
 -- @return #Vector4
 
 ---
--- Immutable box.
+-- [added in 0.49] Immutable box.
 -- @type Box
 -- @field #Vector3 center The center of the box
 -- @field #Vector3 halfSize The half sizes of the box along each axis
@@ -406,14 +406,14 @@
 -- @field #table vertices Table of the 8 vertices which comprise the box, taking rotation into account
 
 ---
--- Creates a new Box with a given center and half sizes. Boxes are immutable and can not be changed after creation.
+-- [added in 0.49] Creates a new Box with a given center and half sizes. Boxes are immutable and can not be changed after creation.
 -- @function [parent=#util] box
 -- @param #Vector3 center
 -- @param #Vector3 halfSize in each dimension (x, y, z)
 -- @return #Box
 
 ---
--- Creates a new Box from a given transformation. Boxes are immutable and can not be changed after creation.
+-- [added in 0.49] Creates a new Box from a given transformation. Boxes are immutable and can not be changed after creation.
 -- @function [parent=#util] box
 -- @param #Transform transform A transformation which encapsulates the boxes center pointer (translation), half sizes (scale), and rotation.
 -- @return #Box
@@ -502,26 +502,26 @@
 -- @return #Vector3
 
 ---
--- Get yaw angle (radians)
+-- [added in 0.49] Get yaw angle (radians)
 -- @function [parent=#Transform] getYaw
 -- @param self
 -- @return #number
 
 ---
--- Get pitch angle (radians)
+-- [added in 0.49] Get pitch angle (radians)
 -- @function [parent=#Transform] getPitch
 -- @param self
 -- @return #number
 
 ---
--- Get Euler angles for XZ rotation order (pitch and yaw; radians)
+-- [added in 0.49] Get Euler angles for XZ rotation order (pitch and yaw; radians)
 -- @function [parent=#Transform] getAnglesXZ
 -- @param self
 -- @return #number pitch (rotation around X axis)
 -- @return #number yaw (rotation around Z axis)
 
 ---
--- Get Euler angles for ZYX rotation order (radians)
+-- [added in 0.49] Get Euler angles for ZYX rotation order (radians)
 -- @function [parent=#Transform] getAnglesZYX
 -- @param self
 -- @return #number rotation around Z axis (first rotation)
