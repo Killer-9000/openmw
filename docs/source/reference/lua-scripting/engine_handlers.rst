@@ -51,7 +51,8 @@ Engine handler is a function defined by a script, that can be called by the engi
   * - onActivate(object, actor)
     - Object is activated by an actor.
   * - onNewExterior(cell)
-    - A new exterior cell not defined by a content file has been generated.
+    - | [added in 0.49]
+      | A new exterior cell not defined by a content file has been generated.
 
 **Only for local scripts**
 
@@ -66,7 +67,7 @@ Engine handler is a function defined by a script, that can be called by the engi
       | can not access anything nearby, but it is possible to send
       | an event to global scripts.
   * - onTeleported()
-    - Object was teleported.
+    - [added in 0.49] Object was teleported.
   * - onActivated(actor)
     - | Called on an object when an actor activates it. Note that picking
       | up an item is also an activation and works this way: (1) a copy of
@@ -93,7 +94,7 @@ Engine handler is a function defined by a script, that can be called by the engi
       | Usage example:
       | ``if key.symbol == 'z' and key.withShift then ...``
   * - onQuestUpdate(questId, stage)
-    - | Called when a quest is updated.
+    - | [added in 0.49] Called when a quest is updated.
   * - onKeyRelease(key)
     - | `Key <openmw_input.html##(KeyboardEvent)>`_ is released.
       | Usage example:
