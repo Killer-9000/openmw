@@ -79,8 +79,11 @@ void CSVWorld::Table::contextMenuEvent(QContextMenuEvent* event)
             menu.addAction(mEditAction);
         }
 
-        if (mCloneAction)
-            menu.addAction(mCloneAction);
+        if (selectedRows.size() > 0)
+        {
+            if (mCloneAction)
+                menu.addAction(mCloneAction);
+        }
 
         if (mTouchAction)
             menu.addAction(mTouchAction);
