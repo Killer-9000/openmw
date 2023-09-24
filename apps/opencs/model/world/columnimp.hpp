@@ -73,7 +73,8 @@ namespace CSMWorld
             return QString::fromStdString(getStringId(record.get().mId));
         }
 
-        bool isEditable() const override { return false; }
+        // need to make it specific per record
+        bool isEditable() const override { return true; }
     };
 
     template <>

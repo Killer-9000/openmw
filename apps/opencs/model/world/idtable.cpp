@@ -92,7 +92,10 @@ bool CSMWorld::IdTable::setData(const QModelIndex& index, const QVariant& value,
 {
     if (mIdCollection->getColumn(index.column()).isEditable() && role == Qt::EditRole)
     {
-        mIdCollection->setData(index.row(), index.column(), value);
+        if (searchColumnIndex(Columns::ColumnId_Id) != index.column())
+        {
+            mIdCollection->setData(index.row(), index.column(), value);
+        }
 
         int stateColumn = searchColumnIndex(Columns::ColumnId_Modification);
         if (stateColumn != -1)
@@ -131,7 +134,22 @@ Qt::ItemFlags CSMWorld::IdTable::flags(const QModelIndex& index) const
     Qt::ItemFlags flags = Qt::ItemIsSelectable | Qt::ItemIsEnabled;
 
     if (mIdCollection->getColumn(index.column()).isUserEditable())
-        flags |= Qt::ItemIsEditable;
+    {
+        if (searchColumnIndex(Columns::ColumnId_Id) == index.column())
+        {
+            // allow only NEW records to have their Id's adjusted;
+            // maybe we discovered we had a typo ;)
+            auto state = mIdCollection->getRecord(index.row()).mState;
+            if (state == RecordBase::State::State_ModifiedOnly)
+            {
+                flags |= Qt::ItemIsEditable;
+            }
+        }
+        else
+        {
+            flags |= Qt::ItemIsEditable;
+        }
+    }
 
     int blockedColumn = searchColumnIndex(Columns::ColumnId_Blocked);
     if (blockedColumn != -1 && blockedColumn != index.column())

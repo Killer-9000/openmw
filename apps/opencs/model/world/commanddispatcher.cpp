@@ -194,16 +194,48 @@ void CSMWorld::CommandDispatcher::executeModify(
         }
     }
 
-    auto modifyData = std::make_unique<CSMWorld::ModifyCommand>(*model, index, new_);
-
-    if (modifyCell.get())
+    if (columnId == Columns::ColumnId_Id)
     {
-        CommandMacro macro(mDocument.getUndoStack());
-        macro.push(modifyData.release());
-        macro.push(modifyCell.release());
+        IdTable& idTable = dynamic_cast<IdTable&>(*mDocument.getData().getTableModel(mId));
+        // need to delete the old record from the collection, and add the "new"
+        std::string oldId = model->data(index).toString().toUtf8().constData();
+        std::string newId = new_.toString().toUtf8().constData();
+
+        // Probably not the best place for this, since it's kind of a hack, and doesn't go through a validator
+        if (mDocument.getData().hasId(newId))
+            return;
+
+        int idColumn = idTable.findColumnIndex(CSMWorld::Columns::ColumnId_Id);
+        int typeColumn = idTable.findColumnIndex(CSMWorld::Columns::ColumnId_RecordType);
+
+        auto universalId = CSMWorld::UniversalId(
+            static_cast<CSMWorld::UniversalId::Type>(idTable.data(idTable.index(index.row(), typeColumn)).toInt()),
+            idTable.data(idTable.index(index.row(), idColumn)).toString().toUtf8().constData());
+
+        CommandMacro macro(mDocument.getUndoStack(), ("Id change from " + oldId + " to " + newId).c_str());
+        CSMWorld::DeleteCommand* deleteCommand;
+        if (mId.getType() == UniversalId::Type_Referenceables)
+            deleteCommand = new CSMWorld::DeleteCommand(idTable, oldId, universalId.getType());
+        else
+            deleteCommand = new CSMWorld::DeleteCommand(idTable, oldId);
+
+        auto* cloneCommand = new CSMWorld::CloneCommand(idTable, oldId, newId, universalId.getType());
+        macro.push(cloneCommand);
+        macro.push(deleteCommand);
     }
     else
-        mDocument.getUndoStack().push(modifyData.release());
+    {
+        auto modifyData = std::make_unique<CSMWorld::ModifyCommand>(*model, index, new_);
+
+        if (modifyCell.get())
+        {
+            CommandMacro macro(mDocument.getUndoStack());
+            macro.push(modifyData.release());
+            macro.push(modifyCell.release());
+        }
+        else
+            mDocument.getUndoStack().push(modifyData.release());
+    }
 }
 
 void CSMWorld::CommandDispatcher::executeDelete()
@@ -322,5 +354,36 @@ void CSMWorld::CommandDispatcher::executeExtendedRevert()
                 macro.push(new CSMWorld::RevertCommand(model, record.get().mId.getRefIdString()));
             }
         }
+    }
+}
+
+void CSMWorld::CommandDispatcher::executeClone()
+{
+    if (mLocked)
+        return;
+
+    std::vector<std::string> rows = mSelection;
+
+    if (rows.empty())
+        return;
+
+    IdTable& model = dynamic_cast<IdTable&>(*mDocument.getData().getTableModel(mId));
+
+    int columnIndex = model.findColumnIndex(Columns::ColumnId_Id);
+
+    CommandMacro macro(mDocument.getUndoStack(), rows.size() > 1 ? "Clone multiple records" : "");
+    for (std::vector<std::string>::const_iterator iter(rows.begin()); iter != rows.end(); ++iter)
+    {
+        auto modelIndex = model.getModelIndex(*iter, columnIndex);
+        std::string id = model.data(modelIndex).toString().toUtf8().constData();
+
+        int idColumn = model.findColumnIndex(CSMWorld::Columns::ColumnId_Id);
+        int typeColumn = model.findColumnIndex(CSMWorld::Columns::ColumnId_RecordType);
+
+        auto universalId = CSMWorld::UniversalId(
+            static_cast<CSMWorld::UniversalId::Type>(model.data(model.index(modelIndex.row(), typeColumn)).toInt()),
+            model.data(model.index(modelIndex.row(), idColumn)).toString().toUtf8().constData());
+
+        macro.push(new CSMWorld::CloneCommand(model, id, id + " clone", universalId.getType()));
     }
 }

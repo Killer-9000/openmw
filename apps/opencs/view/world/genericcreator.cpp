@@ -269,6 +269,7 @@ void CSVWorld::GenericCreator::cloneMode(const std::string& originId, const CSMW
     mCloneMode = true;
     mClonedId = originId;
     mClonedType = type;
+    mId->setText(QString::fromUtf8(originId.c_str()));
 }
 
 void CSVWorld::GenericCreator::touch(const std::vector<CSMWorld::UniversalId>& ids)
