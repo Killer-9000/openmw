@@ -499,9 +499,9 @@ void CSVWorld::Table::cloneRecord()
     if (!mEditLock || (mModel->getFeatures() & CSMWorld::IdTableBase::Feature_Constant))
     {
         QModelIndexList selectedRows = selectionModel()->selectedRows();
-        const CSMWorld::UniversalId& toClone = getUniversalId(selectedRows.begin()->row());
         if (selectedRows.size() == 1)
         {
+            const CSMWorld::UniversalId& toClone = getUniversalId(selectedRows.begin()->row());
             emit cloneRequest(toClone);
         }
         else if (selectedRows.size() > 1)
