@@ -207,8 +207,7 @@ void CSMWorld::CommandDispatcher::executeModify(
         auto universalIdType = static_cast<CSMWorld::UniversalId::Type>(
             idTable
                 .data(
-                    idTable.index(
-                        idTable.getModelIndex(oldId, idTable.findColumnIndex(Columns::ColumnId_Id)).row(),
+                    .data(idTable.index(idTable.getModelIndex(oldId, idTable.findColumnIndex(Columns::ColumnId_Id)).row(),
                         idTable.findColumnIndex(CSMWorld::Columns::ColumnId_RecordType)))
                 .toInt());
 
