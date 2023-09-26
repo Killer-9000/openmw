@@ -197,7 +197,6 @@ void CSMWorld::CommandDispatcher::executeModify(
     if (columnId == Columns::ColumnId_Id)
     {
         IdTable& idTable = dynamic_cast<IdTable&>(*mDocument.getData().getTableModel(mId));
-        // need to delete the old record from the collection, and add the "new"
         std::string oldId = model->data(index).toString().toUtf8().constData();
         std::string newId = new_.toString().toUtf8().constData();
 
@@ -205,21 +204,22 @@ void CSMWorld::CommandDispatcher::executeModify(
         if (mDocument.getData().hasId(newId))
             return;
 
-        int idColumn = idTable.findColumnIndex(CSMWorld::Columns::ColumnId_Id);
-        int typeColumn = idTable.findColumnIndex(CSMWorld::Columns::ColumnId_RecordType);
-
-        auto universalId = CSMWorld::UniversalId(
-            static_cast<CSMWorld::UniversalId::Type>(idTable.data(idTable.index(index.row(), typeColumn)).toInt()),
-            idTable.data(idTable.index(index.row(), idColumn)).toString().toUtf8().constData());
+        auto universalIdType = static_cast<CSMWorld::UniversalId::Type>(
+            idTable
+                .data(
+                    idTable.index(
+                        idTable.getModelIndex(oldId, idTable.findColumnIndex(Columns::ColumnId_Id)).row(),
+                        idTable.findColumnIndex(CSMWorld::Columns::ColumnId_RecordType)))
+                .toInt());
 
         CommandMacro macro(mDocument.getUndoStack(), ("Id change from " + oldId + " to " + newId).c_str());
         CSMWorld::DeleteCommand* deleteCommand;
         if (mId.getType() == UniversalId::Type_Referenceables)
-            deleteCommand = new CSMWorld::DeleteCommand(idTable, oldId, universalId.getType());
+            deleteCommand = new CSMWorld::DeleteCommand(idTable, oldId, universalIdType);
         else
             deleteCommand = new CSMWorld::DeleteCommand(idTable, oldId);
 
-        auto* cloneCommand = new CSMWorld::CloneCommand(idTable, oldId, newId, universalId.getType());
+        auto* cloneCommand = new CSMWorld::CloneCommand(idTable, oldId, newId, universalIdType);
         macro.push(cloneCommand);
         macro.push(deleteCommand);
     }
