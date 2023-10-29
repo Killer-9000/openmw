@@ -206,9 +206,8 @@ void CSMWorld::CommandDispatcher::executeModify(
 
         auto universalIdType = static_cast<CSMWorld::UniversalId::Type>(
             idTable
-                .data(
-                    .data(idTable.index(idTable.getModelIndex(oldId, idTable.findColumnIndex(Columns::ColumnId_Id)).row(),
-                        idTable.findColumnIndex(CSMWorld::Columns::ColumnId_RecordType)))
+                .data(idTable.index(idTable.getModelIndex(oldId, idTable.findColumnIndex(Columns::ColumnId_Id)).row(),
+                    idTable.findColumnIndex(CSMWorld::Columns::ColumnId_RecordType)))
                 .toInt());
 
         CommandMacro macro(mDocument.getUndoStack(), ("Id change from " + oldId + " to " + newId).c_str());
