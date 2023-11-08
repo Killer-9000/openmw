@@ -82,20 +82,6 @@ return {
             filterPackages(function(p) return packageType and p.type ~= packageType end)
         end,
 
-        --- Forces the current actor to only sneak.
-        -- @function [parent=#AI] setForceSneak
-        -- @param #boolean state
-        setForceSneak = function(state)
-            self:_setForceSneak(state)
-        end,
-
-        --- Checks if the current actor is forced to only sneak.
-        -- @function [parent=#AI] getForceSneak
-        -- @return #boolean True if forced to sneak, false if not.
-        getForceSneak = function()
-           return self:_getForceSneak()
-        end,
-
         --- Forces the current actor to only run when moving.
         -- @function [parent=#AI] setForceRun
         -- @param #boolean state
