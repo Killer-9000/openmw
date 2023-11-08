@@ -82,6 +82,34 @@ return {
             filterPackages(function(p) return packageType and p.type ~= packageType end)
         end,
 
+        --- Forces the current actor to only sneak.
+        -- @function [parent=#AI] setForceSneak
+        -- @param #boolean state
+        setForceSneak = function(state)
+            self:_setForceSneak(state)
+        end,
+
+        --- Checks if the current actor is forced to only sneak.
+        -- @function [parent=#AI] getForceSneak
+        -- @return #boolean True if forced to sneak, false if not.
+        getForceSneak = function()
+           return self:_getForceSneak()
+        end,
+
+        --- Forces the current actor to only run when moving.
+        -- @function [parent=#AI] setForceRun
+        -- @param #boolean state
+        setForceRun = function(state)
+            self:_setForceRun(state)
+        end,
+
+        --- Checks if the current actor is forced to only run when moving.
+        -- @function [parent=#AI] getForceRun
+        -- @return #boolean True if forced to run, false if not.
+        getForceRun = function()
+           return self:_getForceRun()
+        end,
+
         --- Return the target of the active package if the package has given type
         -- @function [parent=#AI] getActiveTarget
         -- @param #string packageType The expected type of the active package

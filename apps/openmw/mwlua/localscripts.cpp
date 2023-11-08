@@ -103,6 +103,22 @@ namespace MWLua
         aiPackage["sideWithTarget"] = sol::readonly_property([](const AiPackage& p) { return p.sideWithTarget(); });
         aiPackage["destPosition"] = sol::readonly_property([](const AiPackage& p) { return p.getDestination(); });
 
+        selfAPI["_setForceRun"] = [](SelfObject& self, bool state) {
+            const MWWorld::Ptr& ptr = self.ptr();
+            ptr.getClass().getCreatureStats(ptr).setMovementFlag(MWMechanics::CreatureStats::Flag_ForceRun, state);
+        };
+        selfAPI["_getForceRun"] = [](SelfObject& self) {
+            const MWWorld::Ptr& ptr = self.ptr();
+            return ptr.getClass().getCreatureStats(ptr).getMovementFlag(MWMechanics::CreatureStats::Flag_ForceRun);
+        };
+        selfAPI["_setForceSneak"] = [](SelfObject& self, bool state) {
+            const MWWorld::Ptr& ptr = self.ptr();
+            ptr.getClass().getCreatureStats(ptr).setMovementFlag(MWMechanics::CreatureStats::Flag_ForceSneak, state);
+        };
+        selfAPI["_getForceSneak"] = [](SelfObject& self) {
+            const MWWorld::Ptr& ptr = self.ptr();
+            return ptr.getClass().getCreatureStats(ptr).getMovementFlag(MWMechanics::CreatureStats::Flag_ForceSneak);
+        };
         selfAPI["_getActiveAiPackage"] = [](SelfObject& self) -> sol::optional<std::shared_ptr<AiPackage>> {
             const MWWorld::Ptr& ptr = self.ptr();
             MWMechanics::AiSequence& ai = ptr.getClass().getCreatureStats(ptr).getAiSequence();
