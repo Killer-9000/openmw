@@ -762,6 +762,7 @@ namespace Nif
 
     struct bhkRigidBody : public bhkEntity
     {
+        // CHECK THIS!! Support for nif rigidbodies!?
         bhkRigidBodyCInfo mInfo;
         bhkSerializableList mConstraints;
         uint32_t mBodyFlags;

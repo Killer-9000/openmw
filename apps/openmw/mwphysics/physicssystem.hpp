@@ -16,7 +16,9 @@
 #include <osg/Timer>
 #include <osg/ref_ptr>
 
+#include <BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h>
 #include <components/esm/util.hpp>
+#include <components/resource/bulletshapemanager.hpp>
 
 #include "../mwworld/ptr.hpp"
 
@@ -160,7 +162,7 @@ namespace MWPhysics
         void disableWater();
 
         void addObject(const MWWorld::Ptr& ptr, const std::string& mesh, osg::Quat rotation,
-            int collisionType = CollisionType_World);
+            int collisionType = CollisionType_World, bool forceDynamicRigidbody = false);
         void addActor(const MWWorld::Ptr& ptr, const std::string& mesh);
 
         int addProjectile(
@@ -339,6 +341,7 @@ namespace MWPhysics
         PhysicsSystem(const PhysicsSystem&);
         PhysicsSystem& operator=(const PhysicsSystem&);
     };
+
 }
 
 #endif

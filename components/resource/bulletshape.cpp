@@ -5,8 +5,10 @@
 
 #include <BulletCollision/CollisionShapes/btBoxShape.h>
 #include <BulletCollision/CollisionShapes/btCompoundShape.h>
+#include <BulletCollision/CollisionShapes/btConvexHullShape.h>
 #include <BulletCollision/CollisionShapes/btHeightfieldTerrainShape.h>
 #include <BulletCollision/CollisionShapes/btScaledBvhTriangleMeshShape.h>
+#include <BulletCollision/CollisionShapes/btSphereShape.h>
 
 namespace Resource
 {
@@ -49,6 +51,16 @@ namespace Resource
                 return CollisionShapePtr(
                     new btHeightfieldTerrainShape(static_cast<const btHeightfieldTerrainShape&>(*shape)));
 
+            if (shape->getShapeType() == CONVEX_HULL_SHAPE_PROXYTYPE)
+            {
+                const btConvexHullShape* hullshape = static_cast<const btConvexHullShape*>(shape);
+                return CollisionShapePtr(new btConvexHullShape(*hullshape));
+            }
+            if (shape->getShapeType() == SPHERE_SHAPE_PROXYTYPE)
+            {
+                const btSphereShape* boxshape = static_cast<const btSphereShape*>(shape);
+                return CollisionShapePtr(new btSphereShape(*boxshape));
+            }
             throw std::logic_error(std::string("Unhandled Bullet shape duplication: ") + shape->getName());
         }
 
@@ -80,6 +92,7 @@ namespace Resource
         , mFileName(other.mFileName)
         , mFileHash(other.mFileHash)
         , mVisualCollisionType(other.mVisualCollisionType)
+        , mOriginOffset(other.mOriginOffset)
     {
     }
 

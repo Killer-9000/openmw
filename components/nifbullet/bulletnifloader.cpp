@@ -6,6 +6,11 @@
 #include <variant>
 #include <vector>
 
+#include <BulletCollision/CollisionShapes/btBoxShape.h>
+#include <BulletCollision/CollisionShapes/btCapsuleShape.h>
+#include <BulletCollision/CollisionShapes/btConvexHullShape.h>
+#include <BulletCollision/CollisionShapes/btShapeHull.h>
+#include <BulletCollision/CollisionShapes/btSphereShape.h>
 #include <BulletCollision/CollisionShapes/btTriangleMesh.h>
 
 #include <components/debug/debuglog.hpp>
@@ -77,6 +82,8 @@ namespace
             mesh.addTriangleIndices(triangles[i + 0], triangles[i + 1], triangles[i + 2]);
     }
 
+    std::unique_ptr<btCollisionShape> makeConvexHull(const Nif::NiTriBasedGeomData& data) {}
+
     void fillTriangleMesh(btTriangleMesh& mesh, const Nif::NiTriStripsData& data)
     {
         prepareTriangleMesh(mesh, data);
@@ -128,7 +135,68 @@ namespace
         return {};
     }
 
-    std::unique_ptr<btTriangleMesh> makeChildMesh(const Nif::NiGeometry& geometry)
+    bool fillConvexHull(const Nif::NiGeometry& geometry, btConvexHullShape* shape)
+    {
+        return handleNiGeometry(geometry, [&](const auto& data) {
+            // Fill in all the hull points
+            const std::vector<osg::Vec3f>& vertices = data.mVertices;
+            for (const osg::Vec3f& vertex : vertices)
+                shape->addPoint(Misc::Convert::toBullet(vertex));
+
+            // Return value has no meaning, it's there since handleNiGeometry doesn't work with void
+            return true;
+
+            // This might(?) be more performant, but it avoids an explicit call to Misc::Convert::toBullet(vertex) which
+            // can break in the future
+            /*auto shape = std::make_unique<btConvexHullShape>(
+                (const btScalar*)bulletVertices.data(), bulletVertices.size(), sizeof(btVector3));*/
+        });
+    }
+
+    NifBullet::ConvexHullShapePtr optimiseConvexHull(btConvexHullShape* shape, btVector3& originOffsetOut)
+    {
+        // Optimising hull, based on Ed Welch's snippet from
+        // https://www.gamedev.net/forums/topic/691208-build-a-convex-hull-from-a-given-mesh-in-bullet/
+        // btShapeHull is in aux class that's meant to simplify covex shape down to a reasonable amount of points,
+        // although it is not entirely clear what IS that reasonable amount of points and if its a fixed one or not.
+        //
+        // shape->optimizeConvexHull() results in the more complex hull so using this method instead
+        // shape->setMargin(0);
+        btShapeHull hull(shape);
+        hull.buildHull(0.1f);
+
+        // An naive way of approximating shape's center of volume. Depsite its imprecision - center is guaranteed to be
+        // within the shape.
+        // Loop through all the vertices, find their average position
+
+        // save the offset to mOriginOffset
+        auto vertices = hull.getVertexPointer();
+        btVector3 mean = btVector3(0, 0, 0);
+        for (size_t i = 0; i < hull.numVertices(); i++)
+        {
+            mean += vertices[i];
+        }
+        mean /= hull.numVertices();
+        originOffsetOut = mean;
+
+        // Loop through vertices again and shift them so the calculated center is at the origin
+        std::vector<btVector3> adjustedVertices;
+        adjustedVertices.resize(hull.numVertices());
+        for (size_t i = 0; i < hull.numVertices(); i++)
+        {
+            adjustedVertices[i] = vertices[i] - mean;
+        }
+
+        auto optimisedShape = NifBullet::ConvexHullShapePtr(
+            new btConvexHullShape((const btScalar*)adjustedVertices.data(), hull.numVertices(), sizeof(btVector3)));
+
+        // This is only necessary for the proper debug draw display, it will not affect the collision performance.
+        // optimisedShape->initializePolyhedralFeatures();
+
+        return optimisedShape;
+    }
+
+    std::unique_ptr<btTriangleMesh> makeTriangleMesh(const Nif::NiGeometry& geometry)
     {
         return handleNiGeometry(geometry, [&](const auto& data) {
             auto mesh = std::make_unique<btTriangleMesh>();
@@ -142,12 +210,13 @@ namespace
 namespace NifBullet
 {
 
-    osg::ref_ptr<Resource::BulletShape> BulletNifLoader::load(Nif::FileView nif)
+    osg::ref_ptr<Resource::BulletShape> BulletNifLoader::load(Nif::FileView nif, bool generateConvexHull)
     {
         mShape = new Resource::BulletShape;
 
         mCompoundShape.reset();
         mAvoidCompoundShape.reset();
+        mGenerateConvexHull = generateConvexHull;
 
         mShape->mFileHash = nif.getHash();
 
@@ -183,7 +252,14 @@ namespace NifBullet
         for (const Nif::NiAVObject* node : roots)
             handleRoot(nif, *node, args);
 
-        if (mCompoundShape)
+        // To do: support collision shape primitives without putting them inside compound shapes,
+        // so they will work for rigidbodies properly.
+        if (mConvexHullShape)
+        {
+            mShape->mCollisionShape = optimiseConvexHull(mConvexHullShape.get(), mOriginOffset);
+            mShape->mOriginOffset = mOriginOffset;
+        }
+        else if (mCompoundShape)
             mShape->mCollisionShape = std::move(mCompoundShape);
 
         if (mAvoidCompoundShape)
@@ -384,43 +460,55 @@ namespace NifBullet
         if (!niGeometry.mSkin.empty())
             args.mAnimated = false;
         // TODO: handle NiSkinPartition
-
-        std::unique_ptr<btTriangleMesh> childMesh = makeChildMesh(niGeometry);
-        if (childMesh == nullptr || childMesh->getNumTriangles() == 0)
-            return;
-
-        auto childShape = std::make_unique<Resource::TriangleMeshShape>(childMesh.get(), true);
-        std::ignore = childMesh.release();
-
-        osg::Matrixf transform = niGeometry.mTransform.toMatrix();
-        for (const Nif::Parent* parent = nodeParent; parent != nullptr; parent = parent->mParent)
-            transform *= parent->mNiNode.mTransform.toMatrix();
-        childShape->setLocalScaling(Misc::Convert::toBullet(transform.getScale()));
-        transform.orthoNormalize(transform);
-
-        btTransform trans;
-        trans.setOrigin(Misc::Convert::toBullet(transform.getTrans()));
-        for (int i = 0; i < 3; ++i)
-            for (int j = 0; j < 3; ++j)
-                trans.getBasis()[i][j] = transform(j, i);
-
-        if (!args.mAvoid)
+        if (mGenerateConvexHull)
         {
-            if (!mCompoundShape)
-                mCompoundShape.reset(new btCompoundShape);
-
-            if (args.mAnimated)
-                mShape->mAnimatedShapes.emplace(niGeometry.recIndex, mCompoundShape->getNumChildShapes());
-            mCompoundShape->addChildShape(trans, childShape.get());
+            // Adding this submesh vertices to the cumulative convex hull
+            // Works for dynamic rigidbodies
+            if (!mConvexHullShape)
+                mConvexHullShape.reset(new btConvexHullShape);
+            fillConvexHull(niGeometry, mConvexHullShape.get());
         }
         else
         {
-            if (!mAvoidCompoundShape)
-                mAvoidCompoundShape.reset(new btCompoundShape);
-            mAvoidCompoundShape->addChildShape(trans, childShape.get());
-        }
+            // Adding this submesh as a concave mesh collider to cumulative compound collider
+            // Note convex meshes don't work for dynamic rigidbodies. Compound colliders work but
+            // have poor collision behaviour if used for dynamic rigidbodies, so should be avoided in those cases.
+            auto childMesh = makeTriangleMesh(niGeometry);
+            if (childMesh == nullptr || childMesh->getNumTriangles() == 0)
+                return;
+            auto childShape = std::make_unique<Resource::TriangleMeshShape>(childMesh.get(), true);
+            std::ignore = childMesh.release();
 
-        std::ignore = childShape.release();
+            osg::Matrixf transform = niGeometry.mTransform.toMatrix();
+            for (const Nif::Parent* parent = nodeParent; parent != nullptr; parent = parent->mParent)
+                transform *= parent->mNiNode.mTransform.toMatrix();
+            childShape->setLocalScaling(Misc::Convert::toBullet(transform.getScale()));
+            transform.orthoNormalize(transform);
+
+            btTransform trans;
+            trans.setOrigin(Misc::Convert::toBullet(transform.getTrans()));
+            for (int i = 0; i < 3; ++i)
+                for (int j = 0; j < 3; ++j)
+                    trans.getBasis()[i][j] = transform(j, i);
+
+            if (!args.mAvoid)
+            {
+                if (!mCompoundShape)
+                    mCompoundShape.reset(new btCompoundShape);
+
+                if (args.mAnimated)
+                    mShape->mAnimatedShapes.emplace(niGeometry.recIndex, mCompoundShape->getNumChildShapes());
+                mCompoundShape->addChildShape(trans, childShape.get());
+            }
+            else
+            {
+                if (!mAvoidCompoundShape)
+                    mAvoidCompoundShape.reset(new btCompoundShape);
+                mAvoidCompoundShape->addChildShape(trans, childShape.get());
+            }
+
+            std::ignore = childShape.release();
+        }
     }
 
 } // namespace NifBullet

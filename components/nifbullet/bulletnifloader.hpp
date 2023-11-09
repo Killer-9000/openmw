@@ -11,6 +11,7 @@
 #include <osg/ref_ptr>
 
 #include <BulletCollision/CollisionShapes/btCompoundShape.h>
+#include <BulletCollision/CollisionShapes/btConvexHullShape.h>
 
 #include <components/debug/debuglog.hpp>
 #include <components/nif/niffile.hpp>
@@ -30,7 +31,8 @@ namespace Nif
 
 namespace NifBullet
 {
-
+    using CompoundShapePtr = std::unique_ptr<btCompoundShape, Resource::DeleteCollisionShape>;
+    using ConvexHullShapePtr = std::unique_ptr<btConvexHullShape, Resource::DeleteCollisionShape>;
     /**
      *Load bulletShape from NIF files.
      */
@@ -45,7 +47,7 @@ namespace NifBullet
             abort();
         }
 
-        osg::ref_ptr<Resource::BulletShape> load(Nif::FileView file);
+        osg::ref_ptr<Resource::BulletShape> load(Nif::FileView file, bool generateConvexHull = false);
 
     private:
         bool findBoundingBox(const Nif::NiAVObject& node);
@@ -64,8 +66,11 @@ namespace NifBullet
         void handleNode(const Nif::NiAVObject& node, const Nif::Parent* parent, HandleNodeArgs args);
         void handleNiTriShape(const Nif::NiGeometry& nifNode, const Nif::Parent* parent, HandleNodeArgs args);
 
-        std::unique_ptr<btCompoundShape, Resource::DeleteCollisionShape> mCompoundShape;
-        std::unique_ptr<btCompoundShape, Resource::DeleteCollisionShape> mAvoidCompoundShape;
+        bool mGenerateConvexHull = false;
+        CompoundShapePtr mCompoundShape;
+        ConvexHullShapePtr mConvexHullShape;
+        CompoundShapePtr mAvoidCompoundShape;
+        btVector3 mOriginOffset = btVector3(0, 0, 0);
 
         osg::ref_ptr<Resource::BulletShape> mShape;
     };

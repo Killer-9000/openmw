@@ -16,6 +16,8 @@
 #include "../mwworld/scene.hpp"
 #include "../mwworld/worldmodel.hpp"
 
+#include "../mwphysics/object.hpp"
+#include "../mwphysics/physicssystem.hpp"
 #include "../mwrender/renderingmanager.hpp"
 
 #include "../mwmechanics/creaturestats.hpp"
@@ -250,6 +252,18 @@ namespace MWLua
                     = MWBase::Environment::get().getWorld()->getRenderingManager();
                 osg::BoundingBox bb = renderingManager->getCullSafeBoundingBox(o.ptr());
                 return LuaUtil::Box{ bb.center(), bb._max - bb.center() };
+            };
+
+            objectT["applyImpulse"] = [context](const ObjectT& object, const osg::Vec3f& impulse,
+                                          const osg::Vec3f offset = osg::Vec3f(0.0f, 0.0f, 0.0f)) {
+                context.mLuaManager->addAction([object, impulse, offset] {
+                    const MWPhysics::Object* physObj;
+                    // Might be a good idea to store physics object reference on the MWWorld reference for the
+                    // efficiency sake
+                    physObj = MWBase::Environment::get().getWorld()->getPhysicsSystem()->getObject(object.ptr());
+                    if (physObj)
+                        physObj->applyImpulse(impulse, offset);
+                });
             };
 
             objectT["type"] = sol::readonly_property(

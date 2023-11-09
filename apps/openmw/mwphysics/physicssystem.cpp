@@ -12,6 +12,9 @@
 #include <BulletCollision/CollisionDispatch/btCollisionObject.h>
 #include <BulletCollision/CollisionDispatch/btCollisionWorld.h>
 #include <BulletCollision/CollisionDispatch/btDefaultCollisionConfiguration.h>
+#include <BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h>
+
+#include <BulletCollision/CollisionShapes/btCapsuleShape.h>
 #include <BulletCollision/CollisionShapes/btConeShape.h>
 #include <BulletCollision/CollisionShapes/btSphereShape.h>
 #include <BulletCollision/CollisionShapes/btStaticPlaneShape.h>
@@ -56,6 +59,8 @@
 #include "mtphysics.hpp"
 #include "object.hpp"
 #include "projectile.hpp"
+
+#include <components/sceneutil/positionattitudetransform.hpp>
 
 namespace
 {
@@ -109,11 +114,15 @@ namespace MWPhysics
         mResourceSystem->addResourceManager(mShapeManager.get());
 
         mCollisionConfiguration = std::make_unique<btDefaultCollisionConfiguration>();
+
         mDispatcher = std::make_unique<btCollisionDispatcher>(mCollisionConfiguration.get());
         mBroadphase = std::make_unique<btDbvtBroadphase>();
+        mConstraintSolver = std::make_unique<btSequentialImpulseConstraintSolver>();
+        mCollisionWorld = std::make_unique<btDiscreteDynamicsWorld>(
+            mDispatcher.get(), mBroadphase.get(), mConstraintSolver.get(), mCollisionConfiguration.get());
+        mCollisionWorld->setGravity(btVector3(0.0, 0.0, -Constants::UnitsPerMeter * Constants::GravityConst));
 
-        mCollisionWorld
-            = std::make_unique<btCollisionWorld>(mDispatcher.get(), mBroadphase.get(), mCollisionConfiguration.get());
+        mCollisionWorld->getDispatchInfo().m_useContinuous = true;
 
         // Don't update AABBs of all objects every frame. Most objects in MW are static, so we don't need this.
         // Should a "static" object ever be moved, we have to update its AABB manually using
@@ -403,8 +412,8 @@ namespace MWPhysics
         return heightField->second.get();
     }
 
-    void PhysicsSystem::addObject(
-        const MWWorld::Ptr& ptr, const std::string& mesh, osg::Quat rotation, int collisionType)
+    void PhysicsSystem::addObject(const MWWorld::Ptr& ptr, const std::string& mesh, osg::Quat rotation,
+        int collisionType, bool forceDynamicRigidbody)
     {
         if (ptr.mRef->mData.mPhysicsPostponed)
             return;
@@ -412,7 +421,8 @@ namespace MWPhysics
         std::string animationMesh = mesh;
         if (ptr.getClass().useAnim())
             animationMesh = Misc::ResourceHelpers::correctActorModelPath(mesh, mResourceSystem->getVFS());
-        osg::ref_ptr<Resource::BulletShapeInstance> shapeInstance = mShapeManager->getInstance(animationMesh);
+        osg::ref_ptr<Resource::BulletShapeInstance> shapeInstance
+            = mShapeManager->getInstance(animationMesh, forceDynamicRigidbody);
         if (!shapeInstance || !shapeInstance->mCollisionShape)
             return;
 
@@ -431,8 +441,58 @@ namespace MWPhysics
                 break;
         }
 
-        auto obj = std::make_shared<Object>(ptr, shapeInstance, rotation, collisionType, mTaskScheduler.get());
+        /*btScalar mass = 0.0f;
+        btCollisionShape* shape;
+
+        if (ptr.getBase()->mRef.getRefId() == "misc_uni_pillow_unique")
+        {
+            Log(Debug::Info) << "Found a pillow! Making it a dynamic rigidbody!";
+            mass = 1.0f;
+            auto testShape
+                = std::make_shared<btCapsuleShape>(Constants::UnitsPerMeter * 0.25, Constants::UnitsPerMeter * 0.5);
+            shape = testShape.get();
+            mTestShapes.emplace(ptr.mRef, testShape);
+        }
+        else
+        {
+            shape = shapeInstance->mCollisionShape.get();
+            mTestShapeInstances.emplace(ptr.mRef, shapeInstance);
+        }*/
+
+        // Constructing rigidbody and saving pointers to important things
+        // auto motionState
+        //    = std::make_shared<RigidBodyMotionState>(ptr); // Need to store shapeInstance somewhere to not lose
+        //                                                   // the data, so storing it in the motion state.
+        // auto inertia = btVector3(0.0f, 0.0f, 0.0f);
+        // shape->calculateLocalInertia(mass, inertia);
+        // btRigidBody::btRigidBodyConstructionInfo constructionInfo(mass, motionState.get(), shape, inertia);
+        /*constructionInfo.m_angularDamping = 0.1f;
+        constructionInfo.m_linearDamping = 0.1f;
+        constructionInfo.m_friction = 0.5f;*/
+
+        /*auto rBody = std::make_shared<btRigidBody>(constructionInfo);
+
+        mRBodies.emplace(ptr.mRef, rBody);
+        mRBodyMotionStates.emplace(ptr.mRef, motionState);*/
+
+        // For some reason rigid bodies are throwing null exceptions after a while, most likely cos im not using an
+        // intended way of making physics objects
+        /*mCollisionWorld->addRigidBody(rBody.get());*/
+        //////////////////////////////////////////////////////
+
+        // Nudge a pillow
+        // if (ptr.getBase()->mRef.getRefId() == "misc_uni_pillow_unique")
+        //{
+        //    // rBody->applyCentralImpulse(btVector3(0.0f, -Constants::UnitsPerMeter * 5.0f, 0.0f));
+        //    rBody->applyTorqueImpulse(
+        //        btVector3(0.0f, -Constants::UnitsPerMeter * 10.0f, -Constants::UnitsPerMeter * 10.0f));
+        //}
+
+        // Original implementation
+        auto obj = std::make_shared<Object>(
+            ptr, shapeInstance, rotation, collisionType, mTaskScheduler.get(), forceDynamicRigidbody);
         mObjects.emplace(ptr.mRef, obj);
+        // ptr.mPhysicsObject = obj;
 
         if (obj->isAnimated())
             mAnimatedObjects.emplace(obj.get(), false);
@@ -962,4 +1022,5 @@ namespace MWPhysics
     {
         return lhs.mRawActors == rhs.mRawActors;
     }
+
 }

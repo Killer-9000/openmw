@@ -8,6 +8,7 @@
 #include <osg/Vec3d>
 
 #include <BulletCollision/CollisionDispatch/btCollisionObject.h>
+#include <BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h>
 
 #include "../mwworld/ptr.hpp"
 

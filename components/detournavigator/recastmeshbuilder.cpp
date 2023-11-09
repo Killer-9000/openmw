@@ -9,6 +9,7 @@
 #include <BulletCollision/CollisionShapes/btBoxShape.h>
 #include <BulletCollision/CollisionShapes/btCompoundShape.h>
 #include <BulletCollision/CollisionShapes/btConcaveShape.h>
+#include <BulletCollision/CollisionShapes/btConvexHullShape.h>
 #include <BulletCollision/CollisionShapes/btHeightfieldTerrainShape.h>
 #include <LinearMath/btAabbUtil2.h>
 #include <LinearMath/btTransform.h>
@@ -156,6 +157,8 @@ namespace DetourNavigator
             return addObject(static_cast<const btConcaveShape&>(shape), transform, areaType);
         else if (shape.getShapeType() == BOX_SHAPE_PROXYTYPE)
             return addObject(static_cast<const btBoxShape&>(shape), transform, areaType);
+        else if (shape.getShapeType() == CONVEX_HULL_SHAPE_PROXYTYPE)
+            return addObject(static_cast<const btConvexHullShape&>(shape), transform, areaType);
         std::ostringstream message;
         message << "Unsupported shape type: " << BroadphaseNativeTypes(shape.getShapeType());
         throw InvalidArgument(message.str());
@@ -166,6 +169,11 @@ namespace DetourNavigator
     {
         for (int i = 0, num = shape.getNumChildShapes(); i < num; ++i)
             addObject(*shape.getChildShape(i), transform * shape.getChildTransform(i), areaType);
+    }
+
+    void RecastMeshBuilder::addObject(
+        const btConvexHullShape& shape, const btTransform& transform, const AreaType areaType)
+    {
     }
 
     void RecastMeshBuilder::addObject(
