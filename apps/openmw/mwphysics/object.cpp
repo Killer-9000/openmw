@@ -48,8 +48,29 @@ namespace MWPhysics
         // the assets which were never meant to become rigidbodies (morrowind items) and were placed in the world
         // without physics in mind, if a center of mass of such object clips inside another rigidbody - it will be
         // sucked into that rigidbody. Usually happens with thin items placed on tables or shelves.
+        auto tasks = mObj->getTaskScheduler();
+        std::vector<const btCollisionObject*> targets;
+
+        auto rayFrom = bulletPos;
+        auto rayTo = bulletPos + btVector3(0, 0, 10000);
+
+        // rayTo = rayFrom + (direction * 100);
+        ClosestNotMeRayResultCallback resultCallback(mObj->getCollisionObject(), targets, rayFrom, rayTo);
+
+        tasks->rayTest(rayFrom, rayTo, resultCallback);
+
+        // Experimental continuous collision detection - forces the rigidbody back to its position if missed
+        // collision is detected. Note if we will have a collision event system - this should trigger such an
+        // event!
+        if (resultCallback.hasHit() && mObj->isDynamicRigidbody())
+        {
+            tasks->drawCollision(resultCallback.m_hitPointWorld, btVector3(0, 0, -3));
+            auto hitBody = static_cast<btRigidBody*>(mObj->getCollisionObject());
+            // worldTrans.setOrigin(resultCallback.m_hitPointWorld - btVector3(0, 0, 10));
+        }
 
         worldTrans.setOrigin(bulletPos);
+        // worldTrans.setOrigin(bulletPos);
         worldTrans.setRotation(bulletRot);
     }
     void RigidBodyMotionState::setWorldTransform(const btTransform& worldTrans)
@@ -181,17 +202,19 @@ namespace MWPhysics
             mass, mMotionState.get(), mShapeInstance->mCollisionShape.get(), inertia);
 
         // constructionInfo.m_linearDamping = 10.0f;
+        constructionInfo.m_friction = 1.0f;
         constructionInfo.m_angularDamping = 0.1f;
         constructionInfo.m_rollingFriction = 0.1f;
+        constructionInfo.m_linearSleepingThreshold = Constants::UnitsPerMeter * 0.8;
 
         auto rBody = std::make_unique<btRigidBody>(constructionInfo);
 
         // Turn on continuous collision detection for dynamici rigidbodies
         rBody->setCcdMotionThreshold(0.0001);
-        btVector3 c;
+        /*btVector3 c;
         btScalar r;
-        rBody->getCollisionShape()->getBoundingSphere(c, r);
-        rBody->setCcdSweptSphereRadius(r * 0.1);
+        rBody->getCollisionShape()->getBoundingSphere(c, r);*/
+        rBody->setCcdSweptSphereRadius(Constants::UnitsPerMeter * 0.03);
 
         // Most likely this will do nothing since transform will be set based on the scene ref transform inside
         // motionstate
@@ -229,6 +252,39 @@ namespace MWPhysics
         return mShapeInstance.get();
     }
 
+    btVector3 Object::getRigidbodyPosition() const
+    {
+        // Ideally should be done only when the simulation is NOT stepping, appropriate mutex is available in
+        // mTaskScheduler
+        if (!isDynamicRigidbody())
+            return btVector3();
+        auto rBody = static_cast<const btRigidBody*>(mCollisionObject.get());
+        auto trans = rBody->getWorldTransform();
+        return trans.getOrigin();
+    }
+
+    btQuaternion Object::getRigidbodyRotation() const
+    {
+        // Ideally should be done only when the simulation is NOT stepping, appropriate mutex is available in
+        // mTaskScheduler
+
+        if (!isDynamicRigidbody())
+            return btQuaternion();
+        auto rBody = static_cast<const btRigidBody*>(mCollisionObject.get());
+        auto trans = rBody->getWorldTransform();
+        return trans.getRotation();
+    }
+
+    btVector3 Object::getRigidbodyVelocity(osg::Vec3f offset) const
+    {
+        // Ideally should be done only when the simulation is NOT stepping, appropriate mutex is available in
+        // mTaskScheduler
+        if (!isDynamicRigidbody())
+            return btVector3();
+        auto rBody = static_cast<const btRigidBody*>(mCollisionObject.get());
+        return rBody->getVelocityInLocalPoint(Misc::Convert::toBullet(offset));
+    }
+
     void Object::setScale(float scale)
     {
         std::unique_lock<std::mutex> lock(mPositionMutex);
@@ -243,7 +299,7 @@ namespace MWPhysics
         mTransformUpdatePending = true;
     }
 
-    void Object::updatePosition()
+    void Object::syncPositionFromRef()
     {
         std::unique_lock<std::mutex> lock(mPositionMutex);
         // Need to account for the origin offset here, only important for dynamic rigidbodies
@@ -274,7 +330,8 @@ namespace MWPhysics
 
     void Object::applyCentralForce(osg::Vec3f force)
     {
-
+        if (!isDynamicRigidbody())
+            return;
         std::unique_lock<std::mutex> lock(mPositionMutex);
         auto rigidBody = dynamic_cast<btRigidBody*>(mCollisionObject.get());
         if (rigidBody)

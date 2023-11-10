@@ -242,6 +242,24 @@ namespace MWLua
             objectT["rotation"] = sol::readonly_property([](const ObjectT& o) -> LuaUtil::TransformQ {
                 return { toQuat(o.ptr().getRefData().getPosition(), o.ptr().getClass().isActor()) };
             });
+            objectT["rigidBodyPosition"] = sol::readonly_property([](const ObjectT& o) -> osg::Vec3f {
+                // Are we sure that the object can not be deleted in another thread while we are doing this?
+                const MWPhysics::Object* physObj;
+                physObj = MWBase::Environment::get().getWorld()->getPhysicsSystem()->getObject(o.ptr());
+                if (physObj)
+                    return Misc::Convert::toOsg(physObj->getRigidbodyPosition());
+                else
+                    return osg::Vec3f();
+            });
+            objectT["rigidBodyRotation"] = sol::readonly_property([](const ObjectT& o) -> LuaUtil::TransformQ {
+                // Are we sure that the object can not be deleted in another thread while we are doing this?
+                const MWPhysics::Object* physObj;
+                physObj = MWBase::Environment::get().getWorld()->getPhysicsSystem()->getObject(o.ptr());
+                if (physObj)
+                    return { Misc::Convert::toOsg(physObj->getRigidbodyRotation()) };
+                else
+                    return LuaUtil::TransformQ();
+            });
             objectT["startingPosition"] = sol::readonly_property(
                 [](const ObjectT& o) -> osg::Vec3f { return o.ptr().getCellRef().getPosition().asVec3(); });
             objectT["startingRotation"] = sol::readonly_property([](const ObjectT& o) -> LuaUtil::TransformQ {
@@ -253,13 +271,31 @@ namespace MWLua
                 osg::BoundingBox bb = renderingManager->getCullSafeBoundingBox(o.ptr());
                 return LuaUtil::Box{ bb.center(), bb._max - bb.center() };
             };
+            objectT["getRigidBodyVelocity"] = [](const ObjectT& o, const osg::Vec3f& offset) {
+                // Are we sure that the object can not be deleted in another thread while we are doing this?
+                const MWPhysics::Object* physObj;
+                physObj = MWBase::Environment::get().getWorld()->getPhysicsSystem()->getObject(o.ptr());
+                if (physObj)
+                    return Misc::Convert::toOsg(physObj->getRigidbodyVelocity(offset));
+                else
+                    return osg::Vec3f();
+            };
+            objectT["rigidBodyRotation"] = sol::readonly_property([](const ObjectT& o) -> LuaUtil::TransformQ {
+                // Are we sure that the object can not be deleted in another thread while we are doing this?
+                const MWPhysics::Object* physObj;
+                physObj = MWBase::Environment::get().getWorld()->getPhysicsSystem()->getObject(o.ptr());
+                if (physObj)
+                    return { Misc::Convert::toOsg(physObj->getRigidbodyRotation()) };
+                else
+                    return LuaUtil::TransformQ();
+            });
 
             objectT["applyImpulse"] = [context](const ObjectT& object, const osg::Vec3f& impulse,
                                           const osg::Vec3f offset = osg::Vec3f(0.0f, 0.0f, 0.0f)) {
                 context.mLuaManager->addAction([object, impulse, offset] {
                     const MWPhysics::Object* physObj;
                     // Might be a good idea to store physics object reference on the MWWorld reference for the
-                    // efficiency sake
+                    // efficiency sake?
                     physObj = MWBase::Environment::get().getWorld()->getPhysicsSystem()->getObject(object.ptr());
                     if (physObj)
                         physObj->applyImpulse(impulse, offset);

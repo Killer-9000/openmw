@@ -30,7 +30,6 @@ namespace MWPhysics
     private:
         const MWWorld::Ptr mPtr;
         const MWPhysics::Object* mObj;
-        btVector3 mLastWorldPos = btVector3(0, 0, 0);
     };
 
     class Object final : public PtrHolder
@@ -41,10 +40,13 @@ namespace MWPhysics
         ~Object() override;
 
         const Resource::BulletShapeInstance* getShapeInstance() const;
+        btVector3 getRigidbodyPosition() const;
+        btQuaternion getRigidbodyRotation() const;
+        btVector3 getRigidbodyVelocity(osg::Vec3f offset) const;
         PhysicsTaskScheduler* getTaskScheduler() const { return mTaskScheduler; }
         void setScale(float scale);
         void setRotation(osg::Quat quat);
-        void updatePosition();
+        void syncPositionFromRef();
         void commitPositionChange();
         void applyCentralForce(osg::Vec3f force);
         void applyImpulse(osg::Vec3f impulse, osg::Vec3f offset = osg::Vec3f(0.0f, 0.0f, 0.0f)) const;
@@ -53,6 +55,7 @@ namespace MWPhysics
         bool isSolid() const;
         void setSolid(bool solid);
         bool isAnimated() const;
+        bool isDynamicRigidbody() const { return mIsDynamicRigidbody; }
         /// @brief update object shape
         /// @return true if shape changed
         bool animateCollisionShapes();
