@@ -59,9 +59,7 @@ namespace MWPhysics
 
         tasks->rayTest(rayFrom, rayTo, resultCallback);
 
-        // Experimental continuous collision detection - forces the rigidbody back to its position if missed
-        // collision is detected. Note if we will have a collision event system - this should trigger such an
-        // event!
+        // Trying to unstuck spawned items
         if (resultCallback.hasHit() && mObj->isDynamicRigidbody())
         {
             tasks->drawCollision(resultCallback.m_hitPointWorld, btVector3(0, 0, -3));
@@ -199,22 +197,24 @@ namespace MWPhysics
         mMotionState = std::make_unique<RigidBodyMotionState>(ptr, this); // don't forget to store this
 
         btRigidBody::btRigidBodyConstructionInfo constructionInfo(
-            mass, mMotionState.get(), mShapeInstance->mCollisionShape.get(), inertia);
+            mass, mMotionState.get(), mShapeInstance->mCollisionShape.get());
 
-        // constructionInfo.m_linearDamping = 10.0f;
-        constructionInfo.m_friction = 1.0f;
-        constructionInfo.m_angularDamping = 0.1f;
-        constructionInfo.m_rollingFriction = 0.1f;
-        constructionInfo.m_linearSleepingThreshold = Constants::UnitsPerMeter * 0.8;
+        constructionInfo.m_localInertia = inertia;
+        constructionInfo.m_friction = 0.75f;
+        constructionInfo.m_rollingFriction = 0.5f;
+        constructionInfo.m_spinningFriction = 0.5f;
+        constructionInfo.m_restitution = 0.5f;
+        constructionInfo.m_angularDamping = 0.05f;
+        constructionInfo.m_linearSleepingThreshold = Constants::UnitsPerMeter * 0.1;
 
         auto rBody = std::make_unique<btRigidBody>(constructionInfo);
 
         // Turn on continuous collision detection for dynamici rigidbodies
         rBody->setCcdMotionThreshold(0.0001);
+        rBody->setCcdSweptSphereRadius(Constants::UnitsPerMeter * 0.03);
         /*btVector3 c;
         btScalar r;
         rBody->getCollisionShape()->getBoundingSphere(c, r);*/
-        rBody->setCcdSweptSphereRadius(Constants::UnitsPerMeter * 0.03);
 
         // Most likely this will do nothing since transform will be set based on the scene ref transform inside
         // motionstate
@@ -239,6 +239,7 @@ namespace MWPhysics
                 CollisionType_Actor | CollisionType_HeightMap | CollisionType_Projectile | CollisionType_Default);
         }
 
+        rBody->setCollisionFlags(rBody->getCollisionFlags() | btCollisionObject::CF_CUSTOM_MATERIAL_CALLBACK);
         mCollisionObject = std::move(rBody);
     }
 

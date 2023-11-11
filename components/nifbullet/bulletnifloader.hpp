@@ -17,6 +17,8 @@
 #include <components/nif/niffile.hpp>
 #include <components/resource/bulletshape.hpp>
 
+#include <components/esm/util.hpp>
+
 class btTriangleMesh;
 class btCompoundShape;
 class btCollisionShape;

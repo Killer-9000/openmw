@@ -163,7 +163,7 @@ namespace
         // shape->optimizeConvexHull() results in the more complex hull so using this method instead
         // shape->setMargin(0);
         btShapeHull hull(shape);
-        hull.buildHull(0.1f);
+        hull.buildHull(0);
 
         // An naive way of approximating shape's center of volume. Depsite its imprecision - center is guaranteed to be
         // within the shape.
@@ -192,7 +192,7 @@ namespace
 
         // This is only necessary for the proper debug draw display, it will not affect the collision performance.
         // optimisedShape->initializePolyhedralFeatures();
-
+        // optimisedShape->setMargin(Constants::UnitsPerMeter * 0.04);
         return optimisedShape;
     }
 

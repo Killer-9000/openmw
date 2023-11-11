@@ -12,6 +12,7 @@
 #include <BulletCollision/CollisionDispatch/btCollisionObject.h>
 #include <BulletCollision/CollisionDispatch/btCollisionWorld.h>
 #include <BulletCollision/CollisionDispatch/btDefaultCollisionConfiguration.h>
+#include <BulletCollision/CollisionDispatch/btManifoldResult.h>
 #include <BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h>
 
 #include <BulletCollision/CollisionShapes/btCapsuleShape.h>
@@ -61,6 +62,27 @@
 #include "projectile.hpp"
 
 #include <components/sceneutil/positionattitudetransform.hpp>
+
+typedef bool (*ContactProcessedCallback)(btManifoldPoint& cp, void* body0, void* body1);
+
+bool onContactProcessed(btManifoldPoint& cp, void* body0, void* body1)
+{
+    auto obj0 = static_cast<btCollisionObject*>(body0);
+    auto obj1 = static_cast<btCollisionObject*>(body1);
+
+    // Log(Debug::Info) << obj0->getInterpolationLinearVelocity().length();
+    // Log(Debug::Info) << obj1->getInterpolationLinearVelocity().length();
+
+    if (cp.m_lifeTime == 1)
+    {
+        // This will more or less get triggered on all new unique collisions,
+        // it's not extremely reliable though and can be triggered many, many times per second
+        Log(Debug::Info) << "New contact added";
+        Log(Debug::Info) << obj0->getInterpolationLinearVelocity().length();
+    }
+
+    return false;
+}
 
 namespace
 {
@@ -128,6 +150,8 @@ namespace MWPhysics
         // Should a "static" object ever be moved, we have to update its AABB manually using
         // DynamicsWorld::updateSingleAabb.
         mCollisionWorld->setForceUpdateAllAabbs(false);
+
+        gContactProcessedCallback = onContactProcessed;
 
         // Check if a user decided to override a physics system FPS
         if (const char* env = getenv("OPENMW_PHYSICS_FPS"))
