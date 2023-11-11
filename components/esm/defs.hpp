@@ -15,12 +15,6 @@
 namespace ESM
 {
 
-    struct TimeStamp
-    {
-        float mHour;
-        int mDay;
-    };
-
     struct EpochTimeStamp
     {
         float mGameHour;
@@ -185,6 +179,8 @@ namespace ESM
 
         // format 21 - Random state in saved games.
         REC_RAND = esm3Recname("RAND"), // Random state.
+
+        REC_ATTR = esm3Recname("ATTR"), // Attribute
 
         REC_AACT4 = esm4Recname(ESM4::REC_AACT), // Action
         REC_ACHR4 = esm4Recname(ESM4::REC_ACHR), // Actor Reference

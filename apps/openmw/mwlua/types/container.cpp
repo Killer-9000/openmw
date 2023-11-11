@@ -28,23 +28,19 @@ namespace MWLua
 
     void addContainerBindings(sol::table container, const Context& context)
     {
-        container["content"] = sol::overload(
-            [](const LObject& o) {
-                containerPtr(o);
-                return Inventory<LObject>{ o };
-            },
-            [](const GObject& o) {
-                containerPtr(o);
-                return Inventory<GObject>{ o };
-            });
-        container["encumbrance"] = [](const Object& obj) -> float {
+        container["content"] = sol::overload([](const LObject& o) { return Inventory<LObject>{ o }; },
+            [](const GObject& o) { return Inventory<GObject>{ o }; });
+        container["inventory"] = container["content"];
+        container["getEncumbrance"] = [](const Object& obj) -> float {
             const MWWorld::Ptr& ptr = containerPtr(obj);
             return ptr.getClass().getEncumbrance(ptr);
         };
-        container["capacity"] = [](const Object& obj) -> float {
+        container["encumbrance"] = container["getEncumbrance"]; // for compatibility; should be removed later
+        container["getCapacity"] = [](const Object& obj) -> float {
             const MWWorld::Ptr& ptr = containerPtr(obj);
             return ptr.getClass().getCapacity(ptr);
         };
+        container["capacity"] = container["getCapacity"]; // for compatibility; should be removed later
 
         auto vfs = MWBase::Environment::get().getResourceSystem()->getVFS();
 

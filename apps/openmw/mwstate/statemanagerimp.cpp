@@ -14,7 +14,7 @@
 #include <components/loadinglistener/loadinglistener.hpp>
 
 #include <components/files/conversion.hpp>
-#include <components/settings/settings.hpp>
+#include <components/settings/values.hpp>
 
 #include <osg/Image>
 
@@ -33,6 +33,7 @@
 
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/class.hpp"
+#include "../mwworld/datetimemanager.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/globals.hpp"
 #include "../mwworld/scene.hpp"
@@ -188,8 +189,10 @@ void MWState::StateManager::resumeGame()
     mState = State_Running;
 }
 
-void MWState::StateManager::saveGame(const std::string& description, const Slot* slot)
+void MWState::StateManager::saveGame(std::string_view description, const Slot* slot)
 {
+    MWBase::Environment::get().getLuaManager()->applyDelayedActions();
+
     MWState::Character* character = getCurrentCharacter();
 
     try
@@ -224,10 +227,15 @@ void MWState::StateManager::saveGame(const std::string& description, const Slot*
         else
             profile.mPlayerClassId = classId;
 
+        const MWMechanics::CreatureStats& stats = player.getClass().getCreatureStats(player);
+
         profile.mPlayerCellName = world.getCellName();
-        profile.mInGameTime = world.getEpochTimeStamp();
+        profile.mInGameTime = world.getTimeManager()->getEpochTimeStamp();
         profile.mTimePlayed = mTimePlayed;
         profile.mDescription = description;
+        profile.mCurrentDay = world.getTimeManager()->getTimeStamp().getDay();
+        profile.mCurrentHealth = stats.getHealth().getCurrent();
+        profile.mMaximumHealth = stats.getHealth().getModified();
 
         Log(Debug::Info) << "Making a screenshot for saved game '" << description << "'";
         writeScreenshot(profile.mScreenshot);
@@ -311,8 +319,7 @@ void MWState::StateManager::saveGame(const std::string& description, const Slot*
         if (filestream.fail())
             throw std::runtime_error("Write operation failed (file stream)");
 
-        Settings::Manager::setString(
-            "character", "Saves", Files::pathToUnicodeString(slot->mPath.parent_path().filename()));
+        Settings::saves().mCharacter.set(Files::pathToUnicodeString(slot->mPath.parent_path().filename()));
 
         const auto finish = std::chrono::steady_clock::now();
 
@@ -351,12 +358,8 @@ void MWState::StateManager::quickSave(std::string name)
         return;
     }
 
-    int maxSaves = Settings::Manager::getInt("max quicksaves", "Saves");
-    if (maxSaves < 1)
-        maxSaves = 1;
-
     Character* currentCharacter = getCurrentCharacter(); // Get current character
-    QuickSaveManager saveFinder = QuickSaveManager(name, maxSaves);
+    QuickSaveManager saveFinder(name, Settings::saves().mMaxQuicksaves);
 
     if (currentCharacter)
     {
@@ -412,6 +415,7 @@ void MWState::StateManager::loadGame(const Character* character, const std::file
                 "to the newest OpenMW version to load this file.");
 
         std::map<int, int> contentFileMap = buildContentFileIndexMap(reader);
+        reader.setContentFileMapping(&contentFileMap);
         MWBase::Environment::get().getLuaManager()->setContentFileMapping(contentFileMap);
 
         Loading::Listener& listener = *MWBase::Environment::get().getWindowManager()->getLoadingScreen();
@@ -485,7 +489,7 @@ void MWState::StateManager::loadGame(const Character* character, const std::file
                 case ESM::REC_CREA:
                 case ESM::REC_CONT:
                 case ESM::REC_RAND:
-                    MWBase::Environment::get().getWorld()->readRecord(reader, n.toInt(), contentFileMap);
+                    MWBase::Environment::get().getWorld()->readRecord(reader, n.toInt());
                     break;
 
                 case ESM::REC_CAM_:
@@ -494,8 +498,7 @@ void MWState::StateManager::loadGame(const Character* character, const std::file
 
                 case ESM::REC_GSCR:
 
-                    MWBase::Environment::get().getScriptManager()->getGlobalScripts().readRecord(
-                        reader, n.toInt(), contentFileMap);
+                    MWBase::Environment::get().getScriptManager()->getGlobalScripts().readRecord(reader, n.toInt());
                     break;
 
                 case ESM::REC_GMAP:
@@ -539,8 +542,7 @@ void MWState::StateManager::loadGame(const Character* character, const std::file
         mState = State_Running;
 
         if (character)
-            Settings::Manager::setString(
-                "character", "Saves", Files::pathToUnicodeString(character->getPath().filename()));
+            Settings::saves().mCharacter.set(Files::pathToUnicodeString(character->getPath().filename()));
 
         MWBase::Environment::get().getWindowManager()->setNewGame(false);
         MWBase::Environment::get().getWorld()->saveLoaded();

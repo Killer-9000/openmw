@@ -110,9 +110,13 @@ namespace ESM
                         getHTOrSkip(cellRef.mGoldValue);
                         break;
                     case fourCC("DODT"):
-                        getHTOrSkip(cellRef.mDoorDest);
                         if constexpr (load)
+                        {
+                            esm.getHT(cellRef.mDoorDest.pos, cellRef.mDoorDest.rot);
                             cellRef.mTeleport = true;
+                        }
+                        else
+                            esm.skipHTSized<24, ESM::Position>();
                         break;
                     case fourCC("DNAM"):
                         getHStringOrSkip(cellRef.mDestCell);
@@ -128,7 +132,7 @@ namespace ESM
                         break;
                     case fourCC("DATA"):
                         if constexpr (load)
-                            esm.getHTSized<24>(cellRef.mPos);
+                            esm.getHT(cellRef.mPos.pos, cellRef.mPos.rot);
                         else
                             esm.skipHTSized<24, decltype(cellRef.mPos)>();
                         break;

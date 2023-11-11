@@ -71,6 +71,7 @@ message(STATUS "Configuring OpenMW...")
 set(OPENMW_VERSION_MAJOR 0)
 set(OPENMW_VERSION_MINOR 49)
 set(OPENMW_VERSION_RELEASE 0)
+set(OPENMW_LUA_API_REVISION 50)
 
 set(OPENMW_VERSION_COMMITHASH "")
 set(OPENMW_VERSION_TAGHASH "")
@@ -333,7 +334,7 @@ endif()
 # Required for building the FFmpeg headers
 add_definitions(-D__STDC_CONSTANT_MACROS)
 
-# Reqiuired for unity build
+# Required for unity build
 add_definitions(-DMYGUI_DONT_REPLACE_NULLPTR)
 
 # TinyXML
@@ -433,7 +434,7 @@ if(HAVE_MULTIVIEW)
     add_definitions(-DOSG_HAS_MULTIVIEW)
 endif(HAVE_MULTIVIEW)
 
-set(BOOST_COMPONENTS system program_options iostreams)
+set(BOOST_COMPONENTS iostreams program_options system)
 if(WIN32)
     set(BOOST_COMPONENTS ${BOOST_COMPONENTS} locale)
     if(MSVC)
@@ -448,15 +449,12 @@ IF(BOOST_STATIC)
 endif()
 
 set(Boost_NO_BOOST_CMAKE ON)
+set(Boost_NO_WARN_NEW_VERSIONS ON)  # ignore warnings about new releases of boost
 
 find_package(Boost 1.6.2 REQUIRED COMPONENTS ${BOOST_COMPONENTS} OPTIONAL_COMPONENTS ${BOOST_OPTIONAL_COMPONENTS})
 
-if(Boost_VERSION_STRING VERSION_GREATER_EQUAL 1.77.0)
-    find_package(Boost 1.77.0 REQUIRED COMPONENTS atomic)
-endif()
-
 if(OPENMW_USE_SYSTEM_MYGUI)
-    find_package(MyGUI 3.4.1 REQUIRED)
+    find_package(MyGUI 3.4.3 REQUIRED)
 endif()
 find_package(SDL2 2.0.9 REQUIRED)
 find_package(OpenAL REQUIRED)
@@ -709,18 +707,6 @@ if (WIN32)
             5054 # Deprecated operations between enumerations of different types caused by Qt headers
             )
 
-        if( "${MyGUI_VERSION}" VERSION_LESS_EQUAL "3.4.0" )
-            set(WARNINGS_DISABLE ${WARNINGS_DISABLE}
-            4866 # compiler may not enforce left-to-right evaluation order for call
-            )
-        endif()
-
-        if( "${MyGUI_VERSION}" VERSION_LESS_EQUAL "3.4.1" )
-            set(WARNINGS_DISABLE ${WARNINGS_DISABLE}
-            4275 # non dll-interface class 'MyGUI::delegates::IDelegateUnlink' used as base for dll-interface class 'MyGUI::Widget'
-            )
-        endif()
-
         foreach(d ${WARNINGS_DISABLE})
             set(WARNINGS "${WARNINGS} /wd${d}")
         endforeach(d)
@@ -791,7 +777,7 @@ if (WIN32)
     #set_target_properties(openmw PROPERTIES LINK_FLAGS_MINSIZEREL "/SUBSYSTEM:WINDOWS")
 endif()
 
-if (BUILD_OPENMW AND APPLE)
+if (APPLE)
     target_compile_definitions(components PRIVATE GL_SILENCE_DEPRECATION=1)
     target_compile_definitions(openmw PRIVATE GL_SILENCE_DEPRECATION=1)
 endif()
@@ -1053,7 +1039,6 @@ elseif(NOT APPLE)
         # Install global configuration files
         INSTALL(FILES "${INSTALL_SOURCE}/defaults.bin" DESTINATION "${SYSCONFDIR}" COMPONENT "openmw")
         INSTALL(FILES "${INSTALL_SOURCE}/openmw.cfg.install" DESTINATION "${SYSCONFDIR}" RENAME "openmw.cfg" COMPONENT "openmw")
-        INSTALL(FILES "${INSTALL_SOURCE}/resources/version" DESTINATION "${SYSCONFDIR}" COMPONENT "openmw")
         INSTALL(FILES "${INSTALL_SOURCE}/gamecontrollerdb.txt" DESTINATION "${SYSCONFDIR}" COMPONENT "openmw")
 
         IF(BUILD_OPENCS)

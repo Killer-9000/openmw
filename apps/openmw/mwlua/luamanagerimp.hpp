@@ -3,6 +3,7 @@
 
 #include <filesystem>
 #include <map>
+#include <osg/Stats>
 #include <set>
 
 #include <components/lua/luastate.hpp>
@@ -17,7 +18,7 @@
 #include "localscripts.hpp"
 #include "luaevents.hpp"
 #include "object.hpp"
-#include "worldview.hpp"
+#include "objectlists.hpp"
 
 namespace MWLua
 {
@@ -56,13 +57,18 @@ namespace MWLua
         // Can use the scene graph and applies the actions queued during update()
         void synchronizedUpdate();
 
+        // Normally it is called by `synchronizedUpdate` every frame.
+        // Additionally must be called before making a save to ensure that there are no pending delayed
+        // actions and the world is in a consistent state.
+        void applyDelayedActions() override;
+
         // Available everywhere through the MWBase::LuaManager interface.
         // LuaManager queues these events and propagates to scripts on the next `update` call.
         void newGameStarted() override;
         void gameLoaded() override;
         void objectAddedToScene(const MWWorld::Ptr& ptr) override;
         void objectRemovedFromScene(const MWWorld::Ptr& ptr) override;
-        void inputEvent(const InputEvent& event) override { mInputEvents.push_back(event); }
+        void inputEvent(const InputEvent& event) override;
         void itemConsumed(const MWWorld::Ptr& consumable, const MWWorld::Ptr& actor) override
         {
             mEngineEvents.addToQueue(EngineEvents::OnConsume{ getId(actor), getId(consumable) });
@@ -71,11 +77,14 @@ namespace MWLua
         {
             mEngineEvents.addToQueue(EngineEvents::OnActivate{ getId(actor), getId(object) });
         }
+        void useItem(const MWWorld::Ptr& object, const MWWorld::Ptr& actor, bool force) override;
         void exteriorCreated(MWWorld::CellStore& cell) override
         {
             mEngineEvents.addToQueue(EngineEvents::OnNewExterior{ cell });
         }
+        void objectTeleported(const MWWorld::Ptr& ptr) override;
         void questUpdated(const ESM::RefId& questId, int stage) override;
+        void uiModeChanged(const MWWorld::Ptr& arg) override;
 
         MWBase::LuaManager::ActorControls* getActorControls(const MWWorld::Ptr&) const override;
 
@@ -104,8 +113,9 @@ namespace MWLua
         void loadLocalScripts(const MWWorld::Ptr& ptr, const ESM::LuaScripts& data) override;
         void setContentFileMapping(const std::map<int, int>& mapping) override { mContentFileMapping = mapping; }
 
-        // Drops script cache and reloads all scripts. Calls `onSave` and `onLoad` for every script.
-        void reloadAllScripts() override;
+        // At the end of the next `synchronizedUpdate` drops script cache and reloads all scripts.
+        // Calls `onSave` and `onLoad` for every script.
+        void reloadAllScripts() override { mReloadAllScriptsRequested = true; }
 
         void handleConsoleCommand(
             const std::string& consoleMode, const std::string& command, const MWWorld::Ptr& selectedPtr) override;
@@ -137,10 +147,14 @@ namespace MWLua
         void initConfiguration();
         LocalScripts* createLocalScripts(const MWWorld::Ptr& ptr,
             std::optional<LuaUtil::ScriptIdsWithInitializationData> autoStartConf = std::nullopt);
+        void reloadAllScriptsImpl();
 
         bool mInitialized = false;
         bool mGlobalScriptsStarted = false;
         bool mProcessingInputEvents = false;
+        bool mApplyingDelayedActions = false;
+        bool mNewGameStarted = false;
+        bool mReloadAllScriptsRequested = false;
         LuaUtil::ScriptsConfiguration mConfiguration;
         LuaUtil::LuaState mLua;
         LuaUi::ResourceManager mUiResourceManager;
@@ -149,7 +163,7 @@ namespace MWLua
 
         GlobalScripts mGlobalScripts{ &mLua };
         std::set<LocalScripts*> mActiveLocalScripts;
-        WorldView mWorldView;
+        ObjectLists mObjectLists;
 
         MWWorld::Ptr mPlayer;
 
@@ -187,6 +201,7 @@ namespace MWLua
         std::optional<DelayedAction> mTeleportPlayerAction;
         std::vector<std::string> mUIMessages;
         std::vector<std::pair<std::string, Misc::Color>> mInGameConsoleMessages;
+        std::optional<ObjectId> mDelayedUiModeChangedArg;
 
         LuaUtil::LuaStorage mGlobalStorage{ mLua.sol() };
         LuaUtil::LuaStorage mPlayerStorage{ mLua.sol() };

@@ -6,21 +6,26 @@ if(APPLE)
 endif(APPLE)
 
 # Version file
-set (VERSION_IN_FILE "${OpenMW_SOURCE_DIR}/files/version.in")
-set (VERSION_FILE_PATH_BASE "${OpenMW_BINARY_DIR}")
-set (VERSION_FILE_PATH_RELATIVE resources/version)
+set (VERSION_RESOURCE_FILE_IN "${OpenMW_SOURCE_DIR}/files/version.in")
+set (VERSION_RESOURCE_FILE_RELATIVE "resources/version")
+set (VERSION_CPP_FILE "components/version/version.cpp")
+
 if (GIT_CHECKOUT)
     get_generator_is_multi_config(multi_config)
-    add_custom_target (git-version
+    add_custom_command (
+       OUTPUT "${OpenMW_BINARY_DIR}/${VERSION_CPP_FILE}"
+       DEPENDS "${OpenMW_SOURCE_DIR}/${VERSION_CPP_FILE}.in"
        COMMAND ${CMAKE_COMMAND}
             -DGIT_EXECUTABLE=${GIT_EXECUTABLE}
-            -DPROJECT_SOURCE_DIR=${PROJECT_SOURCE_DIR}
-            -DVERSION_IN_FILE=${VERSION_IN_FILE}
-            -DVERSION_FILE_PATH_BASE=${VERSION_FILE_PATH_BASE}
-            -DVERSION_FILE_PATH_RELATIVE=${VERSION_FILE_PATH_RELATIVE}
+            -DOpenMW_SOURCE_DIR=${OpenMW_SOURCE_DIR}
+            -DOpenMW_BINARY_DIR=${OpenMW_BINARY_DIR}
+            -DVERSION_RESOURCE_FILE_IN=${VERSION_RESOURCE_FILE_IN}
+            -DVERSION_RESOURCE_FILE_RELATIVE=${VERSION_RESOURCE_FILE_RELATIVE}
+            -DVERSION_CPP_FILE=${VERSION_CPP_FILE}
             -DOPENMW_VERSION_MAJOR=${OPENMW_VERSION_MAJOR}
             -DOPENMW_VERSION_MINOR=${OPENMW_VERSION_MINOR}
             -DOPENMW_VERSION_RELEASE=${OPENMW_VERSION_RELEASE}
+            -DOPENMW_LUA_API_REVISION=${OPENMW_LUA_API_REVISION}
             -DOPENMW_VERSION=${OPENMW_VERSION}
             -DMACROSFILE=${CMAKE_SOURCE_DIR}/cmake/OpenMWMacros.cmake
             "-DCMAKE_CONFIGURATION_TYPES=${CMAKE_CONFIGURATION_TYPES}"
@@ -28,13 +33,16 @@ if (GIT_CHECKOUT)
             -P ${CMAKE_CURRENT_SOURCE_DIR}/../cmake/GitVersion.cmake
             VERBATIM)
 else (GIT_CHECKOUT)
-    configure_resource_file(${VERSION_IN_FILE} ${VERSION_FILE_PATH_BASE} ${VERSION_FILE_PATH_RELATIVE})
+    configure_resource_file(${VERSION_RESOURCE_FILE_IN} ${OpenMW_BINARY_DIR} ${VERSION_RESOURCE_FILE_RELATIVE})
+    configure_file("${OpenMW_SOURCE_DIR}/${VERSION_CPP_FILE}.in" "${OpenMW_BINARY_DIR}/${VERSION_CPP_FILE}")
 endif (GIT_CHECKOUT)
+
+list (APPEND COMPONENT_FILES "${OpenMW_BINARY_DIR}/${VERSION_CPP_FILE}")
 
 # source files
 
 add_component_dir (lua
-    luastate scriptscontainer asyncpackage utilpackage serialization configuration l10n storage
+    luastate scriptscontainer asyncpackage utilpackage serialization configuration l10n storage utf8
     shapes/box
     )
 
@@ -69,6 +77,9 @@ add_component_dir (settings
     categories/video
     categories/water
     categories/windows
+    gyroscopeaxis
+    hrtfmode
+    navmeshrendermode
     parser
     sanitizer
     sanitizerimpl
@@ -76,14 +87,24 @@ add_component_dir (settings
     settingvalue
     shadermanager
     values
+    screenshotsettings
+    windowmode
     )
 
 add_component_dir (bsa
     bsa_file compressedbsafile ba2gnrlfile ba2dx10file ba2file memorystream
     )
 
+add_component_dir (bullethelpers
+    collisionobject
+    heightfield
+    operators
+    processtrianglecallback
+    transformboundingbox
+    )
+
 add_component_dir (vfs
-    manager archive bsaarchive filesystemarchive registerarchives
+    manager archive bsaarchive filesystemarchive pathutil registerarchives
     )
 
 add_component_dir (resource
@@ -98,12 +119,13 @@ add_component_dir (shader
 add_component_dir (sceneutil
     clone attach visitor util statesetupdater controller skeleton riggeometry morphgeometry lightcontroller
     lightmanager lightutil positionattitudetransform workqueue pathgridutil waterutil writescene serialize optimizer
-    actorutil detourdebugdraw navmesh agentpath shadow mwshadowtechnique recastmesh shadowsbin osgacontroller rtt
-    screencapture depth color riggeometryosgaextension extradata unrefqueue lightcommon
+    detourdebugdraw navmesh agentpath shadow mwshadowtechnique recastmesh shadowsbin osgacontroller rtt
+    screencapture depth color riggeometryosgaextension extradata unrefqueue lightcommon lightingmethod clearcolor
+    cullsafeboundsvisitor keyframe nodecallback textkeymap
     )
 
 add_component_dir (nif
-    controlled effect niftypes record controller extra node record_ptr data niffile property nifkey base nifstream physics
+    base controller data effect extra niffile nifkey nifstream niftypes node parent particle physics property record recordptr texture
     )
 
 add_component_dir (nifosg
@@ -115,12 +137,13 @@ add_component_dir (nifbullet
     )
 
 add_component_dir (to_utf8
+    tables_gen
     to_utf8
     )
 
 add_component_dir(esm attr common defs esmcommon records util luascripts format refid esmbridge esmterrain
     formid
-    formidrefid
+    fourcc
     stringrefid
     generatedrefid
     indexrefid
@@ -128,7 +151,7 @@ add_component_dir(esm attr common defs esmcommon records util luascripts format 
     esm3exteriorcellrefid
     )
 
-add_component_dir(fx pass technique lexer widgets stateupdater)
+add_component_dir(fx pass technique lexer lexer_types parse_constants widgets stateupdater)
 
 add_component_dir(std140 ubo)
 
@@ -142,10 +165,11 @@ add_component_dir (esm3
     inventorystate containerstate npcstate creaturestate dialoguestate statstate npcstats creaturestats
     weatherstate quickkeys fogstate spellstate activespells creaturelevliststate doorstate projectilestate debugprofile
     aisequence magiceffects custommarkerstate stolenitems transport animationstate controlsstate mappings readerscache
-    infoorder
+    infoorder timestamp formatversion landrecorddata
     )
 
-add_component_dir (esm3terrain
+add_component_dir (esmterrain
+    gridsampling
     storage
     )
 
@@ -155,13 +179,11 @@ add_component_dir (esm4
     common
     dialogue
     effect
-    formid
     grid
     grouptype
     inventory
     lighting
     loadachr
-    loadacre
     loadacti
     loadalch
     loadaloc
@@ -250,8 +272,13 @@ add_component_dir (esm4
 )
 
 add_component_dir (misc
-    constants utf8stream resourcehelpers rng messageformatparser weakcache thread
-    compression osguservalues color tuplemeta tuplehelpers
+    barrier budgetmeasurement color compression constants convert coordinateconverter endianness float16 frameratelimiter
+    guarded math mathutil messageformatparser notnullptr objectpool osguservalues progressreporter resourcehelpers rng
+    strongtypedef thread timeconvert timer tuplehelpers tuplemeta utf8stream weakcache windows
+    )
+
+add_component_dir (misc/strings
+    algorithm conversion format lower
     )
 
 add_component_dir (stereo
@@ -259,9 +286,10 @@ add_component_dir (stereo
     )
 
 add_component_dir (debug
-    debugging debuglog gldebug debugdraw
+    debugging debuglog gldebug debugdraw writeflags
     )
 
+add_definitions(-DMYGUI_DONT_USE_OBSOLETE=ON)
 IF(NOT WIN32 AND NOT APPLE)
     add_definitions(-DGLOBAL_DATA_PATH="${GLOBAL_DATA_PATH}")
     add_definitions(-DGLOBAL_CONFIG_PATH="${GLOBAL_CONFIG_PATH}")
@@ -269,6 +297,7 @@ ENDIF()
 add_component_dir (files
     linuxpath androidpath windowspath macospath fixedpath multidircollection collections configurationmanager
     constrainedfilestream memorystream hash configfileparser openfile constrainedfilestreambuf conversion
+    istreamptr streamwithbuffer
     )
 
 add_component_dir (compiler
@@ -280,7 +309,7 @@ add_component_dir (compiler
 
 add_component_dir (interpreter
     context controlopcodes genericopcodes installopcodes interpreter localopcodes mathopcodes
-    miscopcodes opcodes runtime types defines
+    miscopcodes opcodes program runtime types defines
     )
 
 add_component_dir (translation
@@ -293,7 +322,7 @@ add_component_dir (terrain
     )
 
 add_component_dir (loadinglistener
-    loadinglistener
+    loadinglistener asynclistener
     )
 
 add_component_dir (myguiplatform
@@ -309,7 +338,15 @@ add_component_dir (fontloader
     )
 
 add_component_dir (sdlutil
-    gl4es_init sdlgraphicswindow imagetosurface sdlinputwrapper sdlvideowrapper events sdlcursormanager sdlmappings
+    events
+    gl4es_init
+    imagetosurface
+    sdlcursormanager
+    sdlgraphicswindow
+    sdlinputwrapper
+    sdlmappings
+    sdlvideowrapper
+    vsyncmode
     )
 
 add_component_dir (version
@@ -409,13 +446,22 @@ add_component_dir(loadinglistener
     reporter
     )
 
+add_component_dir(serialization
+    binaryreader
+    binarywriter
+    osgyaml
+    sizeaccumulator
+    )
+
 add_component_dir(sqlite3
     db
+    request
     statement
     transaction
 )
 
 add_component_dir(esmloader
+    lessbyid
     load
     esmdata
 )
@@ -522,9 +568,14 @@ target_link_libraries(components
     SQLite::SQLite3
     smhasher
     ${ICU_LIBRARIES}
-    yaml-cpp
     ZLIB::ZLIB
     )
+
+if(yaml-cpp_VERSION VERSION_GREATER_EQUAL 0.8.0)
+    target_link_libraries(components yaml-cpp::yaml-cpp)
+else()
+    target_link_libraries(components yaml-cpp)
+endif()
 
 if(Boost_VERSION_STRING VERSION_GREATER_EQUAL 1.77.0)
     target_link_libraries(components ${Boost_ATOMIC_LIBRARY})
@@ -548,10 +599,6 @@ if (USE_QT)
         target_link_libraries(components_qt gcov)
     endif()
 endif()
-
-if (GIT_CHECKOUT)
-    add_dependencies (components git-version)
-endif (GIT_CHECKOUT)
 
 if (OSG_STATIC AND CMAKE_SYSTEM_NAME MATCHES "Linux")
     find_package(X11 REQUIRED COMPONENTS Xinerama Xrandr)

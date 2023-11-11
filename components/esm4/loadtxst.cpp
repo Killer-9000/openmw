@@ -33,8 +33,7 @@
 
 void ESM4::TextureSet::load(ESM4::Reader& reader)
 {
-    mFormId = reader.hdr().record.getFormId();
-    reader.adjustFormId(mFormId);
+    mId = reader.getFormIdFromHeader();
     mFlags = reader.hdr().record.flags;
 
     while (reader.getSubRecordHeader())
@@ -68,6 +67,9 @@ void ESM4::TextureSet::load(ESM4::Reader& reader)
                 break;
             case ESM4::SUB_TX07:
                 reader.getZString(mSpecular);
+                break;
+            case ESM4::SUB_MNAM:
+                reader.getZString(mMaterial);
                 break;
             case ESM4::SUB_DNAM:
             case ESM4::SUB_DODT:

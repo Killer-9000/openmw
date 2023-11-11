@@ -38,7 +38,7 @@ bool isNIF(const std::filesystem::path& filename)
 /// See if the file has the "bsa" extension.
 bool isBSA(const std::filesystem::path& filename)
 {
-    return hasExtension(filename, ".bsa");
+    return hasExtension(filename, ".bsa") || hasExtension(filename, ".ba2");
 }
 
 std::unique_ptr<VFS::Archive> makeBsaArchive(const std::filesystem::path& path)
@@ -178,11 +178,20 @@ int main(int argc, char** argv)
     {
         vfs = std::make_unique<VFS::Manager>();
         for (const std::filesystem::path& path : archives)
-            if (auto archive = makeArchive(path))
-                vfs->addArchive(std::move(archive));
-            else
-                std::cerr << '"' << path << "\" is unsupported archive" << std::endl;
-        vfs->buildIndex();
+        {
+            try
+            {
+                if (auto archive = makeArchive(path))
+                    vfs->addArchive(std::move(archive));
+                else
+                    std::cerr << '"' << path << "\" is unsupported archive" << std::endl;
+                vfs->buildIndex();
+            }
+            catch (std::exception& e)
+            {
+                std::cerr << "ERROR, an exception has occurred:  " << e.what() << std::endl;
+            }
+        }
     }
 
     //     std::cout << "Reading Files" << std::endl;
@@ -207,7 +216,7 @@ int main(int argc, char** argv)
             else
             {
                 std::cerr << "ERROR:  \"" << Files::pathToUnicodeString(path)
-                          << "\" is not a nif file, bsa file, or directory!" << std::endl;
+                          << "\" is not a nif file, bsa/ba2 file, or directory!" << std::endl;
             }
         }
         catch (std::exception& e)

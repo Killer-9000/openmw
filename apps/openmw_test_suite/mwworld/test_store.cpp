@@ -16,12 +16,6 @@
 #include <components/esm3/esmwriter.hpp>
 #include <components/esm3/typetraits.hpp>
 #include <components/esm4/common.hpp>
-#include <components/esm4/loadcell.hpp>
-#include <components/esm4/loadland.hpp>
-#include <components/esm4/loadligh.hpp>
-#include <components/esm4/loadrefr.hpp>
-#include <components/esm4/loadstat.hpp>
-#include <components/esm4/loadwrld.hpp>
 #include <components/esm4/reader.hpp>
 #include <components/esm4/readerutils.hpp>
 #include <components/files/configurationmanager.hpp>
@@ -462,6 +456,8 @@ namespace
         {
             refId = ESM::RefId::esm3ExteriorCell(0, 0);
         }
+        else if constexpr (std::is_same_v<RecordType, ESM::Attribute>)
+            refId = ESM::Attribute::Strength;
         else if constexpr (std::is_same_v<RecordType, ESM::Skill>)
             refId = ESM::Skill::Block;
         else
@@ -490,6 +486,12 @@ namespace
             ESM::ESMReader reader;
             ESM::Dialogue* dialogue = nullptr;
             MWWorld::ESMStore esmStore;
+
+            if constexpr (std::is_same_v<RecordType, ESM::Attribute>)
+            {
+                ASSERT_ANY_THROW(getEsmFile(record, false, formatVersion));
+                continue;
+            }
 
             reader.open(getEsmFile(record, false, formatVersion), "filename");
             ASSERT_NO_THROW(esmStore.load(reader, &dummyListener, dialogue));
@@ -581,7 +583,7 @@ namespace
 
     REGISTER_TYPED_TEST_SUITE_P(StoreSaveLoadTest, shouldNotChangeRefId);
 
-    static_assert(std::tuple_size_v<RecordTypesWithSave> == 39);
+    static_assert(std::tuple_size_v<RecordTypesWithSave> == 40);
 
     INSTANTIATE_TYPED_TEST_SUITE_P(
         RecordTypesTest, StoreSaveLoadTest, typename AsTestingTypes<RecordTypesWithSave>::Type);
@@ -642,7 +644,7 @@ namespace
     }
 
     std::unique_ptr<std::stringstream> saveDialogueWithInfos(
-        const ESM::Dialogue& dialogue, std::span<const ESM::DialInfo> infos)
+        const ESM::Dialogue& dialogue, std::span<const ESM::DialInfo> infos, std::span<const std::size_t> deleted = {})
     {
         auto stream = std::make_unique<std::stringstream>();
 
@@ -654,10 +656,10 @@ namespace
         dialogue.save(writer);
         writer.endRecord(ESM::REC_DIAL);
 
-        for (const ESM::DialInfo& info : infos)
+        for (std::size_t i = 0; i < infos.size(); ++i)
         {
             writer.startRecord(ESM::REC_INFO);
-            info.save(writer);
+            infos[i].save(writer, std::find(deleted.begin(), deleted.end(), i) != deleted.end());
             writer.endRecord(ESM::REC_INFO);
         }
 
@@ -860,5 +862,19 @@ namespace
         ASSERT_NE(dialogue, nullptr);
         EXPECT_THAT(dialogue->mInfo, ElementsAre(HasIdEqualTo("info1"), HasIdEqualTo("info2"), HasIdEqualTo("info0")));
         EXPECT_EQ(dialogue->mInfo.begin()->mResponse, "test");
+    }
+
+    TEST(MWWorldStoreTest, setUpShouldRemoveDeletedDialogueInfos)
+    {
+        const DialogueData data = generateDialogueWithInfos(3);
+
+        MWWorld::ESMStore esmStore;
+        const std::array<std::size_t, 1> deleted = { 1 };
+        loadEsmStore(0, saveDialogueWithInfos(data.mDialogue, data.mInfos, deleted), esmStore);
+        esmStore.setUp();
+
+        const ESM::Dialogue* dialogue = esmStore.get<ESM::Dialogue>().search(ESM::RefId::stringRefId("dialogue"));
+        ASSERT_NE(dialogue, nullptr);
+        EXPECT_THAT(dialogue->mInfo, ElementsAre(HasIdEqualTo("info0"), HasIdEqualTo("info2")));
     }
 }

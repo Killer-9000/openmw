@@ -8,6 +8,7 @@
 #include <components/esm3/loadarmo.hpp>
 #include <components/esm3/loadbook.hpp>
 #include <components/esm3/loadclot.hpp>
+#include <components/esm3/loadfact.hpp>
 #include <components/esm3/loadmisc.hpp>
 #include <components/esm3/loadskil.hpp>
 #include <components/esm3/loadweap.hpp>
@@ -15,11 +16,14 @@
 #include <components/lua/luastate.hpp>
 #include <components/lua/utilpackage.hpp>
 #include <components/misc/strings/lower.hpp>
+#include <components/version/version.hpp>
 
 #include "../mwbase/environment.hpp"
 #include "../mwbase/statemanager.hpp"
+#include "../mwbase/windowmanager.hpp"
 #include "../mwworld/action.hpp"
 #include "../mwworld/class.hpp"
+#include "../mwworld/datetimemanager.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/manualref.hpp"
 #include "../mwworld/store.hpp"
@@ -28,18 +32,22 @@
 #include "luaevents.hpp"
 #include "luamanagerimp.hpp"
 #include "mwscriptbindings.hpp"
-#include "worldview.hpp"
+#include "objectlists.hpp"
 
 #include "camerabindings.hpp"
 #include "cellbindings.hpp"
 #include "debugbindings.hpp"
+#include "factionbindings.hpp"
 #include "inputbindings.hpp"
 #include "magicbindings.hpp"
 #include "nearbybindings.hpp"
 #include "objectbindings.hpp"
 #include "postprocessingbindings.hpp"
+#include "soundbindings.hpp"
+#include "stats.hpp"
 #include "types/types.hpp"
 #include "uibindings.hpp"
+#include "vfsbindings.hpp"
 
 namespace MWLua
 {
@@ -59,15 +67,22 @@ namespace sol
 namespace MWLua
 {
 
+    static void checkGameInitialized(LuaUtil::LuaState* lua)
+    {
+        if (MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_NoGame)
+            throw std::runtime_error(
+                "This function cannot be used until the game is fully initialized.\n" + lua->debugTraceback());
+    }
+
     static void addTimeBindings(sol::table& api, const Context& context, bool global)
     {
-        MWBase::World* world = MWBase::Environment::get().getWorld();
+        MWWorld::DateTimeManager* timeManager = MWBase::Environment::get().getWorld()->getTimeManager();
 
-        api["getSimulationTime"] = [world = context.mWorldView]() { return world->getSimulationTime(); };
-        api["getSimulationTimeScale"] = [world]() { return world->getSimulationTimeScale(); };
-        api["getGameTime"] = [world = context.mWorldView]() { return world->getGameTime(); };
-        api["getGameTimeScale"] = [world = context.mWorldView]() { return world->getGameTimeScale(); };
-        api["isWorldPaused"] = [world = context.mWorldView]() { return world->isPaused(); };
+        api["getSimulationTime"] = [timeManager]() { return timeManager->getSimulationTime(); };
+        api["getSimulationTimeScale"] = [timeManager]() { return timeManager->getSimulationTimeScale(); };
+        api["getGameTime"] = [timeManager]() { return timeManager->getGameTime(); };
+        api["getGameTimeScale"] = [timeManager]() { return timeManager->getGameTimeScale(); };
+        api["isWorldPaused"] = [timeManager]() { return timeManager->isPaused(); };
         api["getRealTime"] = []() {
             return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
         };
@@ -75,15 +90,21 @@ namespace MWLua
         if (!global)
             return;
 
-        api["setGameTimeScale"] = [world = context.mWorldView](double scale) { world->setGameTimeScale(scale); };
-
-        api["setSimulationTimeScale"] = [context, world](float scale) {
-            context.mLuaManager->addAction([scale, world] { world->setSimulationTimeScale(scale); });
+        api["setGameTimeScale"] = [timeManager](double scale) { timeManager->setGameTimeScale(scale); };
+        api["setSimulationTimeScale"] = [context, timeManager](float scale) {
+            context.mLuaManager->addAction([scale, timeManager] { timeManager->setSimulationTimeScale(scale); });
         };
 
-        // TODO: Ability to pause/resume world from Lua (needed for UI dehardcoding)
-        // api["pause"] = []() {};
-        // api["resume"] = []() {};
+        api["pause"]
+            = [timeManager](sol::optional<std::string_view> tag) { timeManager->pause(tag.value_or("paused")); };
+        api["unpause"]
+            = [timeManager](sol::optional<std::string_view> tag) { timeManager->unpause(tag.value_or("paused")); };
+        api["getPausedTags"] = [timeManager](sol::this_state lua) {
+            sol::table res(lua, sol::create);
+            for (const std::string& tag : timeManager->getPausedTags())
+                res[tag] = tag;
+            return res;
+        };
     }
 
     static sol::table initContentFilesBindings(sol::state_view& lua)
@@ -113,7 +134,7 @@ namespace MWLua
     {
         auto* lua = context.mLua;
         sol::table api(lua->sol(), sol::create);
-        api["API_REVISION"] = 42;
+        api["API_REVISION"] = Version::getLuaApiRevision(); // specified in CMakeLists.txt
         api["quit"] = [lua]() {
             Log(Debug::Warning) << "Quit requested by a Lua script.\n" << lua->debugTraceback();
             MWBase::Environment::get().getStateManager()->requestQuit();
@@ -123,15 +144,21 @@ namespace MWLua
                 { std::move(eventName), LuaUtil::serialize(eventData, context.mSerializer) });
         };
         api["contentFiles"] = initContentFilesBindings(lua->sol());
+        api["sound"] = initCoreSoundBindings(context);
         api["getFormId"] = [](std::string_view contentFile, unsigned int index) -> std::string {
             const std::vector<std::string>& contentList = MWBase::Environment::get().getWorld()->getContentFiles();
             for (size_t i = 0; i < contentList.size(); ++i)
                 if (Misc::StringUtils::ciEqual(contentList[i], contentFile))
-                    return ESM::RefId(ESM::FormIdRefId(ESM::FormId{ index, int(i) })).serializeText();
+                    return ESM::RefId(ESM::FormId{ index, int(i) }).serializeText();
             throw std::runtime_error("Content file not found: " + std::string(contentFile));
         };
         addTimeBindings(api, context, false);
         api["magic"] = initCoreMagicBindings(context);
+        api["stats"] = initCoreStatsBindings(context);
+
+        initCoreFactionBindings(context);
+        api["factions"] = &MWBase::Environment::get().getWorld()->getStore().get<ESM::Faction>();
+
         api["l10n"] = LuaUtil::initL10nLoader(lua->sol(), MWBase::Environment::get().getL10nManager());
         const MWWorld::Store<ESM::GameSetting>* gmstStore
             = &MWBase::Environment::get().getESMStore()->get<ESM::GameSetting>();
@@ -156,25 +183,6 @@ namespace MWLua
             }
             return sol::nil;
         };
-
-        // TODO: deprecate this and provide access to the store instead
-        sol::table skills(context.mLua->sol(), sol::create);
-        api["SKILL"] = LuaUtil::makeStrictReadOnly(skills);
-        for (int i = 0; i < ESM::Skill::Length; ++i)
-        {
-            ESM::RefId skill = ESM::Skill::indexToRefId(i);
-            std::string id = skill.serializeText();
-            std::string key = Misc::StringUtils::lowerCase(skill.getRefIdString());
-            // force first character to uppercase for backwards compatability
-            key[0] += 'A' - 'a';
-            skills[key] = id;
-        }
-
-        sol::table attribute(context.mLua->sol(), sol::create);
-        api["ATTRIBUTE"] = LuaUtil::makeStrictReadOnly(attribute);
-        for (int id = 0; id < ESM::Attribute::Length; ++id)
-            attribute[ESM::Attribute::sAttributeNames[id]]
-                = Misc::StringUtils::lowerCase(ESM::Attribute::sAttributeNames[id]);
 
         return LuaUtil::makeReadOnly(api);
     }
@@ -205,7 +213,11 @@ namespace MWLua
         sol::usertype<CellsStore> cells = context.mLua->sol().new_usertype<CellsStore>("Cells");
         cells[sol::meta_function::length]
             = [cells3Store, cells4Store](const CellsStore&) { return cells3Store->getSize() + cells4Store->getSize(); };
-        cells[sol::meta_function::index] = [cells3Store, cells4Store](const CellsStore&, size_t index) -> GCell {
+        cells[sol::meta_function::index]
+            = [cells3Store, cells4Store](const CellsStore&, size_t index) -> sol::optional<GCell> {
+            if (index > cells3Store->getSize() + cells3Store->getSize() || index == 0)
+                return sol::nullopt;
+
             index--; // Translate from Lua's 1-based indexing.
             if (index < cells3Store->getSize())
             {
@@ -228,13 +240,14 @@ namespace MWLua
     static sol::table initWorldPackage(const Context& context)
     {
         sol::table api(context.mLua->sol(), sol::create);
-        WorldView* worldView = context.mWorldView;
+        ObjectLists* objectLists = context.mObjectLists;
         addTimeBindings(api, context, true);
         addCellGetters(api, context);
         api["mwscript"] = initMWScriptBindings(context);
-        api["activeActors"] = GObjectList{ worldView->getActorsInScene() };
-        api["players"] = GObjectList{ worldView->getPlayers() };
-        api["createObject"] = [](std::string_view recordId, sol::optional<int> count) -> GObject {
+        api["activeActors"] = GObjectList{ objectLists->getActorsInScene() };
+        api["players"] = GObjectList{ objectLists->getPlayers() };
+        api["createObject"] = [lua = context.mLua](std::string_view recordId, sol::optional<int> count) -> GObject {
+            checkGameInitialized(lua);
             MWWorld::ManualRef mref(*MWBase::Environment::get().getESMStore(), ESM::RefId::deserializeText(recordId));
             const MWWorld::Ptr& ptr = mref.getPtr();
             ptr.getRefData().disable();
@@ -244,36 +257,45 @@ namespace MWLua
         };
         api["getObjectByFormId"] = [](std::string_view formIdStr) -> GObject {
             ESM::RefId refId = ESM::RefId::deserializeText(formIdStr);
-            if (!refId.is<ESM::FormIdRefId>())
+            if (!refId.is<ESM::FormId>())
                 throw std::runtime_error("FormId expected, got " + std::string(formIdStr) + "; use core.getFormId");
-            return GObject(refId.getIf<ESM::FormIdRefId>()->getValue());
+            return GObject(*refId.getIf<ESM::FormId>());
         };
 
         // Creates a new record in the world database.
         api["createRecord"] = sol::overload(
-            [](const ESM::Activator& activator) -> const ESM::Activator* {
+            [lua = context.mLua](const ESM::Activator& activator) -> const ESM::Activator* {
+                checkGameInitialized(lua);
                 return MWBase::Environment::get().getESMStore()->insert(activator);
             },
-            [](const ESM::Armor& armor) -> const ESM::Armor* {
+            [lua = context.mLua](const ESM::Armor& armor) -> const ESM::Armor* {
+                checkGameInitialized(lua);
                 return MWBase::Environment::get().getESMStore()->insert(armor);
             },
-            [](const ESM::Clothing& clothing) -> const ESM::Clothing* {
+            [lua = context.mLua](const ESM::Clothing& clothing) -> const ESM::Clothing* {
+                checkGameInitialized(lua);
                 return MWBase::Environment::get().getESMStore()->insert(clothing);
             },
-            [](const ESM::Book& book) -> const ESM::Book* {
+            [lua = context.mLua](const ESM::Book& book) -> const ESM::Book* {
+                checkGameInitialized(lua);
                 return MWBase::Environment::get().getESMStore()->insert(book);
             },
-            [](const ESM::Miscellaneous& misc) -> const ESM::Miscellaneous* {
+            [lua = context.mLua](const ESM::Miscellaneous& misc) -> const ESM::Miscellaneous* {
+                checkGameInitialized(lua);
                 return MWBase::Environment::get().getESMStore()->insert(misc);
             },
-            [](const ESM::Potion& potion) -> const ESM::Potion* {
+            [lua = context.mLua](const ESM::Potion& potion) -> const ESM::Potion* {
+                checkGameInitialized(lua);
                 return MWBase::Environment::get().getESMStore()->insert(potion);
             },
-            [](const ESM::Weapon& weapon) -> const ESM::Weapon* {
+            [lua = context.mLua](const ESM::Weapon& weapon) -> const ESM::Weapon* {
+                checkGameInitialized(lua);
                 return MWBase::Environment::get().getESMStore()->insert(weapon);
             });
 
         api["_runStandardActivationAction"] = [context](const GObject& object, const GObject& actor) {
+            if (!object.ptr().getRefData().activate())
+                return;
             context.mLuaManager->addAction(
                 [object, actor] {
                     const MWWorld::Ptr& objPtr = object.ptr();
@@ -282,6 +304,21 @@ namespace MWLua
                 },
                 "_runStandardActivationAction");
         };
+        api["_runStandardUseAction"] = [context](const GObject& object, const GObject& actor, bool force) {
+            context.mLuaManager->addAction(
+                [object, actor, force] {
+                    const MWWorld::Ptr& actorPtr = actor.ptr();
+                    const MWWorld::Ptr& objectPtr = object.ptr();
+                    if (actorPtr == MWBase::Environment::get().getWorld()->getPlayerPtr())
+                        MWBase::Environment::get().getWindowManager()->useItem(objectPtr, force);
+                    else
+                    {
+                        std::unique_ptr<MWWorld::Action> action = objectPtr.getClass().use(objectPtr, force);
+                        action->execute(actorPtr, true);
+                    }
+                },
+                "_runStandardUseAction");
+        };
 
         return LuaUtil::makeReadOnly(api);
     }
@@ -289,14 +326,15 @@ namespace MWLua
     std::map<std::string, sol::object> initCommonPackages(const Context& context)
     {
         sol::state_view lua = context.mLua->sol();
-        WorldView* w = context.mWorldView;
+        MWWorld::DateTimeManager* tm = MWBase::Environment::get().getWorld()->getTimeManager();
         return {
             { "openmw.async",
                 LuaUtil::getAsyncPackageInitializer(
-                    lua, [w] { return w->getSimulationTime(); }, [w] { return w->getGameTime(); }) },
+                    lua, [tm] { return tm->getSimulationTime(); }, [tm] { return tm->getGameTime(); }) },
             { "openmw.core", initCorePackage(context) },
             { "openmw.types", initTypesPackage(context) },
             { "openmw.util", LuaUtil::initUtilPackage(lua) },
+            { "openmw.vfs", initVFSPackage(context) },
         };
     }
 
@@ -322,6 +360,7 @@ namespace MWLua
     std::map<std::string, sol::object> initPlayerPackages(const Context& context)
     {
         return {
+            { "openmw.ambient", initAmbientPackage(context) },
             { "openmw.camera", initCameraPackage(context.mLua->sol()) },
             { "openmw.debug", initDebugPackage(context) },
             { "openmw.input", initInputPackage(context) },

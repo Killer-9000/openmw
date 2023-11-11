@@ -1,6 +1,7 @@
 #ifndef GAME_MWCLASS_ESM4BASE_H
 #define GAME_MWCLASS_ESM4BASE_H
 
+#include <components/esm4/inventory.hpp>
 #include <components/esm4/loadstat.hpp>
 #include <components/esm4/loadtree.hpp>
 #include <components/misc/strings/algorithm.hpp>
@@ -9,6 +10,7 @@
 
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/class.hpp"
+#include "../mwworld/esmstore.hpp"
 #include "../mwworld/registeredclass.hpp"
 
 #include "classmodel.hpp"
@@ -23,13 +25,40 @@ namespace MWClass
         void insertObjectPhysics(const MWWorld::Ptr& ptr, const std::string& model, const osg::Quat& rotation,
             MWPhysics::PhysicsSystem& physics);
         MWGui::ToolTipInfo getToolTipInfo(std::string_view name, int count);
+
+        // We don't handle ESM4 player stats yet, so for resolving levelled object we use an arbitrary number.
+        constexpr int sDefaultLevel = 5;
+
+        template <class LevelledRecord, class TargetRecord>
+        const TargetRecord* resolveLevelled(const ESM::RefId& id, int level = sDefaultLevel)
+        {
+            if (id.empty())
+                return nullptr;
+            const MWWorld::ESMStore* esmStore = MWBase::Environment::get().getESMStore();
+            const auto& targetStore = esmStore->get<TargetRecord>();
+            const TargetRecord* res = targetStore.search(id);
+            if (res)
+                return res;
+            const LevelledRecord* lvlRec = esmStore->get<LevelledRecord>().search(id);
+            if (!lvlRec)
+                return nullptr;
+            for (const ESM4::LVLO& obj : lvlRec->mLvlObject)
+            {
+                ESM::RefId candidateId = ESM::FormId::fromUint32(obj.item);
+                if (candidateId == id)
+                    continue;
+                const TargetRecord* candidate = resolveLevelled<LevelledRecord, TargetRecord>(candidateId, level);
+                if (candidate && (!res || obj.level <= level))
+                    res = candidate;
+            }
+            return res;
+        }
     }
 
-    // Base for all ESM4 Classes
+    // Base for many ESM4 Classes
     template <typename Record>
     class ESM4Base : public MWWorld::Class
     {
-
         MWWorld::Ptr copyToCellImpl(const MWWorld::ConstPtr& ptr, MWWorld::CellStore& cell) const override
         {
             const MWWorld::LiveCellRef<Record>* ref = ptr.get<Record>();
@@ -104,25 +133,22 @@ namespace MWClass
     class ESM4Named : public MWWorld::RegisteredClass<ESM4Named<Record>, ESM4Base<Record>>
     {
     public:
-        friend MWWorld::RegisteredClass<ESM4Named, ESM4Base<Record>>;
-
         ESM4Named()
             : MWWorld::RegisteredClass<ESM4Named, ESM4Base<Record>>(Record::sRecordId)
         {
-        }
-
-    public:
-        bool hasToolTip(const MWWorld::ConstPtr& ptr) const override { return true; }
-
-        MWGui::ToolTipInfo getToolTipInfo(const MWWorld::ConstPtr& ptr, int count) const override
-        {
-            return ESM4Impl::getToolTipInfo(ptr.get<Record>()->mBase->mFullName, count);
         }
 
         std::string_view getName(const MWWorld::ConstPtr& ptr) const override
         {
             return ptr.get<Record>()->mBase->mFullName;
         }
+
+        MWGui::ToolTipInfo getToolTipInfo(const MWWorld::ConstPtr& ptr, int count) const override
+        {
+            return ESM4Impl::getToolTipInfo(getName(ptr), count);
+        }
+
+        bool hasToolTip(const MWWorld::ConstPtr& ptr) const override { return !getName(ptr).empty(); }
     };
 }
 

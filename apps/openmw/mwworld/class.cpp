@@ -376,8 +376,6 @@ namespace MWWorld
         newPtr.getRefData().setCount(count);
         newPtr.getRefData().setLuaScripts(nullptr);
         MWBase::Environment::get().getWorldModel()->registerPtr(newPtr);
-        if (hasInventoryStore(newPtr))
-            getInventoryStore(newPtr).setActor(newPtr);
         return newPtr;
     }
 
@@ -386,17 +384,14 @@ namespace MWWorld
         Ptr newPtr = copyToCellImpl(ptr, cell);
         ptr.getRefData().setLuaScripts(nullptr);
         MWBase::Environment::get().getWorldModel()->registerPtr(newPtr);
-        if (hasInventoryStore(newPtr))
-            getInventoryStore(newPtr).setActor(newPtr);
         return newPtr;
     }
 
-    Ptr Class::moveToCell(const Ptr& ptr, CellStore& cell, const ESM::Position& pos, int count) const
+    Ptr Class::moveToCell(const Ptr& ptr, CellStore& cell, const ESM::Position& pos) const
     {
         Ptr newPtr = moveToCell(ptr, cell);
         newPtr.getRefData().setPosition(pos);
         newPtr.getCellRef().setPosition(pos);
-        newPtr.getRefData().setCount(count);
         return newPtr;
     }
 

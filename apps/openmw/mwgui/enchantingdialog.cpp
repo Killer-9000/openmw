@@ -139,6 +139,9 @@ namespace MWGui
 
     void EnchantingDialog::setPtr(const MWWorld::Ptr& ptr)
     {
+        if (ptr.isEmpty() || (ptr.getType() != ESM::REC_MISC && !ptr.getClass().isActor()))
+            throw std::runtime_error("Invalid argument in EnchantingDialog::setPtr");
+
         mName->setCaption({});
 
         if (ptr.getClass().isActor())
@@ -357,9 +360,7 @@ namespace MWGui
             }
         }
 
-        int result = mEnchanting.create();
-
-        if (result == 1)
+        if (mEnchanting.create())
         {
             MWBase::Environment::get().getWindowManager()->playSound(ESM::RefId::stringRefId("enchant success"));
             MWBase::Environment::get().getWindowManager()->messageBox("#{sEnchantmentMenu12}");

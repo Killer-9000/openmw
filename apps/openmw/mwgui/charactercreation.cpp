@@ -4,6 +4,7 @@
 
 #include <components/debug/debuglog.hpp>
 #include <components/fallback/fallback.hpp>
+#include <components/misc/resourcehelpers.hpp>
 #include <components/misc/rng.hpp>
 
 #include "../mwbase/environment.hpp"
@@ -13,7 +14,7 @@
 #include "../mwbase/world.hpp"
 
 #include "../mwmechanics/actorutil.hpp"
-#include "../mwmechanics/npcstats.hpp"
+#include "../mwmechanics/creaturestats.hpp"
 
 #include "../mwworld/class.hpp"
 #include "../mwworld/esmstore.hpp"
@@ -52,9 +53,9 @@ namespace
             "Question_" + MyGUI::utility::toString(number) + "_AnswerThree") };
         std::string sound = "vo\\misc\\chargen qa" + MyGUI::utility::toString(number) + ".wav";
 
-        Response r0 = { answer0, ESM::Class::Combat };
-        Response r1 = { answer1, ESM::Class::Magic };
-        Response r2 = { answer2, ESM::Class::Stealth };
+        Response r0 = { std::move(answer0), ESM::Class::Combat };
+        Response r1 = { std::move(answer1), ESM::Class::Magic };
+        Response r2 = { std::move(answer2), ESM::Class::Stealth };
 
         // randomize order in which responses are displayed
         int order = Misc::Rng::rollDice(6);
@@ -102,7 +103,7 @@ namespace MWGui
             mPlayerSkillValues.emplace(skill.mId, MWMechanics::SkillValue());
     }
 
-    void CharacterCreation::setValue(ESM::Attribute::AttributeID id, const MWMechanics::AttributeValue& value)
+    void CharacterCreation::setAttribute(ESM::RefId id, const MWMechanics::AttributeValue& value)
     {
         mPlayerAttributes[id] = value;
         if (mReviewDialog)
@@ -245,7 +246,7 @@ namespace MWGui
 
                     const ESM::NPC* playerNpc = world->getPlayerPtr().get<ESM::NPC>()->mBase;
 
-                    const MWWorld::Player player = world->getPlayer();
+                    const MWWorld::Player& player = world->getPlayer();
 
                     const ESM::Class* playerClass = world->getStore().get<ESM::Class>().find(playerNpc->mClass);
 
@@ -262,8 +263,7 @@ namespace MWGui
                     mReviewDialog->setFatigue(stats.getFatigue());
                     for (auto& attributePair : mPlayerAttributes)
                     {
-                        mReviewDialog->setAttribute(
-                            static_cast<ESM::Attribute::AttributeID>(attributePair.first), attributePair.second);
+                        mReviewDialog->setAttribute(attributePair.first, attributePair.second);
                     }
                     for (const auto& [skill, value] : mPlayerSkillValues)
                     {
@@ -461,9 +461,10 @@ namespace MWGui
             klass.mData.mIsPlayable = 0x1;
             klass.mRecordFlags = 0;
 
-            std::vector<int> attributes = mCreateClassDialog->getFavoriteAttributes();
-            assert(attributes.size() == klass.mData.mAttribute.size());
-            std::copy(attributes.begin(), attributes.end(), klass.mData.mAttribute.begin());
+            std::vector<ESM::RefId> attributes = mCreateClassDialog->getFavoriteAttributes();
+            assert(attributes.size() >= klass.mData.mAttribute.size());
+            for (size_t i = 0; i < klass.mData.mAttribute.size(); ++i)
+                klass.mData.mAttribute[i] = ESM::Attribute::refIdToIndex(attributes[i]);
 
             std::vector<ESM::RefId> majorSkills = mCreateClassDialog->getMajorSkills();
             std::vector<ESM::RefId> minorSkills = mCreateClassDialog->getMinorSkills();
@@ -656,7 +657,7 @@ namespace MWGui
             += MyGUI::newDelegate(this, &CharacterCreation::onClassQuestionChosen);
         mGenerateClassQuestionDialog->setVisible(true);
 
-        MWBase::Environment::get().getSoundManager()->say(step.mSound);
+        MWBase::Environment::get().getSoundManager()->say(Misc::ResourceHelpers::correctSoundPath(step.mSound));
     }
 
     void CharacterCreation::selectGeneratedClass()

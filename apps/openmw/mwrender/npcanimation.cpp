@@ -18,7 +18,6 @@
 #include <components/esm3/loadrace.hpp>
 #include <components/resource/resourcesystem.hpp>
 #include <components/resource/scenemanager.hpp>
-#include <components/sceneutil/actorutil.hpp>
 #include <components/sceneutil/depth.hpp>
 #include <components/sceneutil/keyframe.hpp>
 #include <components/sceneutil/lightcommon.hpp>
@@ -40,6 +39,7 @@
 #include "../mwbase/soundmanager.hpp"
 #include "../mwbase/world.hpp"
 
+#include "actorutil.hpp"
 #include "postprocessor.hpp"
 #include "renderbin.hpp"
 #include "rotatecontroller.hpp"
@@ -255,7 +255,7 @@ namespace MWRender
 
     NpcAnimation::NpcAnimation(const MWWorld::Ptr& ptr, osg::ref_ptr<osg::Group> parentNode,
         Resource::ResourceSystem* resourceSystem, bool disableSounds, ViewMode viewMode, float firstPersonFieldOfView)
-        : ActorAnimation(ptr, parentNode, resourceSystem)
+        : ActorAnimation(ptr, std::move(parentNode), resourceSystem)
         , mViewMode(viewMode)
         , mShowWeapons(false)
         , mShowCarriedLeft(true)
@@ -328,46 +328,37 @@ namespace MWRender
         {
             osg::State* state = renderInfo.getState();
 
-            PostProcessor* postProcessor = dynamic_cast<PostProcessor*>(renderInfo.getCurrentCamera()->getUserData());
+            PostProcessor* postProcessor = static_cast<PostProcessor*>(renderInfo.getCurrentCamera()->getUserData());
 
             state->applyAttribute(mDepth);
 
             unsigned int frameId = state->getFrameStamp()->getFrameNumber() % 2;
 
-            if (postProcessor && postProcessor->getFbo(PostProcessor::FBO_FirstPerson, frameId))
+            postProcessor->getFbo(PostProcessor::FBO_FirstPerson, frameId)->apply(*state);
+            if (mPassNormals)
             {
-                postProcessor->getFbo(PostProcessor::FBO_FirstPerson, frameId)->apply(*state);
-                if (mPassNormals)
-                {
-                    state->get<osg::GLExtensions>()->glColorMaski(1, true, true, true, true);
-                    state->haveAppliedAttribute(osg::StateAttribute::COLORMASK);
-                }
-                glClear(GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-                // color accumulation pass
-                bin->drawImplementation(renderInfo, previous);
-
-                auto primaryFBO = postProcessor->getPrimaryFbo(frameId);
-
-                if (postProcessor->getFbo(PostProcessor::FBO_OpaqueDepth, frameId))
-                    postProcessor->getFbo(PostProcessor::FBO_OpaqueDepth, frameId)->apply(*state);
-                else
-                    primaryFBO->apply(*state);
-
-                // depth accumulation pass
-                osg::ref_ptr<osg::StateSet> restore = bin->getStateSet();
-                bin->setStateSet(mStateSet);
-                bin->drawImplementation(renderInfo, previous);
-                bin->setStateSet(restore);
-
-                if (postProcessor->getFbo(PostProcessor::FBO_OpaqueDepth, frameId))
-                    primaryFBO->apply(*state);
+                state->get<osg::GLExtensions>()->glColorMaski(1, true, true, true, true);
+                state->haveAppliedAttribute(osg::StateAttribute::COLORMASK);
             }
+            glClear(GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+            // color accumulation pass
+            bin->drawImplementation(renderInfo, previous);
+
+            auto primaryFBO = postProcessor->getPrimaryFbo(frameId);
+
+            if (postProcessor->getFbo(PostProcessor::FBO_OpaqueDepth, frameId))
+                postProcessor->getFbo(PostProcessor::FBO_OpaqueDepth, frameId)->apply(*state);
             else
-            {
-                // fallback to standard depth clear when we are not rendering our main scene via an intermediate FBO
-                glClear(GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-                bin->drawImplementation(renderInfo, previous);
-            }
+                primaryFBO->apply(*state);
+
+            // depth accumulation pass
+            osg::ref_ptr<osg::StateSet> restore = bin->getStateSet();
+            bin->setStateSet(mStateSet);
+            bin->drawImplementation(renderInfo, previous);
+            bin->setStateSet(restore);
+
+            if (postProcessor->getFbo(PostProcessor::FBO_OpaqueDepth, frameId))
+                primaryFBO->apply(*state);
 
             state->checkGLErrors("after DepthClearCallback::drawImplementation");
         }
@@ -500,8 +491,8 @@ namespace MWRender
         bool is1stPerson = mViewMode == VM_FirstPerson;
         bool isBeast = (race->mData.mFlags & ESM::Race::Beast) != 0;
 
-        std::string defaultSkeleton = SceneUtil::getActorSkeleton(is1stPerson, isFemale, isBeast, isWerewolf);
-        defaultSkeleton = Misc::ResourceHelpers::correctActorModelPath(defaultSkeleton, mResourceSystem->getVFS());
+        const std::string defaultSkeleton = Misc::ResourceHelpers::correctActorModelPath(
+            getActorSkeleton(is1stPerson, isFemale, isBeast, isWerewolf), mResourceSystem->getVFS());
 
         std::string smodel = defaultSkeleton;
         if (!is1stPerson && !isWerewolf && !mNpc->mModel.empty())
@@ -515,7 +506,7 @@ namespace MWRender
 
         if (!is1stPerson)
         {
-            const std::string& base = Settings::Manager::getString("xbaseanim", "Models");
+            const std::string& base = Settings::models().mXbaseanim;
             if (smodel != base && !isWerewolf)
                 addAnimSource(base, smodel);
 
@@ -529,7 +520,7 @@ namespace MWRender
         }
         else
         {
-            const std::string& base = Settings::Manager::getString("xbaseanim1st", "Models");
+            const std::string& base = Settings::models().mXbaseanim1st;
             if (smodel != base && !isWerewolf)
                 addAnimSource(base, smodel);
 

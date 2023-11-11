@@ -2,6 +2,7 @@
 
 #include <MyGUI_TextIterator.h>
 
+#include <cassert>
 #include <memory>
 
 #include <components/misc/constants.hpp>
@@ -20,7 +21,6 @@
 
 #include "../mwbase/dialoguemanager.hpp"
 #include "../mwbase/environment.hpp"
-#include "../mwbase/luamanager.hpp"
 #include "../mwbase/mechanicsmanager.hpp"
 #include "../mwbase/soundmanager.hpp"
 #include "../mwbase/windowmanager.hpp"
@@ -93,7 +93,10 @@ namespace
         int level = creatureStats.getLevel();
         for (const ESM::Attribute& attribute : attributes)
         {
-            const ESM::Race::MaleFemale& value = race->mData.mAttributeValues[attribute.mId];
+            auto index = ESM::Attribute::refIdToIndex(attribute.mId);
+            assert(index >= 0);
+
+            const ESM::Race::MaleFemale& value = race->mData.mAttributeValues[static_cast<size_t>(index)];
             creatureStats.setAttribute(attribute.mId, male ? value.mMale : value.mFemale);
         }
 
@@ -104,7 +107,7 @@ namespace
         {
             if (attribute >= 0 && attribute < ESM::Attribute::Length)
             {
-                auto id = static_cast<ESM::Attribute::AttributeID>(attribute);
+                auto id = ESM::Attribute::indexToRefId(attribute);
                 creatureStats.setAttribute(id, creatureStats.getAttribute(id).getBase() + 10);
             }
         }
@@ -113,10 +116,11 @@ namespace
         for (const ESM::Attribute& attribute : attributes)
         {
             float modifierSum = 0;
+            int attributeIndex = ESM::Attribute::refIdToIndex(attribute.mId);
 
             for (const ESM::Skill& skill : MWBase::Environment::get().getESMStore()->get<ESM::Skill>())
             {
-                if (skill.mData.mAttribute != attribute.mId)
+                if (skill.mData.mAttribute != attributeIndex)
                     continue;
 
                 // is this a minor or major skill?
@@ -148,7 +152,8 @@ namespace
         else if (class_->mData.mSpecialization == ESM::Class::Stealth)
             multiplier += 1;
 
-        if (std::find(class_->mData.mAttribute.begin(), class_->mData.mAttribute.end(), ESM::Attribute::Endurance)
+        if (std::find(class_->mData.mAttribute.begin(), class_->mData.mAttribute.end(),
+                ESM::Attribute::refIdToIndex(ESM::Attribute::Endurance))
             != class_->mData.mAttribute.end())
             multiplier += 1;
 
@@ -294,6 +299,7 @@ namespace MWClass
     {
         if (!ptr.getRefData().getCustomData())
         {
+            MWBase::Environment::get().getWorldModel()->registerPtr(ptr);
             bool recalculate = false;
             auto tempData = std::make_unique<NpcCustomData>();
             NpcCustomData* data = tempData.get();
@@ -394,9 +400,10 @@ namespace MWClass
             // inventory
             // setting ownership is used to make the NPC auto-equip his initial equipment only, and not bartered items
             auto& prng = MWBase::Environment::get().getWorld()->getPrng();
-            getInventoryStore(ptr).fill(ref->mBase->mInventory, ptr.getCellRef().getRefId(), prng);
-
-            getInventoryStore(ptr).autoEquip();
+            MWWorld::InventoryStore& inventory = getInventoryStore(ptr);
+            inventory.setPtr(ptr);
+            inventory.fill(ref->mBase->mInventory, ptr.getCellRef().getRefId(), prng);
+            inventory.autoEquip();
         }
     }
 
@@ -416,10 +423,10 @@ namespace MWClass
     {
         const MWWorld::LiveCellRef<ESM::NPC>* ref = ptr.get<ESM::NPC>();
 
-        std::string model = Settings::Manager::getString("baseanim", "Models");
+        std::string model = Settings::models().mBaseanim;
         const ESM::Race* race = MWBase::Environment::get().getESMStore()->get<ESM::Race>().find(ref->mBase->mRace);
         if (race->mData.mFlags & ESM::Race::Beast)
-            model = Settings::Manager::getString("baseanimkna", "Models");
+            model = Settings::models().mBaseanimkna;
 
         return model;
     }
@@ -429,12 +436,12 @@ namespace MWClass
         const MWWorld::LiveCellRef<ESM::NPC>* npc = ptr.get<ESM::NPC>();
         const ESM::Race* race = MWBase::Environment::get().getESMStore()->get<ESM::Race>().search(npc->mBase->mRace);
         if (race && race->mData.mFlags & ESM::Race::Beast)
-            models.emplace_back(Settings::Manager::getString("baseanimkna", "Models"));
+            models.push_back(Settings::models().mBaseanimkna);
 
         // keep these always loaded just in case
-        models.emplace_back(Settings::Manager::getString("xargonianswimkna", "Models"));
-        models.emplace_back(Settings::Manager::getString("xbaseanimfemale", "Models"));
-        models.emplace_back(Settings::Manager::getString("xbaseanim", "Models"));
+        models.push_back(Settings::models().mXargonianswimkna);
+        models.push_back(Settings::models().mXbaseanimfemale);
+        models.push_back(Settings::models().mXbaseanim);
 
         const VFS::Manager* const vfs = MWBase::Environment::get().getResourceSystem()->getVFS();
 
@@ -561,23 +568,8 @@ namespace MWClass
             * (!weapon.isEmpty() ? weapon.get<ESM::Weapon>()->mBase->mData.mReach
                                  : store.find("fHandToHandReach")->mValue.getFloat());
 
-        // For AI actors, get combat targets to use in the ray cast. Only those targets will return a positive hit
-        // result.
-        std::vector<MWWorld::Ptr> targetActors;
-        if (ptr != MWMechanics::getPlayer())
-            getCreatureStats(ptr).getAiSequence().getCombatTargets(targetActors);
-
-        // TODO: Use second to work out the hit angle
-        std::pair<MWWorld::Ptr, osg::Vec3f> result = world->getHitContact(ptr, dist, targetActors);
+        const std::pair<MWWorld::Ptr, osg::Vec3f> result = MWMechanics::getHitContact(ptr, dist);
         if (result.first.isEmpty()) // Didn't hit anything
-            return true;
-
-        const MWWorld::Class& othercls = result.first.getClass();
-        if (!othercls.isActor()) // Can't hit non-actors
-            return true;
-
-        MWMechanics::CreatureStats& otherstats = othercls.getCreatureStats(result.first);
-        if (otherstats.isDead()) // Can't hit dead actors
             return true;
 
         // Note that earlier we returned true in spite of an apparent failure to hit anything alive.
@@ -953,18 +945,13 @@ namespace MWClass
 
     MWWorld::ContainerStore& Npc::getContainerStore(const MWWorld::Ptr& ptr) const
     {
-        ensureCustomData(ptr);
-        auto& store = ptr.getRefData().getCustomData()->asNpcCustomData().mInventoryStore;
-        store.setActor(ptr);
-        return store;
+        return getInventoryStore(ptr);
     }
 
     MWWorld::InventoryStore& Npc::getInventoryStore(const MWWorld::Ptr& ptr) const
     {
         ensureCustomData(ptr);
-        auto& store = ptr.getRefData().getCustomData()->asNpcCustomData().mInventoryStore;
-        store.setActor(ptr);
-        return store;
+        return ptr.getRefData().getCustomData()->asNpcCustomData().mInventoryStore;
     }
 
     ESM::RefId Npc::getScript(const MWWorld::ConstPtr& ptr) const
@@ -1133,17 +1120,6 @@ namespace MWClass
         // According to UESP, inventory weight is ignored in werewolf form. Does that include
         // feather and burden effects?
         return getNpcStats(ptr).isWerewolf() ? 0.0f : Actor::getEncumbrance(ptr);
-    }
-
-    bool Npc::consume(const MWWorld::Ptr& consumable, const MWWorld::Ptr& actor) const
-    {
-        MWBase::Environment::get().getWorld()->breakInvisibility(actor);
-        MWMechanics::CastSpell cast(actor, actor);
-        const ESM::RefId& recordId = consumable.getCellRef().getRefId();
-        MWBase::Environment::get().getWorldModel()->registerPtr(consumable);
-        MWBase::Environment::get().getLuaManager()->itemConsumed(consumable, actor);
-        actor.getClass().getContainerStore(actor).remove(consumable, 1);
-        return cast.cast(recordId);
     }
 
     void Npc::skillUsageSucceeded(const MWWorld::Ptr& ptr, ESM::RefId skill, int usageType, float extraFactor) const
@@ -1331,8 +1307,13 @@ namespace MWClass
     MWWorld::Ptr Npc::copyToCellImpl(const MWWorld::ConstPtr& ptr, MWWorld::CellStore& cell) const
     {
         const MWWorld::LiveCellRef<ESM::NPC>* ref = ptr.get<ESM::NPC>();
-
-        return MWWorld::Ptr(cell.insert(ref), &cell);
+        MWWorld::Ptr newPtr(cell.insert(ref), &cell);
+        if (newPtr.getRefData().getCustomData())
+        {
+            MWBase::Environment::get().getWorldModel()->registerPtr(newPtr);
+            newPtr.getClass().getContainerStore(newPtr).setPtr(newPtr);
+        }
+        return newPtr;
     }
 
     float Npc::getSkill(const MWWorld::Ptr& ptr, ESM::RefId id) const
@@ -1359,8 +1340,13 @@ namespace MWClass
                 if (npcState.mCreatureStats.mMissingACDT)
                     ensureCustomData(ptr);
                 else
+                {
                     // Create a CustomData, but don't fill it from ESM records (not needed)
-                    ptr.getRefData().setCustomData(std::make_unique<NpcCustomData>());
+                    auto data = std::make_unique<NpcCustomData>();
+                    MWBase::Environment::get().getWorldModel()->registerPtr(ptr);
+                    data->mInventoryStore.setPtr(ptr);
+                    ptr.getRefData().setCustomData(std::move(data));
+                }
             }
         }
         else

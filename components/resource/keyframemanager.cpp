@@ -1,5 +1,7 @@
 #include "keyframemanager.hpp"
 
+#include <array>
+
 #include <components/vfs/manager.hpp>
 
 #include <osg/Stats>
@@ -28,7 +30,7 @@ namespace Resource
         const VFS::Manager* vfs)
         : osg::NodeVisitor(TRAVERSE_ALL_CHILDREN)
         , mTarget(target)
-        , mAnimationManager(animationManager)
+        , mAnimationManager(std::move(animationManager))
         , mNormalized(normalized)
         , mVFS(vfs)
     {
@@ -205,8 +207,8 @@ namespace Resource
 namespace Resource
 {
 
-    KeyframeManager::KeyframeManager(const VFS::Manager* vfs, SceneManager* sceneManager)
-        : ResourceManager(vfs)
+    KeyframeManager::KeyframeManager(const VFS::Manager* vfs, SceneManager* sceneManager, double expiryDelay)
+        : ResourceManager(vfs, expiryDelay)
         , mSceneManager(sceneManager)
     {
     }

@@ -1,5 +1,7 @@
 #include "mechanicsmanagerimp.hpp"
 
+#include <cassert>
+
 #include <osg/Stats>
 
 #include <components/misc/rng.hpp>
@@ -22,6 +24,7 @@
 
 #include "../mwbase/dialoguemanager.hpp"
 #include "../mwbase/environment.hpp"
+#include "../mwbase/soundmanager.hpp"
 #include "../mwbase/statemanager.hpp"
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
@@ -150,8 +153,10 @@ namespace MWMechanics
 
             for (const ESM::Attribute& attribute : esmStore.get<ESM::Attribute>())
             {
-                const ESM::Race::MaleFemale& value = race->mData.mAttributeValues[attribute.mId];
+                auto index = ESM::Attribute::refIdToIndex(attribute.mId);
+                assert(index >= 0);
 
+                const ESM::Race::MaleFemale& value = race->mData.mAttributeValues[static_cast<size_t>(index)];
                 creatureStats.setAttribute(attribute.mId, male ? value.mMale : value.mFemale);
             }
 
@@ -193,11 +198,9 @@ namespace MWMechanics
 
             for (int attribute : class_->mData.mAttribute)
             {
-                if (attribute >= 0 && attribute < ESM::Attribute::Length)
-                {
-                    auto id = static_cast<ESM::Attribute::AttributeID>(attribute);
+                ESM::RefId id = ESM::Attribute::indexToRefId(attribute);
+                if (!id.empty())
                     creatureStats.setAttribute(id, creatureStats.getAttribute(id).getBase() + 10);
-                }
             }
 
             for (int i = 0; i < 2; ++i)
@@ -255,6 +258,7 @@ namespace MWMechanics
         , mClassSelected(false)
         , mRaceSelected(false)
         , mAI(true)
+        , mMusicType(MWSound::MusicType::Special)
     {
         // buildPlayer no longer here, needs to be done explicitly after all subsystems are up and running
     }
@@ -338,6 +342,8 @@ namespace MWMechanics
 
         mActors.update(duration, paused);
         mObjects.update(duration, paused);
+
+        updateMusicState();
     }
 
     void MechanicsManager::processChangedSettings(const Settings::CategorySettingVector& changed)
@@ -423,12 +429,16 @@ namespace MWMechanics
 
         ESM::NPC player = *world->getPlayerPtr().get<ESM::NPC>()->mBase;
 
-        player.mRace = race;
-        player.mHead = head;
-        player.mHair = hair;
-        player.setIsMale(male);
+        if (player.mRace != race || player.mHead != head || player.mHair != hair || player.isMale() != male)
+        {
+            player.mRace = race;
+            player.mHead = head;
+            player.mHair = hair;
+            player.setIsMale(male);
 
-        world->getStore().insert(player);
+            world->getStore().insert(player);
+            world->renderPlayer();
+        }
 
         mRaceSelected = true;
         buildPlayer();
@@ -750,12 +760,12 @@ namespace MWMechanics
     }
 
     bool MechanicsManager::playAnimationGroup(
-        const MWWorld::Ptr& ptr, std::string_view groupName, int mode, int number, bool persist)
+        const MWWorld::Ptr& ptr, std::string_view groupName, int mode, int number, bool scripted)
     {
         if (ptr.getClass().isActor())
-            return mActors.playAnimationGroup(ptr, groupName, mode, number, persist);
+            return mActors.playAnimationGroup(ptr, groupName, mode, number, scripted);
         else
-            return mObjects.playAnimationGroup(ptr, groupName, mode, number, persist);
+            return mObjects.playAnimationGroup(ptr, groupName, mode, number, scripted);
     }
     void MechanicsManager::skipAnimation(const MWWorld::Ptr& ptr)
     {
@@ -1358,7 +1368,7 @@ namespace MWMechanics
                 const std::map<ESM::RefId, int>& playerRanks = player.getClass().getNpcStats(player).getFactionRanks();
                 if (playerRanks.find(factionID) != playerRanks.end())
                 {
-                    player.getClass().getNpcStats(player).expell(factionID);
+                    player.getClass().getNpcStats(player).expell(factionID, true);
                 }
             }
             else if (!factionId.empty())
@@ -1366,7 +1376,7 @@ namespace MWMechanics
                 const std::map<ESM::RefId, int>& playerRanks = player.getClass().getNpcStats(player).getFactionRanks();
                 if (playerRanks.find(factionId) != playerRanks.end())
                 {
-                    player.getClass().getNpcStats(player).expell(factionId);
+                    player.getClass().getNpcStats(player).expell(factionId, true);
                 }
             }
 
@@ -1564,6 +1574,31 @@ namespace MWMechanics
         float target = x - y;
         auto& prng = MWBase::Environment::get().getWorld()->getPrng();
         return (Misc::Rng::roll0to99(prng) >= target);
+    }
+
+    void MechanicsManager::updateMusicState()
+    {
+        bool musicPlaying = MWBase::Environment::get().getSoundManager()->isMusicPlaying();
+
+        // Can not interrupt scripted music by built-in playlists
+        if (mMusicType == MWSound::MusicType::Scripted && musicPlaying)
+            return;
+
+        const MWWorld::Ptr& player = MWMechanics::getPlayer();
+        bool hasHostiles = mActors.playerHasHostiles();
+
+        // check if we still have any player enemies to switch music
+        if (mMusicType != MWSound::MusicType::Explore && !hasHostiles
+            && !(player.getClass().getCreatureStats(player).isDead() && musicPlaying))
+        {
+            MWBase::Environment::get().getSoundManager()->playPlaylist(std::string("Explore"));
+            mMusicType = MWSound::MusicType::Explore;
+        }
+        else if (mMusicType != MWSound::MusicType::Battle && hasHostiles)
+        {
+            MWBase::Environment::get().getSoundManager()->playPlaylist(std::string("Battle"));
+            mMusicType = MWSound::MusicType::Battle;
+        }
     }
 
     void MechanicsManager::startCombat(const MWWorld::Ptr& ptr, const MWWorld::Ptr& target)
