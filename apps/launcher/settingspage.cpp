@@ -10,6 +10,7 @@
 #include <QString>
 
 #include "components/files/configurationmanager.hpp"
+#include "components/files/qtconversion.hpp"
 
 #include <components/config/gamesettings.hpp>
 
@@ -130,20 +131,20 @@ void Launcher::SettingsPage::on_runScriptAfterStartupBrowseButton_clicked()
 
 void Launcher::SettingsPage::on_pathConfigurationFolderButton_clicked()
 {
-    QString path(mFixedPath.getUserConfigPath().c_str());
-    QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+    QUrl path = QUrl::fromLocalFile(Files::pathToQString(mFixedPath.getUserConfigPath()));
+    QDesktopServices::openUrl(path);
 }
 
 void Launcher::SettingsPage::on_pathSavegamesFolderButton_clicked()
 {
-    QString path((mFixedPath.getUserDataPath() / "saves").c_str());
-    QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+    QUrl path = QUrl::fromLocalFile(Files::pathToQString(mFixedPath.getUserConfigPath() / "saves"));
+    QDesktopServices::openUrl(path);
 }
 
 void Launcher::SettingsPage::on_pathScreenshotsFolderButton_clicked()
 {
-    QString path((mFixedPath.getUserDataPath() / "screenshots").c_str());
-    QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+    QUrl path = QUrl::fromLocalFile(Files::pathToQString(mFixedPath.getUserConfigPath() / "screenshots"));
+    QDesktopServices::openUrl(path);
 }
 
 namespace
