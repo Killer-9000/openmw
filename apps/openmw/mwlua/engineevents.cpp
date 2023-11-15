@@ -74,6 +74,18 @@ namespace MWLua
             mGlobalScripts.onUseItem(GObject(obj), GObject(actor), event.mForce);
         }
 
+        void operator()(const OnCollision& event) const
+        {
+            MWWorld::Ptr objA = getPtr(event.mObjectA);
+            MWWorld::Ptr objB = getPtr(event.mObjectB);
+            if (objA.isEmpty() || objB.isEmpty())
+                return;
+            if (auto* scripts = getLocalScripts(objA))
+                scripts->onCollision(LObject(objB), event.mPos, event.mNorm, event.mVelocity);
+            if (auto* scripts = getLocalScripts(objB))
+                scripts->onCollision(LObject(objA), event.mPos, event.mNorm, event.mVelocity);
+        }
+
         void operator()(const OnConsume& event) const
         {
             MWWorld::Ptr actor = getPtr(event.mActor);

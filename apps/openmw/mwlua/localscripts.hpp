@@ -69,6 +69,10 @@ namespace MWLua
 
         void setActive(bool active);
         void onConsume(const LObject& consumable) { callEngineHandlers(mOnConsumeHandlers, consumable); }
+        void onCollision(const LObject& obj, osg::Vec3f pos, osg::Vec3f norm, osg::Vec3f velocity)
+        {
+            callEngineHandlers(mOnCollisionHandlers, obj, pos, norm, velocity);
+        }
         void onActivated(const LObject& actor) { callEngineHandlers(mOnActivatedHandlers, actor); }
         void onTeleported() { callEngineHandlers(mOnTeleportedHandlers); }
 
@@ -81,6 +85,7 @@ namespace MWLua
         EngineHandlerList mOnActiveHandlers{ "onActive" };
         EngineHandlerList mOnInactiveHandlers{ "onInactive" };
         EngineHandlerList mOnConsumeHandlers{ "onConsume" };
+        EngineHandlerList mOnCollisionHandlers{ "onCollision" };
         EngineHandlerList mOnActivatedHandlers{ "onActivated" };
         EngineHandlerList mOnTeleportedHandlers{ "onTeleported" };
     };

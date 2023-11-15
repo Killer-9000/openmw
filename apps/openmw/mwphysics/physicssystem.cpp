@@ -34,6 +34,7 @@
 #include <components/settings/values.hpp>
 
 #include "../mwbase/environment.hpp"
+#include "../mwbase/luamanager.hpp"
 #include "../mwbase/world.hpp"
 
 #include "../mwmechanics/actorutil.hpp"
@@ -70,18 +71,25 @@ bool onContactProcessed(btManifoldPoint& cp, void* body0, void* body1)
     auto obj0 = static_cast<btCollisionObject*>(body0);
     auto obj1 = static_cast<btCollisionObject*>(body1);
 
+    auto physObj0 = static_cast<MWPhysics::Object*>(obj0->getUserPointer());
+    auto physObj1 = static_cast<MWPhysics::Object*>(obj1->getUserPointer());
+
     // Log(Debug::Info) << obj0->getInterpolationLinearVelocity().length();
     // Log(Debug::Info) << obj1->getInterpolationLinearVelocity().length();
+
+    if (!physObj0 || !physObj1)
+        return true;
 
     if (cp.m_lifeTime == 1)
     {
         // This will more or less get triggered on all new unique collisions,
         // it's not extremely reliable though and can be triggered many, many times per second
-        Log(Debug::Info) << "New contact added";
-        Log(Debug::Info) << obj0->getInterpolationLinearVelocity().length();
+        MWBase::Environment::get().getLuaManager()->objectCollided(physObj0->getPtr(), physObj1->getPtr(),
+            Misc::Convert::toOsg(cp.m_positionWorldOnB), Misc::Convert::toOsg(cp.m_normalWorldOnB),
+            Misc::Convert::toOsg(obj0->getInterpolationLinearVelocity()));
     }
 
-    return false;
+    return true;
 }
 
 namespace

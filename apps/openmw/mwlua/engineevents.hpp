@@ -47,11 +47,20 @@ namespace MWLua
             ESM::RefNum mActor;
             ESM::RefNum mConsumable;
         };
+        struct OnCollision
+        {
+            ESM::RefNum mObjectA;
+            ESM::RefNum mObjectB;
+            osg::Vec3f mPos;
+            osg::Vec3f mNorm;
+            osg::Vec3f mVelocity;
+        };
         struct OnNewExterior
         {
             MWWorld::CellStore& mCell;
         };
-        using Event = std::variant<OnActive, OnInactive, OnConsume, OnActivate, OnUseItem, OnNewExterior, OnTeleported>;
+        using Event = std::variant<OnActive, OnInactive, OnConsume, OnActivate, OnUseItem, OnNewExterior, OnTeleported,
+            OnCollision>;
 
         void clear() { mQueue.clear(); }
         void addToQueue(Event e) { mQueue.push_back(std::move(e)); }
