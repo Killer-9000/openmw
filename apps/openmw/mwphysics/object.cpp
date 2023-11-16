@@ -181,7 +181,7 @@ namespace MWPhysics
 
             shapeInstance->mCollisionShape->getBoundingSphere(center, radius);
             float volume = (4 / 3) * 3.1416 * powf(radius / Constants::UnitsPerMeter, 3);
-            float density = 0.5; // A magic number
+            float density = 0.75; // A magic number
             // Bullet docs and forum posts suggest that large mass
             // ratios are undesirable, so limiting masses here.
             mass = std::clamp(volume * density, 0.5f, 100.0f);

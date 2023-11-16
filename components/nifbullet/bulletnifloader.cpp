@@ -216,6 +216,7 @@ namespace NifBullet
 
         mCompoundShape.reset();
         mAvoidCompoundShape.reset();
+        mConvexHullShape.reset();
         mGenerateConvexHull = generateConvexHull;
 
         mShape->mFileHash = nif.getHash();
@@ -254,6 +255,7 @@ namespace NifBullet
 
         // To do: support collision shape primitives without putting them inside compound shapes,
         // so they will work for rigidbodies properly.
+        // Or rather implement CCD for compoundshapes, since compound shapes will be needed anyway
         if (mConvexHullShape)
         {
             mShape->mCollisionShape = optimiseConvexHull(mConvexHullShape.get(), mOriginOffset);

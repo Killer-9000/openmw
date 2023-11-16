@@ -136,11 +136,16 @@ namespace MWWorld
                             }
                         }
                     }
-                    mPreloadedObjects.insert(mSceneManager->getTemplate(mesh));
+                    // Oops, shape preloader has no idea if the shape should be forced into convex and treated as a
+                    // rigidbody. So it can not pass an appropriate forceConvex flag to below functions, so preloaded
+                    // rigidbodies will be broken. Disabled for now to avoid that.
+
+                    /*mPreloadedObjects.insert(mSceneManager->getTemplate(mesh));
+
                     if (mPreloadInstances)
                         mPreloadedObjects.insert(mBulletShapeManager->cacheInstance(mesh));
                     else
-                        mPreloadedObjects.insert(mBulletShapeManager->getShape(mesh));
+                        mPreloadedObjects.insert(mBulletShapeManager->getShape(mesh));*/
                 }
                 catch (std::exception&)
                 {

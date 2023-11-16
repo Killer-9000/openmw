@@ -77,7 +77,9 @@ bool onContactProcessed(btManifoldPoint& cp, void* body0, void* body1)
     // Log(Debug::Info) << obj0->getInterpolationLinearVelocity().length();
     // Log(Debug::Info) << obj1->getInterpolationLinearVelocity().length();
 
-    if (!physObj0 || !physObj1)
+    // without isInCell check here - spell projectile triggers collision, proceeds down this block and crashes
+    // everything, presumably since it doesnt have a cellreference
+    if (!physObj0 || !physObj1 || !physObj0->getPtr().isInCell() || !physObj1->getPtr().isInCell())
         return true;
 
     if (cp.m_lifeTime == 1)
