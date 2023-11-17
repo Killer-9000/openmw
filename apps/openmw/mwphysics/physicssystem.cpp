@@ -475,53 +475,6 @@ namespace MWPhysics
                 break;
         }
 
-        /*btScalar mass = 0.0f;
-        btCollisionShape* shape;
-
-        if (ptr.getBase()->mRef.getRefId() == "misc_uni_pillow_unique")
-        {
-            Log(Debug::Info) << "Found a pillow! Making it a dynamic rigidbody!";
-            mass = 1.0f;
-            auto testShape
-                = std::make_shared<btCapsuleShape>(Constants::UnitsPerMeter * 0.25, Constants::UnitsPerMeter * 0.5);
-            shape = testShape.get();
-            mTestShapes.emplace(ptr.mRef, testShape);
-        }
-        else
-        {
-            shape = shapeInstance->mCollisionShape.get();
-            mTestShapeInstances.emplace(ptr.mRef, shapeInstance);
-        }*/
-
-        // Constructing rigidbody and saving pointers to important things
-        // auto motionState
-        //    = std::make_shared<RigidBodyMotionState>(ptr); // Need to store shapeInstance somewhere to not lose
-        //                                                   // the data, so storing it in the motion state.
-        // auto inertia = btVector3(0.0f, 0.0f, 0.0f);
-        // shape->calculateLocalInertia(mass, inertia);
-        // btRigidBody::btRigidBodyConstructionInfo constructionInfo(mass, motionState.get(), shape, inertia);
-        /*constructionInfo.m_angularDamping = 0.1f;
-        constructionInfo.m_linearDamping = 0.1f;
-        constructionInfo.m_friction = 0.5f;*/
-
-        /*auto rBody = std::make_shared<btRigidBody>(constructionInfo);
-
-        mRBodies.emplace(ptr.mRef, rBody);
-        mRBodyMotionStates.emplace(ptr.mRef, motionState);*/
-
-        // For some reason rigid bodies are throwing null exceptions after a while, most likely cos im not using an
-        // intended way of making physics objects
-        /*mCollisionWorld->addRigidBody(rBody.get());*/
-        //////////////////////////////////////////////////////
-
-        // Nudge a pillow
-        // if (ptr.getBase()->mRef.getRefId() == "misc_uni_pillow_unique")
-        //{
-        //    // rBody->applyCentralImpulse(btVector3(0.0f, -Constants::UnitsPerMeter * 5.0f, 0.0f));
-        //    rBody->applyTorqueImpulse(
-        //        btVector3(0.0f, -Constants::UnitsPerMeter * 10.0f, -Constants::UnitsPerMeter * 10.0f));
-        //}
-
         // Original implementation
         auto obj = std::make_shared<Object>(
             ptr, shapeInstance, rotation, collisionType, mTaskScheduler.get(), forceDynamicRigidbody);
