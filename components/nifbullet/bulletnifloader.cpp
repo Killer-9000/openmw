@@ -82,8 +82,6 @@ namespace
             mesh.addTriangleIndices(triangles[i + 0], triangles[i + 1], triangles[i + 2]);
     }
 
-    std::unique_ptr<btCollisionShape> makeConvexHull(const Nif::NiTriBasedGeomData& data) {}
-
     void fillTriangleMesh(btTriangleMesh& mesh, const Nif::NiTriStripsData& data)
     {
         prepareTriangleMesh(mesh, data);
@@ -172,7 +170,7 @@ namespace
         // save the offset to mOriginOffset
         auto vertices = hull.getVertexPointer();
         btVector3 mean = btVector3(0, 0, 0);
-        for (size_t i = 0; i < hull.numVertices(); i++)
+        for (int i = 0; i < hull.numVertices(); i++)
         {
             mean += vertices[i];
         }
@@ -182,7 +180,7 @@ namespace
         // Loop through vertices again and shift them so the calculated center is at the origin
         std::vector<btVector3> adjustedVertices;
         adjustedVertices.resize(hull.numVertices());
-        for (size_t i = 0; i < hull.numVertices(); i++)
+        for (int i = 0; i < hull.numVertices(); i++)
         {
             adjustedVertices[i] = vertices[i] - mean;
         }

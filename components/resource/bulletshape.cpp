@@ -91,8 +91,8 @@ namespace Resource
         , mAnimatedShapes(other.mAnimatedShapes)
         , mFileName(other.mFileName)
         , mFileHash(other.mFileHash)
-        , mVisualCollisionType(other.mVisualCollisionType)
         , mOriginOffset(other.mOriginOffset)
+        , mVisualCollisionType(other.mVisualCollisionType)
     {
     }
 
