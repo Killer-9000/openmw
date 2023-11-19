@@ -53,7 +53,8 @@ namespace MWLua
             ESM::RefNum mObjectB;
             osg::Vec3f mPos;
             osg::Vec3f mNorm;
-            osg::Vec3f mVelocity;
+            osg::Vec3f mObjAVelocity;
+            osg::Vec3f mObjBVelocity;
         };
         struct OnNewExterior
         {

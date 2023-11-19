@@ -88,7 +88,8 @@ bool onContactProcessed(btManifoldPoint& cp, void* body0, void* body1)
         // it's not extremely reliable though and can be triggered many, many times per second
         MWBase::Environment::get().getLuaManager()->objectCollided(physObj0->getPtr(), physObj1->getPtr(),
             Misc::Convert::toOsg(cp.m_positionWorldOnB), Misc::Convert::toOsg(cp.m_normalWorldOnB),
-            Misc::Convert::toOsg(obj0->getInterpolationLinearVelocity()));
+            Misc::Convert::toOsg(obj0->getInterpolationLinearVelocity()),
+            Misc::Convert::toOsg(obj1->getInterpolationLinearVelocity()));
     }
 
     return true;

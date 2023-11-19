@@ -43,37 +43,12 @@ namespace MWPhysics
         btVector3 bulletPos = Misc::Convert::toBullet(node->getPosition() + rotatedOffset);
         btQuaternion bulletRot = Misc::Convert::toBullet(node->getAttitude());
 
-        // Before setting rigidbodie's position make a short visual raycast down to determine if the center of mass is
-        // clipping inside an object or not. Move it slightly above the surface if it clips. This is very usefull for
-        // the assets which were never meant to become rigidbodies (morrowind items) and were placed in the world
-        // without physics in mind, if a center of mass of such object clips inside another rigidbody - it will be
-        // sucked into that rigidbody. Usually happens with thin items placed on tables or shelves.
-        auto tasks = mObj->getTaskScheduler();
-        std::vector<const btCollisionObject*> targets;
-
-        auto rayFrom = bulletPos;
-        auto rayTo = bulletPos + btVector3(0, 0, 10000);
-
-        // rayTo = rayFrom + (direction * 100);
-        ClosestNotMeRayResultCallback resultCallback(mObj->getCollisionObject(), targets, rayFrom, rayTo);
-
-        tasks->rayTest(rayFrom, rayTo, resultCallback);
-
-        // Trying to unstuck spawned items
-        if (resultCallback.hasHit() && mObj->isDynamicRigidbody())
-        {
-            tasks->drawCollision(resultCallback.m_hitPointWorld, btVector3(0, 0, -3));
-            auto hitBody = static_cast<btRigidBody*>(mObj->getCollisionObject());
-            // worldTrans.setOrigin(resultCallback.m_hitPointWorld - btVector3(0, 0, 10));
-        }
-
         worldTrans.setOrigin(bulletPos);
         // worldTrans.setOrigin(bulletPos);
         worldTrans.setRotation(bulletRot);
     }
     void RigidBodyMotionState::setWorldTransform(const btTransform& worldTrans)
     {
-
         // This MIGHT be running in a child thread if we use multithreaded Bullet.
         // Unfortunately rendering system only runs in the main thread, so it is possible that changing node position
         // here will be in conflict with rendering system. Although this class in general should still overpower it, it
@@ -90,67 +65,29 @@ namespace MWPhysics
         auto rot = Misc::Convert::toOsg(worldTrans.getRotation());
         auto rotVec = rot.asVec3();
 
-        /*ESM::Position esmPos;
-        esmPos.pos[0] = t[0];
-        esmPos.pos[1] = t[1];
-        esmPos.pos[2] = t[2];
-        esmPos.rot[0] = rotVec[0];
-        esmPos.rot[1] = rotVec[1];
-        esmPos.rot[2] = rotVec[2];*/
-
-        /*auto tasks = mObj->getTaskScheduler();
-
-        std::vector<const btCollisionObject*> targets;
-        auto rayFrom = mLastWorldPos;
-        auto rayTo = worldTrans.getOrigin();
-        if (rayFrom.isZero())
-            rayFrom = rayTo;
-        auto direction = (rayTo - rayFrom);*/
-        // if (!direction.isZero())
-        //{
-        //     direction.normalize();
-        //     // rayTo = rayFrom + (direction * 100);
-        //     ClosestNotMeRayResultCallback resultCallback(mObj->getCollisionObject(), targets, rayFrom, rayTo);
-
-        //    // tasks->rayTest(rayFrom, rayTo, resultCallback);
-
-        //    // Experimental continuous collision detection - forces the rigidbody back to its position if missed
-        //    // collision is detected. Note if we will have a collision event system - this should trigger such an
-        //    event!
-        //    /*if (resultCallback.hasHit())
-        //    {
-        //        tasks->drawCollision(resultCallback.m_hitPointWorld, btVector3(0, 0, -2));
-        //        auto rBody = static_cast<btRigidBody*>(mObj->getCollisionObject());
-
-        //        auto newWorldTrans = btTransform(worldTrans);
-        //        auto newPos = resultCallback.m_hitPointWorld - direction * Constants::UnitsPerMeter * 0.05;
-        //        newPos = mLastWorldPos;
-        //        newWorldTrans.setOrigin(newPos);
-
-        //        rBody->setWorldTransform(newWorldTrans);
-        //        rBody->clearForces();
-        //        rBody->clearGravity();
-        //        rBody->setLinearVelocity(btVector3(0, 0, 0));
-        //    }*/
-        //}
-
-        // I don't even know why I'm updating refData position, visually it seems to do absolutely nothing, updating
-        // base node actually changes its position.
-
-        // Probably a proper implementation will be having dynamic object nodes synchronised to their refData
-        // position by "some" class every frame (by WorldImpl?), which can also take care of moving those between
-        // exterior cells if necessary. Actor class might already be doing something similar. An edgecase to
-        // contemplate - what will happen if you yeet an object into an unloaded far-away cell?
-        // mPtr.getRefData().setPosition(esmPos);
-        // mPtr.getCellRef().setPosition(t);
-
-        /*mLastWorldPos = worldTrans.getOrigin();*/
-        auto originOffset = Misc::Convert::toOsg(mObj->getShapeInstance()->mOriginOffset);
-        pos -= (rot * originOffset);
-        if (mPtr.getRefData().getBaseNode())
+        // Position of the dynamic objects currently does not affect their cell reference position
+        auto originalPos = mPtr.getRefData().getPosition().asVec3();
+        if (abs((pos - originalPos).z()) > Constants::UnitsPerMeter * 50)
         {
-            mPtr.getRefData().getBaseNode()->setPosition(pos);
-            mPtr.getRefData().getBaseNode()->setAttitude(rot);
+            // Resets object position to its original cell ref position
+            // Doesnt preserve original rotation, because im lazy.
+            btTransform originalWt;
+            auto originOffset = mObj->getShapeInstance()->mOriginOffset;
+            originalWt.setOrigin(Misc::Convert::toBullet(originalPos) + originOffset);
+            originalWt.setRotation(worldTrans.getRotation());
+            mObj->getCollisionObject()->setWorldTransform(originalWt);
+            mObj->getCollisionObject()->setActivationState(WANTS_DEACTIVATION);
+            setWorldTransform(originalWt);
+        }
+        else
+        {
+            auto originOffset = Misc::Convert::toOsg(mObj->getShapeInstance()->mOriginOffset);
+            pos -= (rot * originOffset);
+            if (mPtr.getRefData().getBaseNode())
+            {
+                mPtr.getRefData().getBaseNode()->setPosition(pos);
+                mPtr.getRefData().getBaseNode()->setAttitude(rot);
+            }
         }
     }
 

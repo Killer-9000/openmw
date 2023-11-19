@@ -81,9 +81,9 @@ namespace MWLua
             if (objA.isEmpty() || objB.isEmpty())
                 return;
             if (auto* scripts = getLocalScripts(objA))
-                scripts->onCollision(LObject(objB), event.mPos, event.mNorm, event.mVelocity);
+                scripts->onCollision(LObject(objB), event.mPos, event.mNorm, event.mObjAVelocity);
             if (auto* scripts = getLocalScripts(objB))
-                scripts->onCollision(LObject(objA), event.mPos, event.mNorm, event.mVelocity);
+                scripts->onCollision(LObject(objA), event.mPos, event.mNorm, event.mObjBVelocity);
         }
 
         void operator()(const OnConsume& event) const
