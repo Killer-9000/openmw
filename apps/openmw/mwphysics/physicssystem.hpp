@@ -44,6 +44,8 @@ namespace Resource
 }
 
 class btCollisionWorld;
+class btDiscreteDynamicsWorld;
+class btSequentialImpulseConstraintSolver;
 class btBroadphaseInterface;
 class btDefaultCollisionConfiguration;
 class btCollisionDispatcher;
@@ -297,7 +299,8 @@ namespace MWPhysics
         std::unique_ptr<btBroadphaseInterface> mBroadphase;
         std::unique_ptr<btDefaultCollisionConfiguration> mCollisionConfiguration;
         std::unique_ptr<btCollisionDispatcher> mDispatcher;
-        std::unique_ptr<btCollisionWorld> mCollisionWorld;
+        std::unique_ptr<btDiscreteDynamicsWorld> mCollisionWorld;
+        std::unique_ptr<btSequentialImpulseConstraintSolver> mConstraintSolver;
         std::unique_ptr<PhysicsTaskScheduler> mTaskScheduler;
 
         std::unique_ptr<Resource::BulletShapeManager> mShapeManager;
