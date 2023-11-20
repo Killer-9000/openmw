@@ -162,11 +162,11 @@ namespace MWWorld
         int mY;
         MeshList mMeshes;
         Resource::SceneManager* mSceneManager;
-        Resource::BulletShapeManager* mBulletShapeManager;
+        // Resource::BulletShapeManager* mBulletShapeManager;
         Resource::KeyframeManager* mKeyframeManager;
         Terrain::World* mTerrain;
         MWRender::LandManager* mLandManager;
-        bool mPreloadInstances;
+        // bool mPreloadInstances;
 
         std::atomic<bool> mAbort;
 
