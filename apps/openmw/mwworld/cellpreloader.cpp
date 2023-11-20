@@ -81,11 +81,11 @@ namespace MWWorld
             , mX(cell->getCell()->getGridX())
             , mY(cell->getCell()->getGridY())
             , mSceneManager(sceneManager)
-            , mBulletShapeManager(bulletShapeManager)
+            //, mBulletShapeManager(bulletShapeManager)
             , mKeyframeManager(keyframeManager)
             , mTerrain(terrain)
             , mLandManager(landManager)
-            , mPreloadInstances(preloadInstances)
+            //, mPreloadInstances(preloadInstances)
             , mAbort(false)
         {
             mTerrainView = mTerrain->createView();
