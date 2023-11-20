@@ -63,7 +63,6 @@ namespace MWPhysics
         }
         auto pos = Misc::Convert::toOsg(worldTrans.getOrigin());
         auto rot = Misc::Convert::toOsg(worldTrans.getRotation());
-        auto rotVec = rot.asVec3();
 
         // Position of the dynamic objects currently does not affect their cell reference position
         auto originalPos = mPtr.getRefData().getPosition().asVec3();
