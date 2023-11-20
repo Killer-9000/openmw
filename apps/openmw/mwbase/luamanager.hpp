@@ -5,6 +5,8 @@
 #include <string>
 #include <variant>
 
+#include <osg/Vec3f>
+
 #include <SDL_events.h>
 
 #include "../mwgui/mode.hpp"
