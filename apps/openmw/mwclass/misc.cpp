@@ -24,6 +24,8 @@
 #include "../mwrender/objects.hpp"
 #include "../mwrender/renderinginterface.hpp"
 
+#include "../mwphysics/physicssystem.hpp"
+
 #include "classmodel.hpp"
 
 namespace MWClass
@@ -47,6 +49,16 @@ namespace MWClass
         {
             renderingInterface.getObjects().insertModel(ptr, model);
         }
+    }
+
+    void Miscellaneous::insertObject(const MWWorld::Ptr& ptr, const std::string& mesh, const osg::Quat& rotation,
+        MWPhysics::PhysicsSystem& physics) const
+    {
+
+        Log(Debug::Info) << "Forcing dynamic rigidbody on a misc class!";
+        ptr.mRef->mData.mPhysicsPostponed = false; // I don't know what this implies, set to false just so the
+                                                   // addObject in physicssystem.cpp can run
+        physics.addObject(ptr, mesh, rotation, 1, true);
     }
 
     std::string Miscellaneous::getModel(const MWWorld::ConstPtr& ptr) const

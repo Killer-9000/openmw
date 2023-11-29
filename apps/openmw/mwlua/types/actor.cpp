@@ -292,6 +292,18 @@ namespace MWLua
             const MWWorld::Class& cls = o.ptr().getClass();
             return cls.getCurrentSpeed(o.ptr());
         };
+        actor["hit"] = [](const Object& target, float damage, bool ishealth, const sol::optional<Object> weapon,
+                           const sol::optional<Object> attacker, const osg::Vec3f& hitPosition, bool successful) {
+            const MWWorld::Class& targetCls = target.ptr().getClass();
+            auto targetPtr = target.ptr();
+            MWWorld::Ptr weaponPtr;
+            MWWorld::Ptr attackerPtr;
+            if (weapon.has_value())
+                weaponPtr = weapon.value().ptr();
+            if (attacker.has_value())
+                attackerPtr = attacker.value().ptr();
+            targetCls.onHit(targetPtr, damage, ishealth, weaponPtr, attackerPtr, hitPosition, successful);
+        };
 
         // for compatibility; should be removed later
         actor["runSpeed"] = actor["getRunSpeed"];

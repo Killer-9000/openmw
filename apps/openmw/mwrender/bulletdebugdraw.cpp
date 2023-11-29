@@ -178,7 +178,7 @@ namespace MWRender
         const auto now = std::chrono::steady_clock::now();
         for (auto& [from, to, created] : mCollisionViews)
         {
-            if (now - created < std::chrono::seconds(2))
+            if (now - created < std::chrono::seconds(200))
             {
                 mLinesVertices->push_back(Misc::Convert::toOsg(from));
                 mLinesVertices->push_back(Misc::Convert::toOsg(to));
@@ -188,7 +188,7 @@ namespace MWRender
         }
         mCollisionViews.erase(
             std::remove_if(mCollisionViews.begin(), mCollisionViews.end(),
-                [&now](const CollisionView& view) { return now - view.mCreated >= std::chrono::seconds(2); }),
+                [&now](const CollisionView& view) { return now - view.mCreated >= std::chrono::seconds(200); }),
             mCollisionViews.end());
     }
 

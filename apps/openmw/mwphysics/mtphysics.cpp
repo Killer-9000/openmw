@@ -10,6 +10,7 @@
 
 #include <BulletCollision/BroadphaseCollision/btDbvtBroadphase.h>
 #include <BulletCollision/CollisionShapes/btCollisionShape.h>
+#include <BulletDynamics/Dynamics/btRigidBody.h>
 #include <LinearMath/btThreads.h>
 
 #include <osg/Stats>
@@ -397,7 +398,7 @@ namespace MWPhysics
     };
 
     PhysicsTaskScheduler::PhysicsTaskScheduler(
-        float physicsDt, btCollisionWorld* collisionWorld, MWRender::DebugDrawer* debugDrawer)
+        float physicsDt, btDiscreteDynamicsWorld* collisionWorld, MWRender::DebugDrawer* debugDrawer)
         : mDefaultPhysicsDt(physicsDt)
         , mPhysicsDt(physicsDt)
         , mTimeAccum(0.f)
@@ -568,7 +569,10 @@ namespace MWPhysics
 
         mAsyncStartTime = mTimer->tick();
         if (mAdvanceSimulation)
+        {
+            mCollisionWorld->stepSimulation(newDelta); // Stepping rigid body simulation
             mBudget.update(mTimer->delta_s(timeStart, mTimer->tick()), 1, mBudgetCursor);
+        }
     }
 
     void PhysicsTaskScheduler::resetSimulation(const ActorMap& actors)
@@ -592,6 +596,8 @@ namespace MWPhysics
     void PhysicsTaskScheduler::rayTest(const btVector3& rayFromWorld, const btVector3& rayToWorld,
         btCollisionWorld::RayResultCallback& resultCallback) const
     {
+        // MaybeShareLock should be ok here, rayTest should be safe if no positions are changing and simulation is not
+        // stepping
         MaybeLock lock(mCollisionWorldMutex, mLockingPolicy);
         mCollisionWorld->rayTest(rayFromWorld, rayToWorld, resultCallback);
     }
@@ -653,6 +659,13 @@ namespace MWPhysics
         mCollisionObjects.insert(collisionObject);
         MaybeExclusiveLock lock(mCollisionWorldMutex, mLockingPolicy);
         mCollisionWorld->addCollisionObject(collisionObject, collisionFilterGroup, collisionFilterMask);
+    }
+
+    void PhysicsTaskScheduler::addRigidBody(btRigidBody* rigidBody, int collisionFilterGroup, int collisionFilterMask)
+    {
+        mCollisionObjects.insert((btCollisionObject*)rigidBody);
+        MaybeExclusiveLock lock(mCollisionWorldMutex, mLockingPolicy);
+        mCollisionWorld->addRigidBody(rigidBody, collisionFilterGroup, collisionFilterMask);
     }
 
     void PhysicsTaskScheduler::removeCollisionObject(btCollisionObject* collisionObject)
@@ -780,6 +793,7 @@ namespace MWPhysics
         while (mRemainingSteps)
         {
             mPreStepBarrier->wait([this] { afterPreStep(); });
+
             int job = 0;
             const Visitors::Move impl{ mPhysicsDt, mCollisionWorld, *mWorldFrameData };
             const Visitors::WithLockedPtr<Visitors::Move, MaybeLock> vis{ impl, mCollisionWorldMutex, mLockingPolicy };
@@ -812,6 +826,18 @@ namespace MWPhysics
     {
         MaybeSharedLock lock(mCollisionWorldMutex, mLockingPolicy);
         mDebugDrawer->step();
+    }
+
+    void PhysicsTaskScheduler::drawDebugSphere(btScalar radius, const btTransform& transform, const btVector3& color)
+    {
+        MaybeLock lock(mCollisionWorldMutex, mLockingPolicy);
+        mDebugDrawer->drawSphere(radius, transform, color);
+    }
+
+    void PhysicsTaskScheduler::drawCollision(const btVector3& orig, const btVector3& normal)
+    {
+        MaybeLock lock(mCollisionWorldMutex, mLockingPolicy);
+        mDebugDrawer->addCollision(orig, normal);
     }
 
     void* PhysicsTaskScheduler::getUserPointer(const btCollisionObject* object) const

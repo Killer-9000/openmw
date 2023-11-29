@@ -73,6 +73,12 @@ namespace MWLua
         {
             mEngineEvents.addToQueue(EngineEvents::OnConsume{ getId(actor), getId(consumable) });
         }
+        void objectCollided(const MWWorld::Ptr& objA, const MWWorld::Ptr& objB, osg::Vec3f pos, osg::Vec3f norm,
+            osg::Vec3f objAvelocity, osg::Vec3f objBvelocity) override
+        {
+            mEngineEvents.addToQueue(
+                EngineEvents::OnCollision{ getId(objA), getId(objB), pos, norm, objAvelocity, objBvelocity });
+        }
         void objectActivated(const MWWorld::Ptr& object, const MWWorld::Ptr& actor) override
         {
             mEngineEvents.addToQueue(EngineEvents::OnActivate{ getId(actor), getId(object) });

@@ -57,6 +57,7 @@ namespace Resource
 
         std::string mFileName;
         std::string mFileHash;
+        btVector3 mOriginOffset = btVector3(0, 0, 0);
 
         VisualCollisionType mVisualCollisionType = VisualCollisionType::None;
 

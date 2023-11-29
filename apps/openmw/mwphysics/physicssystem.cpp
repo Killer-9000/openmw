@@ -12,9 +12,15 @@
 #include <BulletCollision/CollisionDispatch/btCollisionObject.h>
 #include <BulletCollision/CollisionDispatch/btCollisionWorld.h>
 #include <BulletCollision/CollisionDispatch/btDefaultCollisionConfiguration.h>
+#include <BulletCollision/CollisionDispatch/btManifoldResult.h>
+#include <BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h>
+
+#include <BulletCollision/CollisionShapes/btCapsuleShape.h>
 #include <BulletCollision/CollisionShapes/btConeShape.h>
 #include <BulletCollision/CollisionShapes/btSphereShape.h>
 #include <BulletCollision/CollisionShapes/btStaticPlaneShape.h>
+#include <BulletDynamics/ConstraintSolver/btSequentialImpulseConstraintSolver.h>
+#include <BulletDynamics/Dynamics/btDiscreteDynamicsWorld.h>
 
 #include <LinearMath/btQuickprof.h>
 #include <LinearMath/btVector3.h>
@@ -30,6 +36,7 @@
 #include <components/settings/values.hpp>
 
 #include "../mwbase/environment.hpp"
+#include "../mwbase/luamanager.hpp"
 #include "../mwbase/world.hpp"
 
 #include "../mwmechanics/actorutil.hpp"
@@ -56,6 +63,39 @@
 #include "mtphysics.hpp"
 #include "object.hpp"
 #include "projectile.hpp"
+
+#include <components/sceneutil/positionattitudetransform.hpp>
+
+typedef bool (*ContactProcessedCallback)(btManifoldPoint& cp, void* body0, void* body1);
+
+bool onContactProcessed(btManifoldPoint& cp, void* body0, void* body1)
+{
+    auto obj0 = static_cast<btCollisionObject*>(body0);
+    auto obj1 = static_cast<btCollisionObject*>(body1);
+
+    auto physObj0 = static_cast<MWPhysics::Object*>(obj0->getUserPointer());
+    auto physObj1 = static_cast<MWPhysics::Object*>(obj1->getUserPointer());
+
+    // Log(Debug::Info) << obj0->getInterpolationLinearVelocity().length();
+    // Log(Debug::Info) << obj1->getInterpolationLinearVelocity().length();
+
+    // without isInCell check here - spell projectile triggers collision, proceeds down this block and crashes
+    // everything, presumably since it doesnt have a cellreference
+    if (!physObj0 || !physObj1 || !physObj0->getPtr().isInCell() || !physObj1->getPtr().isInCell())
+        return true;
+
+    if (cp.m_lifeTime == 1)
+    {
+        // This will more or less get triggered on all new unique collisions,
+        // it's not extremely reliable though and can be triggered many, many times per second
+        MWBase::Environment::get().getLuaManager()->objectCollided(physObj0->getPtr(), physObj1->getPtr(),
+            Misc::Convert::toOsg(cp.m_positionWorldOnB), Misc::Convert::toOsg(cp.m_normalWorldOnB),
+            Misc::Convert::toOsg(obj0->getInterpolationLinearVelocity()),
+            Misc::Convert::toOsg(obj1->getInterpolationLinearVelocity()));
+    }
+
+    return true;
+}
 
 namespace
 {
@@ -109,16 +149,22 @@ namespace MWPhysics
         mResourceSystem->addResourceManager(mShapeManager.get());
 
         mCollisionConfiguration = std::make_unique<btDefaultCollisionConfiguration>();
+
         mDispatcher = std::make_unique<btCollisionDispatcher>(mCollisionConfiguration.get());
         mBroadphase = std::make_unique<btDbvtBroadphase>();
+        mConstraintSolver = std::make_unique<btSequentialImpulseConstraintSolver>();
+        mCollisionWorld = std::make_unique<btDiscreteDynamicsWorld>(
+            mDispatcher.get(), mBroadphase.get(), mConstraintSolver.get(), mCollisionConfiguration.get());
+        mCollisionWorld->setGravity(btVector3(0.0, 0.0, -Constants::UnitsPerMeter * Constants::GravityConst));
 
-        mCollisionWorld
-            = std::make_unique<btCollisionWorld>(mDispatcher.get(), mBroadphase.get(), mCollisionConfiguration.get());
+        mCollisionWorld->getDispatchInfo().m_useContinuous = true;
 
         // Don't update AABBs of all objects every frame. Most objects in MW are static, so we don't need this.
         // Should a "static" object ever be moved, we have to update its AABB manually using
         // DynamicsWorld::updateSingleAabb.
         mCollisionWorld->setForceUpdateAllAabbs(false);
+
+        gContactProcessedCallback = onContactProcessed;
 
         // Check if a user decided to override a physics system FPS
         if (const char* env = getenv("OPENMW_PHYSICS_FPS"))
@@ -403,8 +449,8 @@ namespace MWPhysics
         return heightField->second.get();
     }
 
-    void PhysicsSystem::addObject(
-        const MWWorld::Ptr& ptr, const std::string& mesh, osg::Quat rotation, int collisionType)
+    void PhysicsSystem::addObject(const MWWorld::Ptr& ptr, const std::string& mesh, osg::Quat rotation,
+        int collisionType, bool forceDynamicRigidbody)
     {
         if (ptr.mRef->mData.mPhysicsPostponed)
             return;
@@ -412,7 +458,8 @@ namespace MWPhysics
         std::string animationMesh = mesh;
         if (ptr.getClass().useAnim())
             animationMesh = Misc::ResourceHelpers::correctActorModelPath(mesh, mResourceSystem->getVFS());
-        osg::ref_ptr<Resource::BulletShapeInstance> shapeInstance = mShapeManager->getInstance(animationMesh);
+        osg::ref_ptr<Resource::BulletShapeInstance> shapeInstance
+            = mShapeManager->getInstance(animationMesh, forceDynamicRigidbody);
         if (!shapeInstance || !shapeInstance->mCollisionShape)
             return;
 
@@ -431,8 +478,11 @@ namespace MWPhysics
                 break;
         }
 
-        auto obj = std::make_shared<Object>(ptr, shapeInstance, rotation, collisionType, mTaskScheduler.get());
+        // Original implementation
+        auto obj = std::make_shared<Object>(
+            ptr, shapeInstance, rotation, collisionType, mTaskScheduler.get(), forceDynamicRigidbody);
         mObjects.emplace(ptr.mRef, obj);
+        // ptr.mPhysicsObject = obj;
 
         if (obj->isAnimated())
             mAnimatedObjects.emplace(obj.get(), false);
@@ -547,7 +597,7 @@ namespace MWPhysics
     {
         if (auto foundObject = mObjects.find(ptr.mRef); foundObject != mObjects.end())
         {
-            foundObject->second->updatePosition();
+            foundObject->second->syncPositionFromRef();
             mTaskScheduler->updateSingleAabb(foundObject->second);
         }
         else if (auto foundActor = mActors.find(ptr.mRef); foundActor != mActors.end())
@@ -962,4 +1012,5 @@ namespace MWPhysics
     {
         return lhs.mRawActors == rhs.mRawActors;
     }
+
 }

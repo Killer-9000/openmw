@@ -81,11 +81,11 @@ namespace MWWorld
             , mX(cell->getCell()->getGridX())
             , mY(cell->getCell()->getGridY())
             , mSceneManager(sceneManager)
-            , mBulletShapeManager(bulletShapeManager)
+            //, mBulletShapeManager(bulletShapeManager)
             , mKeyframeManager(keyframeManager)
             , mTerrain(terrain)
             , mLandManager(landManager)
-            , mPreloadInstances(preloadInstances)
+            //, mPreloadInstances(preloadInstances)
             , mAbort(false)
         {
             mTerrainView = mTerrain->createView();
@@ -136,11 +136,16 @@ namespace MWWorld
                             }
                         }
                     }
-                    mPreloadedObjects.insert(mSceneManager->getTemplate(mesh));
+                    // Oops, shape preloader has no idea if the shape should be forced into convex and treated as a
+                    // rigidbody. So it can not pass an appropriate forceConvex flag to below functions, so preloaded
+                    // rigidbodies will be broken. Disabled for now to avoid that.
+
+                    /*mPreloadedObjects.insert(mSceneManager->getTemplate(mesh));
+
                     if (mPreloadInstances)
                         mPreloadedObjects.insert(mBulletShapeManager->cacheInstance(mesh));
                     else
-                        mPreloadedObjects.insert(mBulletShapeManager->getShape(mesh));
+                        mPreloadedObjects.insert(mBulletShapeManager->getShape(mesh));*/
                 }
                 catch (std::exception&)
                 {
@@ -157,11 +162,11 @@ namespace MWWorld
         int mY;
         MeshList mMeshes;
         Resource::SceneManager* mSceneManager;
-        Resource::BulletShapeManager* mBulletShapeManager;
+        // Resource::BulletShapeManager* mBulletShapeManager;
         Resource::KeyframeManager* mKeyframeManager;
         Terrain::World* mTerrain;
         MWRender::LandManager* mLandManager;
-        bool mPreloadInstances;
+        // bool mPreloadInstances;
 
         std::atomic<bool> mAbort;
 

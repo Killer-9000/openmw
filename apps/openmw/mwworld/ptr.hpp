@@ -8,6 +8,11 @@
 
 #include "livecellref.hpp"
 
+namespace MWPhysics
+{
+    class Object;
+}
+
 namespace MWWorld
 {
     class ContainerStore;
@@ -27,6 +32,7 @@ namespace MWWorld
         LiveCellRefBaseType* mRef;
         CellStoreType* mCell;
         ContainerStoreType* mContainerStore;
+        // std::shared_ptr<MWPhysics::Object> mPhysicsObject; // Hope im not doing something illegal
 
         bool isEmpty() const { return mRef == nullptr; }
 

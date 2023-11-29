@@ -19,6 +19,7 @@ class btBoxShape;
 class btCollisionShape;
 class btCompoundShape;
 class btConcaveShape;
+class btConvexHullShape;
 class btHeightfieldTerrainShape;
 class btTriangleCallback;
 
@@ -44,6 +45,8 @@ namespace DetourNavigator
             osg::ref_ptr<const Resource::BulletShape> source, const ObjectTransform& objectTransform);
 
         void addObject(const btCompoundShape& shape, const btTransform& transform, const AreaType areaType);
+
+        void addObject(const btConvexHullShape& shape, const btTransform& transform, const AreaType areaType);
 
         void addObject(const btConcaveShape& shape, const btTransform& transform, const AreaType areaType);
 

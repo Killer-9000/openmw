@@ -5,6 +5,8 @@
 #include <string>
 #include <variant>
 
+#include <osg/Vec3f>
+
 #include <SDL_events.h>
 
 #include "../mwgui/mode.hpp"
@@ -50,6 +52,9 @@ namespace MWBase
         virtual void objectRemovedFromScene(const MWWorld::Ptr& ptr) = 0;
         virtual void objectTeleported(const MWWorld::Ptr& ptr) = 0;
         virtual void itemConsumed(const MWWorld::Ptr& consumable, const MWWorld::Ptr& actor) = 0;
+        virtual void objectCollided(const MWWorld::Ptr& objA, const MWWorld::Ptr& objB, osg::Vec3f pos, osg::Vec3f norm,
+            osg::Vec3f objAvelocity, osg::Vec3f objBvelocity)
+            = 0;
         virtual void objectActivated(const MWWorld::Ptr& object, const MWWorld::Ptr& actor) = 0;
         virtual void useItem(const MWWorld::Ptr& object, const MWWorld::Ptr& actor, bool force) = 0;
         virtual void exteriorCreated(MWWorld::CellStore& cell) = 0;

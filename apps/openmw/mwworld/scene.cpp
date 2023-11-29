@@ -130,6 +130,8 @@ namespace
         world.applyLoopingParticles(ptr);
 
         if (!model.empty())
+            // The pillow overrides this function to do nothing :(
+            // pillow is MWClass::Miscellaneous
             ptr.getClass().insertObject(ptr, model, rotation, physics);
 
         MWBase::Environment::get().getLuaManager()->objectAddedToScene(ptr);

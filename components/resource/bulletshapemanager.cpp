@@ -108,7 +108,7 @@ namespace Resource
 
     BulletShapeManager::~BulletShapeManager() {}
 
-    osg::ref_ptr<const BulletShape> BulletShapeManager::getShape(const std::string& name)
+    osg::ref_ptr<const BulletShape> BulletShapeManager::getShape(const std::string& name, bool forceDynamicRigidbody)
     {
         const std::string normalized = VFS::Path::normalizeFilename(name);
 
@@ -120,8 +120,9 @@ namespace Resource
         {
             if (Misc::getFileExtension(normalized) == "nif")
             {
+                // force convex here based on something
                 NifBullet::BulletNifLoader loader;
-                shape = loader.load(*mNifFileManager->get(normalized));
+                shape = loader.load(*mNifFileManager->get(normalized), forceDynamicRigidbody);
             }
             else
             {
@@ -168,17 +169,17 @@ namespace Resource
         return shape;
     }
 
-    osg::ref_ptr<BulletShapeInstance> BulletShapeManager::cacheInstance(const std::string& name)
+    osg::ref_ptr<BulletShapeInstance> BulletShapeManager::cacheInstance(const std::string& name, bool forceConvexHull)
     {
         const std::string normalized = VFS::Path::normalizeFilename(name);
 
-        osg::ref_ptr<BulletShapeInstance> instance = createInstance(normalized);
+        osg::ref_ptr<BulletShapeInstance> instance = createInstance(normalized, forceConvexHull);
         if (instance)
             mInstanceCache->addEntryToObjectCache(normalized, instance.get());
         return instance;
     }
 
-    osg::ref_ptr<BulletShapeInstance> BulletShapeManager::getInstance(const std::string& name)
+    osg::ref_ptr<BulletShapeInstance> BulletShapeManager::getInstance(const std::string& name, bool forceConvexHull)
     {
         const std::string normalized = VFS::Path::normalizeFilename(name);
 
@@ -186,12 +187,12 @@ namespace Resource
         if (obj.get())
             return static_cast<BulletShapeInstance*>(obj.get());
         else
-            return createInstance(normalized);
+            return createInstance(normalized, forceConvexHull);
     }
 
-    osg::ref_ptr<BulletShapeInstance> BulletShapeManager::createInstance(const std::string& name)
+    osg::ref_ptr<BulletShapeInstance> BulletShapeManager::createInstance(const std::string& name, bool forceConvexHull)
     {
-        osg::ref_ptr<const BulletShape> shape = getShape(name);
+        osg::ref_ptr<const BulletShape> shape = getShape(name, forceConvexHull);
         if (shape)
             return makeInstance(std::move(shape));
         return osg::ref_ptr<BulletShapeInstance>();
