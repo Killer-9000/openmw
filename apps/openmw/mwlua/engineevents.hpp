@@ -1,11 +1,13 @@
 #ifndef MWLUA_ENGINEEVENTS_H
 #define MWLUA_ENGINEEVENTS_H
 
+#include <optional>
 #include <variant>
 
 #include <components/esm3/cellref.hpp> // defines RefNum that is used as a unique id
 
 #include "../mwworld/cellstore.hpp"
+#include "../mwworld/class.hpp"
 
 namespace MWLua
 {
@@ -42,6 +44,14 @@ namespace MWLua
             ESM::RefNum mObject;
             bool mForce;
         };
+        struct OnActorHit
+        {
+            ESM::RefNum mTarget;
+            std::optional<ESM::RefNum> mWeapon;
+            std::optional<ESM::RefNum> mAttacker;
+            MWWorld::DamageData mDamageData;
+            MWWorld::HitConfig mHitConfig;
+        };
         struct OnConsume
         {
             ESM::RefNum mActor;
@@ -70,7 +80,7 @@ namespace MWLua
             std::string mSkill;
             std::string mSource;
         };
-        using Event = std::variant<OnActive, OnInactive, OnConsume, OnActivate, OnUseItem, OnNewExterior, OnTeleported,
+        using Event = std::variant<OnActive, OnInactive, OnConsume, OnActivate, OnUseItem, OnActorHit, OnNewExterior, OnTeleported,
             OnAnimationTextKey, OnSkillUse, OnSkillLevelUp>;
 
         void clear() { mQueue.clear(); }

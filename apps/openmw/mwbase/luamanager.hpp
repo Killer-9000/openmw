@@ -9,6 +9,7 @@
 
 #include "../mwgui/mode.hpp"
 #include "../mwrender/animationpriority.hpp"
+#include "../mwworld/class.hpp"
 #include <components/sdlutil/events.hpp>
 
 namespace MWWorld
@@ -59,6 +60,9 @@ namespace MWBase
         virtual void noGame() = 0;
         virtual void objectAddedToScene(const MWWorld::Ptr& ptr) = 0;
         virtual void objectRemovedFromScene(const MWWorld::Ptr& ptr) = 0;
+        virtual void actorHit(const MWWorld::Ptr& target, const MWWorld::Ptr& weapon, const MWWorld::Ptr& attacker,
+            const MWWorld::DamageData& damageData, const MWWorld::HitConfig& hitConfig)
+            = 0;
         virtual void objectTeleported(const MWWorld::Ptr& ptr) = 0;
         virtual void itemConsumed(const MWWorld::Ptr& consumable, const MWWorld::Ptr& actor) = 0;
         virtual void objectActivated(const MWWorld::Ptr& object, const MWWorld::Ptr& actor) = 0;

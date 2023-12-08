@@ -283,8 +283,14 @@ namespace MWClass
 
         if (!success)
         {
-            victim.getClass().onHit(
-                victim, 0.0f, false, MWWorld::Ptr(), ptr, osg::Vec3f(), false, MWMechanics::DamageSourceType::Melee);
+            MWWorld::DamageData dmgData = {
+                .mDamage = 0.0f,
+                .mAffectsHealth = false,
+                .mAffectsFatigue = false,
+                .mIsSuccessful = false,
+                .mHitPosition = osg::Vec3f(),
+            };
+            victim.getClass().onHit(victim, MWWorld::Ptr(), ptr, dmgData, MWMechanics::DamageSourceType::Melee);
             MWMechanics::reduceWeaponCondition(0.f, false, weapon, ptr);
             return;
         }
@@ -342,15 +348,20 @@ namespace MWClass
 
         MWMechanics::diseaseContact(victim, ptr);
 
-        victim.getClass().onHit(
-            victim, damage, healthdmg, weapon, ptr, hitPosition, true, MWMechanics::DamageSourceType::Melee);
+        MWWorld::DamageData dmgData = {
+            .mDamage = damage,
+            .mAffectsHealth = healthdmg,
+            .mAffectsFatigue = !healthdmg,
+            .mIsSuccessful = true,
+            .mHitPosition = hitPosition,
+        };
+        victim.getClass().onHit(victim, weapon, ptr, dmgData, MWMechanics::DamageSourceType::Melee);
     }
 
-    void Creature::onHit(const MWWorld::Ptr& ptr, float damage, bool ishealth, const MWWorld::Ptr& object,
-        const MWWorld::Ptr& attacker, const osg::Vec3f& hitPosition, bool successful,
-        const MWMechanics::DamageSourceType sourceType) const
+    void Creature::onHit(const MWWorld::Ptr& target, const MWWorld::Ptr& weapon, const MWWorld::Ptr& attacker,
+        const MWWorld::DamageData& damageData, const MWWorld::HitConfig& hitConfig) const
     {
-        MWMechanics::CreatureStats& stats = getCreatureStats(ptr);
+        MWMechanics::CreatureStats& stats = getCreatureStats(target);
 
         // Self defense
         bool setOnPcHitMe = true;
@@ -378,37 +389,39 @@ namespace MWClass
             MWMechanics::CreatureStats& statsAttacker = attacker.getClass().getCreatureStats(attacker);
             // First handle the attacked actor
             if ((stats.getHitAttemptActorId() == -1)
-                && (statsAttacker.getAiSequence().isInCombat(ptr) || attacker == MWMechanics::getPlayer()))
+                && (statsAttacker.getAiSequence().isInCombat(target) || attacker == MWMechanics::getPlayer()))
                 stats.setHitAttemptActorId(statsAttacker.getActorId());
 
             // Next handle the attacking actor
             if ((statsAttacker.getHitAttemptActorId() == -1)
-                && (statsAttacker.getAiSequence().isInCombat(ptr) || attacker == MWMechanics::getPlayer()))
+                && (statsAttacker.getAiSequence().isInCombat(target) || attacker == MWMechanics::getPlayer()))
                 statsAttacker.setHitAttemptActorId(stats.getActorId());
         }
 
-        if (!object.isEmpty())
-            stats.setLastHitAttemptObject(object.getCellRef().getRefId());
+        if (!weapon.isEmpty())
+            stats.setLastHitAttemptObject(weapon.getCellRef().getRefId());
 
         if (setOnPcHitMe && !attacker.isEmpty() && attacker == MWMechanics::getPlayer())
         {
-            const ESM::RefId& script = ptr.get<ESM::Creature>()->mBase->mScript;
+            const ESM::RefId& script = target.get<ESM::Creature>()->mBase->mScript;
             /* Set the OnPCHitMe script variable. The script is responsible for clearing it. */
             if (!script.empty())
-                ptr.getRefData().getLocals().setVarByInt(script, "onpchitme", 1);
+                target.getRefData().getLocals().setVarByInt(script, "onpchitme", 1);
         }
 
-        if (!successful)
+        if (!damageData.mIsSuccessful)
         {
             // Missed
-            if (!attacker.isEmpty() && attacker == MWMechanics::getPlayer())
+            if (!attacker.isEmpty() && attacker == MWMechanics::getPlayer() && hitConfig.mPlaySFX)
                 MWBase::Environment::get().getSoundManager()->playSound3D(
-                    ptr, ESM::RefId::stringRefId("miss"), 1.0f, 1.0f);
+                    target, ESM::RefId::stringRefId("miss"), 1.0f, 1.0f);
             return;
         }
 
-        if (!object.isEmpty())
-            stats.setLastHitObject(object.getCellRef().getRefId());
+        if (!weapon.isEmpty())
+            stats.setLastHitObject(weapon.getCellRef().getRefId());
+
+        auto damage = damageData.mDamage
 
         if (damage < 0.001f)
             damage = 0;
@@ -424,31 +437,35 @@ namespace MWClass
                         * getGmst().iKnockDownOddsMult->mValue.getInteger() * 0.01f
                     + getGmst().iKnockDownOddsBase->mValue.getInteger();
                 auto& prng = MWBase::Environment::get().getWorld()->getPrng();
-                if (ishealth && agilityTerm <= damage && knockdownTerm <= Misc::Rng::roll0to99(prng))
+                if (!hitConfig.mAvoidKnockdown && damageData.mAffectsHealth && agilityTerm <= damage
+                    && knockdownTerm <= Misc::Rng::roll0to99(prng))
                     stats.setKnockedDown(true);
-                else
+                else if (!hitConfig.mAvoidHitReaction)
                     stats.setHitRecovery(true); // Is this supposed to always occur?
             }
 
-            if (ishealth)
+            if (damageData.mAffectsHealth)
             {
-                damage *= damage / (damage + getArmorRating(ptr));
+                damage *= damage / (damage + getArmorRating(target));
                 damage = std::max(1.f, damage);
                 if (!attacker.isEmpty())
                 {
-                    damage = scaleDamage(damage, attacker, ptr);
-                    MWBase::Environment::get().getWorld()->spawnBloodEffect(ptr, hitPosition);
+                    damage = scaleDamage(damage, attacker, target);
+                    if (hitConfig.mPlayVFX)
+                        MWBase::Environment::get().getWorld()->spawnBloodEffect(target, damageData.mHitPosition);
                 }
 
-                MWBase::Environment::get().getSoundManager()->playSound3D(
-                    ptr, ESM::RefId::stringRefId("Health Damage"), 1.0f, 1.0f);
+                if (hitConfig.mPlaySFX)
+                    MWBase::Environment::get().getSoundManager()->playSound3D(
+                        target, ESM::RefId::stringRefId("Health Damage"), 1.0f, 1.0f);
 
                 MWMechanics::DynamicStat<float> health(stats.getHealth());
                 health.setCurrent(health.getCurrent() - damage);
                 stats.setHealth(health);
             }
-            else
+            if (damageData.mAffectsFatigue)
             {
+                // If health was also damaged - damage was scaled using scaleDamage, is that undesirable here?
                 MWMechanics::DynamicStat<float> fatigue(stats.getFatigue());
                 fatigue.setCurrent(fatigue.getCurrent() - damage, true);
                 stats.setFatigue(fatigue);

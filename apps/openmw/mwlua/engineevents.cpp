@@ -74,6 +74,42 @@ namespace MWLua
             mGlobalScripts.onUseItem(GObject(obj), GObject(actor), event.mForce);
         }
 
+        void operator()(const OnActorHit& event) const
+        {
+            MWWorld::Ptr target = getPtr(event.mTarget);
+            if (target.isEmpty())
+                return;
+
+            MWLua::LObject weaponObj;
+            if (event.mWeapon.has_value())
+            {
+                weaponObj = LObject(getPtr(event.mWeapon.value()));
+            }
+
+            MWWorld::Ptr attacker;
+            MWLua::LObject attackerObj;
+            if (event.mAttacker.has_value())
+            {
+                attacker = getPtr(event.mAttacker.value());
+                attackerObj = LObject(attacker);
+            }
+
+            /*sol::optional<const MWLua::LObject> attackerObj = [&] {
+
+            }();*/
+            if (event.mWeapon.has_value() && event.mAttacker.has_value())
+            {
+                // sol::optional doesnt work properly with const LObject now, so until then only run this when all of
+                // the objects are present
+                if (auto* scripts = getLocalScripts(target))
+                    scripts->onActorHit(LObject(target), weaponObj, attackerObj, event.mDamageData, event.mHitConfig);
+                if (!attacker.isEmpty())
+                    if (auto* scripts = getLocalScripts(attacker))
+                        scripts->onActorHit(
+                            LObject(target), weaponObj, attackerObj, event.mDamageData, event.mHitConfig);
+            }
+        }
+
         void operator()(const OnConsume& event) const
         {
             MWWorld::Ptr actor = getPtr(event.mActor);

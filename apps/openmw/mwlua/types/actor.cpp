@@ -170,6 +170,34 @@ namespace MWLua
         MWBase::Environment::get().getWindowManager()->setSelectedEnchantItem(*it);
     }
 
+    void addActorHitBindings(const Context& context)
+    {
+        // Damage data usertype containing damage properties
+        sol::usertype<MWWorld::DamageData> dmgDataT
+            = context.mLua->sol().new_usertype<MWWorld::DamageData>("DamageData");
+
+        dmgDataT["damage"] = sol::readonly_property([](const MWWorld::DamageData& d) { return d.mDamage; });
+        dmgDataT["affectsHealth"]
+            = sol::readonly_property([](const MWWorld::DamageData& d) { return d.mAffectsHealth; });
+        dmgDataT["affectsFatigue"]
+            = sol::readonly_property([](const MWWorld::DamageData& d) { return d.mAffectsFatigue; });
+        dmgDataT["isSuccessful"] = sol::readonly_property([](const MWWorld::DamageData& d) { return d.mIsSuccessful; });
+        dmgDataT["hitPosition"] = sol::readonly_property([](const MWWorld::DamageData& d) { return d.mHitPosition; });
+        dmgDataT["forceMagical"] = sol::readonly_property([](const MWWorld::DamageData& d) { return d.mForceMagical; });
+
+        // Damage data usertype containing damage properties
+        sol::usertype<MWWorld::HitConfig> hitConfigT
+            = context.mLua->sol().new_usertype<MWWorld::HitConfig>("HitConfig");
+
+        hitConfigT["avoidHitReaction"]
+            = sol::readonly_property([](const MWWorld::HitConfig& h) { return h.mAvoidHitReaction; });
+        hitConfigT["avoidKnockdown"]
+            = sol::readonly_property([](const MWWorld::HitConfig& h) { return h.mAvoidKnockdown; });
+        hitConfigT["playVFX"] = sol::readonly_property([](const MWWorld::HitConfig& h) { return h.mPlayVFX; });
+        hitConfigT["playSFX"] = sol::readonly_property([](const MWWorld::HitConfig& h) { return h.mPlaySFX; });
+        hitConfigT["id"] = sol::readonly_property([](const MWWorld::HitConfig& h) { return h.mId; });
+    }
+
     void addActorBindings(sol::table actor, const Context& context)
     {
         sol::state_view lua = context.sol();
@@ -297,6 +325,45 @@ namespace MWLua
             const MWWorld::Class& cls = o.ptr().getClass();
             return cls.getCurrentSpeed(o.ptr());
         };
+        actor["hit"]
+            = [](const Object& target, const sol::optional<Object> weapon, const sol::optional<Object> attacker,
+                  const sol::object& damageDataObj, const sol::object& hitConfigObj) {
+                  const MWWorld::Class& targetCls = target.ptr().getClass();
+
+                  auto targetPtr = target.ptr();
+
+                  MWWorld::Ptr weaponPtr;
+                  MWWorld::Ptr attackerPtr;
+                  if (weapon.has_value())
+                      weaponPtr = weapon.value().ptr();
+                  if (attacker.has_value())
+                      attackerPtr = attacker.value().ptr();
+
+                  sol::table d = LuaUtil::cast<sol::table>(damageDataObj);
+                  sol::table h = LuaUtil::cast<sol::table>(hitConfigObj);
+
+                  MWWorld::DamageData dmgData;
+                  if (d["damage"] != sol::nil)
+                      dmgData.mDamage = ((sol::object)d["damage"]).as<float>();
+                  if (d["affectsHealth"] != sol::nil)
+                      dmgData.mAffectsHealth = ((sol::object)d["affectsHealth"]).as<bool>();
+                  if (d["affectsFatigue"] != sol::nil)
+                      dmgData.mAffectsFatigue = ((sol::object)d["affectsFatigue"]).as<bool>();
+                  if (d["isSuccessful"] != sol::nil)
+                      dmgData.mIsSuccessful = ((sol::object)d["isSuccessful"]).as<bool>();
+                  dmgData.mHitPosition = d.get_or("hitPosition", dmgData.mHitPosition);
+                  if (d["forceMagical"] != sol::nil)
+                      dmgData.mForceMagical = ((sol::object)d["forceMagical"]).as<bool>();
+
+                  MWWorld::HitConfig hitConfig;
+                  hitConfig.mAvoidHitReaction = h.get_or("avoidHitReaction", hitConfig.mAvoidHitReaction);
+                  hitConfig.mAvoidKnockdown = h.get_or("avoidKnockdown", hitConfig.mAvoidKnockdown);
+                  hitConfig.mPlayVFX = h.get_or("playVFX", hitConfig.mPlayVFX);
+                  hitConfig.mPlaySFX = h.get_or("playSFX", hitConfig.mPlaySFX);
+                  hitConfig.mId = h.get_or("id", hitConfig.mId);
+
+                  targetCls.onHit(targetPtr, weaponPtr, attackerPtr, dmgData, hitConfig);
+              };
 
         // for compatibility; should be removed later
         actor["runSpeed"] = actor["getRunSpeed"];
@@ -422,6 +489,6 @@ namespace MWLua
 
         addActorStatsBindings(actor, context);
         addActorMagicBindings(actor, context);
+        addActorHitBindings(context);
     }
-
 }
