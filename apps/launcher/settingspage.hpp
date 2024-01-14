@@ -6,6 +6,8 @@
 
 #include "ui_settingspage.h"
 
+#include "components/files/fixedpath.hpp"
+
 namespace Config
 {
     class GameSettings;
@@ -29,11 +31,15 @@ namespace Launcher
     private slots:
         void on_skipMenuCheckBox_stateChanged(int state);
         void on_runScriptAfterStartupBrowseButton_clicked();
+        void on_pathConfigurationFolderButton_clicked();
+        void on_pathSavegamesFolderButton_clicked();
+        void on_pathScreenshotsFolderButton_clicked();
         void slotAnimSourcesToggled(bool checked);
         void slotPostProcessToggled(bool checked);
         void slotSkyBlendingToggled(bool checked);
 
     private:
+        Files::FixedPath<> mFixedPath;
         Config::GameSettings& mGameSettings;
         QCompleter mCellNameCompleter;
         QStringListModel mCellNameCompleterModel;

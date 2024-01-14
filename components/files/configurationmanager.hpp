@@ -20,6 +20,12 @@ namespace boost::program_options
  */
 namespace Files
 {
+#if defined(_WIN32) || defined(__WINDOWS__)
+    static const char* const applicationName = "OpenMW";
+#else
+    static const char* const applicationName = "openmw";
+#endif
+
     inline constexpr std::string_view openmwCfgFile = "openmw.cfg";
 
     /**

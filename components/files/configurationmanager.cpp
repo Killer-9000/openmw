@@ -18,12 +18,6 @@ namespace Files
 
     namespace bpo = boost::program_options;
 
-#if defined(_WIN32) || defined(__WINDOWS__)
-    static const char* const applicationName = "OpenMW";
-#else
-    static const char* const applicationName = "openmw";
-#endif
-
     static constexpr auto localToken = u8"?local?";
     static constexpr auto userConfigToken = u8"?userconfig?";
     static constexpr auto userDataToken = u8"?userdata?";

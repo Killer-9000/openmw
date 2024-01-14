@@ -5,8 +5,12 @@
 #include <string>
 
 #include <QCompleter>
+#include <QDesktopServices>
 #include <QFileDialog>
 #include <QString>
+
+#include "components/files/configurationmanager.hpp"
+#include "components/files/qtconversion.hpp"
 
 #include <components/config/gamesettings.hpp>
 
@@ -73,6 +77,7 @@ namespace
 
 Launcher::SettingsPage::SettingsPage(Config::GameSettings& gameSettings, QWidget* parent)
     : QWidget(parent)
+    , mFixedPath(Files::applicationName)
     , mGameSettings(gameSettings)
 {
     setObjectName("SettingsPage");
@@ -122,6 +127,24 @@ void Launcher::SettingsPage::on_runScriptAfterStartupBrowseButton_clicked()
 
     const QString path(QDir::toNativeSeparators(info.absoluteFilePath()));
     runScriptAfterStartupField->setText(path);
+}
+
+void Launcher::SettingsPage::on_pathConfigurationFolderButton_clicked()
+{
+    QUrl path = QUrl::fromLocalFile(Files::pathToQString(mFixedPath.getUserConfigPath()));
+    QDesktopServices::openUrl(path);
+}
+
+void Launcher::SettingsPage::on_pathSavegamesFolderButton_clicked()
+{
+    QUrl path = QUrl::fromLocalFile(Files::pathToQString(mFixedPath.getUserConfigPath() / "saves"));
+    QDesktopServices::openUrl(path);
+}
+
+void Launcher::SettingsPage::on_pathScreenshotsFolderButton_clicked()
+{
+    QUrl path = QUrl::fromLocalFile(Files::pathToQString(mFixedPath.getUserConfigPath() / "screenshots"));
+    QDesktopServices::openUrl(path);
 }
 
 namespace
