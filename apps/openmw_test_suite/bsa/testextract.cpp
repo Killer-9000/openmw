@@ -2,13 +2,11 @@
 #include <components/bsa/ba2gnrlfile.hpp>
 #include <components/bsa/bsa_file.hpp>
 #include <components/bsa/compressedbsafile.hpp>
-#include <components/misc/strings/conversion.hpp>
 
 #include <gtest/gtest.h>
 
 #include <filesystem>
 #include <fstream>
-#include <iostream>
 #include <string>
 #include <vector>
 
@@ -32,7 +30,7 @@ namespace
             stream = bsaFile->getFile(&*it);
             if (stream)
             {
-                extractedFiles.push_back(std::string(it->name()));
+                extractedFiles.emplace_back(std::string(it->name()));
             }
         }
 
