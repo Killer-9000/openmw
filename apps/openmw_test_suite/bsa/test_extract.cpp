@@ -65,7 +65,7 @@ namespace
         std::vector<std::string> extractedFiles;
 
         extractedFiles = shallowExtractFiles(bsaFile.get());
-        
+
         EXPECT_EQ(2, extractedFiles.size());
     }
 
@@ -81,7 +81,7 @@ namespace
         std::vector<std::string> extractedFiles;
 
         extractedFiles = shallowExtractFiles(bsaFile.get());
-        
+
         EXPECT_EQ(2, extractedFiles.size());
     }
 
@@ -97,7 +97,7 @@ namespace
         std::vector<std::string> extractedFiles;
 
         extractedFiles = shallowExtractFiles(bsaFile.get());
-        
+
         EXPECT_EQ(1, extractedFiles.size());
     }
 }
