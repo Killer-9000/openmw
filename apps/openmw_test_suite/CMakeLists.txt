@@ -98,8 +98,8 @@ file(GLOB UNITTEST_SRC_FILES
 
     resource/testobjectcache.cpp
 
-    bsa/test_extract.cpp
-    bsa/test_reader.cpp
+    bsa/testextract.cpp
+    bsa/testreader.cpp
 )
 
 source_group(apps\\openmw_test_suite FILES openmw_test_suite.cpp ${UNITTEST_SRC_FILES})
