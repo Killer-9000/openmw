@@ -1186,7 +1186,7 @@ namespace MWSound
 
         alSourcef(source, AL_GAIN, gain);
         alSourcef(source, AL_PITCH, pitch);
-        alSourcef(source, AL_DOPPLER_FACTOR, Settings::sound().mDopplerStrength); // hook this into settings
+        alSourcef(source, AL_DOPPLER_FACTOR, Settings::sound().mDopplerStrength);
         alSourcefv(source, AL_POSITION, pos.ptr());
         alSource3f(source, AL_DIRECTION, 0.0f, 0.0f, 0.0f);
         alSource3f(source, AL_VELOCITY, 0.0f, 0.0f, 0.0f);
