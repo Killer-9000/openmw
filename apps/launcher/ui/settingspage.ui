@@ -1380,7 +1380,6 @@
        </item>
       </layout>
      </widget>
-
      <widget class="QWidget" name="Interface">
       <attribute name="title">
        <string>Interface</string>
