@@ -15,8 +15,8 @@
 #include <components/misc/constants.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/misc/thread.hpp>
-#include <components/vfs/manager.hpp>
 #include <components/settings/values.hpp>
+#include <components/vfs/manager.hpp>
 
 #include "loudness.hpp"
 #include "openal_output.hpp"
