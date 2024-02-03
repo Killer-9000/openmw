@@ -5,6 +5,7 @@
 #include <vector>
 
 #ifdef _WIN32
+#include <stdio.h>
 #include <windows.h>
 #elif defined(__APPLE__)
 #include <mach-o/dyld.h>
@@ -41,16 +42,10 @@ int runBinary(
     const std::filesystem::path& binaryPath, const std::filesystem::path& iniPath, const std::filesystem::path& cfgPath)
 {
 #ifdef _WIN32
-    std::filesystem::path psScriptPath = std::filesystem::temp_directory_path()
-        / ("openmw_iniimporter_tests_" + std::to_string(std::time(nullptr)) + ".ps1");
-    std::wofstream psScriptFile(psScriptPath);
-    psScriptFile << L"\uFEFF& '" << binaryPath.native() << L"' -i '" << iniPath.native() << L"' -c '"
-                 << cfgPath.native() << "'" << std::endl;
-    psScriptFile.close();
-
-    std::wstringstream psCmd;
-    psCmd << L"powershell -NoProfile -ExecutionPolicy Bypass -File \"" << psScriptPath.wstring() << L"\"";
-    return _wsystem(psCmd.str().c_str());
+    const std::wstring binaryStr = binaryPath.wstring();
+    constexpr auto quote = [](const std::wstring& str) { return L"\"" + str + L"\""; };
+    return _wspawnl(_P_WAIT, binaryStr.c_str(), quote(binaryStr).c_str(), L"-i", quote(iniPath.wstring()).c_str(),
+        L"-c", quote(cfgPath.wstring()).c_str(), nullptr);
 #else
     std::stringstream cmd;
     cmd << binaryPath << " -i "
