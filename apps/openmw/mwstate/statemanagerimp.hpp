@@ -14,6 +14,8 @@ namespace MWState
     {
         bool mQuitRequest;
         bool mAskLoadRecent;
+        bool mNewGameRequest = false;
+        std::optional<std::filesystem::path> mLoadRequest;
         State mState;
         CharacterManager mCharacterManager;
         double mTimePlayed;
@@ -21,6 +23,8 @@ namespace MWState
 
     private:
         void cleanup(bool force = false);
+
+        void printSavegameFormatError(const std::string& exceptionText, const std::string& messageBoxText);
 
         bool confirmLoading(const std::vector<std::string_view>& missingFiles) const;
 
@@ -36,6 +40,9 @@ namespace MWState
         bool hasQuitRequest() const override;
 
         void askLoadRecent() override;
+
+        void requestNewGame() override { mNewGameRequest = true; }
+        void requestLoad(const std::filesystem::path& filepath) override { mLoadRequest = filepath; }
 
         State getState() const override;
 

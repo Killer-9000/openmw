@@ -16,6 +16,7 @@ Lua API reference
     openmw_storage
     openmw_core
     openmw_types
+    openmw_animation
     openmw_async
     openmw_vfs
     openmw_world
@@ -27,12 +28,14 @@ Lua API reference
     openmw_camera
     openmw_postprocessing
     openmw_debug
+    openmw_menu
     openmw_aux_calendar
     openmw_aux_util
     openmw_aux_time
     openmw_aux_ui
     interface_activation
     interface_ai
+    interface_animation
     interface_camera
     interface_controls
     interface_item_usage

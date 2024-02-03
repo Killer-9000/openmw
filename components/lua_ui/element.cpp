@@ -38,7 +38,7 @@ namespace LuaUi
                 if (typeField != sol::nil && templateType != type)
                     throw std::logic_error(std::string("Template layout type ") + type
                         + std::string(" doesn't match template type ") + templateType);
-                type = templateType;
+                type = std::move(templateType);
             }
             return type;
         }
@@ -240,7 +240,8 @@ namespace LuaUi
         }
     }
 
-    std::map<Element*, std::shared_ptr<Element>> Element::sAllElements;
+    std::map<Element*, std::shared_ptr<Element>> Element::sMenuElements;
+    std::map<Element*, std::shared_ptr<Element>> Element::sGameElements;
 
     Element::Element(sol::table layout)
         : mRoot(nullptr)
@@ -251,11 +252,19 @@ namespace LuaUi
     {
     }
 
-    std::shared_ptr<Element> Element::make(sol::table layout)
+    std::shared_ptr<Element> Element::make(sol::table layout, bool menu)
     {
         std::shared_ptr<Element> ptr(new Element(std::move(layout)));
-        sAllElements[ptr.get()] = ptr;
+        auto& container = menu ? sMenuElements : sGameElements;
+        container[ptr.get()] = ptr;
         return ptr;
+    }
+
+    void Element::erase(Element* element)
+    {
+        element->destroy();
+        sMenuElements.erase(element);
+        sGameElements.erase(element);
     }
 
     void Element::create()
@@ -303,6 +312,5 @@ namespace LuaUi
             mRoot = nullptr;
             mLayout = sol::make_object(mLayout.lua_state(), sol::nil);
         }
-        sAllElements.erase(this);
     }
 }
