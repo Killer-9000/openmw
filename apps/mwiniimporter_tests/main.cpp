@@ -1,6 +1,7 @@
 #include <filesystem>
 #include <fstream>
 #include <gtest/gtest.h>
+#include <ostream>
 #include <sstream>
 #include <vector>
 
@@ -62,6 +63,11 @@ struct TestParam
     std::string fileName;
 };
 
+std::ostream& operator<<(std::ostream& os, const TestParam& testParam)
+{
+    return os << "name=\"" << testParam.name << "\" fileName=\"" << testParam.fileName << "\"";
+}
+
 const std::vector<TestParam> testParams
     = { { "ascii", "ascii" }, { "space", "spaaaaa ce" }, { "unicode", "(╯°□°)╯︵ ┻━┻" }, { "emoji", "🖕" } };
 
@@ -101,6 +107,7 @@ fallback-archive=game2.bsa
     actual << ifs.rdbuf();
 
     ASSERT_EQ(cfgData, actual.str());
+    ifs.close();
 
     // Clean up temporary file
     std::filesystem::remove(tempCfgFile);
