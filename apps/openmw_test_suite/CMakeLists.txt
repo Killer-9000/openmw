@@ -97,6 +97,9 @@ file(GLOB UNITTEST_SRC_FILES
     esmterrain/testgridsampling.cpp
 
     resource/testobjectcache.cpp
+
+    bsa/testextract.cpp
+    bsa/testreader.cpp
 )
 
 source_group(apps\\openmw_test_suite FILES openmw_test_suite.cpp ${UNITTEST_SRC_FILES})
@@ -119,6 +122,49 @@ file(DOWNLOAD
     ${CMAKE_CURRENT_BINARY_DIR}/data/template.omwgame
     EXPECTED_HASH SHA512=6e38642bcf013c5f496a9cb0bf3ec7c9553b6e86b836e7844824c5a05f556c9391167214469b6318401684b702d7569896bf743c85aee4198612b3315ba778d6
 )
+
+
+if (NOT WIN32)
+    # Produce test .bsa / .ba2 archives 
+
+    file(DOWNLOAD
+        https://github.com/TES5Edit/TES5Edit/raw/081cd8672bd366306eaafbbc8771f3a72c6cea7a/Tools/BSArchive/bsarch.exe
+        ${CMAKE_CURRENT_BINARY_DIR}/data/bsaArchives/bsarch.exe
+    )
+
+    file(DOWNLOAD
+        https://gitlab.com/OpenMW/example-suite/-/raw/master/game_template/data/meshes/BasicPlayerBody.dae?ref_type=heads
+        ${CMAKE_CURRENT_BINARY_DIR}/data/bsaArchives/assets/BasicPlayerBody.dae
+    )
+
+    file(DOWNLOAD
+        https://gitlab.com/OpenMW/example-suite/-/raw/master/game_template/data/textures/BasicPlayer.dds?ref_type=heads
+        ${CMAKE_CURRENT_BINARY_DIR}/data/bsaArchives/assets/BasicPlayer.dds
+    )
+
+    set(BSA_ARCHIVES
+        "${CMAKE_CURRENT_SOURCE_DIR}/bsa/data/SimpleArchive.bsa"
+        "${CMAKE_CURRENT_SOURCE_DIR}/bsa/data/CompressedArchive.bsa"
+        "${CMAKE_CURRENT_SOURCE_DIR}/bsa/data/BA2ArchiveGnrl.ba2"
+        "${CMAKE_CURRENT_SOURCE_DIR}/bsa/data/BA2ArchiveDds.ba2"
+    )
+
+    add_custom_command(
+        OUTPUT ${BSA_ARCHIVES}
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/data/bsaArchives
+        COMMAND find . -name ".DS_Store" -print -delete
+        COMMAND mkdir -p ${CMAKE_CURRENT_SOURCE_DIR}/bsa/data
+        COMMAND wine bsarch.exe pack ${CMAKE_CURRENT_BINARY_DIR}/data/bsaArchives ${CMAKE_CURRENT_SOURCE_DIR}/bsa/data/SimpleArchive.bsa -tes3
+        COMMAND wine bsarch.exe pack ${CMAKE_CURRENT_BINARY_DIR}/data/bsaArchives ${CMAKE_CURRENT_SOURCE_DIR}/bsa/data/CompressedArchive.bsa -tes4 -z
+        COMMAND wine bsarch.exe pack ${CMAKE_CURRENT_BINARY_DIR}/data/bsaArchives ${CMAKE_CURRENT_SOURCE_DIR}/bsa/data/BA2ArchiveGnrl.ba2 -fo4 -z
+        COMMAND wine bsarch.exe pack ${CMAKE_CURRENT_BINARY_DIR}/data/bsaArchives ${CMAKE_CURRENT_SOURCE_DIR}/bsa/data/BA2ArchiveDds.ba2 -fo4dds -z
+        COMMENT "Making bsa/ba2 archives"
+        VERBATIM
+    )
+
+    add_custom_target(bsaArchives DEPENDS ${BSA_ARCHIVES} )
+    add_dependencies(openmw_test_suite bsaArchives)
+endif()
 
 target_compile_definitions(openmw_test_suite
     PRIVATE OPENMW_DATA_DIR=u8"${CMAKE_CURRENT_BINARY_DIR}/data"
