@@ -15,6 +15,7 @@
 #include <components/misc/constants.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/misc/thread.hpp>
+#include <components/settings/values.hpp>
 #include <components/vfs/manager.hpp>
 
 #include "loudness.hpp"
@@ -1145,6 +1146,7 @@ namespace MWSound
         alSourcef(source, AL_GAIN, gain);
         alSourcef(source, AL_PITCH, pitch);
         alSourcefv(source, AL_POSITION, pos.ptr());
+        alSourcef(source, AL_DOPPLER_FACTOR, 0.0);
         alSource3f(source, AL_DIRECTION, 0.0f, 0.0f, 0.0f);
         alSource3f(source, AL_VELOCITY, 0.0f, 0.0f, 0.0f);
     }
@@ -1184,6 +1186,7 @@ namespace MWSound
 
         alSourcef(source, AL_GAIN, gain);
         alSourcef(source, AL_PITCH, pitch);
+        alSourcef(source, AL_DOPPLER_FACTOR, Settings::sound().mDopplerStrength);
         alSourcefv(source, AL_POSITION, pos.ptr());
         alSource3f(source, AL_DIRECTION, 0.0f, 0.0f, 0.0f);
         alSource3f(source, AL_VELOCITY, 0.0f, 0.0f, 0.0f);
@@ -1466,12 +1469,13 @@ namespace MWSound
     }
 
     void OpenAL_Output::updateListener(
-        const osg::Vec3f& pos, const osg::Vec3f& atdir, const osg::Vec3f& updir, Environment env)
+        const osg::Vec3f& pos, const osg::Vec3f& atdir, const osg::Vec3f& updir, const osg::Vec3f& vel, Environment env)
     {
         if (mContext)
         {
             ALfloat orient[6] = { atdir.x(), atdir.y(), atdir.z(), updir.x(), updir.y(), updir.z() };
             alListenerfv(AL_POSITION, pos.ptr());
+            alListenerfv(AL_VELOCITY, vel.ptr());
             alListenerfv(AL_ORIENTATION, orient);
 
             if (env != mListenerEnv)
@@ -1504,6 +1508,7 @@ namespace MWSound
         }
 
         mListenerPos = pos;
+        mListenerVel = vel;
         mListenerEnv = env;
     }
 
@@ -1590,6 +1595,7 @@ namespace MWSound
         , mDevice(nullptr)
         , mContext(nullptr)
         , mListenerPos(0.0f, 0.0f, 0.0f)
+        , mListenerVel(0.0f, 0.0f, 0.0f)
         , mListenerEnv(Env_Normal)
         , mWaterFilter(0)
         , mWaterEffect(0)

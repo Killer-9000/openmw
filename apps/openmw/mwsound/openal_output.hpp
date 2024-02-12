@@ -44,6 +44,7 @@ namespace MWSound
         StreamVec mActiveStreams;
 
         osg::Vec3f mListenerPos;
+        osg::Vec3f mListenerVel;
         Environment mListenerEnv;
 
         ALuint mWaterFilter;
@@ -106,8 +107,8 @@ namespace MWSound
         void startUpdate() override;
         void finishUpdate() override;
 
-        void updateListener(
-            const osg::Vec3f& pos, const osg::Vec3f& atdir, const osg::Vec3f& updir, Environment env) override;
+        void updateListener(const osg::Vec3f& pos, const osg::Vec3f& atdir, const osg::Vec3f& updir,
+            const osg::Vec3f& vel, Environment env) override;
 
         void pauseSounds(int types) override;
         void resumeSounds(int types) override;

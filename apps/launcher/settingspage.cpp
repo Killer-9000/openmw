@@ -294,6 +294,7 @@ bool Launcher::SettingsPage::loadSettings()
                 hrtfProfileSelectorComboBox->setCurrentIndex(hrtfProfileIndex);
             }
         }
+        dopplerSpinBox->setValue(Settings::sound().mDopplerStrength);
     }
 
     // Interface Changes
@@ -490,6 +491,8 @@ void Launcher::SettingsPage::saveSettings()
             Settings::sound().mHrtf.set(hrtfProfileSelectorComboBox->currentText().toStdString());
         else
             Settings::sound().mHrtf.set({});
+
+        Settings::sound().mDopplerStrength.set(dopplerSpinBox->value());
     }
 
     // Interface Changes

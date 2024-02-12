@@ -23,6 +23,7 @@ namespace Settings
         SettingValue<int> mBufferCacheMax{ mIndex, "Sound", "buffer cache max", makeMaxSanitizerInt(1) };
         SettingValue<HrtfMode> mHrtfEnable{ mIndex, "Sound", "hrtf enable" };
         SettingValue<std::string> mHrtf{ mIndex, "Sound", "hrtf" };
+        SettingValue<float> mDopplerStrength{ mIndex, "Sound", "doppler strength", makeClampSanitizerFloat(0, 1) };
     };
 }
 
