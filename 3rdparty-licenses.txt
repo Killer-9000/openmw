@@ -16,7 +16,7 @@ toggle_magic.png: https://fontawesome.com/icons/bolt?style=solid
 use.png: https://fontawesome.com/icons/hand-point-up?style=solid
 wait.png: https://fontawesome.com/icons/hourglass?style=solid
 mouse.png - https://github.com/FortAwesome/Font-Awesome/issues/2376#issuecomment-215401368 - Based on an icon by t1k3 https://github.com/t1k3
-
+load.png is save.png but flipped: https://fontawesome.com/icons/file-download?style=solid
 
 ============
 Noun Project
