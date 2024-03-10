@@ -1087,6 +1087,19 @@
 -- @param #boolean value
 
 ---
+-- Sets a player's global reputation.
+-- Can be used only in global or player scripts.
+-- @function [parent=#Player] setReputation
+-- @param openmw.core#GameObject player
+-- @param #number rep New reputation value
+
+---
+-- Gets a player's global reputation
+-- @function [parent=#Player] getReputation
+-- @param openmw.core#GameObject player
+-- @return #number
+
+---
 -- String id of a @{#CONTROL_SWITCH}
 -- @type ControlSwitch
 
