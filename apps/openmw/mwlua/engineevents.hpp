@@ -36,7 +36,9 @@ namespace MWLua
             ESM::RefNum mActor;
             ESM::RefNum mObject;
         };
-        struct OnDialogueMenuClose{};
+        struct OnDialogueMenuClose
+        {
+        };
         struct OnInfoGetText
         {
             ESM::RefNum mActor;

@@ -384,8 +384,9 @@ namespace MWLua
         mMenuScripts.stateChanged();
     }
 
-    void LuaManager::onDialogueMenuClose() {
-        mEngineEvents.addToQueue(EngineEvents::OnDialogueMenuClose{ });
+    void LuaManager::onDialogueMenuClose()
+    {
+        mEngineEvents.addToQueue(EngineEvents::OnDialogueMenuClose{});
     }
 
     void LuaManager::uiModeChanged(const MWWorld::Ptr& arg)

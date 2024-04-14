@@ -38,14 +38,11 @@ namespace MWLua
         {
             callEngineHandlers(mOnActivateHandlers, obj, actor);
         }
-        void onInfoGetText(const GObject& obj, const std::string infoId) 
-        { 
+        void onInfoGetText(const GObject& obj, const std::string infoId)
+        {
             callEngineHandlers(mOnInfoGetTextHandlers, obj, infoId);
         }
-        void onDialogueMenuClose()
-        {
-            callEngineHandlers(mOnDialogueMenuCloseHandlers);
-        }
+        void onDialogueMenuClose() { callEngineHandlers(mOnDialogueMenuCloseHandlers); }
         void onUseItem(const GObject& obj, const GObject& actor, bool force)
         {
             callEngineHandlers(mOnUseItemHandlers, obj, actor, force);

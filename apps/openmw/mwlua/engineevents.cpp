@@ -65,12 +65,10 @@ namespace MWLua
                 scripts->onActivated(LObject(actor));
         }
 
-        void operator()(const OnDialogueMenuClose& event) const
-        {
-            mGlobalScripts.onDialogueMenuClose();
-        }
+        void operator()(const OnDialogueMenuClose& event) const { mGlobalScripts.onDialogueMenuClose(); }
 
-        void operator()(const OnInfoGetText& event) const {
+        void operator()(const OnInfoGetText& event) const
+        {
             MWWorld::Ptr actor = getPtr(event.mActor);
             if (actor.isEmpty())
             {
