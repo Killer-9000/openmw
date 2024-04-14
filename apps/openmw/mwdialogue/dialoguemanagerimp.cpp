@@ -180,7 +180,7 @@ namespace MWDialogue
                     callback->addResponse({}, Interpreter::fixDefinesDialog(info->mResponse, interpreterContext));
                     MWBase::Environment::get().getLuaManager()->onInfoGetText(mActor, info->mId);
                     executeScript(info->mResultScript, mActor);
-                    mLastTopic = dialogue.mId; 
+                    mLastTopic = dialogue.mId;
 
                     addTopicsFromText(info->mResponse);
 

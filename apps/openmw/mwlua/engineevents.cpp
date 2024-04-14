@@ -54,12 +54,6 @@ namespace MWLua
                 scripts->onTeleported();
         }
 
-        //void operator()(const OnDialogue& event) const
-        //{
-        //    if (auto* scripts = getLocalScripts(event.mActor))
-        //        scripts->onDialogue(event.infoId);
-        //}
-
         void operator()(const OnActivate& event) const
         {
             MWWorld::Ptr obj = getPtr(event.mObject);

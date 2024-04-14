@@ -43,7 +43,7 @@ namespace MWLua
         ItemData(const ObjectVariant& object)
             : mObject(object)
         {
-        }\
+        }
 
         sol::object get(const Context& context, std::string_view prop) const
         {
