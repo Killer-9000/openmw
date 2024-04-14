@@ -71,12 +71,17 @@ namespace MWLua
         void gameLoaded() override;
         void gameEnded() override;
         void noGame() override;
+        void onDialogueMenuClose() override;
         void objectAddedToScene(const MWWorld::Ptr& ptr) override;
         void objectRemovedFromScene(const MWWorld::Ptr& ptr) override;
         void inputEvent(const InputEvent& event) override;
         void itemConsumed(const MWWorld::Ptr& consumable, const MWWorld::Ptr& actor) override
         {
             mEngineEvents.addToQueue(EngineEvents::OnConsume{ getId(actor), getId(consumable) });
+        }
+        virtual void onInfoGetText(const MWWorld::Ptr& actor, const ESM::RefId& infoId) override
+        {
+            mEngineEvents.addToQueue(EngineEvents::OnInfoGetText{ getId(actor), infoId.serializeText() });
         }
         void objectActivated(const MWWorld::Ptr& object, const MWWorld::Ptr& actor) override
         {

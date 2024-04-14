@@ -54,6 +54,12 @@ namespace MWLua
                 scripts->onTeleported();
         }
 
+        //void operator()(const OnDialogue& event) const
+        //{
+        //    if (auto* scripts = getLocalScripts(event.mActor))
+        //        scripts->onDialogue(event.infoId);
+        //}
+
         void operator()(const OnActivate& event) const
         {
             MWWorld::Ptr obj = getPtr(event.mObject);
@@ -63,6 +69,22 @@ namespace MWLua
             mGlobalScripts.onActivate(GObject(obj), GObject(actor));
             if (auto* scripts = getLocalScripts(obj))
                 scripts->onActivated(LObject(actor));
+        }
+
+        void operator()(const OnDialogueMenuClose& event) const
+        {
+            mGlobalScripts.onDialogueMenuClose();
+        }
+
+        void operator()(const OnInfoGetText& event) const {
+            MWWorld::Ptr actor = getPtr(event.mActor);
+            if (actor.isEmpty())
+            {
+                return;
+            }
+            mGlobalScripts.onInfoGetText(GObject(actor), event.infoId);
+            if (auto* scripts = getLocalScripts(event.mActor))
+                scripts->onDialogue(event.infoId);
         }
 
         void operator()(const OnUseItem& event) const

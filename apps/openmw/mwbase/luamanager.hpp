@@ -57,9 +57,11 @@ namespace MWBase
         virtual void gameLoaded() = 0;
         virtual void gameEnded() = 0;
         virtual void noGame() = 0;
+        virtual void onDialogueMenuClose() = 0;
         virtual void objectAddedToScene(const MWWorld::Ptr& ptr) = 0;
         virtual void objectRemovedFromScene(const MWWorld::Ptr& ptr) = 0;
         virtual void objectTeleported(const MWWorld::Ptr& ptr) = 0;
+        virtual void onInfoGetText(const MWWorld::Ptr& actor, const ESM::RefId& infoId) = 0;
         virtual void itemConsumed(const MWWorld::Ptr& consumable, const MWWorld::Ptr& actor) = 0;
         virtual void objectActivated(const MWWorld::Ptr& object, const MWWorld::Ptr& actor) = 0;
         virtual void useItem(const MWWorld::Ptr& object, const MWWorld::Ptr& actor, bool force) = 0;

@@ -22,6 +22,8 @@ namespace MWLua
                 &mNewGameHandlers,
                 &mPlayerAddedHandlers,
                 &mOnActivateHandlers,
+                &mOnInfoGetTextHandlers,
+                &mOnDialogueMenuCloseHandlers,
                 &mOnUseItemHandlers,
                 &mOnNewExteriorHandlers,
             });
@@ -36,6 +38,14 @@ namespace MWLua
         {
             callEngineHandlers(mOnActivateHandlers, obj, actor);
         }
+        void onInfoGetText(const GObject& obj, const std::string infoId) 
+        { 
+            callEngineHandlers(mOnInfoGetTextHandlers, obj, infoId);
+        }
+        void onDialogueMenuClose()
+        {
+            callEngineHandlers(mOnDialogueMenuCloseHandlers);
+        }
         void onUseItem(const GObject& obj, const GObject& actor, bool force)
         {
             callEngineHandlers(mOnUseItemHandlers, obj, actor, force);
@@ -49,6 +59,8 @@ namespace MWLua
         EngineHandlerList mNewGameHandlers{ "onNewGame" };
         EngineHandlerList mPlayerAddedHandlers{ "onPlayerAdded" };
         EngineHandlerList mOnActivateHandlers{ "onActivate" };
+        EngineHandlerList mOnInfoGetTextHandlers{ "onInfoGetText" };
+        EngineHandlerList mOnDialogueMenuCloseHandlers{ "onDialogueMenuClose" };
         EngineHandlerList mOnUseItemHandlers{ "_onUseItem" };
         EngineHandlerList mOnNewExteriorHandlers{ "onNewExterior" };
     };

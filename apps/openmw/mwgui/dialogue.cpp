@@ -19,6 +19,7 @@
 #include "../mwbase/mechanicsmanager.hpp"
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
+#include "../mwbase/luamanager.hpp"
 
 #include "../mwworld/class.hpp"
 #include "../mwworld/containerstore.hpp"
@@ -517,10 +518,12 @@ namespace MWGui
 
     void DialogueWindow::onClose()
     {
+
         if (MWBase::Environment::get().getWindowManager()->containsMode(GM_Dialogue))
             return;
         // Reset history
         mHistoryContents.clear();
+        MWBase::Environment::get().getLuaManager()->onDialogueMenuClose();
     }
 
     bool DialogueWindow::setKeywords(const std::list<std::string>& keyWords)

@@ -34,6 +34,7 @@
 #include "../mwbase/soundmanager.hpp"
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
+#include "../mwbase/luamanager.hpp"
 
 #include "../mwworld/class.hpp"
 #include "../mwworld/containerstore.hpp"
@@ -177,8 +178,9 @@ namespace MWDialogue
 
                     MWScript::InterpreterContext interpreterContext(&mActor.getRefData().getLocals(), mActor);
                     callback->addResponse({}, Interpreter::fixDefinesDialog(info->mResponse, interpreterContext));
+                    MWBase::Environment::get().getLuaManager()->onInfoGetText(mActor, info->mId);
                     executeScript(info->mResultScript, mActor);
-                    mLastTopic = dialogue.mId;
+                    mLastTopic = dialogue.mId; 
 
                     addTopicsFromText(info->mResponse);
 
@@ -317,6 +319,7 @@ namespace MWDialogue
 
             MWScript::InterpreterContext interpreterContext(&mActor.getRefData().getLocals(), mActor);
             callback->addResponse(title, Interpreter::fixDefinesDialog(info->mResponse, interpreterContext));
+            MWBase::Environment::get().getLuaManager()->onInfoGetText(mActor, info->mId);
 
             if (dialogue.mType == ESM::Dialogue::Topic)
             {
@@ -484,6 +487,7 @@ namespace MWDialogue
 
                     MWScript::InterpreterContext interpreterContext(&mActor.getRefData().getLocals(), mActor);
                     callback->addResponse({}, Interpreter::fixDefinesDialog(text, interpreterContext));
+                    MWBase::Environment::get().getLuaManager()->onInfoGetText(mActor, info->mId);
 
                     if (dialogue->mType == ESM::Dialogue::Topic)
                     {

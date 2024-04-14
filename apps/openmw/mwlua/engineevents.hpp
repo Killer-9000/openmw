@@ -36,6 +36,12 @@ namespace MWLua
             ESM::RefNum mActor;
             ESM::RefNum mObject;
         };
+        struct OnDialogueMenuClose{};
+        struct OnInfoGetText
+        {
+            ESM::RefNum mActor;
+            std::string infoId;
+        };
         struct OnUseItem
         {
             ESM::RefNum mActor;
@@ -71,7 +77,7 @@ namespace MWLua
             std::string mSource;
         };
         using Event = std::variant<OnActive, OnInactive, OnConsume, OnActivate, OnUseItem, OnNewExterior, OnTeleported,
-            OnAnimationTextKey, OnSkillUse, OnSkillLevelUp>;
+            OnInfoGetText, OnDialogueMenuClose, OnAnimationTextKey, OnSkillUse, OnSkillLevelUp>;
 
         void clear() { mQueue.clear(); }
         void addToQueue(Event e) { mQueue.push_back(std::move(e)); }
