@@ -65,18 +65,6 @@ namespace MWLua
                 scripts->onActivated(LObject(actor));
         }
 
-        void operator()(const OnDialogueMenuClose& event) const { mGlobalScripts.onDialogueMenuClose(); }
-
-        void operator()(const OnInfoGetText& event) const
-        {
-            MWWorld::Ptr actor = getPtr(event.mActor);
-            if (actor.isEmpty())
-            {
-                return;
-            }
-            mGlobalScripts.onInfoGetText(GObject(actor), event.infoId);
-        }
-
         void operator()(const OnUseItem& event) const
         {
             MWWorld::Ptr obj = getPtr(event.mObject);

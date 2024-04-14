@@ -522,7 +522,6 @@ namespace MWGui
             return;
         // Reset history
         mHistoryContents.clear();
-        MWBase::Environment::get().getLuaManager()->onDialogueMenuClose();
     }
 
     bool DialogueWindow::setKeywords(const std::list<std::string>& keyWords)
