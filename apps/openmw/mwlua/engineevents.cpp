@@ -77,8 +77,6 @@ namespace MWLua
                 return;
             }
             mGlobalScripts.onInfoGetText(GObject(actor), event.infoId);
-            if (auto* scripts = getLocalScripts(event.mActor))
-                scripts->onDialogue(event.infoId);
         }
 
         void operator()(const OnUseItem& event) const

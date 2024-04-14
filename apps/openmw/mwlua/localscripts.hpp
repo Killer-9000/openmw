@@ -71,7 +71,6 @@ namespace MWLua
         void onConsume(const LObject& consumable) { callEngineHandlers(mOnConsumeHandlers, consumable); }
         void onActivated(const LObject& actor) { callEngineHandlers(mOnActivatedHandlers, actor); }
         void onTeleported() { callEngineHandlers(mOnTeleportedHandlers); }
-        void onDialogue(std::string_view infoId) { callEngineHandlers(mOnDialogueHandlers, infoId); }
         void onAnimationTextKey(std::string_view groupname, std::string_view key)
         {
             callEngineHandlers(mOnAnimationTextKeyHandlers, groupname, key);
@@ -100,7 +99,6 @@ namespace MWLua
         EngineHandlerList mOnConsumeHandlers{ "onConsume" };
         EngineHandlerList mOnActivatedHandlers{ "onActivated" };
         EngineHandlerList mOnTeleportedHandlers{ "onTeleported" };
-        EngineHandlerList mOnDialogueHandlers{ "onDialogue" };
         EngineHandlerList mOnAnimationTextKeyHandlers{ "_onAnimationTextKey" };
         EngineHandlerList mOnPlayAnimationHandlers{ "_onPlayAnimation" };
         EngineHandlerList mOnSkillUse{ "_onSkillUse" };
