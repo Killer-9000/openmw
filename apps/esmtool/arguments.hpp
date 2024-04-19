@@ -15,6 +15,7 @@ namespace EsmTool
         bool quiet_given = false;
         bool loadcells_given = false;
         bool plain_given = false;
+        bool json_given = false;
 
         std::string mode;
         std::string encoding;

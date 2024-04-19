@@ -71,6 +71,9 @@ Allowed options)");
             "Print contents of dialogs, books and scripts. "
             "(skipped by default) "
             "Only affects dump mode.");
+        addOption("json,j",
+            "Exports data as JSON. "
+            "Only affects dump mode.");
         addOption("quiet,q", "Suppress all record information. Useful for speed tests.");
         addOption("loadcells,C", "Browse through contents of all cells.");
 
@@ -169,6 +172,7 @@ Allowed options)");
         info.quiet_given = variables.count("quiet") != 0;
         info.loadcells_given = variables.count("loadcells") != 0;
         info.plain_given = variables.count("plain") != 0;
+        info.json_given = variables.count("json") != 0;
 
         // Font encoding settings
         info.encoding = variables["encoding"].as<std::string>();
@@ -177,7 +181,11 @@ Allowed options)");
             std::cout << info.encoding << " is not a valid encoding option.\n";
             info.encoding = "win1252";
         }
-        std::cout << ToUTF8::encodingUsingMessage(info.encoding) << std::endl;
+
+        if (!info.quiet_given && !info.json_given && info.mode != "clone")
+        {
+            std::cout << ToUTF8::encodingUsingMessage(info.encoding) << std::endl;
+        }
 
         return true;
     }
@@ -318,7 +326,12 @@ namespace
 
     int loadTes3(const Arguments& info, std::unique_ptr<std::ifstream>&& stream, ESMData* data)
     {
-        std::cout << "Loading TES3 file: " << info.filename << '\n';
+        bool quiet = (info.quiet_given || info.json_given || info.mode == "clone");
+        bool loadCells = (info.loadcells_given || info.mode == "clone");
+        bool save = (info.mode == "clone");
+
+        if (!quiet)
+            std::cout << "Loading TES3 file: " << info.filename << '\n';
 
         ESM::ESMReader esm;
         ToUTF8::Utf8Encoder encoder(ToUTF8::calculateEncoding(info.encoding));
@@ -328,10 +341,6 @@ namespace
 
         try
         {
-            bool quiet = (info.quiet_given || info.mode == "clone");
-            bool loadCells = (info.loadcells_given || info.mode == "clone");
-            bool save = (info.mode == "clone");
-
             esm.open(std::move(stream), info.filename);
 
             if (data != nullptr)
