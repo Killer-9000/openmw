@@ -26,39 +26,39 @@ namespace EsmTool
         return ss.str();
     }
 
-    std::string getRecordFlags(const uint32_t flags)
+    nlohmann::json getRecordFlags(const uint32_t flags)
     {
-        std::vector<std::string> properties;
+        nlohmann::json properties = nlohmann::json::array();
 
         if (flags & ESM::FLAG_Deleted)
-            properties.push_back("\"deleted\"");
+            properties.push_back("deleted");
         if (flags & ESM::FLAG_Persistent)
-            properties.push_back("\"persistent\"");
+            properties.push_back("persistent");
         if (flags & ESM::FLAG_Ignored)
-            properties.push_back("\"ignored\"");
+            properties.push_back("ignored");
         if (flags & ESM::FLAG_Blocked)
-            properties.push_back("\"blocked\"");
+            properties.push_back("blocked");
 
         if (flags & (~(ESM::FLAG_Deleted | ESM::FLAG_Persistent | ESM::FLAG_Ignored | ESM::FLAG_Blocked)))
-            properties.push_back("\"invalid flag\"");
+            properties.push_back("invalid flag");
 
-        return boost::algorithm::join(properties, ",");
+        return properties;
     }
 
-    std::string getSpellFlags(const uint32_t flags)
+    nlohmann::json getSpellFlags(const uint32_t flags)
     {
-        std::vector<std::string> properties;
+        nlohmann::json properties = nlohmann::json::array();
 
         if (flags & ESM::Spell::F_Autocalc)
-            properties.push_back("\"autocalc\"");
+            properties.push_back("autocalc");
         if (flags & ESM::Spell::F_PCStart)
-            properties.push_back("\"pcStart\"");
+            properties.push_back("pcStart");
         if (flags & ESM::Spell::F_Always)
-            properties.push_back("\"always\"");
+            properties.push_back("always");
 
         if (flags & (0xFFFFFFFF ^ (ESM::Spell::F_Autocalc | ESM::Spell::F_PCStart | ESM::Spell::F_Always)))
-            properties.push_back("\"invalid flag\"");
+            properties.push_back("invalid flag");
 
-        return boost::algorithm::join(properties, ",");
+        return properties;
     }
 }

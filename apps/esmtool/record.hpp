@@ -90,7 +90,7 @@ namespace EsmTool
             nlohmann::json j;
             j["type"] = mType.toString();
             j["id"] = trimQuotes(getId());
-            j["flags"] = mFlags;
+            j["flags"] = getRecordFlags(mFlags);
             j["deleted"] = mIsDeleted;
             j["data"] = mData;
             return j;

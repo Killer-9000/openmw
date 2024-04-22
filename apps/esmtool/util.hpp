@@ -4,6 +4,8 @@
 #include <components/esm3/cellstate.hpp>
 #include <components/esm3/fogstate.hpp>
 
+#include "nlohmannjson.hpp"
+
 namespace EsmTool
 {
     struct CellState
@@ -18,8 +20,8 @@ namespace EsmTool
     
     std::string trimQuotes(std::string str);
     std::string hexString8(uint32_t v);
-    std::string getRecordFlags(uint32_t flags);
-    std::string getSpellFlags(uint32_t flags);
+    nlohmann::json getRecordFlags(uint32_t flags);
+    nlohmann::json getSpellFlags(uint32_t flags);
 }
 
 #endif
