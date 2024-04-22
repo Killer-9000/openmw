@@ -7,6 +7,7 @@
 #include <components/misc/strings/format.hpp>
 
 #include "nlohmannjson.hpp"
+#include "labels.hpp"
 #include "util.hpp"
 
 namespace nlohmann
@@ -32,7 +33,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Header& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Header();
         }
     };    
 
@@ -93,7 +94,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Activator& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Activator();
         }
     };
 
@@ -104,7 +105,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Potion& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Potion();
         }
     };
 
@@ -115,7 +116,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Apparatus& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Apparatus();
         }
     };
 
@@ -126,7 +127,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Armor& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Armor();
         }
     };
 
@@ -137,7 +138,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::BodyPart& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::BodyPart();
         }
     };
 
@@ -148,7 +149,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Book& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Book();
         }
     };
 
@@ -159,7 +160,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::BirthSign& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::BirthSign();
         }
     };
 
@@ -170,7 +171,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Cell& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Cell();
         }
     };
 
@@ -181,7 +182,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Class& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Class();
         }
     };
 
@@ -192,7 +193,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Clothing& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Clothing();
         }
     };
 
@@ -203,7 +204,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Container& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Container();
         }
     };
 
@@ -214,7 +215,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Creature& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Creature();
         }
     };
 
@@ -225,7 +226,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Dialogue& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Dialogue();
         }
     };
 
@@ -236,7 +237,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Door& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Door();
         }
     };
 
@@ -247,7 +248,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Enchantment& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Enchantment();
         }
     };
 
@@ -258,25 +259,31 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Faction& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Faction();
         }
     };
 
     template <>
     struct adl_serializer<ESM::Global>
     {
-        static void to_json(json& j, const ESM::Global& obj) { j = json{ { "name", "ESM::Global" } }; }
+        static void to_json(json& j, const ESM::Global& obj)
+        {
+            j = obj.mValue;
+        }
 
         static void from_json(const json& j, ESM::Global& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Global();
         }
     };
 
     template <>
     struct adl_serializer<ESM::GameSetting>
     {
-        static void to_json(json& j, const ESM::GameSetting& obj) { j = json{ { "name", "ESM::GameSetting" } }; }
+        static void to_json(json& j, const ESM::GameSetting& obj)
+        {
+            j = obj.mValue;
+        }
 
         static void from_json(const json& j, ESM::GameSetting& obj)
         {
@@ -291,7 +298,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::DialInfo& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::DialInfo();
         }
     };
 
@@ -302,7 +309,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Ingredient& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Ingredient();
         }
     };
 
@@ -313,7 +320,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Land& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Land();
         }
     };
 
@@ -324,21 +331,18 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::ItemLevList& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::ItemLevList();
         }
     };
 
     template <>
     struct adl_serializer<ESM::CreatureLevList>
     {
-        static void to_json(json& j, const ESM::CreatureLevList& obj)
-        {
-            j = json{ { "name", "ESM::CreatureLevList" } };
-        }
+        static void to_json(json& j, const ESM::CreatureLevList& obj) { j = json{ { "name", "ESM::CreatureLevList" } }; }
 
         static void from_json(const json& j, ESM::CreatureLevList& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::CreatureLevList();
         }
     };
 
@@ -349,7 +353,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Light& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Light();
         }
     };
 
@@ -360,7 +364,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Lockpick& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Lockpick();
         }
     };
 
@@ -371,7 +375,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::LandTexture& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::LandTexture();
         }
     };
 
@@ -382,7 +386,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Miscellaneous& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Miscellaneous();
         }
     };
 
@@ -393,7 +397,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::MagicEffect& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::MagicEffect();
         }
     };
 
@@ -404,7 +408,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::NPC& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::NPC();
         }
     };
 
@@ -415,7 +419,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Pathgrid& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Pathgrid();
         }
     };
 
@@ -426,7 +430,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Probe& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Probe();
         }
     };
 
@@ -437,7 +441,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Race& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Race();
         }
     };
 
@@ -448,7 +452,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Region& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Region();
         }
     };
 
@@ -459,7 +463,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Repair& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Repair();
         }
     };
 
@@ -470,7 +474,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::StartScript& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::StartScript();
         }
     };
 
@@ -481,7 +485,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Script& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Script();
         }
     };
 
@@ -492,7 +496,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Skill& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Skill();
         }
     };
 
@@ -503,7 +507,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::SoundGenerator& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::SoundGenerator();
         }
     };
 
@@ -514,29 +518,65 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Sound& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Sound();
         }
     };
 
     template <>
     struct adl_serializer<ESM::Spell>
     {
-        static void to_json(json& j, const ESM::Spell& obj) { j = json{ { "name", "ESM::Spell" } }; }
+        static void to_json(json& j, const ESM::Spell& obj)
+        {
+            j["name"] = obj.mName;
+            j["type"] = obj.mData.mType;
+            j["typeString"] = spellTypeLabel(obj.mData.mType);
+            j["cost"] = obj.mData.mCost;
+            j["flags"] = EsmTool::getSpellFlags(obj.mData.mFlags);
+
+            j["effects"] = json::array();
+            for (const auto& effect : obj.mEffects.mList)
+            {
+                json e;
+                e["effectId"] = effect.mData.mEffectID;
+                e["effectName"] = magicEffectLabel(effect.mData.mEffectID);
+                if (effect.mData.mAttribute != -1)
+                {
+                    e["attributeId"] = effect.mData.mAttribute;
+                    e["attributeName"] = attributeLabel(effect.mData.mAttribute);
+                }
+                if (effect.mData.mSkill != -1)
+                {
+                    e["skillId"] = effect.mData.mSkill;
+                    e["skillName"] = skillLabel(effect.mData.mSkill);
+                }
+                e["range"] = effect.mData.mRange;
+                e["rangeLabel"] = rangeTypeLabel(effect.mData.mRange);
+                e["area"] = effect.mData.mArea;
+                e["duration"] = effect.mData.mDuration;
+                e["magnitudeMin"] = effect.mData.mMagnMin;
+                e["magnitudeMax"] = effect.mData.mMagnMax;
+                j["effects"].push_back(e);
+            }
+        }
 
         static void from_json(const json& j, ESM::Spell& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Spell();
         }
     };
 
     template <>
     struct adl_serializer<ESM::Static>
     {
-        static void to_json(json& j, const ESM::Static& obj) { j = json{ { "name", "ESM::Static" } }; }
+        static void to_json(json& j, const ESM::Static& obj)
+        {
+            j["id"] = obj.mId.getRefIdString();
+            j["model"] = obj.mModel;
+        }
 
         static void from_json(const json& j, ESM::Static& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Static();
         }
     };
 
@@ -547,7 +587,7 @@ namespace nlohmann
 
         static void from_json(const json& j, ESM::Weapon& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::Weapon();
         }
     };
 
@@ -558,7 +598,7 @@ namespace nlohmann
 
         static void from_json(const json& j, EsmTool::CellState& obj)
         {
-            // obj = ESM::GameSetting();
+            // obj = ESM::CellState();
         }
     };
 }
