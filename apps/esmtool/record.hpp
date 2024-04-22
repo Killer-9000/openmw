@@ -5,8 +5,8 @@
 #include <string>
 
 #include <components/esm/records.hpp>
-#include <components/esm3/cellstate.hpp>
-#include <components/esm3/fogstate.hpp>
+
+#include "util.hpp"
 
 namespace ESM
 {
@@ -58,16 +58,6 @@ namespace EsmTool
         {
             return static_cast<Record<T>*>(this);
         }
-    };
-
-    struct CellState
-    {
-        ESM::CellState mCellState;
-        ESM::FogState mFogState;
-
-        void load(ESM::ESMReader& reader, bool& deleted);
-
-        void save(ESM::ESMWriter& /*writer*/, bool /*deleted*/) {}
     };
 
     template <class T>
