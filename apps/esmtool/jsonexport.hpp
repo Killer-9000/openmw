@@ -3,6 +3,7 @@
 
 #include <components/esm/records.hpp>
 #include <components/esm3/loadtes3.hpp>
+#include <components/esm3/variant.hpp>
 #include <components/misc/strings/format.hpp>
 
 #include "nlohmannjson.hpp"
@@ -32,6 +33,56 @@ namespace nlohmann
         static void from_json(const json& j, ESM::Header& obj)
         {
             // obj = ESM::GameSetting();
+        }
+    };    
+
+    template <>
+    struct adl_serializer<ESM::Variant>
+    {
+        static void to_json(json& j, const ESM::Variant& obj)
+        {
+            switch (obj.getType())
+            {
+                case ESM::VT_Unknown:
+                    j["type"] = "unknown";
+                    j["value"] = nullptr;
+                    break;
+
+                case ESM::VT_None:
+                    j["type"] = "none";
+                    j["value"] = nullptr;
+                    break;
+
+                case ESM::VT_Short:
+                    j["type"] = "short";
+                    j["value"] = obj.getInteger();
+                    break;
+
+                case ESM::VT_Int:
+                    j["type"] = "int";
+                    j["value"] = obj.getInteger();
+                    break;
+
+                case ESM::VT_Long:
+                    j["type"] = "long";
+                    j["value"] = obj.getInteger();
+                    break;
+
+                case ESM::VT_Float:
+                    j["type"] = "float";
+                    j["value"] = obj.getFloat();
+                    break;
+
+                case ESM::VT_String:
+                    j["type"] = "string";
+                    j["value"] = obj.getString();
+                    break;
+            }
+        }
+
+        static void from_json(const json& j, ESM::Variant& obj)
+        {
+            // obj = ESM::Variant();
         }
     };
 
