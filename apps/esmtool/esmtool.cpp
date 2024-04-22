@@ -20,7 +20,9 @@
 #include <components/misc/strings/algorithm.hpp>
 
 #include "arguments.hpp"
+#include "jsonexport.hpp"
 #include "labels.hpp"
+#include "nlohmannjson.hpp"
 #include "record.hpp"
 #include "tes4.hpp"
 
@@ -346,6 +348,10 @@ namespace
             if (data != nullptr)
                 data->mHeader = esm.getHeader();
 
+            nlohmann::json esmJson;
+            esmJson["header"] = esm.getHeader();
+            esmJson["records"] = nlohmann::json::array();
+
             if (!quiet)
             {
                 std::cout << "Author: " << esm.getAuthor() << '\n'
@@ -404,6 +410,11 @@ namespace
                     record->print();
                 }
 
+                if (info.json_given)
+                {
+                    esmJson["records"].push_back(record->toJsonObj());
+                }
+
                 if (record->getType().toInt() == ESM::REC_CELL && loadCells && interested)
                 {
                     loadCell(info, record->cast<ESM::Cell>()->get(), esm, data);
@@ -415,6 +426,11 @@ namespace
                         data->mRecords.push_back(std::move(record));
                     ++data->mRecordStats[n.toInt()];
                 }
+            }
+
+            if (info.json_given)
+            {
+                std::cout << esmJson.dump(4) << std::endl;
             }
         }
         catch (const std::exception& e)
