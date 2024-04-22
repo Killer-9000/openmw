@@ -17,7 +17,7 @@ namespace EsmTool
 
         void save(ESM::ESMWriter& /*writer*/, bool /*deleted*/) {}
     };
-    
+
     std::string trimQuotes(std::string str);
     std::string hexString8(uint32_t v);
     nlohmann::json getRecordFlags(uint32_t flags);
