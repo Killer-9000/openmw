@@ -39,6 +39,11 @@ namespace CSMWorld
         return { view.substr(0, separator), view.substr(separator + 1) };
     }
 
+    inline ESM::RefId makeCompositeInfoRefId(const ESM::RefId& topicId, const ESM::RefId& infoId)
+    {
+        return ESM::RefId::stringRefId(topicId.getRefIdString() + '#' + infoId.getRefIdString());
+    }
+
     template <typename T>
     void setRecordId(const decltype(T::mId)& id, T& record)
     {
@@ -224,6 +229,8 @@ namespace CSMWorld
         ///< \attention This function must not change the ID.
 
         NestableColumn* getNestableColumn(int column) const;
+
+        void evaluateLinks() {}
     };
 
     template <typename ESXRecordT>
@@ -232,6 +239,7 @@ namespace CSMWorld
         return mRecords;
     }
 
+    // initialize the order of the rows
     template <typename ESXRecordT>
     void Collection<ESXRecordT>::reorderRowsImp(const std::vector<int>& indexOrder)
     {
@@ -240,10 +248,11 @@ namespace CSMWorld
         std::vector<std::unique_ptr<Record<ESXRecordT>>> orderedRecords;
         for (const int index : indexOrder)
         {
-            mIndex.at(mRecords[index]->get().mId) = static_cast<int>(orderedRecords.size());
+            mIndex.at(getRecordId(mRecords[index]->get())) = static_cast<int>(orderedRecords.size());
             orderedRecords.push_back(std::move(mRecords[index]));
         }
         mRecords = std::move(orderedRecords);
+        evaluateLinks();
     }
 
     template <typename ESXRecordT>
@@ -265,9 +274,12 @@ namespace CSMWorld
             for (int i = 0; i < size; ++i)
             {
                 buffer[newOrder[i]] = std::move(mRecords[baseIndex + i]);
-                if (buffer[newOrder[i]])
-                    buffer[newOrder[i]]->setModified(buffer[newOrder[i]]->get());
+                // if (buffer[newOrder[i]])
+                //     buffer[newOrder[i]]->setModified(buffer[newOrder[i]]->get());
             }
+
+            // evaluate order
+            evaluateLinks();
 
             std::move(buffer.begin(), buffer.end(), mRecords.begin() + baseIndex);
 
@@ -278,6 +290,59 @@ namespace CSMWorld
         }
 
         return true;
+    }
+
+    template <>
+    inline void CSMWorld::Collection<CSMWorld::Info>::evaluateLinks()
+    {
+        auto finalRecord = std::next(mRecords.end(), -1);
+
+        for (auto iter(mRecords.begin()); iter != mRecords.end(); ++iter)
+        {
+
+            // wack af scenario where for some reason mRecords can contain null
+            if (iter->get() == nullptr)
+                continue;
+
+            auto currentRecord = iter->get();
+            auto currentRecordId = currentRecord->get().mId;
+            auto currentRecordIndex = searchId(currentRecordId);
+
+            // in theory, a topicinfo's topic I _THINK_ will never change
+            auto topicId = currentRecord->get().mTopicId;
+
+            currentRecord->setReordered(false);
+
+            // head bounds check
+            if (iter != mRecords.begin())
+            {
+                auto nextDesiredRecordId = makeCompositeInfoRefId(topicId, currentRecord->getBase().mNext);
+                currentRecord->desiredNextId = nextDesiredRecordId.toString(); // find way to get rid of this
+                auto nextDesiredRecordPossibleIndex = searchId(nextDesiredRecordId);
+
+                if (nextDesiredRecordPossibleIndex > -1 && // Record exists within the list
+                    nextDesiredRecordPossibleIndex != (currentRecordIndex + 1) // Record is not EXACTLY before
+                )
+                {
+                    currentRecord->setReordered(true);
+                }
+            }
+
+            // tails bounds check
+            if (iter != finalRecord)
+            {
+                auto previousDesiredRecordId = makeCompositeInfoRefId(topicId, currentRecord->getBase().mPrev);
+                currentRecord->desiredPreviousId = previousDesiredRecordId.toString(); // find way to get rid of this
+                auto previousDesiredRecordPossibleIndex = searchId(previousDesiredRecordId);
+
+                if (previousDesiredRecordPossibleIndex > -1 && // Record exists within the list
+                    previousDesiredRecordPossibleIndex != (currentRecordIndex - 1) // Record is not EXACTLY after
+                )
+                {
+                    currentRecord->setReordered(true);
+                }
+            }
+        }
     }
 
     template <typename ESXRecordT>
@@ -300,7 +365,7 @@ namespace CSMWorld
 
         if constexpr (std::is_same_v<ESXRecordT, ESM::Dialogue>)
         {
-            copy->mModified.mStringId = copy->mModified.mId.getRefIdString();
+            copy->mModified.mStringId = getRecordId(copy->mModified).getRefIdString();
         }
 
         const int index = getAppendIndex(destination, type);
@@ -512,7 +577,7 @@ namespace CSMWorld
 
         if constexpr (std::is_same_v<ESXRecordT, ESM::Dialogue>)
         {
-            record.mStringId = record.mId.getRefIdString();
+            record.mStringId = getRecordId(record).getRefIdString();
         }
 
         auto record2 = std::make_unique<Record<ESXRecordT>>();

@@ -23,11 +23,6 @@ namespace CSMWorld
             return parseInfoRefId(infoId).first;
         }
     }
-
-    ESM::RefId makeCompositeInfoRefId(const ESM::RefId& topicId, const ESM::RefId& infoId)
-    {
-        return ESM::RefId::stringRefId(topicId.getRefIdString() + '#' + infoId.getRefIdString());
-    }
 }
 
 void CSMWorld::InfoCollection::load(const Info& value, bool base)

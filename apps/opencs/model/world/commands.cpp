@@ -321,20 +321,71 @@ void CSMWorld::RevertCommand::redo()
 
     QModelIndex index = mModel.getModelIndex(mId, column);
     RecordBase::State state = static_cast<RecordBase::State>(mModel.data(index).toInt());
+    int indexOfItem = index.row();
 
     if (state == RecordBase::State_ModifiedOnly)
     {
-        mModel.removeRows(index.row(), 1);
+        mModel.removeRows(indexOfItem, 1);
     }
     else
     {
         mModel.setData(index, static_cast<int>(RecordBase::State_BaseOnly));
+
+        // Handle ordering
+        if (mOld->mIsReordered)
+        {
+            mMovedFromIndex = indexOfItem;
+            if (!mOld->desiredPreviousId.empty())
+            {
+                mMovedToIndex
+                    = mModel.getModelIndex(mOld->desiredPreviousId, mModel.findColumnIndex(Columns::ColumnId_Id)).row();
+            }
+            else
+            {
+                mMovedToIndex
+                    = mModel.getModelIndex(mOld->desiredNextId, mModel.findColumnIndex(Columns::ColumnId_Id)).row();
+            }
+            moveRecordFromTo(mMovedFromIndex, mMovedToIndex);
+        }
     }
 }
 
 void CSMWorld::RevertCommand::undo()
 {
+    // Handle ordering
+    if (mOld->mIsReordered)
+    {
+        moveRecordFromTo(mMovedToIndex, mMovedFromIndex);
+    }
+
     mModel.setRecord(mId, std::move(mOld));
+}
+
+void CSMWorld::RevertCommand::moveRecordFromTo(int from, int to)
+{
+    // create new reorder
+    int distanceToOriginalIndex = std::abs(to - from);
+    bool initialAheadOfCurrent = to > from;
+    int shift = initialAheadOfCurrent ? 1 : -1;
+    std::vector<int> newOrder;
+    for (int i = 0; i < distanceToOriginalIndex + 1; ++i)
+    {
+        newOrder.push_back(i + shift);
+    }
+    if (initialAheadOfCurrent)
+    {
+        newOrder.back() = 0;
+    }
+    else
+    {
+        newOrder.front() = distanceToOriginalIndex;
+    }
+
+    // determine start index for reordering
+    int startIndex = initialAheadOfCurrent ? from : to;
+
+    // reorder
+    mModel.reorderRows(startIndex, newOrder);
 }
 
 CSMWorld::DeleteCommand::DeleteCommand(

@@ -184,10 +184,14 @@ namespace CSMWorld
         IdTable& mModel;
         std::string mId;
         std::unique_ptr<RecordBase> mOld;
+        int mMovedFromIndex;
+        int mMovedToIndex;
 
         // not implemented
         RevertCommand(const RevertCommand&);
         RevertCommand& operator=(const RevertCommand&);
+
+        void moveRecordFromTo(int from, int to);
 
     public:
         RevertCommand(IdTable& model, const std::string& id, QUndoCommand* parent = nullptr);
