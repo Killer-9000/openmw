@@ -281,7 +281,7 @@ namespace CSMWorld
 
             // mark records modified and update links
             auto lowerBound = baseIndex > 0 ? baseIndex - 1 : baseIndex;
-            auto upperBound = (baseIndex + size) < (mRecords.size() - 1) ? (baseIndex + size) : (baseIndex + size - 1);
+            auto upperBound = (baseIndex + size) <= mRecords.size() ? (baseIndex + size) : (baseIndex + size - 1);
             for (auto i = lowerBound; i < upperBound; ++i)
                 if (mRecords.at(i))
                     updateLinks(i);
@@ -352,11 +352,10 @@ namespace CSMWorld
 
         // hack for addressing reverts
         // if we moved something _back_ to be correct, possibly pretend we didn't actually modify it
-        if (reorderOccurred && previouslyModified)
+        if (reorderOccurred && !previouslyModified)
         {
             // if we are between our two best friends
-            if (record.get().mNext == record.getBase().mNext &&
-                record.get().mPrev == record.getBase().mPrev)
+            if (record.get().mNext == record.getBase().mNext && record.get().mPrev == record.getBase().mPrev)
             {
                 // we remain idempotent
                 record.merge();

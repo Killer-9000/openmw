@@ -19,6 +19,7 @@
 #include <QAbstractProxyModel>
 
 #include "cellcoordinates.hpp"
+#include "collection.hpp"
 #include "idtable.hpp"
 #include "idtree.hpp"
 #include "nestedtablewrapper.hpp"
@@ -321,16 +322,42 @@ void CSMWorld::RevertCommand::redo()
 
     QModelIndex index = mModel.getModelIndex(mId, column);
     RecordBase::State state = static_cast<RecordBase::State>(mModel.data(index).toInt());
+    auto indexInModel = index.row();
 
     if (state == RecordBase::State_ModifiedOnly)
     {
-        mModel.removeRows(index.row(), 1);
+        mModel.removeRows(indexInModel, 1);
     }
     else
     {
         mModel.setData(index, static_cast<int>(RecordBase::State_BaseOnly));
 
         // find original prev/next and place self just after/before
+        try
+        {
+            auto* infoRecord = dynamic_cast<CSMWorld::Record<CSMWorld::Info>*>(mOld.get());
+            if (infoRecord)
+            {
+                if (infoRecord->getBase().mPrev.empty())
+                {
+                    auto nextNeighborId
+                        = CSMWorld::makeCompositeInfoRefId(infoRecord->getBase().mTopicId, infoRecord->getBase().mNext);
+                    auto neighborIndex = mModel.getModelIndex(nextNeighborId.toString(), column).row();
+                    moveRecordFromTo(indexInModel, neighborIndex);
+                }
+                else
+                {
+                    auto prevNeighborId
+                        = CSMWorld::makeCompositeInfoRefId(infoRecord->getBase().mTopicId, infoRecord->getBase().mPrev);
+                    auto neighborIndex = mModel.getModelIndex(prevNeighborId.toString(), column).row();
+                    moveRecordFromTo(indexInModel, neighborIndex - 1);
+                }
+            }
+        }
+        catch (const std::exception& e)
+        {
+            // uh oh
+        }
     }
 }
 
@@ -339,6 +366,34 @@ void CSMWorld::RevertCommand::undo()
     mModel.setRecord(mId, std::move(mOld));
 
     // get new index in list (either from mPrev or mNext) and move to 1 +/- that index
+    // find original prev/next and place self just after/before
+    try
+    {
+        auto column = mModel.findColumnIndex(Columns::ColumnId_Modification);
+        auto indexInModel = mModel.getModelIndex(mId, column).row();
+        auto* infoRecord = dynamic_cast<CSMWorld::Record<CSMWorld::Info>*>(mOld.get());
+        if (infoRecord)
+        {
+            if (infoRecord->getBase().mPrev.empty())
+            {
+                auto nextNeighborId
+                    = CSMWorld::makeCompositeInfoRefId(infoRecord->get().mTopicId, infoRecord->get().mNext);
+                auto neighborIndex = mModel.getModelIndex(nextNeighborId.toString(), column).row();
+                moveRecordFromTo(indexInModel, neighborIndex);
+            }
+            else
+            {
+                auto prevNeighborId
+                    = CSMWorld::makeCompositeInfoRefId(infoRecord->get().mTopicId, infoRecord->get().mPrev);
+                auto neighborIndex = mModel.getModelIndex(prevNeighborId.toString(), column).row();
+                moveRecordFromTo(indexInModel, neighborIndex - 1);
+            }
+        }
+    }
+    catch (const std::exception& e)
+    {
+        // uh oh
+    }
 }
 
 void CSMWorld::RevertCommand::moveRecordFromTo(int from, int to)
