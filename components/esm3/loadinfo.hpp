@@ -68,7 +68,7 @@ namespace ESM
         std::vector<SelectStruct> mSelects;
 
         // Id of this, previous and next INFO items
-        RefId mId, mPrev, mNext;
+        RefId mId, mPrev, mNext; // for some reason mId includes the topicInfoId, whereas mPrev and mNext do not
 
         // Various references used in determining when to select this item.
         RefId mActor, mRace, mClass, mFaction, mPcFaction, mCell;

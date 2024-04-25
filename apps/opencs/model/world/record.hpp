@@ -24,11 +24,6 @@ namespace CSMWorld
         {
         }
 
-        // Remove these?
-        bool mIsReordered;
-        std::string desiredPreviousId;
-        std::string desiredNextId;
-
         virtual ~RecordBase() = default;
 
         virtual std::unique_ptr<RecordBase> clone() const = 0;
@@ -70,9 +65,6 @@ namespace CSMWorld
         const ESXRecordT& getBase() const;
         ///< Throws an exception, if the record is deleted. Returns modified, if there is no base.
 
-        void setReordered(bool isReordered);
-        ///< Throws an exception, if the record is deleted.
-
         void setModified(const ESXRecordT& modified);
         ///< Throws an exception, if the record is deleted.
 
@@ -86,7 +78,6 @@ namespace CSMWorld
         , mBase()
         , mModified()
     {
-        mIsReordered = false;
     }
 
     template <typename ESXRecordT>
@@ -95,7 +86,6 @@ namespace CSMWorld
         , mBase(base == nullptr ? ESXRecordT{} : *base)
         , mModified(modified == nullptr ? ESXRecordT{} : *modified)
     {
-        mIsReordered = false;
     }
 
     template <typename ESXRecordT>
@@ -153,15 +143,6 @@ namespace CSMWorld
 
         if (mState != State_ModifiedOnly)
             mState = State_Modified;
-    }
-
-    template <typename ESXRecordT>
-    void Record<ESXRecordT>::setReordered(bool isReordered)
-    {
-        if (mState == State_Erased)
-            throw std::logic_error("attempt to modify a deleted record");
-
-        mIsReordered = isReordered;
     }
 
     template <typename ESXRecordT>

@@ -103,9 +103,6 @@ namespace CSMWorld
             if (record.mState == Record<ESXRecordT>::State_Erased)
                 return static_cast<int>(Record<ESXRecordT>::State_Deleted);
 
-            if (record.mState == Record<ESXRecordT>::State_BaseOnly && record.mIsReordered)
-                return static_cast<int>(Record<ESXRecordT>::State_Modified);
-
             return static_cast<int>(record.mState);
         }
 

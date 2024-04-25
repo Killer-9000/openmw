@@ -184,8 +184,6 @@ namespace CSMWorld
         IdTable& mModel;
         std::string mId;
         std::unique_ptr<RecordBase> mOld;
-        int mMovedFromIndex;
-        int mMovedToIndex;
 
         // not implemented
         RevertCommand(const RevertCommand&);

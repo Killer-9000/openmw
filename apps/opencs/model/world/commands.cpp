@@ -321,44 +321,24 @@ void CSMWorld::RevertCommand::redo()
 
     QModelIndex index = mModel.getModelIndex(mId, column);
     RecordBase::State state = static_cast<RecordBase::State>(mModel.data(index).toInt());
-    int indexOfItem = index.row();
 
     if (state == RecordBase::State_ModifiedOnly)
     {
-        mModel.removeRows(indexOfItem, 1);
+        mModel.removeRows(index.row(), 1);
     }
     else
     {
         mModel.setData(index, static_cast<int>(RecordBase::State_BaseOnly));
 
-        // Handle ordering
-        if (mOld->mIsReordered)
-        {
-            mMovedFromIndex = indexOfItem;
-            if (!mOld->desiredPreviousId.empty())
-            {
-                mMovedToIndex
-                    = mModel.getModelIndex(mOld->desiredPreviousId, mModel.findColumnIndex(Columns::ColumnId_Id)).row();
-            }
-            else
-            {
-                mMovedToIndex
-                    = mModel.getModelIndex(mOld->desiredNextId, mModel.findColumnIndex(Columns::ColumnId_Id)).row();
-            }
-            moveRecordFromTo(mMovedFromIndex, mMovedToIndex);
-        }
+        // find original prev/next and place self just after/before
     }
 }
 
 void CSMWorld::RevertCommand::undo()
 {
-    // Handle ordering
-    if (mOld->mIsReordered)
-    {
-        moveRecordFromTo(mMovedToIndex, mMovedFromIndex);
-    }
-
     mModel.setRecord(mId, std::move(mOld));
+
+    // get new index in list (either from mPrev or mNext) and move to 1 +/- that index
 }
 
 void CSMWorld::RevertCommand::moveRecordFromTo(int from, int to)

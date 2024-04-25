@@ -230,7 +230,7 @@ namespace CSMWorld
 
         NestableColumn* getNestableColumn(int column) const;
 
-        void evaluateLinks() {}
+        void updateLinks(int index) {}
     };
 
     template <typename ESXRecordT>
@@ -252,7 +252,6 @@ namespace CSMWorld
             orderedRecords.push_back(std::move(mRecords[index]));
         }
         mRecords = std::move(orderedRecords);
-        evaluateLinks();
     }
 
     template <typename ESXRecordT>
@@ -270,16 +269,8 @@ namespace CSMWorld
 
             // reorder records
             std::vector<std::unique_ptr<Record<ESXRecordT>>> buffer(size);
-
             for (int i = 0; i < size; ++i)
-            {
                 buffer[newOrder[i]] = std::move(mRecords[baseIndex + i]);
-                // if (buffer[newOrder[i]])
-                //     buffer[newOrder[i]]->setModified(buffer[newOrder[i]]->get());
-            }
-
-            // evaluate order
-            evaluateLinks();
 
             std::move(buffer.begin(), buffer.end(), mRecords.begin() + baseIndex);
 
@@ -287,60 +278,88 @@ namespace CSMWorld
             for (auto& [id, index] : mIndex)
                 if (index >= baseIndex && index < baseIndex + size)
                     index = newOrder.at(index - baseIndex) + baseIndex;
+
+            // mark records modified and update links
+            auto lowerBound = baseIndex > 0 ? baseIndex - 1 : baseIndex;
+            auto upperBound = (baseIndex + size) < (mRecords.size() - 1) ? (baseIndex + size) : (baseIndex + size - 1);
+            for (auto i = lowerBound; i < upperBound; ++i)
+                if (mRecords.at(i))
+                    updateLinks(i);
         }
 
         return true;
     }
 
     template <>
-    inline void CSMWorld::Collection<CSMWorld::Info>::evaluateLinks()
+    inline void CSMWorld::Collection<CSMWorld::Info>::updateLinks(int index)
     {
-        auto finalRecord = std::next(mRecords.end(), -1);
+        auto& record = *mRecords.at(index);
+        auto currRecordBaseCopy = record.getBase(); // always compare against base for determining if a reorder occurred
+        auto currIndex = searchId(currRecordBaseCopy.mId);
+        bool reorderOccurred = false;
+        bool previouslyModified = record.isModified();
 
-        for (auto iter(mRecords.begin()); iter != mRecords.end(); ++iter)
+        // did current record _have_ a previous record?
+        if (!currRecordBaseCopy.mPrev.empty())
         {
-
-            // wack af scenario where for some reason mRecords can contain null
-            if (iter->get() == nullptr)
-                continue;
-
-            auto currentRecord = iter->get();
-            auto currentRecordId = currentRecord->get().mId;
-            auto currentRecordIndex = searchId(currentRecordId);
-
-            // in theory, a topicinfo's topic I _THINK_ will never change
-            auto topicId = currentRecord->get().mTopicId;
-
-            currentRecord->setReordered(false);
-
-            // head bounds check
-            if (iter != mRecords.begin())
+            // is the previous record _right_ before the current record?
+            auto prevIndex = searchId(makeCompositeInfoRefId(currRecordBaseCopy.mTopicId, currRecordBaseCopy.mPrev));
+            if (prevIndex != currIndex - 1)
             {
-                auto nextDesiredRecordId = makeCompositeInfoRefId(topicId, currentRecord->getBase().mNext);
-                currentRecord->desiredNextId = nextDesiredRecordId.toString(); // find way to get rid of this
-                auto nextDesiredRecordPossibleIndex = searchId(nextDesiredRecordId);
-
-                if (nextDesiredRecordPossibleIndex > -1 && // Record exists within the list
-                    nextDesiredRecordPossibleIndex != (currentRecordIndex + 1) // Record is not EXACTLY before
-                )
+                // find the new "prev" id (if it's possible)
+                auto newPrevId = ESM::RefId();
+                if (currIndex > 0)
                 {
-                    currentRecord->setReordered(true);
+                    auto newPrevRecordCopy = mRecords.at(currIndex - 1)->get();
+
+                    // check if same topic
+                    if (currRecordBaseCopy.mTopicId == newPrevRecordCopy.mTopicId)
+                        newPrevId = ESM::RefId::stringRefId(parseInfoRefId(newPrevRecordCopy.mId).second);
                 }
+
+                // adjust current record's new prev
+                auto currRecordCopy = record.get();
+                currRecordCopy.mPrev = newPrevId;
+                record.setModified(currRecordCopy);
+                reorderOccurred = true;
             }
+        }
 
-            // tails bounds check
-            if (iter != finalRecord)
+        // did current record _have_ a next record?
+        if (!currRecordBaseCopy.mNext.empty())
+        {
+            // is the next record _right_ after the current record?
+            auto nextIndex = searchId(makeCompositeInfoRefId(currRecordBaseCopy.mTopicId, currRecordBaseCopy.mNext));
+            if (nextIndex != currIndex + 1)
             {
-                auto previousDesiredRecordId = makeCompositeInfoRefId(topicId, currentRecord->getBase().mPrev);
-                currentRecord->desiredPreviousId = previousDesiredRecordId.toString(); // find way to get rid of this
-                auto previousDesiredRecordPossibleIndex = searchId(previousDesiredRecordId);
-
-                if (previousDesiredRecordPossibleIndex > -1 && // Record exists within the list
-                    previousDesiredRecordPossibleIndex != (currentRecordIndex - 1) // Record is not EXACTLY after
-                )
+                // find the new "next" id (if it's possible)
+                auto newNextId = ESM::RefId();
+                if (currIndex < mRecords.size() - 1)
                 {
-                    currentRecord->setReordered(true);
+                    auto newNextRecordCopy = mRecords.at(currIndex + 1)->get();
+
+                    // check if same topic
+                    if (currRecordBaseCopy.mTopicId == newNextRecordCopy.mTopicId)
+                        newNextId = ESM::RefId::stringRefId(parseInfoRefId(newNextRecordCopy.mId).second);
                 }
+
+                auto currRecordCopy = record.get();
+                currRecordCopy.mNext = newNextId;
+                record.setModified(currRecordCopy);
+                reorderOccurred = true;
+            }
+        }
+
+        // hack for addressing reverts
+        // if we moved something _back_ to be correct, possibly pretend we didn't actually modify it
+        if (reorderOccurred && previouslyModified)
+        {
+            // if we are between our two best friends
+            if (record.get().mNext == record.getBase().mNext &&
+                record.get().mPrev == record.getBase().mPrev)
+            {
+                // we remain idempotent
+                record.merge();
             }
         }
     }

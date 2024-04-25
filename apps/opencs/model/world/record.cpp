@@ -12,5 +12,5 @@ bool CSMWorld::RecordBase::isErased() const
 
 bool CSMWorld::RecordBase::isModified() const
 {
-    return mState == State_Modified || mState == State_ModifiedOnly || mIsReordered;
+    return mState == State_Modified || mState == State_ModifiedOnly;
 }
