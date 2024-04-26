@@ -39,11 +39,6 @@ namespace CSMWorld
         return { view.substr(0, separator), view.substr(separator + 1) };
     }
 
-    inline ESM::RefId makeCompositeInfoRefId(const ESM::RefId& topicId, const ESM::RefId& infoId)
-    {
-        return ESM::RefId::stringRefId(topicId.getRefIdString() + '#' + infoId.getRefIdString());
-    }
-
     template <typename T>
     void setRecordId(const decltype(T::mId)& id, T& record)
     {
@@ -230,7 +225,7 @@ namespace CSMWorld
 
         NestableColumn* getNestableColumn(int column) const;
 
-        void updateLinks(int index) {}
+        virtual void updateLinks(int index) {}
     };
 
     template <typename ESXRecordT>
@@ -290,69 +285,6 @@ namespace CSMWorld
         }
 
         return true;
-    }
-
-    template <>
-    inline void CSMWorld::Collection<CSMWorld::Info>::updateLinks(int index)
-    {
-        auto& record = *mRecords.at(index);
-        auto currRecordBaseCopy = record.getBase(); // always compare against base for determining if a reorder occurred
-        auto currIndex = searchId(currRecordBaseCopy.mId);
-
-        // did current record _have_ a previous record?
-        if (!currRecordBaseCopy.mPrev.empty())
-        {
-            // is the previous record _right_ before the current record?
-            auto prevIndex = searchId(makeCompositeInfoRefId(currRecordBaseCopy.mTopicId, currRecordBaseCopy.mPrev));
-            if (prevIndex != currIndex - 1)
-            {
-                // find the new "prev" id (if it's possible)
-                auto newPrevId = ESM::RefId();
-                if (currIndex > 0)
-                {
-                    auto newPrevRecordCopy = mRecords.at(currIndex - 1)->get();
-
-                    // check if same topic
-                    if (currRecordBaseCopy.mTopicId == newPrevRecordCopy.mTopicId)
-                        newPrevId = ESM::RefId::stringRefId(parseInfoRefId(newPrevRecordCopy.mId).second);
-                }
-
-                // adjust current record's new prev
-                if (currRecordBaseCopy.mPrev != newPrevId)
-                {
-                    auto currRecordCopy = record.get();
-                    currRecordCopy.mPrev = newPrevId;
-                    record.setModified(currRecordCopy);
-                }
-            }
-        }
-
-        // did current record _have_ a next record?
-        if (!currRecordBaseCopy.mNext.empty())
-        {
-            // is the next record _right_ after the current record?
-            auto nextIndex = searchId(makeCompositeInfoRefId(currRecordBaseCopy.mTopicId, currRecordBaseCopy.mNext));
-            if (nextIndex != currIndex + 1)
-            {
-                // find the new "next" id (if it's possible)
-                auto newNextId = ESM::RefId();
-                if (currIndex < (int)mRecords.size() - 1)
-                {
-                    auto newNextRecordCopy = mRecords.at(currIndex + 1)->get();
-
-                    // check if same topic
-                    if (currRecordBaseCopy.mTopicId == newNextRecordCopy.mTopicId)
-                        newNextId = ESM::RefId::stringRefId(parseInfoRefId(newNextRecordCopy.mId).second);
-                }
-
-                if (currRecordBaseCopy.mNext != newNextId)
-                {
-                    auto currRecordCopy = record.get();
-                    currRecordCopy.mNext = newNextId;
-                    record.setModified(currRecordCopy);
-                }
-            }
-        }
     }
 
     template <typename ESXRecordT>

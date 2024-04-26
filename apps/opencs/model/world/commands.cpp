@@ -19,9 +19,9 @@
 #include <QAbstractProxyModel>
 
 #include "cellcoordinates.hpp"
-#include "collection.hpp"
 #include "idtable.hpp"
 #include "idtree.hpp"
+#include "infocollection.hpp"
 #include "nestedtablewrapper.hpp"
 #include "pathgrid.hpp"
 
@@ -343,14 +343,21 @@ void CSMWorld::RevertCommand::redo()
                     auto nextNeighborId
                         = CSMWorld::makeCompositeInfoRefId(infoRecord->getBase().mTopicId, infoRecord->getBase().mNext);
                     auto neighborIndex = mModel.getModelIndex(nextNeighborId.toString(), column).row();
-                    moveRecordFromTo(indexInModel, neighborIndex - 1);
+                    moveRecordFromTo(indexInModel, neighborIndex);
+                }
+                else if (infoRecord->getBase().mNext.empty()) // I am in fact the tail of the topic list
+                {
+                    auto prevNeighborId
+                        = CSMWorld::makeCompositeInfoRefId(infoRecord->getBase().mTopicId, infoRecord->getBase().mPrev);
+                    auto neighborIndex = mModel.getModelIndex(prevNeighborId.toString(), column).row();
+                    moveRecordFromTo(indexInModel, neighborIndex);
                 }
                 else
                 {
                     auto prevNeighborId
                         = CSMWorld::makeCompositeInfoRefId(infoRecord->getBase().mTopicId, infoRecord->getBase().mPrev);
                     auto neighborIndex = mModel.getModelIndex(prevNeighborId.toString(), column).row();
-                    moveRecordFromTo(indexInModel, neighborIndex + 1);
+                    moveRecordFromTo(indexInModel, neighborIndex + (indexInModel < neighborIndex ? 0 : 1));
                 }
             }
         }
@@ -365,8 +372,6 @@ void CSMWorld::RevertCommand::undo()
 {
     mModel.setRecord(mId, std::move(mOld));
 
-    // get new index in list (either from mPrev or mNext) and move to 1 +/- that index
-    // find original prev/next and place self just after/before
     try
     {
         auto column = mModel.findColumnIndex(Columns::ColumnId_Modification);
@@ -374,19 +379,26 @@ void CSMWorld::RevertCommand::undo()
         auto* infoRecord = dynamic_cast<CSMWorld::Record<CSMWorld::Info>*>(mOld.get());
         if (infoRecord)
         {
-            if (infoRecord->get().mPrev.empty())
+            if (infoRecord->get().mPrev.empty()) // I am in fact the head of the topic list
             {
                 auto nextNeighborId
                     = CSMWorld::makeCompositeInfoRefId(infoRecord->get().mTopicId, infoRecord->get().mNext);
                 auto neighborIndex = mModel.getModelIndex(nextNeighborId.toString(), column).row();
-                moveRecordFromTo(indexInModel, neighborIndex - 1);
+                moveRecordFromTo(indexInModel, neighborIndex);
+            }
+            else if (infoRecord->get().mNext.empty()) // I am in fact the tail of the topic list
+            {
+                auto prevNeighborId
+                    = CSMWorld::makeCompositeInfoRefId(infoRecord->get().mTopicId, infoRecord->get().mPrev);
+                auto neighborIndex = mModel.getModelIndex(prevNeighborId.toString(), column).row();
+                moveRecordFromTo(indexInModel, neighborIndex);
             }
             else
             {
                 auto prevNeighborId
                     = CSMWorld::makeCompositeInfoRefId(infoRecord->get().mTopicId, infoRecord->get().mPrev);
                 auto neighborIndex = mModel.getModelIndex(prevNeighborId.toString(), column).row();
-                moveRecordFromTo(indexInModel, neighborIndex + 1);
+                moveRecordFromTo(indexInModel, neighborIndex + indexInModel < neighborIndex ? 0 : 1);
             }
         }
     }
@@ -399,28 +411,18 @@ void CSMWorld::RevertCommand::undo()
 void CSMWorld::RevertCommand::moveRecordFromTo(int from, int to)
 {
     // create new reorder
-    int distanceToOriginalIndex = std::abs(to - from);
-    std::vector<int> newOrder;
-
-    if (from > to)
-    {
-        newOrder.emplace_back(distanceToOriginalIndex);
-    }
-
-    for (int i = 0; i < distanceToOriginalIndex; ++i)
-    {
-        newOrder.push_back(i + 1);
-    }
-
-    if (from < to)
-    {
-        newOrder.push_back(0);
-    }
-
-    // determine start index for reordering
+    int size = std::abs(to - from) + 1;
     int startIndex = from < to ? from : to;
 
-    // reorder
+    int normalizedFrom = from - startIndex;
+    int normalizedTo = to - startIndex;
+    std::vector<int> newOrder(size);
+
+    for (int i = 0; i < size; ++i)
+    {
+        newOrder[(normalizedFrom + i) % size] = (normalizedTo + i) % size;
+    }
+
     mModel.reorderRows(startIndex, newOrder);
 }
 
