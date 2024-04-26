@@ -338,19 +338,19 @@ void CSMWorld::RevertCommand::redo()
             auto* infoRecord = dynamic_cast<CSMWorld::Record<CSMWorld::Info>*>(mOld.get());
             if (infoRecord)
             {
-                if (infoRecord->getBase().mPrev.empty())
+                if (infoRecord->getBase().mPrev.empty()) // I am in fact the head of the topic list
                 {
                     auto nextNeighborId
                         = CSMWorld::makeCompositeInfoRefId(infoRecord->getBase().mTopicId, infoRecord->getBase().mNext);
                     auto neighborIndex = mModel.getModelIndex(nextNeighborId.toString(), column).row();
-                    moveRecordFromTo(indexInModel, neighborIndex);
+                    moveRecordFromTo(indexInModel, neighborIndex - 1);
                 }
                 else
                 {
                     auto prevNeighborId
                         = CSMWorld::makeCompositeInfoRefId(infoRecord->getBase().mTopicId, infoRecord->getBase().mPrev);
                     auto neighborIndex = mModel.getModelIndex(prevNeighborId.toString(), column).row();
-                    moveRecordFromTo(indexInModel, neighborIndex - 1);
+                    moveRecordFromTo(indexInModel, neighborIndex + 1);
                 }
             }
         }
@@ -374,19 +374,19 @@ void CSMWorld::RevertCommand::undo()
         auto* infoRecord = dynamic_cast<CSMWorld::Record<CSMWorld::Info>*>(mOld.get());
         if (infoRecord)
         {
-            if (infoRecord->getBase().mPrev.empty())
+            if (infoRecord->get().mPrev.empty())
             {
                 auto nextNeighborId
                     = CSMWorld::makeCompositeInfoRefId(infoRecord->get().mTopicId, infoRecord->get().mNext);
                 auto neighborIndex = mModel.getModelIndex(nextNeighborId.toString(), column).row();
-                moveRecordFromTo(indexInModel, neighborIndex);
+                moveRecordFromTo(indexInModel, neighborIndex - 1);
             }
             else
             {
                 auto prevNeighborId
                     = CSMWorld::makeCompositeInfoRefId(infoRecord->get().mTopicId, infoRecord->get().mPrev);
                 auto neighborIndex = mModel.getModelIndex(prevNeighborId.toString(), column).row();
-                moveRecordFromTo(indexInModel, neighborIndex - 1);
+                moveRecordFromTo(indexInModel, neighborIndex + 1);
             }
         }
     }
@@ -400,24 +400,25 @@ void CSMWorld::RevertCommand::moveRecordFromTo(int from, int to)
 {
     // create new reorder
     int distanceToOriginalIndex = std::abs(to - from);
-    bool initialAheadOfCurrent = to > from;
-    int shift = initialAheadOfCurrent ? 1 : -1;
     std::vector<int> newOrder;
-    for (int i = 0; i < distanceToOriginalIndex + 1; ++i)
+
+    if (from > to)
     {
-        newOrder.push_back(i + shift);
+        newOrder.emplace_back(distanceToOriginalIndex);
     }
-    if (initialAheadOfCurrent)
+
+    for (int i = 0; i < distanceToOriginalIndex; ++i)
     {
-        newOrder.back() = 0;
+        newOrder.push_back(i + 1);
     }
-    else
+
+    if (from < to)
     {
-        newOrder.front() = distanceToOriginalIndex;
+        newOrder.push_back(0);
     }
 
     // determine start index for reordering
-    int startIndex = initialAheadOfCurrent ? from : to;
+    int startIndex = from < to ? from : to;
 
     // reorder
     mModel.reorderRows(startIndex, newOrder);

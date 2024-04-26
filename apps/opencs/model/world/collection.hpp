@@ -274,14 +274,16 @@ namespace CSMWorld
 
             std::move(buffer.begin(), buffer.end(), mRecords.begin() + baseIndex);
 
+            auto lastIndex = baseIndex + size;
+
             // adjust index
             for (auto& [id, index] : mIndex)
-                if (index >= baseIndex && index < baseIndex + size)
+                if (index >= baseIndex && index < lastIndex)
                     index = newOrder.at(index - baseIndex) + baseIndex;
 
             // mark records modified and update links
             auto lowerBound = baseIndex > 0 ? baseIndex - 1 : baseIndex;
-            auto upperBound = (baseIndex + size) <= mRecords.size() ? (baseIndex + size) : (baseIndex + size - 1);
+            auto upperBound = lastIndex <= (int)mRecords.size() ? lastIndex : (lastIndex - 1);
             for (auto i = lowerBound; i < upperBound; ++i)
                 if (mRecords.at(i))
                     updateLinks(i);
@@ -296,8 +298,6 @@ namespace CSMWorld
         auto& record = *mRecords.at(index);
         auto currRecordBaseCopy = record.getBase(); // always compare against base for determining if a reorder occurred
         auto currIndex = searchId(currRecordBaseCopy.mId);
-        bool reorderOccurred = false;
-        bool previouslyModified = record.isModified();
 
         // did current record _have_ a previous record?
         if (!currRecordBaseCopy.mPrev.empty())
@@ -318,10 +318,12 @@ namespace CSMWorld
                 }
 
                 // adjust current record's new prev
-                auto currRecordCopy = record.get();
-                currRecordCopy.mPrev = newPrevId;
-                record.setModified(currRecordCopy);
-                reorderOccurred = true;
+                if (currRecordBaseCopy.mPrev != newPrevId)
+                {
+                    auto currRecordCopy = record.get();
+                    currRecordCopy.mPrev = newPrevId;
+                    record.setModified(currRecordCopy);
+                }
             }
         }
 
@@ -334,7 +336,7 @@ namespace CSMWorld
             {
                 // find the new "next" id (if it's possible)
                 auto newNextId = ESM::RefId();
-                if (currIndex < mRecords.size() - 1)
+                if (currIndex < (int)mRecords.size() - 1)
                 {
                     auto newNextRecordCopy = mRecords.at(currIndex + 1)->get();
 
@@ -343,22 +345,12 @@ namespace CSMWorld
                         newNextId = ESM::RefId::stringRefId(parseInfoRefId(newNextRecordCopy.mId).second);
                 }
 
-                auto currRecordCopy = record.get();
-                currRecordCopy.mNext = newNextId;
-                record.setModified(currRecordCopy);
-                reorderOccurred = true;
-            }
-        }
-
-        // hack for addressing reverts
-        // if we moved something _back_ to be correct, possibly pretend we didn't actually modify it
-        if (reorderOccurred && !previouslyModified)
-        {
-            // if we are between our two best friends
-            if (record.get().mNext == record.getBase().mNext && record.get().mPrev == record.getBase().mPrev)
-            {
-                // we remain idempotent
-                record.merge();
+                if (currRecordBaseCopy.mNext != newNextId)
+                {
+                    auto currRecordCopy = record.get();
+                    currRecordCopy.mNext = newNextId;
+                    record.setModified(currRecordCopy);
+                }
             }
         }
     }
