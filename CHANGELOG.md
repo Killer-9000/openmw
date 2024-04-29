@@ -46,6 +46,7 @@
     Feature #8320: Add access mwscript source text to lua api
     Feature #8355: Lua: Window visibility checking in interfaces.UI
     Feature #8580: Sort characters in the save loading menu
+    Feature #8572: Show container capacity in the container window
     Feature #8597: Lua: Add more built-in event handlers
 
 0.49.0

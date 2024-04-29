@@ -2,6 +2,7 @@
 #define MGUI_CONTAINER_H
 
 #include "referenceinterface.hpp"
+#include "widgets.hpp"
 #include "windowbase.hpp"
 
 #include "itemmodel.hpp"
@@ -54,6 +55,8 @@ namespace MWGui
         int mSelectedItem;
         bool mUpdateNextFrame;
         bool mTreatNextOpenAsLoot;
+
+        Widgets::MWDynamicStat* mEncumbranceBar;
         MyGUI::Button* mDisposeCorpseButton;
         MyGUI::Button* mTakeButton;
         MyGUI::Button* mCloseButton;
@@ -62,6 +65,7 @@ namespace MWGui
         void onBackgroundSelected();
         void dragItem(MyGUI::Widget* sender, int count);
         void dropItem();
+        void updateEncumbranceBar();
         void onCloseButtonClicked(MyGUI::Widget* _sender);
         void onTakeAllButtonClicked(MyGUI::Widget* _sender);
         void onDisposeCorpseButtonClicked(MyGUI::Widget* sender);
