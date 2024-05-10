@@ -11,16 +11,15 @@ local function overrideBookActivation(object, actor)
     if types.Book.records[object.recordId].isScroll then
         mode = 'Scroll'
     end
-    actor:sendEvent('SetUiMode', {mode = mode, target = object})
+    actor:sendEvent('SetUiMode', { mode = mode, target = object })
     return false
-
 end
 
 I.Activation.addHandlerForType(types.Book, overrideBookActivation)
 
 return {
-    interfaceName = "WorldMechanics",
-    --- 
+    interfaceName = 'WorldMechanics',
+    ---
     -- World Mechanics interface
     -- @module WorldMechanics
     -- @usage require('openmw.interfaces').WorldMechanics
