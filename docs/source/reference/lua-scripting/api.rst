@@ -44,6 +44,7 @@ Lua API reference
     interface_mwui
     interface_settings
     interface_skill_progression
+    interface_worldmechanics
     interface_ui
     iterables
 
