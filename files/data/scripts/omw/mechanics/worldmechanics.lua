@@ -1,11 +1,28 @@
 local types = require('openmw.types')
+local core = require('openmw.core')
 local I = require("openmw.interfaces")
 
 local bookActivationOverridden = false
 
+local function searchRandom(store, id)
+    local validItems = {}
+    for index, value in pairs(store) do
+        if value.id:find(id:lower()) then
+            table.insert(validItems, value.id)
+        end
+    end
+    return validItems[math.random(1, #validItems)]
+end
+
 local function overrideBookActivation(object, actor)
     if bookActivationOverridden or actor.type ~= types.Player then
         return
+    end
+    if types.NPC.isWerewolf(actor) then
+        actor:sendEvent('ShowMessage', core.getGMST("sWerewolfRefusal"))
+        local sound = searchRandom(core.sound.records, "WolfItem")
+        actor:sendEvent('PlaySound', sound)
+        return false
     end
     local mode = 'Book'
     if types.Book.records[object.recordId].isScroll then
