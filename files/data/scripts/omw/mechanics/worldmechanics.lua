@@ -7,7 +7,7 @@ local bookActivationOverridden = false
 local function searchRandom(store, id)
     local validItems = {}
     for index, value in pairs(store) do
-        if value.id:find(id:lower()) then
+        if value.id:lower():sub( 1, #id:lower()) == id:lower() then
             table.insert(validItems, value.id)
         end
     end
@@ -18,7 +18,7 @@ local function overrideBookActivation(object, actor)
     if bookActivationOverridden or actor.type ~= types.Player then
         return
     end
-    if types.NPC.isWerewolf(actor) then
+    if types.NPC.isWerewolf(actor) or true then
         actor:sendEvent('ShowMessage', core.getGMST("sWerewolfRefusal"))
         local sound = searchRandom(core.sound.records, "WolfItem")
         actor:sendEvent('PlaySound', sound)
