@@ -18,7 +18,7 @@ local function overrideBookActivation(object, actor)
     if bookActivationOverridden or actor.type ~= types.Player then
         return
     end
-    if types.NPC.isWerewolf(actor) or true then
+    if types.NPC.isWerewolf(actor) then
         actor:sendEvent('ShowMessage', core.getGMST("sWerewolfRefusal"))
         local sound = searchRandom(core.sound.records, "WolfItem")
         actor:sendEvent('PlaySound', sound)
