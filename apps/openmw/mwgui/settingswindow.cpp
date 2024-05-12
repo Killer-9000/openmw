@@ -371,7 +371,8 @@ namespace MWGui
         }
         highlightCurrentResolution();
 
-        mTextureFilteringButton->setCaptionWithReplacing(textureFilteringToStr(Settings::general().mTextureMipmap, Settings::general().mTextureMinFilter));
+        mTextureFilteringButton->setCaptionWithReplacing(
+            textureFilteringToStr(Settings::general().mTextureMipmap, Settings::general().mTextureMinFilter));
 
         int waterTextureSize = Settings::water().mRttSize;
         if (waterTextureSize >= 512)
