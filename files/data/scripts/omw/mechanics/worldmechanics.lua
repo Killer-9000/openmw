@@ -6,8 +6,10 @@ local bookActivationOverridden = false
 
 local function searchRandom(store, id)
     local validItems = {}
-    for index, value in pairs(store) do
-        if value.id:lower():sub( 1, #id:lower()) == id:lower() then
+    local idLower = id:lower()
+    local idLength = #idLower
+    for _, value in pairs(store) do
+        if value.id:sub( 1, idLength) == idLower then
             table.insert(validItems, value.id)
         end
     end
