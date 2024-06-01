@@ -8,6 +8,7 @@
 
 #include <components/esm3/loadregn.hpp>
 #include <components/misc/strings/format.hpp>
+#include <components/misc/timeformat.hpp>
 #include <components/settings/values.hpp>
 #include <components/widgets/box.hpp>
 
@@ -158,17 +159,13 @@ namespace MWGui
         const MWWorld::DateTimeManager& timeManager = *MWBase::Environment::get().getWorld()->getTimeManager();
         std::string_view month = timeManager.getMonthName();
         int hour = static_cast<int>(timeManager.getTimeStamp().getHour());
-        bool pm = hour >= 12;
-        if (hour >= 13)
-            hour -= 12;
-        if (hour == 0)
-            hour = 12;
+        std::string formattedHour = Misc::formatHour(hour, Misc::HoursFormat::H24);
 
         ESM::EpochTimeStamp currentDate = timeManager.getEpochTimeStamp();
         std::string daysPassed = Misc::StringUtils::format("(#{Calendar:day} %i)", timeManager.getTimeStamp().getDay());
-        std::string_view formattedHour(pm ? "#{Calendar:pm}" : "#{Calendar:am}");
+        
         std::string dateTimeText
-            = Misc::StringUtils::format("%i %s %s %i %s", currentDate.mDay, month, daysPassed, hour, formattedHour);
+            = Misc::StringUtils::format("%i %s %s %s", currentDate.mDay, month, daysPassed, formattedHour);
         mDateTimeText->setCaptionWithReplacing(dateTimeText);
     }
 
