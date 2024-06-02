@@ -159,7 +159,7 @@ namespace MWGui
         const MWWorld::DateTimeManager& timeManager = *MWBase::Environment::get().getWorld()->getTimeManager();
         std::string_view month = timeManager.getMonthName();
         int hour = static_cast<int>(timeManager.getTimeStamp().getHour());
-        std::string formattedHour = Misc::formatHour(hour);
+        std::string formattedHour = Misc::TimeFormat::formatHour(hour);
 
         ESM::EpochTimeStamp currentDate = timeManager.getEpochTimeStamp();
         std::string daysPassed = Misc::StringUtils::format("(#{Calendar:day} %i)", timeManager.getTimeStamp().getDay());

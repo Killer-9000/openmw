@@ -19,6 +19,7 @@
 #include <components/l10n/manager.hpp>
 #include <components/misc/strings/lower.hpp>
 #include <components/misc/timeconvert.hpp>
+#include <components/misc/timeformat.hpp>
 #include <components/myguiplatform/myguitexture.hpp>
 #include <components/settings/values.hpp>
 
@@ -421,11 +422,7 @@ namespace MWGui
         text << "#{sCell=" << mCurrentSlot->mProfile.mPlayerCellName << "}\n";
 
         int hour = int(mCurrentSlot->mProfile.mInGameTime.mGameHour);
-        bool pm = hour >= 12;
-        if (hour >= 13)
-            hour -= 12;
-        if (hour == 0)
-            hour = 12;
+        std::string formattedHour = Misc::TimeFormat::formatHour(hour);
 
         if (mCurrentSlot->mProfile.mCurrentDay > 0)
             text << "#{Calendar:day} " << mCurrentSlot->mProfile.mCurrentDay << "\n";
@@ -433,7 +430,7 @@ namespace MWGui
         text << mCurrentSlot->mProfile.mInGameTime.mDay << " "
              << MWBase::Environment::get().getWorld()->getTimeManager()->getMonthName(
                     mCurrentSlot->mProfile.mInGameTime.mMonth)
-             << " " << hour << " " << (pm ? "#{Calendar:pm}" : "#{Calendar:am}");
+             << " " << formattedHour;
 
         if (Settings::saves().mTimeplayed)
         {

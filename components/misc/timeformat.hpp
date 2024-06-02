@@ -9,7 +9,7 @@
 
 #include <MyGUI_LanguageManager.h>
 
-namespace Misc
+namespace Misc::TimeFormat
 {
     inline std::string formatHour(int hour) 
     {
