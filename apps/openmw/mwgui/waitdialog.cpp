@@ -163,7 +163,6 @@ namespace MWGui
 
         ESM::EpochTimeStamp currentDate = timeManager.getEpochTimeStamp();
         std::string daysPassed = Misc::StringUtils::format("(#{Calendar:day} %i)", timeManager.getTimeStamp().getDay());
-        
         std::string dateTimeText
             = Misc::StringUtils::format("%i %s %s %s", currentDate.mDay, month, daysPassed, formattedHour);
         mDateTimeText->setCaptionWithReplacing(dateTimeText);

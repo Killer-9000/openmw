@@ -3,14 +3,15 @@
 
 #include <string>
 
-#include <components/misc/strings/format.hpp>
 #include <components/misc/strings/algorithm.hpp>
+#include <components/misc/strings/format.hpp>
 #include <components/settings/values.hpp>
 
 #include <MyGUI_LanguageManager.h>
 
 namespace Misc::TimeFormat
 {
+
     inline std::string formatHour(int hour) 
     {
         bool is24HourFormat = Settings::gui().mUse24HourClock;
