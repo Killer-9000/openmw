@@ -8,7 +8,6 @@
 
 #include <components/esm3/loadregn.hpp>
 #include <components/misc/strings/format.hpp>
-#include <components/misc/timeformat.hpp>
 #include <components/settings/values.hpp>
 #include <components/widgets/box.hpp>
 
@@ -17,6 +16,8 @@
 #include "../mwbase/statemanager.hpp"
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
+
+#include "../mwgui/timeformat.hpp"
 
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/class.hpp"
@@ -159,7 +160,7 @@ namespace MWGui
         const MWWorld::DateTimeManager& timeManager = *MWBase::Environment::get().getWorld()->getTimeManager();
         std::string_view month = timeManager.getMonthName();
         int hour = static_cast<int>(timeManager.getTimeStamp().getHour());
-        std::string formattedHour = Misc::TimeFormat::formatHour(hour);
+        std::string formattedHour = MWGui::TimeFormat::formatHour(hour);
 
         ESM::EpochTimeStamp currentDate = timeManager.getEpochTimeStamp();
         std::string daysPassed = Misc::StringUtils::format("(#{Calendar:day} %i)", timeManager.getTimeStamp().getDay());

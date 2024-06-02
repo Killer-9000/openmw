@@ -4,15 +4,12 @@
 #include <string>
 
 #include <components/l10n/manager.hpp>
-#include <components/misc/strings/algorithm.hpp>
-#include <components/misc/strings/format.hpp>
 #include <components/settings/values.hpp>
-
-#include <MyGUI_LanguageManager.h>
 
 #include "../mwbase/environment.hpp"
 
-namespace Misc::TimeFormat
+
+namespace MWGui::TimeFormat
 {
 
     inline std::string formatHour(int hour)

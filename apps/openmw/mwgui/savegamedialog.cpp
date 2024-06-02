@@ -19,7 +19,6 @@
 #include <components/l10n/manager.hpp>
 #include <components/misc/strings/lower.hpp>
 #include <components/misc/timeconvert.hpp>
-#include <components/misc/timeformat.hpp>
 #include <components/myguiplatform/myguitexture.hpp>
 #include <components/settings/values.hpp>
 
@@ -27,6 +26,7 @@
 #include "../mwbase/statemanager.hpp"
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
+#include "../mwgui/timeformat.hpp"
 #include "../mwworld/datetimemanager.hpp"
 #include "../mwworld/esmstore.hpp"
 
@@ -422,7 +422,7 @@ namespace MWGui
         text << "#{sCell=" << mCurrentSlot->mProfile.mPlayerCellName << "}\n";
 
         int hour = int(mCurrentSlot->mProfile.mInGameTime.mGameHour);
-        std::string formattedHour = Misc::TimeFormat::formatHour(hour);
+        std::string formattedHour = MWGui::TimeFormat::formatHour(hour);
 
         if (mCurrentSlot->mProfile.mCurrentDay > 0)
             text << "#{Calendar:day} " << mCurrentSlot->mProfile.mCurrentDay << "\n";
