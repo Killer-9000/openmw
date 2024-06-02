@@ -3,10 +3,10 @@
 
 #include <string>
 
+#include <components/l10n/manager.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <components/misc/strings/format.hpp>
 #include <components/settings/values.hpp>
-#include <components/l10n/manager.hpp>
 
 #include <MyGUI_LanguageManager.h>
 
@@ -29,7 +29,8 @@ namespace Misc::TimeFormat
 
             std::string period = calendarL10n->formatMessage(pm ? "pm" : "am", {}, {});
 
-            return calendarL10n->formatMessage("formattedHour12", { "hour", "period" }, { hour, icu::Formattable(period.c_str()) });
+            return calendarL10n->formatMessage(
+                "formattedHour12", { "hour", "period" }, { hour, icu::Formattable(period.c_str()) });
         }
         else
         {
