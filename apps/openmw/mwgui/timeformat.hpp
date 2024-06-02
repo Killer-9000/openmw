@@ -8,7 +8,6 @@
 
 #include "../mwbase/environment.hpp"
 
-
 namespace MWGui::TimeFormat
 {
 
