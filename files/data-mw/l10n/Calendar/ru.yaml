@@ -42,3 +42,5 @@ weekday7: "Лордас"
 am: "д.п."
 pm: "п.п."
 day: "День"
+
+formattedHour: "{hour} ч."

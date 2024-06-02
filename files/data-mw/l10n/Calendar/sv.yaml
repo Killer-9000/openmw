@@ -13,3 +13,5 @@ dateFormat: "dag {day} av {monthInGenitive} år {year, number, :: group-off}"
 am: "f.m."
 pm: "e.m."
 day: "Dag"
+
+formattedHour: "kl {hour}"

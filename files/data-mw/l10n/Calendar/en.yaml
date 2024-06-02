@@ -41,3 +41,5 @@ weekday7: "Loredas"
 am: "a.m."
 pm: "p.m."
 day: "Day"
+
+formattedHour: "{hour} o'clock"

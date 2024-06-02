@@ -2,7 +2,11 @@
 #define OPENMW_COMPONENTS_MISC_TIMEFORMAT_H
 
 #include <string>
+
 #include <components/misc/strings/format.hpp>
+#include <components/misc/strings/algorithm.hpp>
+
+#include <MyGUI_LanguageManager.h>
 
 namespace Misc
 {
@@ -26,14 +30,14 @@ namespace Misc
                 std::string meridiem(pm ? "#{Calendar:pm}" : "#{Calendar:am}");
 
                 return Misc::StringUtils::format("%i %s", hour, meridiem);
-                break;
             }
             case Misc::HoursFormat::H24:
-                return Misc::StringUtils::format("%i o'clock", hour);
-                break;
+            {
+                std::string stringTemplate = MyGUI::LanguageManager::getInstance().replaceTags("#{Calendar:formattedHour}");
+                return Misc::StringUtils::replaceAll(stringTemplate, "{hour}", std::to_string(hour));
+            }
             default:
                 throw std::invalid_argument("Invalid HoursFormat!");
-                break;
         }
     }
 }
