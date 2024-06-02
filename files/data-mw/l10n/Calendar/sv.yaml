@@ -14,4 +14,5 @@ am: "f.m."
 pm: "e.m."
 day: "Dag"
 
-formattedHour: "kl {hour}"
+formattedHour12: "{hour} {period}"
+formattedHour24: "kl {hour}"

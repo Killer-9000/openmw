@@ -42,4 +42,5 @@ am: "a.m."
 pm: "p.m."
 day: "Day"
 
-formattedHour: "{hour} o'clock"
+formattedHour12: "{hour} {period}"
+formattedHour24: "{hour} o'clock"

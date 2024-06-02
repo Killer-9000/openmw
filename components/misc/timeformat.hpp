@@ -27,13 +27,13 @@ namespace Misc::TimeFormat
             hour = hour % 12;
             hour = (hour == 0) ? 12 : hour;
 
-            std::string meridiem(pm ? "#{Calendar:pm}" : "#{Calendar:am}");
+            std::string period = calendarL10n->formatMessage(pm ? "pm" : "am", {}, {});
 
-            return Misc::StringUtils::format("%i %s", hour, meridiem);
+            return calendarL10n->formatMessage("formattedHour12", { "hour", "period" }, { hour, icu::Formattable(period.c_str()) });
         }
         else
         {
-            return calendarL10n->formatMessage("formattedHour", { "hour" }, { hour });
+            return calendarL10n->formatMessage("formattedHour24", { "hour" }, { hour });
         }
     }
 }

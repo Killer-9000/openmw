@@ -43,4 +43,5 @@ am: "д.п."
 pm: "п.п."
 day: "День"
 
-formattedHour: "{hour} ч."
+formattedHour12: "{hour} {period}"
+formattedHour24: "{hour} ч."
