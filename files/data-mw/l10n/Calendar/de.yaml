@@ -64,3 +64,6 @@ weekday7: "Loredas"
 am: "vormittags"
 pm: "nachmittags"
 day: "Tag"
+
+formattedHour12: "{hour} Uhr {period}"
+formattedHour24: "{hour} Uhr"
