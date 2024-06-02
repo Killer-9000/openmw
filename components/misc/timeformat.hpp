@@ -12,7 +12,7 @@
 namespace Misc::TimeFormat
 {
 
-    inline std::string formatHour(int hour) 
+    inline std::string formatHour(int hour)
     {
         bool is24HourFormat = Settings::gui().mUse24HourClock;
         if (!is24HourFormat)
