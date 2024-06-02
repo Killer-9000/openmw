@@ -48,3 +48,6 @@ weekday7: "lördag"
 am: "f.m."
 pm: "e.m."
 day: "Dag"
+
+formattedHour12: "{hour} {period}"
+formattedHour24: "kl {hour}"
