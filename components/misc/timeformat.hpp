@@ -5,39 +5,30 @@
 
 #include <components/misc/strings/format.hpp>
 #include <components/misc/strings/algorithm.hpp>
+#include <components/settings/values.hpp>
 
 #include <MyGUI_LanguageManager.h>
 
 namespace Misc
 {
-    enum class HoursFormat
+    inline std::string formatHour(int hour) 
     {
-        H12,
-        H24
-    };
-
-    inline std::string formatHour(int hour, Misc::HoursFormat format) 
-    {
-        switch (format)
+        bool is24HourFormat = Settings::gui().mUse24HourClock;
+        if (!is24HourFormat)
         {
-            case Misc::HoursFormat::H12:
-            {
-                bool pm = hour >= 12;
+            bool pm = hour >= 12;
 
-                hour = hour % 12;
-                hour = (hour == 0) ? 12 : hour;
+            hour = hour % 12;
+            hour = (hour == 0) ? 12 : hour;
 
-                std::string meridiem(pm ? "#{Calendar:pm}" : "#{Calendar:am}");
+            std::string meridiem(pm ? "#{Calendar:pm}" : "#{Calendar:am}");
 
-                return Misc::StringUtils::format("%i %s", hour, meridiem);
-            }
-            case Misc::HoursFormat::H24:
-            {
-                std::string stringTemplate = MyGUI::LanguageManager::getInstance().replaceTags("#{Calendar:formattedHour}");
-                return Misc::StringUtils::replaceAll(stringTemplate, "{hour}", std::to_string(hour));
-            }
-            default:
-                throw std::invalid_argument("Invalid HoursFormat!");
+            return Misc::StringUtils::format("%i %s", hour, meridiem);
+        }
+        else
+        {
+            std::string stringTemplate = MyGUI::LanguageManager::getInstance().replaceTags("#{Calendar:formattedHour}");
+            return Misc::StringUtils::replaceAll(stringTemplate, "{hour}", std::to_string(hour));
         }
     }
 }
