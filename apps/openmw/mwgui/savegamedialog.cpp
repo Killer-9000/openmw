@@ -23,6 +23,7 @@
 #include <components/myguiplatform/myguitexture.hpp>
 #include <components/settings/values.hpp>
 
+#include "../mwbase/environment.hpp"
 #include "../mwbase/statemanager.hpp"
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
