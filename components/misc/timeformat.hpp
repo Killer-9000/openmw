@@ -6,14 +6,19 @@
 #include <components/misc/strings/algorithm.hpp>
 #include <components/misc/strings/format.hpp>
 #include <components/settings/values.hpp>
+#include <components/l10n/manager.hpp>
 
 #include <MyGUI_LanguageManager.h>
+
+#include "../mwbase/environment.hpp"
 
 namespace Misc::TimeFormat
 {
 
     inline std::string formatHour(int hour)
     {
+        auto calendarL10n = MWBase::Environment::get().getL10nManager()->getContext("Calendar");
+
         bool is24HourFormat = Settings::gui().mUse24HourClock;
         if (!is24HourFormat)
         {
@@ -28,8 +33,7 @@ namespace Misc::TimeFormat
         }
         else
         {
-            std::string stringTemplate = MyGUI::LanguageManager::getInstance().replaceTags("#{Calendar:formattedHour}");
-            return Misc::StringUtils::replaceAll(stringTemplate, "{hour}", std::to_string(hour));
+            return calendarL10n->formatMessage("formattedHour", { "hour" }, { hour });
         }
     }
 }
