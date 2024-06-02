@@ -169,3 +169,14 @@ The value is composed of four floating point values representing the red, green,
 The alpha value is currently ignored.
 
 A topic is considered "exhausted" if the response the player is about to see has already been seen.
+
+use 24-hour clock
+---------------------
+
+:Type:		boolean
+:Range:		True/False
+:Default:	False
+
+This setting enables the 24-hour time format in the game (for example, in the save selection dialog).
+
+This setting can be toggled in game with the "Use 24-hour clock" button in the Language panel of Options menu.
