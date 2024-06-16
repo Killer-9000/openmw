@@ -197,10 +197,16 @@ void CSMWorld::CommandDispatcher::executeModify(
     if (columnId == Columns::ColumnId_Id)
     {
         IdTable& idTable = dynamic_cast<IdTable&>(*mDocument.getData().getTableModel(mId));
+        auto record = idTable.getRecord(idTable.getId(index.row()));
+
+        // only allow an ID rename if the record is ADDED
+        if (record.mState != CSMWorld::RecordBase::State_ModifiedOnly)
+            return;
+
         std::string oldId = model->data(index).toString().toUtf8().constData();
         std::string newId = new_.toString().toUtf8().constData();
 
-        // Probably not the best place for this, since it's kind of a hack, and doesn't go through a validator
+        // Do not allow naming the record after a record who's id already exists (note: the base game/engine allows this in some cases)
         if (mDocument.getData().hasId(newId))
             return;
 
@@ -369,7 +375,7 @@ void CSMWorld::CommandDispatcher::executeClone()
 
     int columnIndex = model.findColumnIndex(Columns::ColumnId_Id);
 
-    CommandMacro macro(mDocument.getUndoStack(), rows.size() > 1 ? "Clone multiple records" : "");
+    CommandMacro macro(mDocument.getUndoStack(), rows.size() > 1 ? tr("Clone multiple records") : "");
     for (std::vector<std::string>::const_iterator iter(rows.begin()); iter != rows.end(); ++iter)
     {
         auto modelIndex = model.getModelIndex(*iter, columnIndex);
