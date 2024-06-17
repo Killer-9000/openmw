@@ -48,7 +48,7 @@ fi
 
 if [[ "${CMAKE_BUILD_TYPE}" ]]; then
     CMAKE_CONF_OPTS+=(
-        -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
+        -DCMAKE_BUILD_TYPE="${CMAKE_BUILD_TYPE}"
     )
 else
     CMAKE_CONF_OPTS+=(
