@@ -320,6 +320,7 @@ bool Launcher::SettingsPage::loadSettings()
     {
         // Saves
         loadSettingBool(Settings::saves().mTimeplayed, *timePlayedCheckbox);
+        loadSettingBool(Settings::saves().mAutoGenSaveNames, *autoGenSaveNamesCheckbox);
         loadSettingInt(Settings::saves().mMaxQuicksaves, *maximumQuicksavesComboBox);
 
         // Other Settings
@@ -513,6 +514,7 @@ void Launcher::SettingsPage::saveSettings()
     {
         // Saves Settings
         saveSettingBool(*timePlayedCheckbox, Settings::saves().mTimeplayed);
+        saveSettingBool(*autoGenSaveNamesCheckbox, Settings::saves().mAutoGenSaveNames);
         saveSettingInt(*maximumQuicksavesComboBox, Settings::saves().mMaxQuicksaves);
 
         // Other Settings

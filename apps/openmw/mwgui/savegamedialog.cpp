@@ -359,6 +359,24 @@ namespace MWGui
         }
         else
             onSlotSelected(mSaveList, MyGUI::ITEM_NONE);
+
+        if (Settings::saves().mAutoGenSaveNames)
+        {
+            // TODO: change this based on language?
+            const std::string savePrefix = "Save ";
+            std::string finalSaveName;
+            for (int i = 1; true; i++)
+            {
+                finalSaveName = savePrefix + std::to_string(i);
+                if (mSaveList->findItemIndexWith(finalSaveName) == MyGUI::ITEM_NONE)
+                {
+                    break;
+                }
+            }
+
+            mSaveNameEdit->setOnlyText(finalSaveName);
+            mSaveNameEdit->setTextSelection(0, mSaveNameEdit->getOnlyText().length());
+        }
     }
 
     std::string formatTimeplayed(const double timeInSeconds)

@@ -1441,6 +1441,16 @@
            </widget>
           </item>
           <item>
+           <widget class="QCheckBox" name="autoGenSaveNamesCheckbox">
+            <property name="toolTip">
+             <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;This setting automatically generates save names&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            </property>
+            <property name="text">
+             <string>Automatically generate save names</string>
+            </property>
+           </widget>
+          </item>
+          <item>
            <layout class="QHBoxLayout" name="maximumQuicksavesLayout">
             <item>
              <widget class="QLabel" name="maximumQuicksavesLabel">
