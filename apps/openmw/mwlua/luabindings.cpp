@@ -19,6 +19,7 @@
 #include "nearbybindings.hpp"
 #include "objectbindings.hpp"
 #include "postprocessingbindings.hpp"
+#include "scenegraphbindings.hpp"
 #include "soundbindings.hpp"
 #include "types/types.hpp"
 #include "uibindings.hpp"
@@ -74,6 +75,7 @@ namespace MWLua
             { "openmw.input", initInputPackage(context) },
             { "openmw.postprocessing", initPostprocessingPackage(context) },
             { "openmw.ui", initUserInterfacePackage(context) },
+            { "openmw.scenegraph", initScenegraphPackage(context) },
         };
     }
 

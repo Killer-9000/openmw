@@ -9,6 +9,8 @@
 #include <components/lua_ui/resources.hpp>
 #include <components/lua_ui/util.hpp>
 
+#include <components/lua_scenegraph/texture.hpp>
+
 #include <components/misc/strings/format.hpp>
 #include <components/settings/values.hpp>
 
@@ -216,6 +218,12 @@ namespace MWLua
 
         api["texture"] = [luaManager = context.mLuaManager](const sol::table& options) {
             LuaUi::TextureData data;
+            sol::object texture = LuaUtil::getFieldOrNil(options, "texture");
+            if (texture.is<LuaSceneGraph::Texture2D>())
+            {
+                return luaManager->uiResourceManager()->registerTexture(
+                    texture.as<LuaSceneGraph::Texture2D>().mTexture);
+            }
             sol::object path = LuaUtil::getFieldOrNil(options, "path");
             if (path.is<std::string>())
                 data.mPath = path.as<std::string>();

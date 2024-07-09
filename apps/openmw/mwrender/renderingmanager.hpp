@@ -131,6 +131,8 @@ namespace MWRender
 
         SceneUtil::LightManager* getLightRoot();
 
+        osg::ref_ptr<osg::Group> getRootNode() { return mRootNode; }
+
         void setNightEyeFactor(float factor);
 
         void setAmbientColour(const osg::Vec4f& colour);

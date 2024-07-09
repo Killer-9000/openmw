@@ -1,0 +1,97 @@
+#include "mesh.hpp"
+
+#include <components/sceneutil/lightmanager.hpp>
+
+#include "switchnode.hpp"
+
+namespace LuaSceneGraph
+{
+    Mesh::Mesh()
+    {
+        mRoot->addCullCallback(new SceneUtil::LightListCallback);
+    }
+
+    Mesh::~Mesh()
+    {
+        mRoot->setCullCallback(nullptr);
+    }
+
+    std::shared_ptr<Mesh> Mesh::fromTemplate(const osg::ref_ptr<SceneUtil::PositionAttitudeTransform>& node)
+    {
+        std::shared_ptr<Mesh> mesh = std::make_shared<Mesh>();
+
+        mesh->mPosition = node->getPosition();
+        mesh->mScale = node->getScale();
+        mesh->mTransform = LuaUtil::TransformQ{ node->getAttitude() };
+
+        struct TransformToLuaVisitor : osg::NodeVisitor
+        {
+        public:
+            TransformToLuaVisitor()
+                : osg::NodeVisitor(TRAVERSE_ALL_CHILDREN)
+            {
+            }
+
+            void apply(osg::Switch& switchNode) override
+            {
+                std::shared_ptr<SwitchNode> luaSwitch = std::make_shared<SwitchNode>();
+                luaSwitch->mName = switchNode.getName();
+
+                int index = -1;
+                for (size_t i = 0; i < switchNode.getValueList().size(); ++i)
+                {
+                    if (switchNode.getValueList()[i])
+                    {
+                        index = i;
+                        break;
+                    }
+                }
+
+                for (size_t i = 0; i < switchNode.getNumChildren(); ++i)
+                {
+                    osg::ref_ptr<osg::Node> osgNode = switchNode.getChild(i);
+                    std::shared_ptr<Node> node = std::make_shared<Node>();
+                    node->mName = osgNode->getName();
+                    luaSwitch->mChildren.push_back(node);
+                }
+
+                luaSwitch->mActiveIndex = index + 1;
+                luaSwitch->mSwitch = &switchNode;
+
+                mSockets.push_back(luaSwitch);
+            }
+            std::vector<std::shared_ptr<Node>> mSockets;
+        };
+
+        TransformToLuaVisitor visitor;
+        node->accept(visitor);
+
+        mesh->mSockets = visitor.mSockets;
+
+        return mesh;
+    }
+
+    std::string Mesh::toString() const
+    {
+        std::ostringstream ss;
+        ss << "Mesh { ";
+
+        ss << " path=" << mPath << " ";
+
+        ss << " name=" << mName << " ";
+
+        ss << " num_sockets=" << mSockets.size() << " ";
+
+        ss << " position="
+           << "(" << mPosition.x() << ", " << mPosition.y() << ", " << mPosition.z()
+           << ")"
+              " }";
+
+        ss << " scale="
+           << "(" << mScale.x() << ", " << mScale.y() << ", " << mScale.z() << ")";
+
+        ss << " }";
+
+        return ss.str();
+    }
+}

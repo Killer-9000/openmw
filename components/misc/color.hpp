@@ -1,6 +1,7 @@
 #ifndef COMPONENTS_MISC_COLOR
 #define COMPONENTS_MISC_COLOR
 
+#include <osg/Vec4f>
 #include <string>
 
 namespace Misc
@@ -8,6 +9,7 @@ namespace Misc
     class Color
     {
     public:
+        Color() = default;
         Color(float r, float g, float b, float a);
 
         float r() const { return mR; }
@@ -21,13 +23,15 @@ namespace Misc
 
         std::string toHex() const;
 
+        osg::Vec4f toVec4() const { return osg::Vec4f(mR, mG, mB, mA); }
+
         friend bool operator==(const Color& l, const Color& r);
 
     private:
-        float mR;
-        float mG;
-        float mB;
-        float mA;
+        float mR = 0;
+        float mG = 0;
+        float mB = 0;
+        float mA = 0;
     };
 }
 

@@ -6,6 +6,7 @@
 #include <components/lua/shapes/box.hpp>
 #include <components/lua/util.hpp>
 #include <components/lua/utilpackage.hpp>
+#include <components/lua_scenegraph/mesh.hpp>
 #include <components/misc/convert.hpp>
 #include <components/misc/mathutil.hpp>
 
@@ -288,6 +289,8 @@ namespace MWLua
             objectT["isValid"] = [](const ObjectT& o) { return !o.ptrOrEmpty().isEmpty(); };
             objectT["recordId"] = sol::readonly_property(
                 [](const ObjectT& o) -> std::string { return o.ptr().getCellRef().getRefId().serializeText(); });
+            objectT["renderingNode"] = sol::readonly_property(
+                [](const ObjectT& o) { return LuaSceneGraph::Mesh::fromTemplate(o.ptr().getRefData().getBaseNode()); });
             objectT["globalVariable"] = sol::readonly_property([](const ObjectT& o) -> sol::optional<std::string> {
                 std::string_view globalVariable = o.ptr().getCellRef().getGlobalVariable();
                 if (globalVariable.empty())

@@ -44,7 +44,17 @@ namespace LuaUi
             atlasCoord
                 = MyGUI::IntCoord(static_cast<int>(resource->mOffset.x()), static_cast<int>(resource->mOffset.y()),
                     static_cast<int>(resource->mSize.x()), static_cast<int>(resource->mSize.y()));
-            setImageTexture(resource->mPath);
+            if (resource->mTexture)
+            {
+                setRenderItemTexture(resource->mTexture.get());
+                getSubWidgetMain()->_setUVSet(MyGUI::FloatRect(0.f, 0.f, 1.f, 1.f));
+                WidgetExtension::updateProperties();
+                return;
+            }
+            else
+            {
+                setImageTexture(resource->mPath);
+            }
         }
 
         bool tileH = propertyValue("tileH", false);
