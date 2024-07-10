@@ -1,5 +1,7 @@
 #include "node.hpp"
 
+#include <sstream>
+
 namespace LuaSceneGraph
 {
     std::string Node::toString() const

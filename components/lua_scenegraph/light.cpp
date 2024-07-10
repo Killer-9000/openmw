@@ -1,5 +1,7 @@
 #include "light.hpp"
 
+#include <sstream>
+
 namespace
 {
     struct LightController : SceneUtil::NodeCallback<LightController, SceneUtil::LightSource*>

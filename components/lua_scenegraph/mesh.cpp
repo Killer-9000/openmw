@@ -1,5 +1,7 @@
 #include "mesh.hpp"
 
+#include <sstream>
+
 #include <components/sceneutil/lightmanager.hpp>
 
 #include "switchnode.hpp"

@@ -406,7 +406,7 @@ namespace MWLua
                 mesh.mScale = scale;
                 exec(context, [node = mesh.mRoot, value = mesh.mScale]() { node->setScale(value); });
             });
-        meshType["attitude"] = sol::property([](const Mesh& mesh) { return mesh.mTransform; },
+        meshType["transform"] = sol::property([](const Mesh& mesh) { return mesh.mTransform; },
             [context](Mesh& mesh, const sol::object& transform) {
                 mesh.mTransform = getQuatTransform(transform);
                 exec(context, [node = mesh.mRoot, value = mesh.mTransform.mQ]() { node->setAttitude(value); });
@@ -428,7 +428,7 @@ namespace MWLua
                 group.mScale = scale;
                 exec(context, [node = group.mRoot, value = group.mScale]() { node->setScale(value); });
             });
-        groupType["attitude"] = sol::property([](const Group& group) { return group.mTransform; },
+        groupType["transform"] = sol::property([](const Group& group) { return group.mTransform; },
             [context](Group& group, const sol::object& transform) {
                 group.mTransform = getQuatTransform(transform);
                 exec(context, [node = group.mRoot, value = group.mTransform.mQ]() { node->setAttitude(value); });
@@ -533,7 +533,7 @@ namespace MWLua
             mesh->mName = getOption(options, "name", std::string());
             mesh->mPosition = getOption(options, "position", osg::Vec3f{ 0, 0, 0 });
             mesh->mScale = getOption(options, "scale", osg::Vec3f{ 1, 1, 1 });
-            mesh->mTransform = getQuatTransform(LuaUtil::getFieldOrNil(options, "attitude"));
+            mesh->mTransform = getQuatTransform(LuaUtil::getFieldOrNil(options, "transform"));
             mesh->mPath = getOption(options, "path", std::string());
 
             mesh->mRoot->setPosition(mesh->mPosition);
@@ -543,16 +543,7 @@ namespace MWLua
             std::string recordId = getOption(options, "recordId", std::string());
             sol::object ref = getOption(options, "ref", sol::object{});
 
-            if (!recordId.empty())
-            {
-                MWWorld::ManualRef ref(*MWBase::Environment::get().getESMStore(), ESM::RefId::stringRefId(recordId));
-                MWWorld::Ptr ptr = ref.getPtr();
-
-                mesh->mPath = ptr.getClass().getCorrectedModel(ptr);
-
-                sceneManager->getInstance(mesh->mPath, mesh->mRoot);
-                ptr.getRefData().setBaseNode(mesh->mRoot);
-
+            auto setupAnimations = [&mesh, resourceSystem](const MWWorld::Ptr& ptr) {
                 const bool isActor = ptr.getClass().isActor();
                 const bool isCreature = isActor && ptr.getType() != ESM::REC_NPC_4 && ptr.getType() != ESM::REC_NPC_;
 
@@ -560,7 +551,6 @@ namespace MWLua
 
                 if (isCreature)
                 {
-                    ptr.getRefData().getBaseNode()->setNodeMask(MWRender::Mask_Actor);
                     bool animated = true;
                     std::string animationMesh
                         = Misc::ResourceHelpers::correctActorModelPath(mesh->mPath, resourceSystem->getVFS());
@@ -571,7 +561,6 @@ namespace MWLua
                 }
                 else if (isActor)
                 {
-                    ptr.getRefData().getBaseNode()->setNodeMask(MWRender::Mask_Actor);
                     if (ptr.getType() == ESM::REC_NPC_4)
                         animation = new MWRender::ESM4NpcAnimation(ptr, mesh->mRoot, resourceSystem);
                     else
@@ -579,8 +568,6 @@ namespace MWLua
                 }
                 else
                 {
-                    ptr.getRefData().getBaseNode()->setNodeMask(MWRender::Mask_Object);
-
                     bool animated = ptr.getClass().useAnim();
                     std::string animationMesh = mesh->mPath;
                     if (animated && !animationMesh.empty())
@@ -597,6 +584,34 @@ namespace MWLua
                     mesh->mRoot->addCullCallback(new AnimUpdater(animation));
 
                 mesh->mAnimHolder = animation;
+            };
+
+            if (ref.is<Object>())
+            {
+                MWWorld::Ptr ptr = MWWorld::Ptr(ref.as<Object>().ptr().getBase(), nullptr);
+                mesh->mPath = ptr.getClass().getCorrectedModel(ptr);
+                setupAnimations(ptr);
+            }
+            else if (!recordId.empty())
+            {
+                MWWorld::ManualRef ref(*MWBase::Environment::get().getESMStore(), ESM::RefId::stringRefId(recordId));
+                MWWorld::Ptr ptr = ref.getPtr();
+
+                mesh->mPath = ptr.getClass().getCorrectedModel(ptr);
+
+                sceneManager->getInstance(mesh->mPath, mesh->mRoot);
+                ptr.getRefData().setBaseNode(mesh->mRoot);
+
+                if (ptr.getClass().isActor())
+                {
+                    ptr.getRefData().getBaseNode()->setNodeMask(MWRender::Mask_Actor);
+                }
+                else
+                {
+                    ptr.getRefData().getBaseNode()->setNodeMask(MWRender::Mask_Object);
+                }
+
+                setupAnimations(ptr);
             }
             else
             {
@@ -612,7 +627,7 @@ namespace MWLua
             group->mName = getOption(options, "name", std::string());
             group->mPosition = getOption(options, "position", osg::Vec3f{ 0, 0, 0 });
             group->mScale = getOption(options, "scale", osg::Vec3f{ 1, 1, 1 });
-            group->mTransform = getQuatTransform(LuaUtil::getFieldOrNil(options, "attitude"));
+            group->mTransform = getQuatTransform(LuaUtil::getFieldOrNil(options, "transform"));
 
             group->mRoot->setPosition(group->mPosition);
             group->mRoot->setScale(group->mScale);

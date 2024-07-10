@@ -1,5 +1,7 @@
 #include "switchnode.hpp"
 
+#include <sstream>
+
 namespace LuaSceneGraph
 {
     std::string SwitchNode::toString() const

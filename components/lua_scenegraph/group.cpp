@@ -1,5 +1,7 @@
 #include "group.hpp"
 
+#include <sstream>
+
 namespace LuaSceneGraph
 {
     std::string Group::toString() const
