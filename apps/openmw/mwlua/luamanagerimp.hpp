@@ -138,6 +138,9 @@ namespace MWLua
         void handleConsoleCommand(
             const std::string& consoleMode, const std::string& command, const MWWorld::Ptr& selectedPtr) override;
 
+        void activateQuickKey(
+            const MWWorld::Ptr& item, int index, std::string_view name, std::string_view id, int type) override;
+
         // Used to call Lua callbacks from C++
         void queueCallback(LuaUtil::Callback callback, sol::main_object arg)
         {

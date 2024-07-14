@@ -30,11 +30,10 @@ return {
     ---
     -- Allows to extend or override built-in item usage mechanics.
     -- Note: at the moment it can override item usage in inventory
-    -- (dragging an item on the character's model), but
+    -- (dragging an item on the character's model) and quick keys, but
     --
     -- * can't intercept actions performed by mwscripts;
     -- * can't intercept actions performed by the AI (i.e. drinking a potion in combat);
-    -- * can't intercept actions performed via quick keys menu.
     -- @module ItemUsage
     -- @usage local I = require('openmw.interfaces')
     --

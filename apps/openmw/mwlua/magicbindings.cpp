@@ -763,12 +763,18 @@ namespace MWLua
                 if (ptr.getClass().hasInventoryStore(ptr))
                 {
                     MWWorld::InventoryStore& inventory = ptr.getClass().getInventoryStore(ptr);
-                    inventory.setSelectedEnchantItem(inventory.end());
+                    if (inventory.getSelectedEnchantItem() != inventory.end())
+                    {
+                        inventory.setSelectedEnchantItem(inventory.end());
+                    }
                 }
                 if (ptr == MWBase::Environment::get().getWorld()->getPlayerPtr())
-                    MWBase::Environment::get().getWindowManager()->unsetSelectedSpell();
-                else
-                    stats.getSpells().setSelectedSpell(ESM::RefId());
+                {
+                    if (MWBase::Environment::get().getWindowManager()->getSelectedSpell().empty())
+                        stats.getSpells().setSelectedSpell(ESM::RefId());
+                    else
+                        MWBase::Environment::get().getWindowManager()->unsetSelectedSpell();
+                }
             });
         };
 
