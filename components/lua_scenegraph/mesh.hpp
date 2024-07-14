@@ -2,6 +2,8 @@
 #ifndef OPENMW_LUASCENEGRAPH_MESH
 #define OPENMW_LUASCENEGRAPH_MESH
 
+#include <osg/Group>
+
 #include "node.hpp"
 
 #include <components/lua/utilpackage.hpp>
@@ -31,7 +33,8 @@ namespace LuaSceneGraph
 
         std::shared_ptr<Mesh> getSharedFromThis() { return shared_from_this(); }
 
-        static std::shared_ptr<Mesh> fromTemplate(const osg::ref_ptr<SceneUtil::PositionAttitudeTransform>& node);
+        static std::shared_ptr<Mesh> fromTemplate(SceneUtil::PositionAttitudeTransform* node);
+        static std::shared_ptr<Mesh> fromTemplate(osg::Group* group);
     };
 }
 

@@ -18,6 +18,7 @@
 #include "../mwworld/scene.hpp"
 #include "../mwworld/worldmodel.hpp"
 
+#include "../mwrender/animation.hpp"
 #include "../mwrender/renderingmanager.hpp"
 
 #include "../mwmechanics/creaturestats.hpp"
@@ -289,8 +290,43 @@ namespace MWLua
             objectT["isValid"] = [](const ObjectT& o) { return !o.ptrOrEmpty().isEmpty(); };
             objectT["recordId"] = sol::readonly_property(
                 [](const ObjectT& o) -> std::string { return o.ptr().getCellRef().getRefId().serializeText(); });
-            objectT["renderingNode"] = sol::readonly_property(
-                [](const ObjectT& o) { return LuaSceneGraph::Mesh::fromTemplate(o.ptr().getRefData().getBaseNode()); });
+            objectT["renderingNode"]
+                = sol::readonly_property([](const ObjectT& o) -> sol::optional<std::shared_ptr<LuaSceneGraph::Mesh>> {
+                      std::shared_ptr<LuaSceneGraph::Mesh> mesh;
+
+                      MWWorld::Ptr ptr = o.ptr();
+                      MWRender::Animation* animation = MWBase::Environment::get().getWorld()->getAnimation(ptr);
+
+                      if (animation && animation->getObjectRoot())
+                      {
+                          osg::Group* parent = animation->getObjectRoot()->getParent(0);
+                          if (SceneUtil::PositionAttitudeTransform* pat
+                              = dynamic_cast<SceneUtil::PositionAttitudeTransform*>(parent))
+                          {
+                              mesh = LuaSceneGraph::Mesh::fromTemplate(pat);
+                          }
+                          else
+                          {
+                              mesh = LuaSceneGraph::Mesh::fromTemplate(parent);
+                          }
+                      }
+                      else if (ptr.getRefData().getBaseNode())
+                      {
+                          mesh = LuaSceneGraph::Mesh::fromTemplate(ptr.getRefData().getBaseNode());
+                      }
+                      else
+                      {
+                          return sol::nullopt;
+                      }
+
+                      if (mesh)
+                      {
+                          mesh->mName = ptr.getClass().getName(ptr);
+                          mesh->mPath = ptr.getClass().getCorrectedModel(ptr);
+                      }
+
+                      return mesh;
+                  });
             objectT["globalVariable"] = sol::readonly_property([](const ObjectT& o) -> sol::optional<std::string> {
                 std::string_view globalVariable = o.ptr().getCellRef().getGlobalVariable();
                 if (globalVariable.empty())

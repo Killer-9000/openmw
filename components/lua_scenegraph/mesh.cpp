@@ -18,13 +18,14 @@ namespace LuaSceneGraph
         mRoot->setCullCallback(nullptr);
     }
 
-    std::shared_ptr<Mesh> Mesh::fromTemplate(const osg::ref_ptr<SceneUtil::PositionAttitudeTransform>& node)
+    std::shared_ptr<Mesh> Mesh::fromTemplate(SceneUtil::PositionAttitudeTransform* node)
     {
         std::shared_ptr<Mesh> mesh = std::make_shared<Mesh>();
 
         mesh->mPosition = node->getPosition();
         mesh->mScale = node->getScale();
         mesh->mTransform = LuaUtil::TransformQ{ node->getAttitude() };
+        mesh->mRoot = node;
 
         struct TransformToLuaVisitor : osg::NodeVisitor
         {
@@ -71,6 +72,14 @@ namespace LuaSceneGraph
         mesh->mSockets = visitor.mSockets;
 
         return mesh;
+    }
+
+    std::shared_ptr<Mesh> Mesh::fromTemplate(osg::Group* group)
+    {
+        osg::ref_ptr<SceneUtil::PositionAttitudeTransform> pat = new SceneUtil::PositionAttitudeTransform;
+        pat->addChild(group);
+
+        return Mesh::fromTemplate(pat);
     }
 
     std::string Mesh::toString() const
