@@ -167,7 +167,7 @@
 -- @field #number count Count (>1 means a stack of objects).
 -- @field #string recordId Returns record ID of the object in lowercase.
 -- @field #string globalVariable Global Variable associated with this object(read only).
-
+-- @field openmw.scenegraph#Mesh renderingNode A reference to the node used for rendering. Supports a limited set of operations.
 
 ---
 -- Object owner information

@@ -581,6 +581,14 @@
 -- @return #Transform.
 
 ---
+-- Position and rotation using the same convention as gluLookAt.
+-- @function [parent=#TRANSFORM] lookAt
+-- @param #Vector3 eye
+-- @param #Vector3 center
+-- @param #Vector3 up
+-- @return #Transform.
+
+---
 -- 3D transforms (scale/move/rotate) that can be applied to 3D vectors.
 -- Several transforms can be combined and applied to a vector using multiplication.
 -- Combined transforms apply in reverse order (from right to left).

@@ -2,6 +2,8 @@
 #ifndef OPENMW_LUASCENEGRAPH_SWITCHNODE
 #define OPENMW_LUASCENEGRAPH_SWITCHNODE
 
+#include <osg/Switch>
+
 #include "node.hpp"
 
 namespace LuaSceneGraph

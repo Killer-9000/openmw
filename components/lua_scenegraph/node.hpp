@@ -2,6 +2,8 @@
 #ifndef OPENMW_LUASCENEGRAPH_NODE
 #define OPENMW_LUASCENEGRAPH_NODE
 
+#include <memory>
+
 #include <osg/Node>
 
 namespace LuaSceneGraph

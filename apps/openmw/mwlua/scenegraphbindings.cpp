@@ -102,8 +102,8 @@ namespace
         void replace(
             const MWLua::Context& context, const std::shared_ptr<LuaSceneGraph::Node>& luaNode, size_t luaIndex)
         {
-            int zeroBasedIndex = luaIndex - 1;
-            if (zeroBasedIndex < 0 || zeroBasedIndex >= mProxy->mChildren.size())
+            size_t zeroBasedIndex = luaIndex - 1;
+            if (zeroBasedIndex >= mProxy->mChildren.size())
                 return;
 
             mProxy->mChildren[zeroBasedIndex] = luaNode;
@@ -119,7 +119,7 @@ namespace
                     if (node)
                         root->insertChild(zeroBasedIndex, node);
                 });
-        };
+        }
 
         void insert(const MWLua::Context& context, const std::shared_ptr<LuaSceneGraph::Node>& luaNode, size_t luaIndex)
         {
@@ -178,8 +178,8 @@ namespace
     {
         userType["type"] = sol::readonly_property([](const NodeT& value) { return value.getType(); });
         userType["name"] = sol::property([](const NodeT& node) { return node.mName; },
-            [context](NodeT& node, const std::string& name) { node.mName = name; });
-        userType["parent"] = sol::readonly_property([lua = context.mLua](const NodeT& node) { return node.mParent; });
+            [](NodeT& node, const std::string& name) { node.mName = name; });
+        userType["parent"] = sol::readonly_property([](const NodeT& node) { return node.mParent; });
         userType[sol::meta_function::to_string] = [](const NodeT& node) { return node.toString(); };
     }
 }
@@ -325,12 +325,11 @@ namespace MWLua
             [context](GroupContainer& group, const std::shared_ptr<Mesh>& node) { group.remove(context, node); },
             [context](GroupContainer& group, const std::shared_ptr<Group>& node) { group.remove(context, node); },
             [context](GroupContainer& group, const std::shared_ptr<Light>& node) { group.remove(context, node); },
-            [context](GroupContainer& group, const sol::nil_t&) {});
+            [](GroupContainer& group, const sol::nil_t&) {});
         groupContainerType[sol::meta_function::index]
             = [lua = context.mLua](const GroupContainer& group, int index) -> sol::object {
-            int zeroBasedIndex = index - 1;
-            if (group.mProxy->mChildren.empty() || zeroBasedIndex < 0
-                || zeroBasedIndex > group.mProxy->mChildren.size() - 1)
+            size_t zeroBasedIndex = index - 1;
+            if (group.mProxy->mChildren.empty() || zeroBasedIndex > group.mProxy->mChildren.size() - 1)
                 return sol::nil;
 
             std::shared_ptr<Node> node = group.mProxy->mChildren[zeroBasedIndex];
@@ -370,9 +369,8 @@ namespace MWLua
         };
         socketsType[sol::meta_function::index]
             = [lua = context.mLua](const Sockets& sockets, int index) -> sol::object {
-            int zeroBasedIndex = index - 1;
-            if (sockets.mProxy->mSockets.empty() || zeroBasedIndex < 0
-                || zeroBasedIndex > sockets.mProxy->mSockets.size() - 1)
+            size_t zeroBasedIndex = index - 1;
+            if (sockets.mProxy->mSockets.empty() || zeroBasedIndex > sockets.mProxy->mSockets.size() - 1)
                 return sol::nil;
 
             std::shared_ptr<Node> socket = sockets.mProxy->mSockets[zeroBasedIndex];
@@ -446,8 +444,6 @@ namespace MWLua
 
                 exec(context, [node = switchNode.mSwitch, activeIndex]() { node->setSingleChildOn(activeIndex - 1); });
             });
-        switchNodeType["type"]
-            = sol::readonly_property([](const SwitchNode& switchNode) { return switchNode.getType(); });
 
         // Texture2D bindings
         auto texture2DType = context.mLua->sol().new_usertype<Texture2D>("Texture2D");
@@ -636,11 +632,18 @@ namespace MWLua
             return group;
         };
 
-        api["light"] = [sceneManager](const sol::object& options) {
+        api["light"] = [](const sol::object& options) {
             std::shared_ptr<Light> light = std::make_shared<Light>(getOption(options, "radius", 64.f));
             light->mLightSource->setNodeMask(MWRender::Mask_Lighting);
 
+            light->mName = getOption(options, "name", std::string());
             light->mType = getOption(options, "type", LuaSceneGraph::LightType::Point);
+
+            if (light->mType != LuaSceneGraph::LightType::Point)
+            {
+                throw std::runtime_error("Only point lights can be added to scene.");
+            }
+
             light->mDiffuse = getOption(options, "diffuse", Misc::Color(1, 1, 1, 1));
             light->mAmbient = getOption(options, "ambient", Misc::Color(1, 1, 1, 1));
             light->mSpecular = getOption(options, "specular", Misc::Color(1, 1, 1, 1));
