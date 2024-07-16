@@ -9,11 +9,12 @@ namespace LuaSceneGraph
         std::ostringstream ss;
         ss << "SwitchNode { ";
 
-        ss << " name=" << mName << " ";
+        if (!mName.empty())
+            ss << " name='" << mName << "' ";
 
         ss << " num_children=" << mChildren.size() << " ";
 
-        ss << " active_index" << mActiveIndex << " ";
+        ss << " active_index=" << mActiveIndex << " ";
 
         ss << " }";
 

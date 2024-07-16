@@ -9,7 +9,8 @@ namespace LuaSceneGraph
         std::ostringstream ss;
         ss << "Node { ";
 
-        ss << " name=" << mName << " ";
+        if (!mName.empty())
+            ss << " name='" << mName << "' ";
 
         ss << " }";
 

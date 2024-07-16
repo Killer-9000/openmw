@@ -88,16 +88,44 @@ namespace LuaUtil
                     result[i] = a[i] / b[i];
                 return result;
             };
-            vectorType[sol::meta_function::to_string] = [](const T& v) {
-                std::stringstream ss;
-                ss << std::setprecision(std::numeric_limits<typename T::value_type>::max_exponent10);
-                ss << "(" << v[0];
-                for (int i = 1; i < T::num_components; ++i)
-                    ss << ", " << v[i];
-                ss << ")";
-                return ss.str();
-            };
+            vectorType[sol::meta_function::to_string] = [](const T& v) { return LuaUtil::vecToString(v); };
         }
+    }
+
+    std::string TransformM::toString() const
+    {
+        osg::Vec3f trans, scale;
+        osg::Quat rotation, so;
+        mM.decompose(trans, rotation, scale, so);
+        osg::Quat::value_type rot_angle, so_angle;
+        osg::Vec3f rot_axis, so_axis;
+        rotation.getRotate(rot_angle, rot_axis);
+        so.getRotate(so_angle, so_axis);
+        std::stringstream ss;
+        ss << "TransformM{ ";
+        if (trans.length2() > 0)
+            ss << "move(" << trans.x() << ", " << trans.y() << ", " << trans.z() << ") ";
+        if (rot_angle != 0)
+            ss << "rotation(angle=" << rot_angle << ", axis=(" << rot_axis.x() << ", " << rot_axis.y() << ", "
+               << rot_axis.z() << ")) ";
+        if (scale.x() != 1 || scale.y() != 1 || scale.z() != 1)
+            ss << "scale(" << scale.x() << ", " << scale.y() << ", " << scale.z() << ") ";
+        if (so_angle != 0)
+            ss << "rotation(angle=" << so_angle << ", axis=(" << so_axis.x() << ", " << so_axis.y() << ", "
+               << so_axis.z() << ")) ";
+        ss << "}";
+        return ss.str();
+    }
+
+    std::string TransformQ::toString() const
+    {
+        osg::Quat::value_type angle;
+        osg::Vec3f axis;
+        mQ.getRotate(angle, axis);
+        std::stringstream ss;
+        ss << "TransformQ{ rotation(angle=" << angle << ", axis=(" << axis.x() << ", " << axis.y() << ", " << axis.z()
+           << ")) }";
+        return ss.str();
     }
 
     sol::table initUtilPackage(lua_State* L)
@@ -201,29 +229,7 @@ namespace LuaUtil
                     res.mM.preMultRotate(b.mQ);
                     return res;
                 });
-        transMType[sol::meta_function::to_string] = [](const TransformM& m) {
-            osg::Vec3f trans, scale;
-            osg::Quat rotation, so;
-            m.mM.decompose(trans, rotation, scale, so);
-            osg::Quat::value_type rot_angle, so_angle;
-            osg::Vec3f rot_axis, so_axis;
-            rotation.getRotate(rot_angle, rot_axis);
-            so.getRotate(so_angle, so_axis);
-            std::stringstream ss;
-            ss << "TransformM{ ";
-            if (trans.length2() > 0)
-                ss << "move(" << trans.x() << ", " << trans.y() << ", " << trans.z() << ") ";
-            if (rot_angle != 0)
-                ss << "rotation(angle=" << rot_angle << ", axis=(" << rot_axis.x() << ", " << rot_axis.y() << ", "
-                   << rot_axis.z() << ")) ";
-            if (scale.x() != 1 || scale.y() != 1 || scale.z() != 1)
-                ss << "scale(" << scale.x() << ", " << scale.y() << ", " << scale.z() << ") ";
-            if (so_angle != 0)
-                ss << "rotation(angle=" << so_angle << ", axis=(" << so_axis.x() << ", " << so_axis.y() << ", "
-                   << so_axis.z() << ")) ";
-            ss << "}";
-            return ss.str();
-        };
+        transMType[sol::meta_function::to_string] = [](const TransformM& m) { return m.toString(); };
         transMType["apply"] = [](const TransformM& a, const Vec3& b) { return a.mM.preMult(b); },
         transMType["inverse"] = [](const TransformM& m) {
             TransformM res;
@@ -256,15 +262,7 @@ namespace LuaUtil
                     res.mM.postMultRotate(a.mQ);
                     return res;
                 });
-        transQType[sol::meta_function::to_string] = [](const TransformQ& q) {
-            osg::Quat::value_type angle;
-            osg::Vec3f axis;
-            q.mQ.getRotate(angle, axis);
-            std::stringstream ss;
-            ss << "TransformQ{ rotation(angle=" << angle << ", axis=(" << axis.x() << ", " << axis.y() << ", "
-               << axis.z() << ")) }";
-            return ss.str();
-        };
+        transQType[sol::meta_function::to_string] = [](const TransformQ& q) { return q.toString(); };
         transQType["apply"] = [](const TransformQ& a, const Vec3& b) { return a.mQ * b; },
         transQType["inverse"] = [](const TransformQ& q) { return TransformQ{ q.mQ.inverse() }; };
         transQType["getYaw"] = [](const TransformQ& q) {

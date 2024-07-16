@@ -2,6 +2,8 @@
 
 #include <sstream>
 
+#include <components/lua/util.hpp>
+
 namespace LuaSceneGraph
 {
     std::string Group::toString() const
@@ -9,17 +11,16 @@ namespace LuaSceneGraph
         std::ostringstream ss;
         ss << "Group { ";
 
-        ss << " name=" << mName << " ";
+        if (!mName.empty())
+            ss << " name='" << mName << "' ";
 
         ss << " num_children=" << mChildren.size() << " ";
 
-        ss << " position="
-           << "(" << mPosition.x() << ", " << mPosition.y() << ", " << mPosition.z()
-           << ")"
-              " }";
+        ss << " position=" << LuaUtil::vecToString(mPosition);
 
-        ss << " scale="
-           << "(" << mScale.x() << ", " << mScale.y() << ", " << mScale.z() << ")";
+        ss << " transform=" << mTransform.toString();
+
+        ss << " scale=" << LuaUtil::vecToString(mScale);
 
         ss << " }";
 

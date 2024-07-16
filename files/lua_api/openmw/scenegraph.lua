@@ -79,7 +79,7 @@
 -- @field [parent=#NODE_TYPE] #number SwitchNode
 
 ---
--- Options passed when creating a new #Camera instance
+-- Options passed when creating a new @{#Camera} instance
 -- @type CameraOptions
 -- @field [parent=#CameraOptions] #number fov Cameras field of view
 -- @field [parent=#CameraOptions] #number near Cameras near plane
@@ -90,7 +90,7 @@
 -- @field [parent=#CameraOptions] openmw.util#Transform viewMatrix The view matrix of camera
 
 ---
--- Options passed when creating a new #Mesh instance
+-- Options passed when creating a new @{#Mesh} instance
 -- @type MeshOptions
 -- @field [parent=#MeshOptions] #string name Name of the node
 -- @field [parent=#MeshOptions] openmw.util#Vector3 position Relative position
@@ -98,10 +98,10 @@
 -- @field [parent=#MeshOptions] openmw.util#Transform transform Relative transform
 -- @field [parent=#MeshOptions] #string path Construct directly from a path in the VFS
 -- @field [parent=#MeshOptions] #string recordId Construct from an existing record id
--- @field [parent=#MeshOptions] openmw.core#GameObject ref Construct directly from a game object
+-- @field [parent=#MeshOptions] #any ref Construct directly from a game object
 
 ---
--- Options passed when creating a new #Group instance
+-- Options passed when creating a new @{#Group} instance
 -- @type GroupOptions
 -- @field [parent=#GroupOptions] #string name Name of the group
 -- @field [parent=#GroupOptions] openmw.util#Vector3 position Relative position
@@ -109,7 +109,7 @@
 -- @field [parent=#GroupOptions] openmw.util#Transform transform Relative transform
 
 ---
--- Options passed when creating a new #Light instance
+-- Options passed when creating a new @{#Light} instance
 -- @type LightOptions
 -- @field [parent=#GroupOptions] #string name Name of the light
 -- @field [parent=#LightOptions] #number radius Radius of the light
@@ -124,34 +124,34 @@
 -- @type NodeChildren
 -- Implements [iterables#List](iterables.html#List) of #Node
 
---- Adds a #Mesh instance to a parent node
+--- Adds a @{#Mesh} instance to a parent node
 -- @function [parent=#NodeChildren] add
 -- @param self
 -- @param #Mesh Mesh instance to add
 
---- Adds a #Group instance to a parent node
+--- Adds a @{#Group} instance to a parent node
 -- @function [parent=#NodeChildren] add
 -- @param self
 -- @param #Group Group instance to add
 
---- Adds a #Light instance to a parent node
+--- Adds a @{#Light} instance to a parent node
 -- @function [parent=#NodeChildren] add
 -- @param self
 -- @param #Light Light instance to add
 
---- Inserts a #Mesh instance to a parent node at a specific index
+--- Inserts a @{#Mesh} instance to a parent node at a specific index
 -- @function [parent=#NodeChildren] insert
 -- @param self
 -- @param #Mesh
 -- @param #number index Insertion index
 
---- Inserts a #Group instance to a parent node at a specific index
+--- Inserts a @{#Group} instance to a parent node at a specific index
 -- @function [parent=#NodeChildren] insert
 -- @param self
 -- @param #Group
 -- @param #number index Insertion index
 
---- Inserts a #Light instance to a parent node at a specific index
+--- Inserts a @{#Light} instance to a parent node at a specific index
 -- @function [parent=#NodeChildren] insert
 -- @param self
 -- @param #Light
@@ -162,12 +162,12 @@
 -- @param self
 -- @param #Mesh Mesh to remove
 
--- Removes a #Group instance from a parent node
+-- Removes a @{#Group} instance from a parent node
 -- @function [parent=#NodeChildren] remove
 -- @param self
 -- @param #Group Group Instance to remove
 
--- Removes a #Light instance from a parent node
+-- Removes a @{#Light} instance from a parent node
 -- @function [parent=#NodeChildren] remove
 -- @param self
 -- @param #Light Light instance to remove
@@ -185,7 +185,7 @@
 -- @field openmw.util#Vector3 position Relative position
 -- @field openmw.util#Vector3 scale Relative scale
 -- @field openmw.util#Transform transform Relative transform
--- @field #list<#Node> sockets Immutable list of sockets associated with the mesh
+-- @field #list<#Node> sockets Immutable list of sockets associated with the mesh. See [usage notes](#sockets) for more details.
 
 ---
 -- @type SwitchNode
@@ -234,7 +234,7 @@
 -- @param #CameraOptions options Create a new camera from a set of options
 
 ---
--- Creates a new mesh instance from a record, openmw.core#GameObject, or directly from a path
+-- Creates a new mesh instance from a record, @{openmw.core#GameObject}, or directly from a path
 -- @function [parent=#scenegraph] mesh
 -- @param #MeshOptions options Create a new mesh from a set of options
 

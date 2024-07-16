@@ -2,6 +2,7 @@
 
 #include <sstream>
 
+#include <components/lua/util.hpp>
 #include <components/sceneutil/lightmanager.hpp>
 
 #include "switchnode.hpp"
@@ -87,19 +88,19 @@ namespace LuaSceneGraph
         std::ostringstream ss;
         ss << "Mesh { ";
 
-        ss << " path=" << mPath << " ";
+        if (!mPath.empty())
+            ss << " path='" << mPath << "' ";
 
-        ss << " name=" << mName << " ";
+        if (!mName.empty())
+            ss << " name='" << mName << "' ";
 
         ss << " num_sockets=" << mSockets.size() << " ";
 
-        ss << " position="
-           << "(" << mPosition.x() << ", " << mPosition.y() << ", " << mPosition.z()
-           << ")"
-              " }";
+        ss << " position=" << LuaUtil::vecToString(mPosition);
 
-        ss << " scale="
-           << "(" << mScale.x() << ", " << mScale.y() << ", " << mScale.z() << ")";
+        ss << " transform=" << mTransform.toString();
+
+        ss << " scale=" << LuaUtil::vecToString(mScale);
 
         ss << " }";
 

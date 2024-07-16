@@ -2,6 +2,8 @@
 
 #include <sstream>
 
+#include <components/lua/util.hpp>
+
 namespace
 {
     struct LightController : SceneUtil::NodeCallback<LightController, SceneUtil::LightSource*>
@@ -44,10 +46,10 @@ namespace LuaSceneGraph
         std::ostringstream ss;
         ss << "Light { ";
 
-        ss << " name=" << mName << " ";
+        if (!mName.empty())
+            ss << " name='" << mName << "' ";
 
-        ss << " position="
-           << "(" << mPosition.x() << ", " << mPosition.y() << ", " << mPosition.z() << ")";
+        ss << " position=" << LuaUtil::vecToString(mPosition);
 
         ss << " diffuse=" << mDiffuse.toString();
 
