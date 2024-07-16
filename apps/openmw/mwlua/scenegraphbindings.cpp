@@ -24,6 +24,7 @@
 #include <components/esm/defs.hpp>
 
 #include <components/misc/resourcehelpers.hpp>
+#include <components/misc/strings/format.hpp>
 #include <components/misc/strings/lower.hpp>
 
 #include "luamanagerimp.hpp"
@@ -450,12 +451,26 @@ namespace MWLua
         registerCommonNodeBindings<SwitchNode>(context, switchNodeType);
         switchNodeType["activeIndex"] = sol::property(
             [](const SwitchNode& switchNode) { return switchNode.mActiveIndex; },
-            [context](SwitchNode& switchNode, size_t index) {
-                const size_t activeIndex = std::clamp<size_t>(index, 0, switchNode.mChildren.size());
-                switchNode.mActiveIndex = activeIndex;
+            [context](SwitchNode& switchNode, int index) {
+                int luaIndex = index - 1;
+                if (luaIndex < 0 || luaIndex >= switchNode.mChildren.size())
+                {
+                    throw std::out_of_range(Misc::StringUtils::format(
+                        "Index (%i) out of range, switch node has %i children", index, switchNode.mChildren.size()));
+                }
+                switchNode.mActiveIndex = index;
 
-                exec(context, [node = switchNode.mSwitch, activeIndex]() { node->setSingleChildOn(activeIndex - 1); });
+                exec(context, [node = switchNode.mSwitch, luaIndex]() { node->setSingleChildOn(luaIndex); });
             });
+        switchNodeType["numChildren"]
+            = sol::readonly_property([](const SwitchNode& switchNode) { return switchNode.mChildren.size(); });
+        switchNodeType["childAt"]
+            = [](const SwitchNode& switchNode, int index) -> sol::optional<std::shared_ptr<LuaSceneGraph::Node>> {
+            int luaIndex = index - 1;
+            if (luaIndex < 0 || luaIndex >= switchNode.mChildren.size())
+                return sol::nullopt;
+            return switchNode.mChildren[luaIndex];
+        };
 
         // Texture2D bindings
         auto texture2DType = context.mLua->sol().new_usertype<Texture2D>("Texture2D");

@@ -2,62 +2,62 @@
 -- `openmw.scenegraph` defines functions and types for scenegraph manipulation and render-to-target textures.
 -- @module scenegraph
 -- @usage
---- local scenegraph = require('openmw.scenegraph')
---- local util = require("openmw.util")
---- local ui = require('openmw.ui')
---- local scenegraph = require('openmw.scenegraph')
----
---- Set up a basic camera and scene
---- local rttCamera = scenegraph.camera {
---- 	fov = 75,
---- 	near = 1,
---- 	far = 100,
---- 	resolution = util.vector2(512, 512),
---- 	clearColor = util.color.rgba(0, 0, 0, 0.5),
---- 	ambientColor = util.color.rgba(0, 0, 0, 1),
---- 	viewMatrix = util.transform.lookAt(
----                 util.vector3(-50, -50, 0),
----                 util.vector3(0, 0, 0),
----                 util.vector3(0, 0, 1)),
---- }
----
---- Add some lights and meshes to the scene
---- rttCamera.rootNode.children:add(scenegraph.light {
----                 radius = 256,
----                 diffuse = util.color.hex('ffffff'),
----                 ambient = util.color.hex('ff0000')
----             })
---- rttCamera.rootNode.children:add(scenegraph.mesh {
----                 path = "meshes\\o\\contain_chest10.nif"
----             })
---- rttCamera.rootNode.children:add(scenegraph.mesh {
----                 recordId = "furn_dwrv_steam_00",
----                 scale = util.vector3(0.3, 0.3, 0.3)
----             })
----
---- View scene on screen via a UI element
---- ui.create {
---- 	layer = 'HUD',
---- 	type = ui.TYPE.Image,
---- 	props = {
---- 		relativePosition = util.vector2(0.2, 0.2),
---- 		anchor = util.vector2(0.5, 0.5),
---- 		resource = ui.texture {
---- 			texture = rttCamera.texture
---- 		},
---- 		size = util.vector2(256, 256),
---- 	},
---- }
----
---- Update every frame if we wanted animated particle
---- systems on the dwarven steam engine
---- return {
----     engineHandlers = {
----         onFrame = function()
----             rttCamera:update()
----         end,
----     }
---- }
+-- local scenegraph = require('openmw.scenegraph')
+-- local util = require("openmw.util")
+-- local ui = require('openmw.ui')
+-- local scenegraph = require('openmw.scenegraph')
+--
+-- Set up a basic camera and scene
+-- local rttCamera = scenegraph.camera {
+-- 	fov = 75,
+-- 	near = 1,
+-- 	far = 1000,
+-- 	resolution = util.vector2(512, 512),
+-- 	clearColor = util.color.rgba(0, 0, 0, 0.5),
+-- 	ambientColor = util.color.rgba(0, 0, 0, 1),
+-- 	viewMatrix = util.transform.lookAt(
+--                 util.vector3(-50, -50, 0),
+--                 util.vector3(0, 0, 0),
+--                 util.vector3(0, 0, 1)),
+-- }
+--
+-- Add some lights and meshes to the scene
+-- rttCamera.rootNode.children:add(scenegraph.light {
+--                 radius = 256,
+--                 diffuse = util.color.hex('ffffff'),
+--                 ambient = util.color.hex('ff0000')
+--             })
+-- rttCamera.rootNode.children:add(scenegraph.mesh {
+--                 path = "meshes\\o\\contain_chest10.nif"
+--             })
+-- rttCamera.rootNode.children:add(scenegraph.mesh {
+--                 recordId = "furn_dwrv_steam_00",
+--                 scale = util.vector3(0.3, 0.3, 0.3)
+--             })
+--
+-- View scene on screen via a UI element
+-- ui.create {
+-- 	layer = 'HUD',
+-- 	type = ui.TYPE.Image,
+-- 	props = {
+-- 		relativePosition = util.vector2(0.2, 0.2),
+-- 		anchor = util.vector2(0.5, 0.5),
+-- 		resource = ui.texture {
+-- 			texture = rttCamera.texture
+-- 		},
+-- 		size = util.vector2(256, 256),
+-- 	},
+-- }
+--
+-- Update every frame if we wanted animated particle
+-- systems on the dwarven steam engine
+-- return {
+--     engineHandlers = {
+--         onFrame = function()
+--             rttCamera:update()
+--         end,
+--     }
+-- }
 
 ---
 -- Light Types
@@ -66,7 +66,7 @@
 -- @field [parent=#LIGHT_TYPE] #number Point
 
 ---
--- Encapsulates a 2D texture attached to a camera.
+-- Encapsulates a 2D texture attached to a camera
 -- @type Texture2D
 
 ---
@@ -186,12 +186,35 @@
 -- @field openmw.util#Vector3 position Relative position
 -- @field openmw.util#Vector3 scale Relative scale
 -- @field openmw.util#Transform transform Relative transform
--- @field #list<#Node> sockets Immutable list of sockets associated with the mesh. See [usage notes](#sockets) for more details.
+-- @field #list<#Node> sockets Immutable list of sockets associated with the mesh. See [usage notes](#sockets) for more details
 
 ---
 -- @type SwitchNode
 -- @extends #Node
--- @field #number activeIndex The active index of the switch node.
+-- @field #number activeIndex The active index of the switch node
+-- @field #number numChildren The number of children attached to the node
+-- @usage
+-- -- A reference to your mesh
+-- local mesh = scenegraph.mesh( { recordId="object_with_switch_node" } )
+-- -- If your index is known you can use the active index field directly
+-- mesh.sockets[1].activeIndex = 2
+--
+-- -- If you don't know the index you may also search by the node name
+-- -- Here we search for switch node child with name 'ON' and enable it
+-- for i = 1, mesh.sockets[1].numChildren do
+--     local child = mesh.sockets[1]:childAt(i)
+--     if child.name == 'ON' then
+--         mesh.sockets[1].activeIndex = i
+--         return
+--     end
+-- end
+
+---
+-- Returns a readonly @{#Node} reference to a child of this switch node
+-- @function [parent=#SwitchNode] getChild
+-- @param self
+-- @param #numbers index Index of child
+-- @return #Node Light wrapper around switchnode child
 
 ---
 -- @type Camera
@@ -240,12 +263,12 @@
 -- @param #MeshOptions options Create a new mesh from a set of options
 
 ---
--- Creates a new group node.
+-- Creates a new group node
 -- @function [parent=#scenegraph] group
 -- @param #GroupOptions options Create a new group from a set of options
 
 ---
--- Creates a new light.
+-- Creates a new light
 -- @function [parent=#scenegraph] light
 -- @param #LightOptions options Create a new light from a set of options
 
