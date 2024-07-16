@@ -177,6 +177,7 @@
 -- @field #NODE_TYPE type Node type
 -- @field #string name Node name
 -- @field #Node parent Parent node
+-- @field openmw.util#Box boundingBox Bounding box relative to this node
 
 ---
 -- @type Mesh

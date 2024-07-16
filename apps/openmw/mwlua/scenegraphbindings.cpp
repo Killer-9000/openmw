@@ -2,6 +2,7 @@
 
 #include <osgUtil/CullVisitor>
 
+#include <components/sceneutil/cullsafeboundsvisitor.hpp>
 #include <components/sceneutil/depth.hpp>
 #include <components/sceneutil/drawoncecallback.hpp>
 #include <components/sceneutil/positionattitudetransform.hpp>
@@ -9,6 +10,7 @@
 #include <components/resource/resourcesystem.hpp>
 #include <components/resource/scenemanager.hpp>
 
+#include <components/lua/shapes/box.hpp>
 #include <components/lua/utilpackage.hpp>
 
 #include <components/lua_scenegraph/camera.hpp>
@@ -180,6 +182,16 @@ namespace
         userType["name"] = sol::property([](const NodeT& node) { return node.mName; },
             [](NodeT& node, const std::string& name) { node.mName = name; });
         userType["parent"] = sol::readonly_property([](const NodeT& node) { return node.mParent; });
+        userType["boundingBox"] = sol::readonly_property([](NodeT& node) {
+            SceneUtil::CullSafeBoundsVisitor computeBounds;
+            computeBounds.setTraversalMask(~(MWRender::Mask_ParticleSystem | MWRender::Mask_Effect));
+            if (node.getInternalNode())
+            {
+                node.getInternalNode()->accept(computeBounds);
+            }
+            return LuaUtil::Box{ computeBounds.mBoundingBox.center(),
+                computeBounds.mBoundingBox._max - computeBounds.mBoundingBox.center() };
+        });
         userType[sol::meta_function::to_string] = [](const NodeT& node) { return node.toString(); };
     }
 }
@@ -656,14 +668,6 @@ namespace MWLua
 
             return light;
         };
-
-        // Set up some convinence node groups for common effects
-        std::shared_ptr<Group> rootVFX = std::make_shared<Group>();
-        rootVFX->mName = "RootVFX";
-        renderingManager->getLightRoot()->addChild(rootVFX->getInternalNode());
-
-        api["world"] = LuaUtil::makeStrictReadOnly(
-            context.mLua->tableFromPairs<std::string_view, std::shared_ptr<Group>>({ { "vfx", rootVFX } }));
 
         return LuaUtil::makeReadOnly(api);
     }
