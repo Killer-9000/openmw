@@ -195,6 +195,14 @@ namespace
         });
         userType[sol::meta_function::to_string] = [](const NodeT& node) { return node.toString(); };
     }
+
+    void ensureNotLiveRefMesh(const std::shared_ptr<LuaSceneGraph::Mesh>& mesh)
+    {
+        if (mesh && mesh->mLiveRef == true)
+            throw std::runtime_error(
+                "An active mesh can not be attached to a new scenegraph. Construct a new mesh and use the game object "
+                "as the ref e.g. scenegraph.mesh({ ref=myObject })");
+    }
 }
 
 namespace sol
@@ -322,12 +330,18 @@ namespace MWLua
                     group.replace(context, nullptr, index);
                 });
         groupContainerType["add"] = sol::overload(
-            [context](GroupContainer& group, const std::shared_ptr<Mesh>& mesh) { group.add(context, mesh); },
+            [context](GroupContainer& group, const std::shared_ptr<Mesh>& mesh) {
+                ensureNotLiveRefMesh(mesh);
+                group.add(context, mesh);
+            },
             [context](
                 GroupContainer& group, const std::shared_ptr<Group>& childGroup) { group.add(context, childGroup); },
             [context](GroupContainer& group, const std::shared_ptr<Light>& light) { group.add(context, light); });
-        groupContainerType["insert"] = sol::overload([context](GroupContainer& group, const std::shared_ptr<Mesh>& mesh,
-                                                         size_t index) { group.insert(context, mesh, index); },
+        groupContainerType["insert"] = sol::overload(
+            [context](GroupContainer& group, const std::shared_ptr<Mesh>& mesh, size_t index) {
+                ensureNotLiveRefMesh(mesh);
+                group.insert(context, mesh, index);
+            },
             [context](GroupContainer& group, const std::shared_ptr<Group>& childGroup, size_t index) {
                 group.insert(context, childGroup, index);
             },
@@ -606,12 +620,23 @@ namespace MWLua
                 if (animation)
                     mesh->mRoot->addCullCallback(new AnimUpdater(animation));
 
+                if (isActor)
+                {
+                    ptr.getRefData().getBaseNode()->setNodeMask(MWRender::Mask_Actor);
+                }
+                else
+                {
+                    ptr.getRefData().getBaseNode()->setNodeMask(MWRender::Mask_Object);
+                }
+
                 mesh->mAnimHolder = animation;
             };
 
             if (ref.is<Object>())
             {
-                MWWorld::Ptr ptr = MWWorld::Ptr(ref.as<Object>().ptr().getBase(), nullptr);
+                MWWorld::ManualRef newRef(*MWBase::Environment::get().getESMStore(), ref.as<Object>().ptr().getBase());
+                MWWorld::Ptr ptr = newRef.getPtr();
+                ptr.getRefData().setBaseNode(mesh->mRoot);
                 mesh->mPath = ptr.getClass().getCorrectedModel(ptr);
                 setupAnimations(ptr);
             }
@@ -624,16 +649,6 @@ namespace MWLua
 
                 sceneManager->getInstance(mesh->mPath, mesh->mRoot);
                 ptr.getRefData().setBaseNode(mesh->mRoot);
-
-                if (ptr.getClass().isActor())
-                {
-                    ptr.getRefData().getBaseNode()->setNodeMask(MWRender::Mask_Actor);
-                }
-                else
-                {
-                    ptr.getRefData().getBaseNode()->setNodeMask(MWRender::Mask_Object);
-                }
-
                 setupAnimations(ptr);
             }
             else

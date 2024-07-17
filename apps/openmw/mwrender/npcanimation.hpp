@@ -164,6 +164,9 @@ namespace MWRender
         /// Get the inventory slot that the given node path leads into, or -1 if not found.
         int getSlot(const osg::NodePath& path) const;
 
+        /// Get the node associated with the slot
+        osg::Node* getSlotNode(int slot);
+
         void setVampire(bool vampire) override;
 
         /// Set a translation offset (in object root space) to apply to meshes when in first person mode.

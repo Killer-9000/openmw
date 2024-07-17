@@ -13,6 +13,8 @@ namespace LuaSceneGraph
 {
     struct Mesh : Node, std::enable_shared_from_this<Mesh>
     {
+        // True if the mesh is constructed from a live game object
+        bool mLiveRef = false;
         std::string mPath;
 
         osg::Vec3f mScale;

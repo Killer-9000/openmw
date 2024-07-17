@@ -19,6 +19,7 @@
 #include "../mwworld/worldmodel.hpp"
 
 #include "../mwrender/animation.hpp"
+#include "../mwrender/npcanimation.hpp"
 #include "../mwrender/renderingmanager.hpp"
 
 #include "../mwmechanics/creaturestats.hpp"
@@ -290,43 +291,68 @@ namespace MWLua
             objectT["isValid"] = [](const ObjectT& o) { return !o.ptrOrEmpty().isEmpty(); };
             objectT["recordId"] = sol::readonly_property(
                 [](const ObjectT& o) -> std::string { return o.ptr().getCellRef().getRefId().serializeText(); });
-            objectT["renderingNode"]
-                = sol::readonly_property([](const ObjectT& o) -> sol::optional<std::shared_ptr<LuaSceneGraph::Mesh>> {
-                      std::shared_ptr<LuaSceneGraph::Mesh> mesh;
+            objectT["renderingNode"] = sol::readonly_property([](const ObjectT& o) {
+                std::shared_ptr<LuaSceneGraph::Mesh> mesh;
 
-                      MWWorld::Ptr ptr = o.ptr();
-                      MWRender::Animation* animation = MWBase::Environment::get().getWorld()->getAnimation(ptr);
+                MWWorld::Ptr ptr = o.ptr();
 
-                      if (animation && animation->getObjectRoot())
-                      {
-                          osg::Group* parent = animation->getObjectRoot()->getParent(0);
-                          if (SceneUtil::PositionAttitudeTransform* pat
-                              = dynamic_cast<SceneUtil::PositionAttitudeTransform*>(parent))
-                          {
-                              mesh = LuaSceneGraph::Mesh::fromTemplate(pat);
-                          }
-                          else
-                          {
-                              mesh = LuaSceneGraph::Mesh::fromTemplate(parent);
-                          }
-                      }
-                      else if (ptr.getRefData().getBaseNode())
-                      {
-                          mesh = LuaSceneGraph::Mesh::fromTemplate(ptr.getRefData().getBaseNode());
-                      }
-                      else
-                      {
-                          return sol::nullopt;
-                      }
+                if (ptr.isEmpty())
+                    return mesh;
 
-                      if (mesh)
-                      {
-                          mesh->mName = ptr.getClass().getName(ptr);
-                          mesh->mPath = ptr.getClass().getCorrectedModel(ptr);
-                      }
+                MWRender::Animation* animation = MWBase::Environment::get().getWorld()->getAnimation(ptr);
 
-                      return mesh;
-                  });
+                if (animation && animation->getObjectRoot())
+                {
+                    osg::Group* parent = animation->getObjectRoot()->getParent(0);
+                    if (SceneUtil::PositionAttitudeTransform* pat
+                        = dynamic_cast<SceneUtil::PositionAttitudeTransform*>(parent))
+                    {
+                        mesh = LuaSceneGraph::Mesh::fromTemplate(pat);
+                    }
+                    else
+                    {
+                        mesh = LuaSceneGraph::Mesh::fromTemplate(parent);
+                    }
+                }
+                else if (ptr.getRefData().getBaseNode())
+                {
+                    mesh = LuaSceneGraph::Mesh::fromTemplate(ptr.getRefData().getBaseNode());
+                }
+                else
+                {
+                    // Finally check case where ptr is referencing an equipped item.
+                    // Due to parts system in npc animations this needs special handling.
+                    MWWorld::Ptr containerPtr = MWBase::Environment::get().getWorld()->findContainer(ptr);
+                    if (containerPtr.isEmpty())
+                        return mesh;
+
+                    MWRender::NpcAnimation* npcAnimation = dynamic_cast<MWRender::NpcAnimation*>(
+                        MWBase::Environment::get().getWorld()->getAnimation(containerPtr));
+
+                    if (!npcAnimation)
+                        return mesh;
+
+                    MWWorld::InventoryStore& store = containerPtr.getClass().getInventoryStore(containerPtr);
+                    // Search each potential equipped part in container
+                    for (auto slot : ptr.getClass().getEquipmentSlots(ptr).first)
+                    {
+                        if (store.getSlot(slot)->getCellRef().getRefNum() == ptr.getCellRef().getRefNum())
+                        {
+                            mesh = LuaSceneGraph::Mesh::fromTemplate(npcAnimation->getSlotNode(slot)->asGroup());
+                            break;
+                        }
+                    }
+                }
+
+                if (mesh)
+                {
+                    mesh->mName = ptr.getClass().getName(ptr);
+                    mesh->mPath = ptr.getClass().getCorrectedModel(ptr);
+                    mesh->mLiveRef = true;
+                }
+
+                return mesh;
+            });
             objectT["globalVariable"] = sol::readonly_property([](const ObjectT& o) -> sol::optional<std::string> {
                 std::string_view globalVariable = o.ptr().getCellRef().getGlobalVariable();
                 if (globalVariable.empty())
