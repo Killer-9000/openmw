@@ -11,7 +11,7 @@
 
 namespace LuaSceneGraph
 {
-    struct Mesh : Node, std::enable_shared_from_this<Mesh>
+    struct Mesh : Node
     {
         // True if the mesh is constructed from a live game object
         bool mLiveRef = false;
@@ -32,8 +32,6 @@ namespace LuaSceneGraph
         NodeType getType() const override { return NodeType::Mesh; }
         std::string toString() const override;
         osg::ref_ptr<osg::Node> getInternalNode() override { return mRoot; }
-
-        std::shared_ptr<Mesh> getSharedFromThis() { return shared_from_this(); }
 
         static std::shared_ptr<Mesh> fromTemplate(SceneUtil::PositionAttitudeTransform* node);
         static std::shared_ptr<Mesh> fromTemplate(osg::Group* group);

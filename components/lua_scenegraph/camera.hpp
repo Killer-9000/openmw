@@ -50,8 +50,6 @@ namespace LuaSceneGraph
         Camera(Resource::ResourceSystem* resourceSystem, const osg::ref_ptr<osg::Group>& rootNode, int lightingMask);
         ~Camera();
 
-        std::shared_ptr<Camera> getSharedFromThis() { return shared_from_this(); }
-
         void updateProjectionMatrix() const;
 
         float mFovDegrees = 90;

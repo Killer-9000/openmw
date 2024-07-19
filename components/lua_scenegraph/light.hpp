@@ -17,7 +17,7 @@ namespace LuaSceneGraph
         Spot,
     };
 
-    struct Light : Node, std::enable_shared_from_this<Light>
+    struct Light : Node
     {
         Misc::Color mDiffuse;
         Misc::Color mAmbient;
@@ -34,8 +34,6 @@ namespace LuaSceneGraph
         NodeType getType() const override { return NodeType::Light; }
         std::string toString() const override;
         osg::ref_ptr<osg::Node> getInternalNode() override { return mLightSource; }
-
-        std::shared_ptr<Light> getSharedFromThis() { return shared_from_this(); }
     };
 
 }

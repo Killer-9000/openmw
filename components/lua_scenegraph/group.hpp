@@ -9,7 +9,7 @@
 
 namespace LuaSceneGraph
 {
-    struct Group : Node, std::enable_shared_from_this<Group>
+    struct Group : Node
     {
         osg::Vec3f mPosition;
         osg::Vec3f mScale;
@@ -22,8 +22,6 @@ namespace LuaSceneGraph
         NodeType getType() const override { return NodeType::Group; }
         std::string toString() const override;
         osg::ref_ptr<osg::Node> getInternalNode() override { return mRoot; }
-
-        std::shared_ptr<Group> getSharedFromThis() { return shared_from_this(); }
     };
 }
 

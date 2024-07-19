@@ -17,7 +17,7 @@ namespace LuaSceneGraph
         SwitchNode,
     };
 
-    struct Node
+    struct Node : std::enable_shared_from_this<Node>
     {
         std::string mName;
         std::shared_ptr<Node> mParent = nullptr;
@@ -27,6 +27,12 @@ namespace LuaSceneGraph
         virtual NodeType getType() const { return NodeType::Node; }
         virtual std::string toString() const;
         virtual osg::ref_ptr<osg::Node> getInternalNode() { return nullptr; }
+
+        template <class T>
+        std::shared_ptr<T> getShared()
+        {
+            return std::dynamic_pointer_cast<T>(shared_from_this());
+        }
     };
 }
 

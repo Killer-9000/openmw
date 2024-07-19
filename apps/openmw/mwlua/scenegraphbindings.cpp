@@ -436,13 +436,13 @@ namespace MWLua
                 mesh.mTransform = getQuatTransform(transform);
                 exec(context, [node = mesh.mRoot, value = mesh.mTransform.mQ]() { node->setAttitude(value); });
             });
-        meshType["sockets"] = sol::readonly_property([](Mesh& mesh) { return Sockets{ mesh.getSharedFromThis() }; });
+        meshType["sockets"] = sol::readonly_property([](Mesh& mesh) { return Sockets{ mesh.getShared<Mesh>() }; });
 
         // Group Node bindings
         auto groupType = context.mLua->sol().new_usertype<Group>("Group", sol::base_classes, sol::bases<Node>());
         registerCommonNodeBindings<Group>(context, groupType);
         groupType["children"]
-            = sol::readonly_property([](Group& group) { return GroupContainer{ group.getSharedFromThis() }; });
+            = sol::readonly_property([](Group& group) { return GroupContainer{ group.getShared<Group>() }; });
         groupType["position"] = sol::property([](const Group& group) { return group.mPosition; },
             [context](Group& group, const osg::Vec3f& position) {
                 group.mPosition = position;
@@ -494,33 +494,33 @@ namespace MWLua
         cameraType["fov"] = sol::property([](const Camera& camera) { return camera.mFovDegrees; },
             [context](Camera& camera, float fov) {
                 camera.mFovDegrees = fov;
-                exec(context, [camRef = camera.getSharedFromThis()]() { camRef->updateProjectionMatrix(); });
+                exec(context, [camRef = camera.shared_from_this()]() { camRef->updateProjectionMatrix(); });
             });
         cameraType["near"] = sol::property([](const Camera& camera) { return camera.mNear; },
             [context](Camera& camera, float near) {
                 camera.mNear = near;
-                exec(context, [camRef = camera.getSharedFromThis()]() { camRef->updateProjectionMatrix(); });
+                exec(context, [camRef = camera.shared_from_this()]() { camRef->updateProjectionMatrix(); });
             });
         cameraType["far"] = sol::property([](const Camera& camera) { return camera.mFar; },
             [context](Camera& camera, float far) {
                 camera.mFar = far;
-                exec(context, [camRef = camera.getSharedFromThis()]() { camRef->updateProjectionMatrix(); });
+                exec(context, [camRef = camera.shared_from_this()]() { camRef->updateProjectionMatrix(); });
             });
         cameraType["resolution"] = sol::property([](const Camera& camera) { return camera.mResolution; },
             [context](Camera& camera, const osg::Vec2f& resolution) {
                 camera.mResolution = resolution;
-                exec(context, [camRef = camera.getSharedFromThis()]() { camRef->updateProjectionMatrix(); });
+                exec(context, [camRef = camera.shared_from_this()]() { camRef->updateProjectionMatrix(); });
             });
         cameraType["clearColor"] = sol::property([](const Camera& camera) { return camera.mClearColor; },
             [context](Camera& camera, const Misc::Color& color) {
                 camera.mClearColor = color.toVec4();
                 exec(context,
-                    [camRef = camera.getSharedFromThis()]() { camRef->mCamera->setClearColor(camRef->mClearColor); });
+                    [camRef = camera.shared_from_this()]() { camRef->mCamera->setClearColor(camRef->mClearColor); });
             });
         cameraType["ambientColor"] = sol::property([](const Camera& camera) { return camera.mAmbientColor; },
             [context](Camera& camera, const Misc::Color& color) {
                 camera.mAmbientColor = color.toVec4();
-                exec(context, [camRef = camera.getSharedFromThis()]() {
+                exec(context, [camRef = camera.shared_from_this()]() {
                     camRef->mStateUpdater->mAmbientColor = camRef->mAmbientColor;
                 });
             });
@@ -528,7 +528,7 @@ namespace MWLua
             [context](Camera& camera, const sol::object& transform) {
                 camera.mViewMatrix = getMatrixTransform(transform).mM;
                 exec(context,
-                    [camRef = camera.getSharedFromThis()]() { camRef->mCamera->setViewMatrix(camRef->mViewMatrix); });
+                    [camRef = camera.shared_from_this()]() { camRef->mCamera->setViewMatrix(camRef->mViewMatrix); });
             });
         cameraType["sun"] = sol::readonly_property([](const Camera& camera) { return camera.mSun; });
         cameraType["texture"] = sol::readonly_property([](const Camera& camera) { return camera.mTexture; });
