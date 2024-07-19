@@ -554,6 +554,34 @@ to default Morrowind fonts. Check this box if you still prefer original fonts ov
         <source>Text file (*.txt)</source>
         <translation>Fichier texte (*.txt)</translation>
     </message>
+    <message>
+        <source>Local openmw.cfg. Usually this config is loaded first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Global openmw.cfg. It was loaded because there was no local openmw.cfg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>doesn&apos;t have openmw.cfg or settings.cfg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>has openmw.cfg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>has settings.cfg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>has openmw.cfg and settings.cfg</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>User openmw.cfg. It was loaded because %1 contains the line config=%2</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -1429,6 +1457,10 @@ to default Morrowind fonts. Check this box if you still prefer original fonts ov
     <message>
         <source>Run Script After Startup:</source>
         <translation>Script à lancer après démarrage :</translation>
+    </message>
+    <message>
+        <source>Loaded configs</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>
