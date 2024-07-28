@@ -41,7 +41,9 @@
 
 #include "../mwworld/class.hpp"
 #include "../mwworld/manualref.hpp"
+#include "../mwworld/scene.hpp"
 #include "../mwworld/store.hpp"
+#include "../mwworld/worldimp.hpp"
 
 namespace
 {
@@ -198,10 +200,31 @@ namespace
 
     void ensureNotLiveRefMesh(const std::shared_ptr<LuaSceneGraph::Mesh>& mesh)
     {
-        if (mesh && mesh->mLiveRef == true)
+        if (mesh && mesh->mPtrHolder != nullptr)
             throw std::runtime_error(
                 "An active mesh can not be attached to a new scenegraph. Construct a new mesh and use the game object "
                 "as the ref e.g. scenegraph.mesh({ ref=myObject })");
+    }
+
+    // Reloads the mesh in scene and remove it from paging. Sync state with that of the Lua mesh.
+    void syncTemplateMesh(std::shared_ptr<LuaSceneGraph::Mesh> mesh)
+    {
+        if (mesh->mTemplateRoot == nullptr)
+            return;
+
+        MWWorld::Ptr ptr = static_cast<MWRender::PtrHolder*>(mesh->mPtrHolder.get())->mPtr;
+
+        MWWorld::Scene* worldScene = MWBase::Environment::get().getWorldScene();
+        worldScene->removeFromPagedRefs(ptr);
+
+        MWRender::RenderingManager* renderingManager = MWBase::Environment::get().getWorld()->getRenderingManager();
+        renderingManager->pagingBlacklistObject(
+            MWBase::Environment::get().getWorld()->getStore().find(ptr.getCellRef().getRefId()), ptr);
+
+        LuaSceneGraph::Mesh::fromTemplate(mesh, ptr.getRefData().getBaseNode());
+
+        // Signal that the mesh is pointing to the live copy now, and not the paged ref
+        mesh->mTemplateRoot = nullptr;
     }
 }
 
@@ -424,17 +447,34 @@ namespace MWLua
         meshType["position"] = sol::property([](const Mesh& mesh) { return mesh.mPosition; },
             [context](Mesh& mesh, const osg::Vec3f& position) {
                 mesh.mPosition = position;
-                exec(context, [node = mesh.mRoot, value = mesh.mPosition]() { node->setPosition(value); });
+                exec(context, [m = mesh.getShared<Mesh>(), value = mesh.mPosition]() {
+                    syncTemplateMesh(m);
+                    m->mRoot->setPosition(value);
+                });
+            });
+        meshType["position"] = sol::property([](const Mesh& mesh) { return mesh.mPosition; },
+            [context](Mesh& mesh, const osg::Vec3f& position) {
+                mesh.mPosition = position;
+                exec(context, [m = mesh.getShared<Mesh>(), value = mesh.mPosition]() {
+                    syncTemplateMesh(m);
+                    m->mRoot->setPosition(value);
+                });
             });
         meshType["scale"] = sol::property([](const Mesh& mesh) { return mesh.mScale; },
             [context](Mesh& mesh, const osg::Vec3f& scale) {
                 mesh.mScale = scale;
-                exec(context, [node = mesh.mRoot, value = mesh.mScale]() { node->setScale(value); });
+                exec(context, [m = mesh.getShared<Mesh>(), value = mesh.mScale]() {
+                    syncTemplateMesh(m);
+                    m->mRoot->setScale(value);
+                });
             });
         meshType["transform"] = sol::property([](const Mesh& mesh) { return mesh.mTransform; },
             [context](Mesh& mesh, const sol::object& transform) {
                 mesh.mTransform = getQuatTransform(transform);
-                exec(context, [node = mesh.mRoot, value = mesh.mTransform.mQ]() { node->setAttitude(value); });
+                exec(context, [m = mesh.getShared<Mesh>(), value = mesh.mTransform.mQ]() {
+                    syncTemplateMesh(m);
+                    m->mRoot->setAttitude(value);
+                });
             });
         meshType["sockets"] = sol::readonly_property([](Mesh& mesh) { return Sockets{ mesh.getShared<Mesh>() }; });
 
@@ -473,7 +513,6 @@ namespace MWLua
                         "Index (%i) out of range, switch node has %i children", index, switchNode.mChildren.size()));
                 }
                 switchNode.mActiveIndex = index;
-
                 exec(context, [node = switchNode.mSwitch, luaIndex]() { node->setSingleChildOn(luaIndex); });
             });
         switchNodeType["numChildren"]

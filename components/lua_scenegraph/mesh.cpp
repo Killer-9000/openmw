@@ -19,10 +19,8 @@ namespace LuaSceneGraph
         mRoot->setCullCallback(nullptr);
     }
 
-    std::shared_ptr<Mesh> Mesh::fromTemplate(SceneUtil::PositionAttitudeTransform* node)
+    void Mesh::fromTemplate(const std::shared_ptr<Mesh>& mesh, SceneUtil::PositionAttitudeTransform* node)
     {
-        std::shared_ptr<Mesh> mesh = std::make_shared<Mesh>();
-
         mesh->mPosition = node->getPosition();
         mesh->mScale = node->getScale();
         mesh->mTransform = LuaUtil::TransformQ{ node->getAttitude() };
@@ -70,8 +68,19 @@ namespace LuaSceneGraph
         TransformToLuaVisitor visitor;
         node->accept(visitor);
 
-        mesh->mSockets = visitor.mSockets;
+        mesh->mSockets = std::move(visitor.mSockets);
 
+        // We need a link back to the parent mesh to know when to re-sync mesh
+        for (const auto& socket : mesh->mSockets)
+        {
+            socket->mParent = mesh;
+        }
+    }
+
+    std::shared_ptr<Mesh> Mesh::fromTemplate(SceneUtil::PositionAttitudeTransform* node)
+    {
+        std::shared_ptr<Mesh> mesh = std::make_shared<Mesh>();
+        Mesh::fromTemplate(mesh, node);
         return mesh;
     }
 

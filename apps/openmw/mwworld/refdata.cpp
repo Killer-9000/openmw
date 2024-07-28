@@ -47,6 +47,7 @@ namespace MWWorld
 
         mCustomData = refData.mCustomData ? refData.mCustomData->clone() : nullptr;
         mLuaScripts = refData.mLuaScripts;
+        mLuaBaseNode = refData.mLuaBaseNode;
     }
 
     void RefData::cleanup()
@@ -54,6 +55,7 @@ namespace MWWorld
         mBaseNode = nullptr;
         mCustomData = nullptr;
         mLuaScripts = nullptr;
+        mLuaBaseNode = nullptr;
     }
 
     RefData::RefData()

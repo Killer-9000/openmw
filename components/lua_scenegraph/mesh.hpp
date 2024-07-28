@@ -13,16 +13,16 @@ namespace LuaSceneGraph
 {
     struct Mesh : Node
     {
-        // True if the mesh is constructed from a live game object
-        bool mLiveRef = false;
         std::string mPath;
 
         osg::Vec3f mScale;
         osg::Vec3f mPosition;
         LuaUtil::TransformQ mTransform;
 
-        osg::ref_ptr<osg::Referenced> mAnimHolder = nullptr;
         osg::ref_ptr<SceneUtil::PositionAttitudeTransform> mRoot = new SceneUtil::PositionAttitudeTransform;
+        osg::ref_ptr<osg::Referenced> mAnimHolder = nullptr;
+        osg::ref_ptr<osg::Referenced> mPtrHolder = nullptr;
+        osg::ref_ptr<const osg::Node> mTemplateRoot = nullptr;
 
         std::vector<std::shared_ptr<Node>> mSockets;
 
@@ -33,6 +33,7 @@ namespace LuaSceneGraph
         std::string toString() const override;
         osg::ref_ptr<osg::Node> getInternalNode() override { return mRoot; }
 
+        static void fromTemplate(const std::shared_ptr<Mesh>& mesh, SceneUtil::PositionAttitudeTransform* node);
         static std::shared_ptr<Mesh> fromTemplate(SceneUtil::PositionAttitudeTransform* node);
         static std::shared_ptr<Mesh> fromTemplate(osg::Group* group);
     };

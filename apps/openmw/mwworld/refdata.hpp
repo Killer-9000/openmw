@@ -36,6 +36,11 @@ namespace MWLua
     class LocalScripts;
 }
 
+namespace LuaSceneGraph
+{
+    class Mesh;
+}
+
 namespace MWWorld
 {
 
@@ -47,6 +52,7 @@ namespace MWWorld
 
         MWScript::Locals mLocals;
         std::shared_ptr<MWLua::LocalScripts> mLuaScripts;
+        std::shared_ptr<LuaSceneGraph::Mesh> mLuaBaseNode;
         ESM::Position mPosition;
         ESM::AnimationState mAnimationState;
         std::unique_ptr<CustomData> mCustomData;
@@ -107,6 +113,9 @@ namespace MWWorld
 
         MWLua::LocalScripts* getLuaScripts() { return mLuaScripts.get(); }
         void setLuaScripts(std::shared_ptr<MWLua::LocalScripts>&&);
+
+        std::shared_ptr<LuaSceneGraph::Mesh> getLuaBaseNode() { return mLuaBaseNode; }
+        void setLuaBaseNode(std::shared_ptr<LuaSceneGraph::Mesh> mesh) { mLuaBaseNode = std::move(mesh); }
 
         /// This flag is only used for content stack loading and will not be stored in the savegame.
         /// If the object was deleted by gameplay, then use setCount(0) instead.

@@ -9,6 +9,7 @@
 #include <components/lua_scenegraph/mesh.hpp>
 #include <components/misc/convert.hpp>
 #include <components/misc/mathutil.hpp>
+#include <components/resource/scenemanager.hpp>
 
 #include "../mwworld/cellstore.hpp"
 #include "../mwworld/class.hpp"
@@ -299,20 +300,24 @@ namespace MWLua
                 if (ptr.isEmpty())
                     return mesh;
 
-                MWRender::Animation* animation = MWBase::Environment::get().getWorld()->getAnimation(ptr);
+                if (ptr.getRefData().getLuaBaseNode())
+                    return ptr.getRefData().getLuaBaseNode();
 
-                if (animation && animation->getObjectRoot())
+                bool isPaged = MWBase::Environment::get().getWorldScene()->isPagedRef(ptr);
+
+                if (isPaged)
                 {
-                    osg::Group* parent = animation->getObjectRoot()->getParent(0);
-                    if (SceneUtil::PositionAttitudeTransform* pat
-                        = dynamic_cast<SceneUtil::PositionAttitudeTransform*>(parent))
-                    {
-                        mesh = LuaSceneGraph::Mesh::fromTemplate(pat);
-                    }
-                    else
-                    {
-                        mesh = LuaSceneGraph::Mesh::fromTemplate(parent);
-                    }
+                    std::string model = ptr.getClass().getCorrectedModel(ptr);
+                    if (model.empty())
+                        return mesh;
+
+                    mesh = std::make_shared<LuaSceneGraph::Mesh>();
+                    const float scale = ptr.getCellRef().getScale();
+                    mesh->mScale = { scale, scale, scale };
+                    mesh->mPosition = ptr.getRefData().getPosition().asVec3();
+                    mesh->mTransform = { toQuat(ptr.getRefData().getPosition(), ptr.getClass().isActor()) };
+                    mesh->mTemplateRoot
+                        = MWBase::Environment::get().getResourceSystem()->getSceneManager()->getTemplate(model, false);
                 }
                 else if (ptr.getRefData().getBaseNode())
                 {
@@ -346,9 +351,10 @@ namespace MWLua
 
                 if (mesh)
                 {
+                    mesh->mPtrHolder = new MWRender::PtrHolder(ptr);
                     mesh->mName = ptr.getClass().getName(ptr);
                     mesh->mPath = ptr.getClass().getCorrectedModel(ptr);
-                    mesh->mLiveRef = true;
+                    ptr.getRefData().setLuaBaseNode(mesh);
                 }
 
                 return mesh;
