@@ -100,6 +100,7 @@ namespace CSVRender
         int mSubMode;
         float mMarkerTransparency;
         std::unique_ptr<Actor> mActor;
+        bool mUseMarkers;
 
         /// Not implemented
         Object(const Object&);
@@ -119,8 +120,6 @@ namespace CSVRender
 
         /// Throws an exception if *this was constructed with referenceable
         const CSMWorld::CellRef& getReference() const;
-
-        void updateMarker();
 
         osg::ref_ptr<osg::Node> makeMoveOrScaleMarker(int axis);
         osg::ref_ptr<osg::Node> makeRotateMarker(int axis);
@@ -200,6 +199,12 @@ namespace CSVRender
         void apply(CSMWorld::CommandMacro& commands);
 
         void setSubMode(int subMode);
+
+        bool getMarkerEnabled() { return mUseMarkers; }
+
+        void setMarkerEnabled(bool markerState) { mUseMarkers = markerState; }
+
+        void updateMarker();
 
         /// Erase all overrides and restore the visual representation of the object to its
         /// true state.

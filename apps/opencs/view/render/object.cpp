@@ -214,6 +214,9 @@ void CSVRender::Object::updateMarker()
             mMarker[i] = osg::ref_ptr<osg::Node>();
         }
 
+        if (!mUseMarkers)
+            continue;
+
         if (mSelected)
         {
             if (mSubMode == 0)
