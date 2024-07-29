@@ -29,6 +29,8 @@ namespace LuaSceneGraph
         Mesh();
         ~Mesh();
 
+        void assignSockets();
+
         NodeType getType() const override { return NodeType::Mesh; }
         std::string toString() const override;
         osg::ref_ptr<osg::Node> getInternalNode() override { return mRoot; }

@@ -318,6 +318,7 @@ namespace MWLua
                     mesh->mTransform = { toQuat(ptr.getRefData().getPosition(), ptr.getClass().isActor()) };
                     mesh->mTemplateRoot
                         = MWBase::Environment::get().getResourceSystem()->getSceneManager()->getTemplate(model, false);
+                    mesh->assignSockets();
                 }
                 else if (ptr.getRefData().getBaseNode())
                 {

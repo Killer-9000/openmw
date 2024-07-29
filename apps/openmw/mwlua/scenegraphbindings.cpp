@@ -206,7 +206,8 @@ namespace
                 "as the ref e.g. scenegraph.mesh({ ref=myObject })");
     }
 
-    // Reloads the mesh in scene and remove it from paging. Sync state with that of the Lua mesh.
+    // Sync state with that of the Lua mesh.
+    // When a mutation occurs on the rendering node this must be called.
     void syncTemplateMesh(std::shared_ptr<LuaSceneGraph::Mesh> mesh)
     {
         if (mesh->mTemplateRoot == nullptr)
@@ -221,7 +222,22 @@ namespace
         renderingManager->pagingBlacklistObject(
             MWBase::Environment::get().getWorld()->getStore().find(ptr.getCellRef().getRefId()), ptr);
 
+        // Keep temporary ownership of current sockets, fromTemplate will re-assign a new set of mutable sockets
+        std::vector<std::shared_ptr<LuaSceneGraph::Node>> sockets = std::move(mesh->mSockets);
+
         LuaSceneGraph::Mesh::fromTemplate(mesh, ptr.getRefData().getBaseNode());
+
+        // Sync socket states
+        for (size_t i = 0; i < mesh->mSockets.size(); ++i)
+        {
+            const auto& socket = mesh->mSockets[i];
+            if (socket->getType() == LuaSceneGraph::NodeType::SwitchNode)
+            {
+                const auto& node = std::static_pointer_cast<LuaSceneGraph::SwitchNode>(socket);
+                std::static_pointer_cast<LuaSceneGraph::SwitchNode>(mesh->mSockets[i])->mActiveIndex
+                    = node->mActiveIndex;
+            }
+        }
 
         // Signal that the mesh is pointing to the live copy now, and not the paged ref
         mesh->mTemplateRoot = nullptr;
@@ -513,7 +529,11 @@ namespace MWLua
                         "Index (%i) out of range, switch node has %i children", index, switchNode.mChildren.size()));
                 }
                 switchNode.mActiveIndex = index;
-                exec(context, [node = switchNode.mSwitch, luaIndex]() { node->setSingleChildOn(luaIndex); });
+                exec(context, [s = switchNode.getShared<SwitchNode>(), luaIndex]() {
+                    if (s->mParent)
+                        syncTemplateMesh(std::static_pointer_cast<Mesh>(s->mParent));
+                    s->mSwitch->setSingleChildOn(luaIndex);
+                });
             });
         switchNodeType["numChildren"]
             = sol::readonly_property([](const SwitchNode& switchNode) { return switchNode.mChildren.size(); });
@@ -694,6 +714,8 @@ namespace MWLua
             {
                 sceneManager->getInstance(mesh->mPath, mesh->mRoot);
             }
+
+            mesh->assignSockets();
 
             return mesh;
         };
