@@ -300,7 +300,9 @@ namespace MWLua
                 if (ptr.isEmpty())
                     return mesh;
 
-                if (ptr.getRefData().getLuaBaseNode())
+                // Cache rendering nodes in ref data, we know it's invalidated by comparing address of root nodes
+                if (ptr.getRefData().getLuaBaseNode()
+                    && ptr.getRefData().getLuaBaseNode()->mRoot.get() == ptr.getRefData().getBaseNode())
                     return ptr.getRefData().getLuaBaseNode();
 
                 bool isPaged = MWBase::Environment::get().getWorldScene()->isPagedRef(ptr);
