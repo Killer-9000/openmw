@@ -52,7 +52,6 @@
 #include "cameracontroller.hpp"
 #include "instancemode.hpp"
 #include "mask.hpp"
-#include "object.hpp"
 #include "pathgridmode.hpp"
 
 CSVRender::WorldspaceWidget::WorldspaceWidget(CSMDoc::Document& document, QWidget* parent)
@@ -145,7 +144,10 @@ CSVRender::WorldspaceWidget::WorldspaceWidget(CSMDoc::Document& document, QWidge
         &WorldspaceWidget::unhideAll);
 
     connect(new CSMPrefs::Shortcut("scene-clear-selection", this), qOverload<>(&CSMPrefs::Shortcut::activated), this,
-        [this] { this->clearSelection(Mask_Reference); });
+        [this] {
+            this->clearSelection(Mask_Reference);
+            this->mSelectionHistory.clear();
+        });
 
     CSMPrefs::Shortcut* switchPerspectiveShortcut = new CSMPrefs::Shortcut("scene-cam-cycle", this);
     connect(switchPerspectiveShortcut, qOverload<>(&CSMPrefs::Shortcut::activated), this,
@@ -481,6 +483,27 @@ CSVRender::WorldspaceHitResult CSVRender::WorldspaceWidget::mousePick(
 CSVRender::EditMode* CSVRender::WorldspaceWidget::getEditMode()
 {
     return dynamic_cast<CSVRender::EditMode*>(mEditMode->getCurrent());
+}
+
+void CSVRender::WorldspaceWidget::updateSelectionMarker()
+{
+    const auto cleanupMarkers = std::remove_if(mSelectionHistory.begin(), mSelectionHistory.end(), [](const auto& obj) {
+        if (obj->getMarkerEnabled())
+        {
+            obj->setMarkerEnabled(false);
+            obj->updateMarker();
+        }
+        return !obj->getSelected();
+    });
+
+    mSelectionHistory.erase(cleanupMarkers, mSelectionHistory.end());
+
+    if (mSelectionHistory.empty())
+        return;
+
+    const auto& object = mSelectionHistory.back();
+    object->setMarkerEnabled(true);
+    object->updateMarker();
 }
 
 void CSVRender::WorldspaceWidget::abortDrag()

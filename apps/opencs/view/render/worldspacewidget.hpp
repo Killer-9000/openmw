@@ -13,6 +13,7 @@
 #include <apps/opencs/view/render/tagbase.hpp>
 
 #include "instancedragmodes.hpp"
+#include "object.hpp"
 #include "scenewidget.hpp"
 
 class QDragEnterEvent;
@@ -91,6 +92,7 @@ namespace CSVRender
         int mToolTipDelay;
         bool mInConstructor;
         int mSelectedNavigationMode;
+        std::vector<CSVRender::Object*> mSelectionHistory;
 
     public:
         enum DropType
@@ -215,6 +217,10 @@ namespace CSVRender
         virtual void reset(unsigned int elementMask) = 0;
 
         EditMode* getEditMode();
+
+        void updateSelectionMarker();
+
+        void addToSelectionHistory(CSVRender::Object* object) { mSelectionHistory.push_back(object); }
 
     protected:
         /// Visual elements in a scene

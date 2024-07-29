@@ -460,7 +460,9 @@ void CSVRender::InstanceMode::secondaryEditPressed(const WorldspaceHitResult& hi
 
 void CSVRender::InstanceMode::primarySelectPressed(const WorldspaceHitResult& hit)
 {
-    getWorldspaceWidget().clearSelection(Mask_Reference);
+    auto& worldspaceWidget = getWorldspaceWidget();
+
+    worldspaceWidget.clearSelection(Mask_Reference);
 
     if (hit.tag)
     {
@@ -469,6 +471,8 @@ void CSVRender::InstanceMode::primarySelectPressed(const WorldspaceHitResult& hi
             // hit an Object, select it
             CSVRender::Object* object = objectTag->mObject;
             object->setSelected(true);
+            worldspaceWidget.addToSelectionHistory(object);
+            worldspaceWidget.updateSelectionMarker();
             return;
         }
     }
@@ -483,7 +487,13 @@ void CSVRender::InstanceMode::secondarySelectPressed(const WorldspaceHitResult& 
             // hit an Object, toggle its selection state
             CSVRender::Object* object = objectTag->mObject;
             object->setSelected(!object->getSelected());
-            return;
+
+            auto& worldspaceWidget = getWorldspaceWidget();
+
+            if (object->getSelected())
+                worldspaceWidget.addToSelectionHistory(object);
+
+            worldspaceWidget.updateSelectionMarker();
         }
     }
 }
