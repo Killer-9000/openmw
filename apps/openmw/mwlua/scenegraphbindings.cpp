@@ -438,27 +438,28 @@ namespace MWLua
         socketsType[sol::meta_function::to_string] = [](const Sockets& sockets) {
             return "Sockets { size=" + std::to_string(sockets.mProxy->mSockets.size()) + " }";
         };
-        socketsType[sol::meta_function::index]
-            = [lua = context.mLua](const Sockets& sockets, int index) -> sol::object {
-            size_t zeroBasedIndex = index - 1;
-            if (sockets.mProxy->mSockets.empty() || zeroBasedIndex > sockets.mProxy->mSockets.size() - 1)
-                return sol::nil;
-
-            std::shared_ptr<Node> socket = sockets.mProxy->mSockets[zeroBasedIndex];
-            if (!socket)
-                return sol::nil;
-
-            switch (socket->getType())
-            {
-                case LuaSceneGraph::NodeType::SwitchNode:
-                    return sol::make_object(lua->sol(), std::dynamic_pointer_cast<SwitchNode>(socket));
-                default:
-                    throw std::runtime_error("unhandled socket type");
-            }
-        };
         socketsType[sol::meta_function::length]
             = [](const Sockets& sockets) { return sockets.mProxy->mSockets.size(); };
-        socketsType[sol::meta_function::pairs] = context.mLua->sol()["ipairsForArray"].template get<sol::function>();
+        socketsType[sol::meta_function::pairs] = [lua = context.mLua](Sockets& sockets) {
+            auto iterator = sockets.mProxy->mSockets.begin();
+            int i = 0;
+            return sol::as_function([i, lua, iterator, sockets]() mutable
+                -> std::pair<sol::optional<int>, sol::optional<sol::object>> {
+                if (iterator != sockets.mProxy->mSockets.end())
+                {
+                    std::shared_ptr<Node> socket = *iterator;
+                    ++iterator;
+                    switch (socket->getType())
+                    {
+                        case LuaSceneGraph::NodeType::SwitchNode:
+                            return { i++, sol::make_object(lua->sol(), std::dynamic_pointer_cast<SwitchNode>(socket)) };
+                        default:
+                            throw std::runtime_error("unhandled socket type");
+                    }
+                }
+                return { sol::nullopt, sol::nullopt };
+            });
+        };
 
         // Mesh Node bindings
         auto meshType = context.mLua->sol().new_usertype<Mesh>("Mesh", sol::base_classes, sol::bases<Node>());
