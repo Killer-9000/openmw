@@ -187,6 +187,12 @@
 -- @field openmw.util#Vector3 scale Relative scale
 -- @field openmw.util#Transform transform Relative transform
 -- @field #list<#Node> sockets Immutable list of sockets associated with the mesh. See [usage notes](#sockets) for more details
+-- @usage
+-- -- Finds a socket by name
+-- for _, socket in pairs(mesh.sockets) do
+--     if socket.name == "NightDayLabel" then
+--     end
+-- end
 
 ---
 -- @type SwitchNode

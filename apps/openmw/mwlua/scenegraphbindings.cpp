@@ -215,16 +215,22 @@ namespace
 
         MWWorld::Ptr ptr = static_cast<MWRender::PtrHolder*>(mesh->mPtrHolder.get())->mPtr;
 
-        MWWorld::Scene* worldScene = MWBase::Environment::get().getWorldScene();
-        worldScene->removeFromPagedRefs(ptr);
-
         MWRender::RenderingManager* renderingManager = MWBase::Environment::get().getWorld()->getRenderingManager();
         renderingManager->pagingBlacklistObject(
             MWBase::Environment::get().getWorld()->getStore().find(ptr.getCellRef().getRefId()), ptr);
 
+        MWWorld::Scene* worldScene = MWBase::Environment::get().getWorldScene();
+        worldScene->removeFromPagedRefs(ptr);
+
         // Keep temporary ownership of current sockets, fromTemplate will re-assign a new set of mutable sockets
+        // This is needed to make sure any references to a socket point to the nodes living in live scene
+        // They will be re-linked when syncing the sockets
         std::vector<std::shared_ptr<LuaSceneGraph::Node>> sockets = std::move(mesh->mSockets);
 
+        // Signal that the mesh is pointing to the live copy now, and not the paged ref
+        mesh->mTemplateRoot = nullptr;
+
+        // Generate bindings for the live node, including sockets
         LuaSceneGraph::Mesh::fromTemplate(mesh, ptr.getRefData().getBaseNode());
 
         // Sync socket states
@@ -233,14 +239,13 @@ namespace
             const auto& socket = mesh->mSockets[i];
             if (socket->getType() == LuaSceneGraph::NodeType::SwitchNode)
             {
-                const auto& node = std::static_pointer_cast<LuaSceneGraph::SwitchNode>(socket);
-                std::static_pointer_cast<LuaSceneGraph::SwitchNode>(mesh->mSockets[i])->mActiveIndex
-                    = node->mActiveIndex;
+                // Move everything but the internal switch node
+                osg::ref_ptr<osg::Switch> refSwitch
+                    = std::move(std::static_pointer_cast<LuaSceneGraph::SwitchNode>(socket)->mSwitch);
+                mesh->mSockets[i] = std::move(sockets[i]);
+                std::static_pointer_cast<LuaSceneGraph::SwitchNode>(mesh->mSockets[i])->mSwitch = refSwitch;
             }
         }
-
-        // Signal that the mesh is pointing to the live copy now, and not the paged ref
-        mesh->mTemplateRoot = nullptr;
     }
 }
 
@@ -454,7 +459,6 @@ namespace MWLua
         socketsType[sol::meta_function::length]
             = [](const Sockets& sockets) { return sockets.mProxy->mSockets.size(); };
         socketsType[sol::meta_function::pairs] = context.mLua->sol()["ipairsForArray"].template get<sol::function>();
-        socketsType[sol::meta_function::ipairs] = context.mLua->sol()["ipairsForArray"].template get<sol::function>();
 
         // Mesh Node bindings
         auto meshType = context.mLua->sol().new_usertype<Mesh>("Mesh", sol::base_classes, sol::bases<Node>());
