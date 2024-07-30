@@ -39,6 +39,7 @@ namespace LuaUi
         deleteAllItems();
         TextureResource* resource = propertyValue<TextureResource*>("resource", nullptr);
         MyGUI::IntCoord atlasCoord;
+        MyGUI::IntSize textureSize;
         if (resource)
         {
             atlasCoord
@@ -48,8 +49,7 @@ namespace LuaUi
             {
                 setRenderItemTexture(resource->mTexture.get());
                 getSubWidgetMain()->_setUVSet(MyGUI::FloatRect(0.f, 0.f, 1.f, 1.f));
-                WidgetExtension::updateProperties();
-                return;
+                textureSize = MyGUI::IntSize(resource->mTexture->getWidth(), resource->mTexture->getHeight());
             }
             else
             {
@@ -61,7 +61,6 @@ namespace LuaUi
         bool tileV = propertyValue("tileV", false);
 
         MyGUI::ITexture* texture = MyGUI::RenderManager::getInstance().getTexture(_getTextureName());
-        MyGUI::IntSize textureSize;
         if (texture != nullptr)
             textureSize = MyGUI::IntSize(texture->getWidth(), texture->getHeight());
 
@@ -71,8 +70,12 @@ namespace LuaUi
             atlasCoord.height = textureSize.height;
 
         mTileRect->updateSize(MyGUI::IntSize(tileH ? atlasCoord.width : 0, tileV ? atlasCoord.height : 0));
-        setImageTile(atlasCoord.size());
-        setImageCoord(atlasCoord);
+
+        if (!(resource && resource->mTexture))
+        {
+            setImageTile(atlasCoord.size());
+            setImageCoord(atlasCoord);
+        }
 
         setColour(propertyValue("color", MyGUI::Colour(1, 1, 1, 1)));
 
