@@ -44,6 +44,17 @@ namespace SceneUtil
         stateset->setAttributeAndModes(depth, osg::StateAttribute::ON);
     }
 
+    void setupFlowmap(osg::Node& node, float flowmapStrength, float flowmapSpeed, float flowmapOffset)
+    {
+        osg::StateSet* stateset = node.getOrCreateStateSet();
+
+        stateset->addUniform(new osg::Uniform("flowmapStrength", flowmapStrength));
+        stateset->addUniform(new osg::Uniform("flowmapSpeed", flowmapSpeed));
+        stateset->addUniform(new osg::Uniform("flowmapOffset", flowmapOffset));
+
+        node.setUserValue(Misc::OsgUserValues::sXFlowmap, true);
+    }
+
     void ProcessExtraDataVisitor::apply(osg::Node& node)
     {
         if (!mSceneMgr->getSoftParticles())
@@ -74,6 +85,14 @@ namespace SceneUtil
                     auto strength = it.second["strength"].as<float>(0.1f);
 
                     setupDistortion(node, strength);
+                }
+                else if (key == "flowmap")
+                {
+                    auto strength = it.second["strength"].as<float>(1.0f);
+                    auto speed = it.second["speed"].as<float>(1.0f);
+                    auto offset = it.second["offset"].as<float>(0.0f);
+                    
+                    setupFlowmap(node, strength, speed, offset);
                 }
             }
 

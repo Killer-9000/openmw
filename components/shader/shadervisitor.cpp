@@ -189,6 +189,7 @@ namespace Shader
         , mReconstructNormalZ(false)
         , mTexStageRequiringTangents(-1)
         , mSoftParticles(false)
+        , mFlowmap(false)
         , mNode(nullptr)
     {
     }
@@ -307,6 +308,10 @@ namespace Shader
         bool softEffect = false;
         if (node.getUserValue(Misc::OsgUserValues::sXSoftEffect, softEffect) && softEffect)
             mRequirements.back().mSoftParticles = true;
+
+        bool flowmap = false;
+        if (node.getUserValue(Misc::OsgUserValues::sXFlowmap, flowmap) && flowmap)
+            mRequirements.back().mFlowmap = true;
 
         // Make sure to disregard any state that came from a previous call to createProgram
         osg::ref_ptr<AddedState> addedState = getAddedState(*stateset);
@@ -753,6 +758,7 @@ namespace Shader
         }
 
         defineMap["softParticles"] = reqs.mSoftParticles ? "1" : "0";
+        defineMap["flowmap"] = reqs.mFlowmap ? "1" : "0";
 
         Stereo::shaderStereoDefines(defineMap);
 

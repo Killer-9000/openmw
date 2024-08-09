@@ -344,6 +344,8 @@ namespace MWRender
                     requesters.push_back("sky blending");
                 if (Settings::shaders().mSoftParticles)
                     requesters.push_back("soft particles");
+                if (Settings::shaders().mFlowmap)
+                    requesters.push_back("flowmaps");
                 if (Settings::shadows().mEnableShadows)
                     requesters.push_back("shadows");
                 if (lightingMethod != SceneUtil::LightingMethod::FFP)
