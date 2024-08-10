@@ -91,7 +91,7 @@ namespace SceneUtil
                     auto strength = it.second["strength"].as<float>(1.0f);
                     auto speed = it.second["speed"].as<float>(1.0f);
                     auto offset = it.second["offset"].as<float>(0.0f);
-                    
+
                     setupFlowmap(node, strength, speed, offset);
                 }
             }
