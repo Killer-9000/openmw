@@ -44,15 +44,15 @@ namespace SceneUtil
         stateset->setAttributeAndModes(depth, osg::StateAttribute::ON);
     }
 
-    void setupFlowmap(osg::Node& node, float flowmapStrength, float flowmapSpeed, float flowmapOffset)
+    void setupFlowMap(osg::Node& node, float flowMapStrength, float flowMapSpeed, float flowMapOffset)
     {
         osg::StateSet* stateset = node.getOrCreateStateSet();
 
-        stateset->addUniform(new osg::Uniform("flowmapStrength", flowmapStrength));
-        stateset->addUniform(new osg::Uniform("flowmapSpeed", flowmapSpeed));
-        stateset->addUniform(new osg::Uniform("flowmapOffset", flowmapOffset));
+        stateset->addUniform(new osg::Uniform("flowMapStrength", flowMapStrength));
+        stateset->addUniform(new osg::Uniform("flowMapSpeed", flowMapSpeed));
+        stateset->addUniform(new osg::Uniform("flowMapOffset", flowMapOffset));
 
-        node.setUserValue(Misc::OsgUserValues::sXFlowmap, true);
+        node.setUserValue(Misc::OsgUserValues::sXFlowMap, true);
     }
 
     void ProcessExtraDataVisitor::apply(osg::Node& node)
@@ -92,7 +92,7 @@ namespace SceneUtil
                     auto speed = it.second["speed"].as<float>(1.0f);
                     auto offset = it.second["offset"].as<float>(0.0f);
 
-                    setupFlowmap(node, strength, speed, offset);
+                    setupFlowMap(node, strength, speed, offset);
                 }
             }
 
