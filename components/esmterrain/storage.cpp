@@ -683,7 +683,7 @@ namespace ESMTerrain
 
         if (txst)
         {
-            assert(!txst->mDiffuseMap.empty() && "getlayerInfo: empty diffuse map");
+            assert(!txst->mDiffuse.empty() && "getlayerInfo: empty diffuse map");
 
             std::string diffuse = "textures\\landscape\\" + txst->mDiffuse;
             std::map<std::string, Terrain::LayerInfo>::iterator found = mLayerInfoMap.find(diffuse);
@@ -760,7 +760,6 @@ namespace ESMTerrain
         normals.resize(numVerts * numVerts * 3);
         colours.resize(numVerts * numVerts * 4);
 
-        const bool alteration = useAlteration(); // Does nothing by default, override in OpenMW-CS
         const int landSizeInUnits = ESM::getCellSize(worldspace);
 
 // I think the current code copied from fillVertexBuffers() works fine
@@ -793,14 +792,12 @@ namespace ESMTerrain
         const ESM::LandData* heightData = nullptr;
         const ESM::LandData* normalData = nullptr;
         const ESM::LandData* colourData = nullptr;
-        bool validHeightDataExists = false;
 
         if (land != nullptr)
         {
             heightData = land->getData(ESM::Land::DATA_VHGT);
             normalData = land->getData(ESM::Land::DATA_VNML);
             colourData = land->getData(ESM::Land::DATA_VCLR);
-            validHeightDataExists = true;
         }
 
         int rowStart = 0;
@@ -1113,7 +1110,7 @@ namespace ESMTerrain
 
                 std::size_t y = realTextureSize - 1 - std::floor(position / realTextureSize);
                 std::size_t x = position % realTextureSize;
-                data[y * realTextureSize + x] = unsigned char(opacityData[j].opacity * 255);
+                data[y * realTextureSize + x] = (unsigned char)(opacityData[j].opacity * 255);
             }
         }
     }
