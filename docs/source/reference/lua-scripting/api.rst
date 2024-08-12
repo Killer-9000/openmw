@@ -30,6 +30,7 @@ Lua API reference
     openmw_util
     openmw_vfs
     openmw_world
+    openmw_scenegraph
     openmw_aux_calendar
     openmw_aux_time
     openmw_aux_ui

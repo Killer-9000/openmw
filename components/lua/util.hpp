@@ -2,6 +2,7 @@
 #define COMPONENTS_LUA_UTIL_H
 
 #include <cstdint>
+#include <sstream>
 #include <string>
 
 #include <sol/sol.hpp>
@@ -26,6 +27,18 @@ namespace LuaUtil
         if (id.empty())
             return sol::nullopt;
         return id.serializeText();
+    }
+
+    template <class TVec>
+    inline std::string vecToString(const TVec& v)
+    {
+        std::stringstream ss;
+        ss << std::setprecision(std::numeric_limits<typename TVec::value_type>::max_exponent10);
+        ss << "(" << v[0];
+        for (int i = 1; i < TVec::num_components; ++i)
+            ss << ", " << v[i];
+        ss << ")";
+        return ss.str();
     }
 }
 

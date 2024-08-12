@@ -6,6 +6,9 @@
 #include <unordered_map>
 #include <vector>
 
+#include <MyGUI_ITexture.h>
+
+#include <osg/Texture2D>
 #include <osg/Vec2f>
 
 namespace VFS
@@ -20,6 +23,7 @@ namespace LuaUi
         std::string mPath;
         osg::Vec2f mOffset;
         osg::Vec2f mSize;
+        std::shared_ptr<MyGUI::ITexture> mTexture = nullptr;
     };
 
     // will have more/different data when automated atlasing is supported
@@ -29,6 +33,7 @@ namespace LuaUi
     {
     public:
         std::shared_ptr<TextureResource> registerTexture(TextureData data);
+        std::shared_ptr<TextureResource> registerTexture(const osg::ref_ptr<osg::Texture2D>& texture);
         void clear();
 
     private:

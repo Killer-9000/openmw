@@ -86,6 +86,7 @@ local env = {
     debug = require('openmw.debug'),
     calendar = require('openmw_aux.calendar'),
     time = require('openmw_aux.time'),
+    scenegraph = require('openmw.scenegraph'),
     view = require('openmw_aux.util').deepToString,
     print = printToConsole,
     exit = exitLuaMode,

@@ -20,10 +20,14 @@ namespace LuaUtil
     struct TransformM
     {
         osg::Matrixf mM;
+
+        std::string toString() const;
     };
     struct TransformQ
     {
         osg::Quat mQ;
+
+        std::string toString() const;
     };
 
     inline TransformM asTransform(const osg::Matrixf& m)

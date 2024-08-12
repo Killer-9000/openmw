@@ -5,6 +5,7 @@
 #include <components/lua/asyncpackage.hpp>
 #include <components/lua/luastate.hpp>
 #include <components/lua/utilpackage.hpp>
+#include <components/lua_scenegraph/mesh.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/settings/values.hpp>
 
@@ -50,21 +51,50 @@ namespace MWLua
         return ptr;
     }
 
-    MWRender::Animation* getMutableAnimationOrThrow(const ObjectVariant& variant)
+    MWRender::Animation* getMeshAnimation(const LuaSceneGraph::Mesh& mesh)
     {
-        MWWorld::Ptr ptr = getMutablePtrOrThrow(variant);
-        auto world = MWBase::Environment::get().getWorld();
-        MWRender::Animation* anim = world->getAnimation(ptr);
+        if (mesh.mTemplateRoot)
+        {
+            throw std::runtime_error(
+                "Can not play animations of a mesh loaded in the main scene. Instead use the base game "
+                "object to manage animation state.");
+        }
+        return static_cast<MWRender::Animation*>(mesh.mAnimHolder.get());
+    }
+
+    MWRender::Animation* getMutableAnimationOrThrow(const sol::object& object)
+    {
+        MWRender::Animation* anim = nullptr;
+
+        if (object.is<LuaSceneGraph::Mesh>())
+        {
+            anim = getMeshAnimation(object.as<LuaSceneGraph::Mesh>());
+        }
+        else
+        {
+            MWWorld::Ptr ptr = getMutablePtrOrThrow(ObjectVariant(object));
+            anim = MWBase::Environment::get().getWorld()->getAnimation(ptr);
+        }
+
         if (!anim)
             throw std::runtime_error("Object has no animation");
         return anim;
     }
 
-    const MWRender::Animation* getConstAnimationOrThrow(const ObjectVariant& variant)
+    const MWRender::Animation* getConstAnimationOrThrow(const sol::object& object)
     {
-        MWWorld::Ptr ptr = getPtrOrThrow(variant);
-        auto world = MWBase::Environment::get().getWorld();
-        const MWRender::Animation* anim = world->getAnimation(ptr);
+        MWRender::Animation* anim = nullptr;
+
+        if (object.is<LuaSceneGraph::Mesh>())
+        {
+            anim = getMeshAnimation(object.as<LuaSceneGraph::Mesh>());
+        }
+        else
+        {
+            MWWorld::Ptr ptr = getPtrOrThrow(ObjectVariant(object));
+            anim = MWBase::Environment::get().getWorld()->getAnimation(ptr);
+        }
+
         if (!anim)
             throw std::runtime_error("Object has no animation");
         return anim;
@@ -160,6 +190,9 @@ namespace MWLua
         }));
 
         api["hasAnimation"] = [world](const sol::object& object) -> bool {
+            if (object.is<LuaSceneGraph::Mesh>())
+                return static_cast<MWRender::Animation*>(object.as<LuaSceneGraph::Mesh>().mAnimHolder.get()) != nullptr;
+
             return world->getAnimation(getPtrOrThrow(ObjectVariant(object))) != nullptr;
         };
 
@@ -172,55 +205,55 @@ namespace MWLua
         };
 
         api["getTextKeyTime"] = [](const sol::object& object, std::string_view key) -> sol::optional<float> {
-            float time = getConstAnimationOrThrow(ObjectVariant(object))->getTextKeyTime(key);
+            float time = getConstAnimationOrThrow(object)->getTextKeyTime(key);
             if (time >= 0.f)
                 return time;
             return sol::nullopt;
         };
         api["isPlaying"] = [](const sol::object& object, std::string_view groupname) {
-            return getConstAnimationOrThrow(ObjectVariant(object))->isPlaying(groupname);
+            return getConstAnimationOrThrow(object)->isPlaying(groupname);
         };
         api["getCurrentTime"] = [](const sol::object& object, std::string_view groupname) -> sol::optional<float> {
-            float time = getConstAnimationOrThrow(ObjectVariant(object))->getCurrentTime(groupname);
+            float time = getConstAnimationOrThrow(object)->getCurrentTime(groupname);
             if (time >= 0.f)
                 return time;
             return sol::nullopt;
         };
         api["isLoopingAnimation"] = [](const sol::object& object, std::string_view groupname) {
-            return getConstAnimationOrThrow(ObjectVariant(object))->isLoopingAnimation(groupname);
+            return getConstAnimationOrThrow(object)->isLoopingAnimation(groupname);
         };
         api["cancel"] = [](const sol::object& object, std::string_view groupname) {
-            return getMutableAnimationOrThrow(ObjectVariant(object))->disable(groupname);
+            return getMutableAnimationOrThrow(object)->disable(groupname);
         };
         api["setLoopingEnabled"] = [](const sol::object& object, std::string_view groupname, bool enabled) {
-            return getMutableAnimationOrThrow(ObjectVariant(object))->setLoopingEnabled(groupname, enabled);
+            return getMutableAnimationOrThrow(object)->setLoopingEnabled(groupname, enabled);
         };
         // MWRender::Animation::getInfo can also return the current speed multiplier, but this is never used.
         api["getCompletion"] = [](const sol::object& object, std::string_view groupname) -> sol::optional<float> {
             float completion = 0.f;
-            if (getConstAnimationOrThrow(ObjectVariant(object))->getInfo(groupname, &completion))
+            if (getConstAnimationOrThrow(object)->getInfo(groupname, &completion))
                 return completion;
             return sol::nullopt;
         };
         api["getLoopCount"] = [](const sol::object& object, std::string groupname) -> sol::optional<size_t> {
             size_t loops = 0;
-            if (getConstAnimationOrThrow(ObjectVariant(object))->getInfo(groupname, nullptr, nullptr, &loops))
+            if (getConstAnimationOrThrow(object)->getInfo(groupname, nullptr, nullptr, &loops))
                 return loops;
             return sol::nullopt;
         };
         api["getSpeed"] = [](const sol::object& object, std::string groupname) -> sol::optional<float> {
             float speed = 0.f;
-            if (getConstAnimationOrThrow(ObjectVariant(object))->getInfo(groupname, nullptr, &speed, nullptr))
+            if (getConstAnimationOrThrow(object)->getInfo(groupname, nullptr, &speed, nullptr))
                 return speed;
             return sol::nullopt;
         };
         api["setSpeed"] = [](const sol::object& object, std::string groupname, float speed) {
-            getMutableAnimationOrThrow(ObjectVariant(object))->adjustSpeedMult(groupname, speed);
+            getMutableAnimationOrThrow(object)->adjustSpeedMult(groupname, speed);
         };
         api["getActiveGroup"] = [](const sol::object& object, MWRender::BoneGroup boneGroup) -> std::string_view {
             if (boneGroup < 0 || boneGroup >= BoneGroup::Num_BoneGroups)
                 throw std::runtime_error("Invalid bonegroup: " + std::to_string(boneGroup));
-            return getConstAnimationOrThrow(ObjectVariant(object))->getActiveGroup(boneGroup);
+            return getConstAnimationOrThrow(object)->getActiveGroup(boneGroup);
         };
 
         // Clears out the animation queue, and cancel any animation currently playing from the queue
@@ -260,26 +293,26 @@ namespace MWLua
 
             const std::string lowerGroup = Misc::StringUtils::lowerCase(groupName);
 
-            auto animation = getMutableAnimationOrThrow(ObjectVariant(object));
+            auto animation = getMutableAnimationOrThrow(object);
             animation->play(lowerGroup, priority, blendMask, autoDisable, speed, start, stop, startPoint, loops,
                 forceLoop || animation->isLoopingAnimation(lowerGroup));
         };
 
         api["hasGroup"] = [](const sol::object& object, std::string_view groupname) -> bool {
-            const MWRender::Animation* anim = getConstAnimationOrThrow(ObjectVariant(object));
+            const MWRender::Animation* anim = getConstAnimationOrThrow(object);
             return anim->hasAnimation(groupname);
         };
 
         // Note: This checks the nodemap, and does not read the scene graph itself, and so should be thread safe.
         api["hasBone"] = [](const sol::object& object, std::string_view bonename) -> bool {
-            const MWRender::Animation* anim = getConstAnimationOrThrow(ObjectVariant(object));
+            const MWRender::Animation* anim = getConstAnimationOrThrow(object);
             return anim->getNode(bonename) != nullptr;
         };
 
         api["addVfx"] = sol::overload(
             [context](const sol::object& object, const sol::object& staticOrID) {
                 context.mLuaManager->addAction(
-                    [object = ObjectVariant(object), model = getStaticModelOrThrow(staticOrID)] {
+                    [object, model = getStaticModelOrThrow(staticOrID)] {
                         MWRender::Animation* anim = getMutableAnimationOrThrow(object);
                         anim->addEffect(model, "");
                     },
@@ -287,11 +320,11 @@ namespace MWLua
             },
             [context](const sol::object& object, const sol::object& staticOrID, const sol::table& options) {
                 context.mLuaManager->addAction(
-                    [object = ObjectVariant(object), model = getStaticModelOrThrow(staticOrID),
+                    [object, model = getStaticModelOrThrow(staticOrID),
                         effectId = options.get_or<std::string>("vfxId", ""), loop = options.get_or("loop", false),
                         boneName = options.get_or<std::string>("boneName", ""),
                         particleTexture = options.get_or<std::string>("particleTextureOverride", "")] {
-                        MWRender::Animation* anim = getMutableAnimationOrThrow(ObjectVariant(object));
+                        MWRender::Animation* anim = getMutableAnimationOrThrow(object);
 
                         anim->addEffect(model, effectId, loop, boneName, particleTexture);
                     },
@@ -300,7 +333,7 @@ namespace MWLua
 
         api["removeVfx"] = [context](const sol::object& object, std::string_view effectId) {
             context.mLuaManager->addAction(
-                [object = ObjectVariant(object), effectId = std::string(effectId)] {
+                [object, effectId = std::string(effectId)] {
                     MWRender::Animation* anim = getMutableAnimationOrThrow(object);
                     anim->removeEffect(effectId);
                 },
@@ -309,7 +342,7 @@ namespace MWLua
 
         api["removeAllVfx"] = [context](const sol::object& object) {
             context.mLuaManager->addAction(
-                [object = ObjectVariant(object)] {
+                [object] {
                     MWRender::Animation* anim = getMutableAnimationOrThrow(object);
                     anim->removeEffects();
                 },

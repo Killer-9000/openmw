@@ -20,6 +20,7 @@
 #include <components/resource/resourcesystem.hpp>
 #include <components/resource/scenemanager.hpp>
 #include <components/sceneutil/depth.hpp>
+#include <components/sceneutil/drawoncecallback.hpp>
 #include <components/sceneutil/lightmanager.hpp>
 #include <components/sceneutil/nodecallback.hpp>
 #include <components/sceneutil/rtt.hpp>
@@ -39,55 +40,6 @@
 
 namespace MWRender
 {
-
-    class DrawOnceCallback : public SceneUtil::NodeCallback<DrawOnceCallback>
-    {
-    public:
-        DrawOnceCallback(osg::Node* subgraph)
-            : mRendered(false)
-            , mLastRenderedFrame(0)
-            , mSubgraph(subgraph)
-        {
-        }
-
-        void operator()(osg::Node* node, osg::NodeVisitor* nv)
-        {
-            if (!mRendered)
-            {
-                mRendered = true;
-
-                mLastRenderedFrame = nv->getTraversalNumber();
-
-                osg::ref_ptr<osg::FrameStamp> previousFramestamp = const_cast<osg::FrameStamp*>(nv->getFrameStamp());
-                osg::FrameStamp* fs = new osg::FrameStamp(*previousFramestamp);
-                fs->setSimulationTime(0.0);
-
-                nv->setFrameStamp(fs);
-
-                // Update keyframe controllers in the scene graph first...
-                // RTTNode does not continue update traversal, so manually continue the update traversal since we need
-                // it.
-                mSubgraph->accept(*nv);
-                traverse(node, nv);
-
-                nv->setFrameStamp(previousFramestamp);
-            }
-            else
-            {
-                node->setNodeMask(0);
-            }
-        }
-
-        void redrawNextFrame() { mRendered = false; }
-
-        unsigned int getLastRenderedFrame() const { return mLastRenderedFrame; }
-
-    private:
-        bool mRendered;
-        unsigned int mLastRenderedFrame;
-        osg::ref_ptr<osg::Node> mSubgraph;
-    };
-
     // Set up alpha blending mode to avoid issues caused by transparent objects writing onto the alpha value of the FBO
     // This makes the RTT have premultiplied alpha, though, so the source blend factor must be GL_ONE when it's applied
     class SetUpBlendVisitor : public osg::NodeVisitor
@@ -330,7 +282,7 @@ namespace MWRender
         mNode = new osg::PositionAttitudeTransform;
         lightManager->addChild(mNode);
 
-        mDrawOnceCallback = new DrawOnceCallback(mRTTNode->mGroup);
+        mDrawOnceCallback = new SceneUtil::DrawOnceCallback(mRTTNode->mGroup);
         mRTTNode->addUpdateCallback(mDrawOnceCallback);
 
         mParent->addChild(mRTTNode);

@@ -440,6 +440,18 @@ namespace MWRender
         return -1;
     }
 
+    osg::Node* NpcAnimation::getSlotNode(int slot)
+    {
+        for (size_t i = 0; i < ESM::PRT_Count; i++)
+        {
+            if (mPartslots[i] == slot)
+            {
+                return mObjectParts[i]->getNode();
+            }
+        }
+        return nullptr;
+    }
+
     void NpcAnimation::updateNpcBase()
     {
         clearAnimSources();

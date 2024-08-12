@@ -21,6 +21,7 @@ set(LUA_API_FILES
     openmw/menu.lua
     openmw/nearby.lua
     openmw/postprocessing.lua
+    openmw/scenegraph.lua
     openmw/self.lua
     openmw/storage.lua
     openmw/types.lua
