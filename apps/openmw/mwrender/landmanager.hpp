@@ -29,7 +29,7 @@ namespace MWRender
         osg::ref_ptr<ESMTerrain::LandObject> getLand(ESM::ExteriorCellLocation cellIndex);
 
         // FIXME: returning a pointer is probably not compatible with the rest of the codebase
-        const ESM4::Land *getLandRecord(ESM::ExteriorCellLocation cellIndex) const;
+        const ESM4::Land* getLandRecord(ESM::ExteriorCellLocation cellIndex) const;
 
         void reportStats(unsigned int frameNumber, osg::Stats* stats) const override;
 

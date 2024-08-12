@@ -38,9 +38,9 @@ namespace MWRender
 
         LandManager* getLandManager() const;
 
-        const ESM4::Land *getEsm4Land(ESM::ExteriorCellLocation cellLocation) const override;
-        const ESM4::LandTexture *getEsm4LandTexture(ESM::RefId ltexId) const override;
-        const ESM4::TextureSet *getEsm4TextureSet(ESM::RefId txstId) const override;
+        const ESM4::Land* getEsm4Land(ESM::ExteriorCellLocation cellLocation) const override;
+        const ESM4::LandTexture* getEsm4LandTexture(ESM::RefId ltexId) const override;
+        const ESM4::TextureSet* getEsm4TextureSet(ESM::RefId txstId) const override;
 
         // Intended to be set by RenderingManager.  Ideally this should be part of the
         // construction but this class is initialised in the constructor and we man end up with

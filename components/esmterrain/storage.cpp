@@ -420,18 +420,18 @@ namespace ESMTerrain
     //        differently?
     std::string Storage::getEsm4TextureName(ESM::RefId id)
     {
-        //if (mIsEsm4Ext)
-        if (const ESM4::LandTexture *ltex = getEsm4LandTexture(id))
+        // if (mIsEsm4Ext)
+        if (const ESM4::LandTexture* ltex = getEsm4LandTexture(id))
         {
             if (ltex->mTextureFile.empty()) // WARN: we assume FO3/FONV/TES5
             {
-                if (const ESM4::TextureSet *txst = getEsm4TextureSet(ltex->mTexture))
+                if (const ESM4::TextureSet* txst = getEsm4TextureSet(ltex->mTexture))
                 {
-                    return "textures\\"+txst->mDiffuse;
+                    return "textures\\" + txst->mDiffuse;
                 }
             }
             else
-                return "textures\\landscape\\"+ltex->mTextureFile;
+                return "textures\\landscape\\" + ltex->mTextureFile;
         }
 
         // FIXME: add a debug log here
@@ -635,7 +635,7 @@ namespace ESMTerrain
         Terrain::LayerInfo info;
         info.mParallax = false;
         info.mSpecular = false;
-        //info.mIsEsm4 = false; // hint for Terrain::createPasses()
+        // info.mIsEsm4 = false; // hint for Terrain::createPasses()
         info.mDiffuseMap = texture;
 
         if (mAutoUseNormalMaps)
@@ -672,27 +672,27 @@ namespace ESMTerrain
         return info;
     }
 
-    Terrain::LayerInfo Storage::getLayerInfo(const ESM4::TextureSet *txst)
+    Terrain::LayerInfo Storage::getLayerInfo(const ESM4::TextureSet* txst)
     {
         Terrain::LayerInfo info;
         info.mDiffuseMap = "";
         info.mNormalMap = "";
         info.mParallax = false;
         info.mSpecular = false;
-        //info.mIsEsm4 = true; // hint for Terrain::createPasses()
+        // info.mIsEsm4 = true; // hint for Terrain::createPasses()
 
         if (txst)
         {
             assert(!txst->mDiffuseMap.empty() && "getlayerInfo: empty diffuse map");
 
-            std::string diffuse = "textures\\landscape\\"+txst->mDiffuse;
+            std::string diffuse = "textures\\landscape\\" + txst->mDiffuse;
             std::map<std::string, Terrain::LayerInfo>::iterator found = mLayerInfoMap.find(diffuse);
             if (found != mLayerInfoMap.end())
                 return found->second;
 
             info.mDiffuseMap = diffuse;
             if (!txst->mNormalMap.empty())
-                info.mNormalMap = "textures\\landscape\\"+txst->mNormalMap;
+                info.mNormalMap = "textures\\landscape\\" + txst->mNormalMap;
 
             // FIXME: this flag indicates height info in alpha channel of normal map
             //        but the normal map alpha channel has specular info instead
@@ -736,16 +736,16 @@ namespace ESMTerrain
     {
         if (mIsEsm4Ext)
         {
-            //std::cout << "blendmap scale "
-                //<< std::to_string(ESM4::Land::sQuadTexturePerSide * chunkSize) << std::endl;
-            return ESM4::Land::sQuadTexturePerSide;// * chunkSize;
+            // std::cout << "blendmap scale "
+            //<< std::to_string(ESM4::Land::sQuadTexturePerSide * chunkSize) << std::endl;
+            return ESM4::Land::sQuadTexturePerSide; // * chunkSize;
         }
 
         return ESM::Land::LAND_TEXTURE_SIZE * chunkSize;
     }
 
     void Storage::fillQuadVertexBuffers(float size, const osg::Vec2f& center, ESM::RefId worldspace,
-            osg::Vec3Array& positions, osg::Vec3Array& normals, osg::Vec4ubArray& colours, int quad)
+        osg::Vec3Array& positions, osg::Vec3Array& normals, osg::Vec4ubArray& colours, int quad)
     {
         // sampleSize is not used but declared here in order to keep the code as close to
         // fillVertexBuffers() as possible
@@ -756,9 +756,9 @@ namespace ESMTerrain
         const std::size_t cellSize = static_cast<std::size_t>(ESM::getLandSize(worldspace));
         const std::size_t numVerts = static_cast<std::size_t>(size * (cellSize - 1) / sampleSize) + 1;
 
-        positions.resize(numVerts*numVerts*3);
-        normals.resize(numVerts*numVerts*3);
-        colours.resize(numVerts*numVerts*4);
+        positions.resize(numVerts * numVerts * 3);
+        normals.resize(numVerts * numVerts * 3);
+        colours.resize(numVerts * numVerts * 4);
 
         const bool alteration = useAlteration(); // Does nothing by default, override in OpenMW-CS
         const int landSizeInUnits = ESM::getCellSize(worldspace);
@@ -784,7 +784,7 @@ namespace ESMTerrain
         //std::cout << origin2.x() << ", " << origin2.y() << std::endl;
 #endif
         const osg::Vec2f origin = center - osg::Vec2f(size, size) * 0.5f;
-        //std::cout << origin.x() << ", " << origin.y() << std::endl;
+        // std::cout << origin.x() << ", " << origin.y() << std::endl;
         const int startCellX = static_cast<int>(std::floor(origin.x()));
         const int startCellY = static_cast<int>(std::floor(origin.y()));
         LandCache cache(startCellX - 1, startCellY - 1, static_cast<std::size_t>(std::ceil(size)) + 2);
@@ -884,14 +884,13 @@ namespace ESMTerrain
             {
                 float height = -2048;
                 if (land && heightData) // validHeightDataExists
-                    height = heightData->getHeights()[col*cellSize + row];
+                    height = heightData->getHeights()[col * cellSize + row];
 
                 // FIXME: I suspect landSizeInUnits should be 2048
                 const std::size_t vertIndex = vertX * numVerts + vertY;
                 positions[vertIndex]
                     = osg::Vec3f((vertX / static_cast<float>(numVerts - 1) - 0.5f) * size * landSizeInUnits,
-                                 (vertY / static_cast<float>(numVerts - 1) - 0.5f) * size * landSizeInUnits,
-                                 height);
+                        (vertY / static_cast<float>(numVerts - 1) - 0.5f) * size * landSizeInUnits, height);
 
                 if (land && normalData)
                 {
@@ -914,7 +913,7 @@ namespace ESMTerrain
                 if ((row == 0 || row == cellSize - 1) && (col == 0 || col == cellSize - 1))
                     averageNormal(normal, cellLocation, col, row, cache);
 #endif
-                //assert(normal.z() > 0); // ToddLand triggers this
+                // assert(normal.z() > 0); // ToddLand triggers this
                 if (normal.z() < 0)
                     normal.z() = 0;
 
@@ -940,7 +939,7 @@ namespace ESMTerrain
                 if (col == cellSize - 1 || row == cellSize - 1)
                     fixColour(color, cellLocation, col, row, cache);
 #endif
-//              color.a() = 1;
+                //              color.a() = 1;
                 colours[vertIndex] = color;
 
                 ++vertX;
@@ -950,7 +949,7 @@ namespace ESMTerrain
     }
 
     void Storage::getQuadBlendmaps(float chunkSize, const osg::Vec2f& chunkCenter, ImageVector& blendmaps,
-            std::vector<Terrain::LayerInfo>& layerList, ESM::RefId worldspace, int quad)
+        std::vector<Terrain::LayerInfo>& layerList, ESM::RefId worldspace, int quad)
     {
         // VTXT info indicates texture size is 17x17 - but the cell grid is 33x33
         // (cf. TES3 has 65x65 cell) do we discard one row and column or overlap?
@@ -989,12 +988,12 @@ namespace ESMTerrain
         const int startCellX = static_cast<int>(std::floor(origin.x()));
         const int startCellY = static_cast<int>(std::floor(origin.y()));
         const int realTextureSize = 17; // FIXME: should be defined in Land record
-        //const std::size_t blendmapSize = getBlendmapSize(chunkSize, realTextureSize);
+        // const std::size_t blendmapSize = getBlendmapSize(chunkSize, realTextureSize);
         const std::size_t blendmapSize = realTextureSize;
 
         // FIXME: temp testing
-        //if (startCellX == 12 && startCellY == 21)
-            //std::cout << "vilverin exterior" << std::endl;
+        // if (startCellX == 12 && startCellY == 21)
+        // std::cout << "vilverin exterior" << std::endl;
 
 // FIXME: I don't think ESM4 needs this?
 #if 0
@@ -1037,7 +1036,7 @@ namespace ESMTerrain
         std::map<UniqueTextureId, std::size_t> textureIndicesMap;
 #endif
         // FIXME: debugging only
-        //std::cout << "quad " << quad << std::endl;
+        // std::cout << "quad " << quad << std::endl;
 
         // base texture
         Terrain::LayerInfo info;
@@ -1049,10 +1048,10 @@ namespace ESMTerrain
             info = getLayerInfo(texture); // TES4
 
         // FIXME: debugging only
-        //std::cout << "base " << info.mDiffuseMap << std::endl;
+        // std::cout << "base " << info.mDiffuseMap << std::endl;
         osg::ref_ptr<osg::Image> image(new osg::Image);
-        image->allocateImage(static_cast<int>(blendmapImageSize), static_cast<int>(blendmapImageSize),
-            1, GL_ALPHA, GL_UNSIGNED_BYTE);
+        image->allocateImage(
+            static_cast<int>(blendmapImageSize), static_cast<int>(blendmapImageSize), 1, GL_ALPHA, GL_UNSIGNED_BYTE);
         std::memset(image->data(), 255, image->getTotalDataSize()); // fully opaque for base texture
         blendmaps.push_back(std::move(image));
         layerList.push_back(std::move(info));
@@ -1071,11 +1070,11 @@ namespace ESMTerrain
                 layerInfo = getLayerInfo(layerTexture); // TES4
 
             // FIXME: debugging only
-            //std::cout << "layer " << i << ", " << layerInfo.mDiffuseMap << std::endl;
+            // std::cout << "layer " << i << ", " << layerInfo.mDiffuseMap << std::endl;
 
             osg::ref_ptr<osg::Image> layerImage(new osg::Image);
-            layerImage->allocateImage(static_cast<int>(blendmapImageSize), static_cast<int>(blendmapImageSize),
-                1, GL_ALPHA, GL_UNSIGNED_BYTE);
+            layerImage->allocateImage(static_cast<int>(blendmapImageSize), static_cast<int>(blendmapImageSize), 1,
+                GL_ALPHA, GL_UNSIGNED_BYTE);
             std::memset(layerImage->data(), 0, layerImage->getTotalDataSize());
             blendmaps.push_back(std::move(layerImage));
             layerList.push_back(std::move(layerInfo));
@@ -1114,7 +1113,7 @@ namespace ESMTerrain
 
                 std::size_t y = realTextureSize - 1 - std::floor(position / realTextureSize);
                 std::size_t x = position % realTextureSize;
-                data[y*realTextureSize + x] = unsigned char(opacityData[j].opacity * 255);
+                data[y * realTextureSize + x] = unsigned char(opacityData[j].opacity * 255);
             }
         }
     }

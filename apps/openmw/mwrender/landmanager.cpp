@@ -49,7 +49,7 @@ namespace MWRender
         return landObj;
     }
 
-    const ESM4::Land *LandManager::getLandRecord(ESM::ExteriorCellLocation cellIndex) const
+    const ESM4::Land* LandManager::getLandRecord(ESM::ExteriorCellLocation cellIndex) const
     {
         const MWBase::World& world = *MWBase::Environment::get().getWorld();
         const ESM4::Land* land = world.getStore().get<ESM4::Land>().search(cellIndex);

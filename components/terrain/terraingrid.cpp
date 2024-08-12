@@ -9,8 +9,8 @@
 #include "heightcull.hpp"
 #include "storage.hpp"
 #include "view.hpp"
-#include <components/sceneutil/positionattitudetransform.hpp>
 #include <components/esm/util.hpp>
+#include <components/sceneutil/positionattitudetransform.hpp>
 
 namespace Terrain
 {
@@ -71,13 +71,13 @@ namespace Terrain
             float newChunkSize = chunkSize / 2.f;
             {
                 buildTerrain(group, // top right
-                        newChunkSize, chunkCenter + osg::Vec2f(newChunkSize / 2.f, newChunkSize / 2.f), 3);
+                    newChunkSize, chunkCenter + osg::Vec2f(newChunkSize / 2.f, newChunkSize / 2.f), 3);
                 buildTerrain(group, // top left
-                        newChunkSize, chunkCenter + osg::Vec2f(newChunkSize / 2.f, -newChunkSize / 2.f), 1);
+                    newChunkSize, chunkCenter + osg::Vec2f(newChunkSize / 2.f, -newChunkSize / 2.f), 1);
                 buildTerrain(group, // bottom right
-                        newChunkSize, chunkCenter + osg::Vec2f(-newChunkSize / 2.f, newChunkSize / 2.f), 2);
+                    newChunkSize, chunkCenter + osg::Vec2f(-newChunkSize / 2.f, newChunkSize / 2.f), 2);
                 buildTerrain(group, // bottom left
-                        newChunkSize, chunkCenter + osg::Vec2f(-newChunkSize / 2.f, -newChunkSize / 2.f), 0);
+                    newChunkSize, chunkCenter + osg::Vec2f(-newChunkSize / 2.f, -newChunkSize / 2.f), 0);
             }
             return group;
         }

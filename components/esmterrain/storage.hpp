@@ -132,9 +132,9 @@ namespace ESMTerrain
             return data->getHeights()[y * landSize + x];
         }
 
-        virtual const ESM4::Land *getEsm4Land(ESM::ExteriorCellLocation cellLocation) const = 0;
-        virtual const ESM4::LandTexture *getEsm4LandTexture(ESM::RefId ltexId) const = 0;
-        virtual const ESM4::TextureSet *getEsm4TextureSet(ESM::RefId txstId) const = 0;
+        virtual const ESM4::Land* getEsm4Land(ESM::ExteriorCellLocation cellLocation) const = 0;
+        virtual const ESM4::LandTexture* getEsm4LandTexture(ESM::RefId ltexId) const = 0;
+        virtual const ESM4::TextureSet* getEsm4TextureSet(ESM::RefId txstId) const = 0;
 
         void fillQuadVertexBuffers(float size, const osg::Vec2f& center, ESM::RefId worldspace,
             osg::Vec3Array& positions, osg::Vec3Array& normals, osg::Vec4ubArray& colours, int quad);
@@ -177,7 +177,7 @@ namespace ESMTerrain
 
         Terrain::LayerInfo getLayerInfo(const std::string& texture);
 
-        Terrain::LayerInfo getLayerInfo(const ESM4::TextureSet *txst);
+        Terrain::LayerInfo getLayerInfo(const ESM4::TextureSet* txst);
     };
 
 }

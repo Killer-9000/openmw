@@ -26,10 +26,10 @@
 */
 #include "loadland.hpp"
 
-#include <cstdint>
 #include <cassert>
-#include <stdexcept>
+#include <cstdint>
 #include <iostream>
+#include <stdexcept>
 
 #include <components/debug/debuglog.hpp>
 
@@ -77,7 +77,7 @@ void ESM4::Land::load(ESM4::Reader& reader)
     bool isFONV = (esmVer == ESM::VER_132 || esmVer == ESM::VER_133 || esmVer == ESM::VER_134);
     bool isTES5 = (esmVer == ESM::VER_094 || esmVer == ESM::VER_170); // WARN: FO3 is also VER_094
     // WARN: below workaround assumes the data directory path has "Fallout" somewhere
-    //if (esmVer == ESM::VER_094 && reader.getContext().filename.find("allout") != std::string::npos)
+    // if (esmVer == ESM::VER_094 && reader.getContext().filename.find("allout") != std::string::npos)
     //    isTES5 = false; // FIXME: terrible hack
 
     mDataTypes = 0;
@@ -131,17 +131,17 @@ void ESM4::Land::load(ESM4::Reader& reader)
                 if (currentAddQuad != -1)
                 {
                     // NOTE: sometimes there are no VTXT following an ATXT
-                    //Log(Debug::Verbose) << "ESM4::Land VTXT empty layer " << layer.texture.layerIndex
-                        //<< " FormId " << ESM::FormId::toString(mFormId) << std::endl;
+                    // Log(Debug::Verbose) << "ESM4::Land VTXT empty layer " << layer.texture.layerIndex
+                    //<< " FormId " << ESM::FormId::toString(mFormId) << std::endl;
                     if (!layer.texture.formId)
-                      layer.texture.formId = getDefaultTexture(isTES4, isFONV, isTES5);
+                        layer.texture.formId = getDefaultTexture(isTES4, isFONV, isTES5);
 
-                    layer.data.resize(1);            // just one spot
-                    layer.data.back().position = 0;  // this corner
+                    layer.data.resize(1); // just one spot
+                    layer.data.back().position = 0; // this corner
                     layer.data.back().opacity = 0.f; // transparent
 
                     assert(layer.texture.layerIndex == mTextures[currentAddQuad].layers.size()
-                            && "additional texture skipping layer");
+                        && "additional texture skipping layer");
 
                     mTextures[currentAddQuad].layers.push_back(layer);
                 }
@@ -172,7 +172,7 @@ void ESM4::Land::load(ESM4::Reader& reader)
                 }
 
                 assert(layer.texture.layerIndex == mTextures[currentAddQuad].layers.size()
-                        && "additional texture skipping layer");
+                    && "additional texture skipping layer");
 
                 mTextures[currentAddQuad].layers.push_back(layer);
 
@@ -202,8 +202,8 @@ void ESM4::Land::load(ESM4::Reader& reader)
         }
     }
 
-    //if (mCell.toUint32() == 0x00005e1f)
-        //std::cout << "vilverin exterior" << std::endl;
+    // if (mCell.toUint32() == 0x00005e1f)
+    // std::cout << "vilverin exterior" << std::endl;
 
     if (currentAddQuad != -1)
     {

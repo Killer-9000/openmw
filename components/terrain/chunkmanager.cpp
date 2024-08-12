@@ -165,14 +165,14 @@ namespace Terrain
         }
     }
 
-// >   openmw.exe!Terrain::ChunkManager::createPasses() Line 188
-//     openmw.exe!Terrain::ChunkManager::createCompositeMapGeometry() Line 123
-//     openmw.exe!Terrain::ChunkManager::createChunk() Line 275
-//     openmw.exe!Terrain::ChunkManager::getChunk() Line 59
-//     openmw.exe!Terrain::QuadTreeWorld::loadRenderingNode() Line 397
-//     openmw.exe!Terrain::QuadTreeWorld::preload() Line 558
-//     openmw.exe!MWWorld::TerrainPreloadItem::doWork() Line 184
-//     openmw.exe!SceneUtil::WorkThread::run() Line 135
+    // >   openmw.exe!Terrain::ChunkManager::createPasses() Line 188
+    //     openmw.exe!Terrain::ChunkManager::createCompositeMapGeometry() Line 123
+    //     openmw.exe!Terrain::ChunkManager::createChunk() Line 275
+    //     openmw.exe!Terrain::ChunkManager::getChunk() Line 59
+    //     openmw.exe!Terrain::QuadTreeWorld::loadRenderingNode() Line 397
+    //     openmw.exe!Terrain::QuadTreeWorld::preload() Line 558
+    //     openmw.exe!MWWorld::TerrainPreloadItem::doWork() Line 184
+    //     openmw.exe!SceneUtil::WorkThread::run() Line 135
     std::vector<osg::ref_ptr<osg::StateSet>> ChunkManager::createPasses(
         float chunkSize, const osg::Vec2f& chunkCenter, bool forCompositeMap, int quad)
     {
@@ -181,8 +181,8 @@ namespace Terrain
 
         if (quad >= 0) // NOTE: quad == -1 has a special meaning of "no quads"
         {
-            static_cast<ESMTerrain::Storage*>(mStorage)
-                ->getQuadBlendmaps(chunkSize, chunkCenter, blendmaps, layerList, mWorldspace, quad);
+            static_cast<ESMTerrain::Storage*>(mStorage)->getQuadBlendmaps(
+                chunkSize, chunkCenter, blendmaps, layerList, mWorldspace, quad);
         }
         else
             mStorage->getBlendmaps(chunkSize, chunkCenter, blendmaps, layerList, mWorldspace);
@@ -263,8 +263,8 @@ namespace Terrain
             //       in case the Morrowind specific "fixes" causes problems
             // NOTE: LOD is not supported
             if (quad >= 0) // NOTE: quad == -1 has a special meaning of "no quads"
-                static_cast<ESMTerrain::Storage*>(mStorage)
-                    ->fillQuadVertexBuffers(chunkSize, chunkCenter, mWorldspace, *positions, *normals, *colors, quad);
+                static_cast<ESMTerrain::Storage*>(mStorage)->fillQuadVertexBuffers(
+                    chunkSize, chunkCenter, mWorldspace, *positions, *normals, *colors, quad);
             else
 #endif
                 mStorage->fillVertexBuffers(lod, chunkSize, chunkCenter, mWorldspace, *positions, *normals, *colors);
