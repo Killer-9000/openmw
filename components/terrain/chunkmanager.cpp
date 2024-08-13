@@ -200,7 +200,8 @@ namespace Terrain
                 textureLayer.mParallax = it->mParallax;
                 textureLayer.mSpecular = it->mSpecular;
 
-                textureLayer.mDiffuseMap = mTextureManager->getTexture(it->mDiffuseMap);
+                textureLayer.mDiffuseMap = mTextureManager->getTexture(
+                    (it->mDiffuseMap.empty() ? "textures\\landscape\\dirt02.dds" : it->mDiffuseMap));
 
                 if (!forCompositeMap && !it->mNormalMap.empty())
                     textureLayer.mNormalMap = mTextureManager->getTexture(it->mNormalMap);
