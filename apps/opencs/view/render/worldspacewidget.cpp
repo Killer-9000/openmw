@@ -485,23 +485,42 @@ CSVRender::EditMode* CSVRender::WorldspaceWidget::getEditMode()
     return dynamic_cast<CSVRender::EditMode*>(mEditMode->getCurrent());
 }
 
+void CSVRender::WorldspaceWidget::addToSelectionHistory(const std::string& refId)
+{
+    auto foundObject = std::find_if(mSelectionHistory.begin(), mSelectionHistory.end(),
+        [&refId](const std::string& objId) { return objId == refId; });
+
+    if (foundObject == mSelectionHistory.end())
+        mSelectionHistory.push_back(refId);
+    else
+        std::rotate(foundObject, foundObject + 1, mSelectionHistory.end());
+}
+
+void CSVRender::WorldspaceWidget::removeFromSelectionHistory(const std::string& refId)
+{
+    mSelectionHistory.erase(std::remove_if(mSelectionHistory.begin(), mSelectionHistory.end(),
+                                [&refId](const auto& objId) { return objId == refId; }),
+        mSelectionHistory.end());
+}
+
 void CSVRender::WorldspaceWidget::updateSelectionMarker()
 {
-    const auto cleanupMarkers = std::remove_if(mSelectionHistory.begin(), mSelectionHistory.end(), [](const auto& obj) {
-        if (obj->getMarkerEnabled())
-        {
-            obj->setMarkerEnabled(false);
-            obj->updateMarker();
-        }
-        return !obj->getSelected();
-    });
-
-    mSelectionHistory.erase(cleanupMarkers, mSelectionHistory.end());
+    mSelectionHistory.erase(std::remove_if(mSelectionHistory.begin(), mSelectionHistory.end(),
+                                [this](const std::string& objId) {
+                                    const auto& object = this->getObjectByReferenceId(objId);
+                                    if (object->getMarkerEnabled())
+                                    {
+                                        object->setMarkerEnabled(false);
+                                        object->updateMarker();
+                                    }
+                                    return !object->getSelected();
+                                }),
+        mSelectionHistory.end());
 
     if (mSelectionHistory.empty())
         return;
 
-    const auto& object = mSelectionHistory.back();
+    const auto& object = getObjectByReferenceId(mSelectionHistory.back());
     object->setMarkerEnabled(true);
     object->updateMarker();
 }

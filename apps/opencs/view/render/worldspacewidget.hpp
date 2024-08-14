@@ -92,7 +92,7 @@ namespace CSVRender
         int mToolTipDelay;
         bool mInConstructor;
         int mSelectedNavigationMode;
-        std::vector<CSVRender::Object*> mSelectionHistory;
+        std::vector<std::string> mSelectionHistory;
 
     public:
         enum DropType
@@ -218,9 +218,13 @@ namespace CSVRender
 
         EditMode* getEditMode();
 
-        void updateSelectionMarker();
+        virtual CSVRender::Object* getObjectByReferenceId(const std::string& id) const = 0;
 
-        void addToSelectionHistory(CSVRender::Object* object) { mSelectionHistory.push_back(object); }
+        void addToSelectionHistory(const std::string& refId);
+
+        void removeFromSelectionHistory(const std::string& refId);
+
+        void updateSelectionMarker();
 
     protected:
         /// Visual elements in a scene
