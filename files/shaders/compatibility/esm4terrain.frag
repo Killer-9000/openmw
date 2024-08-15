@@ -36,6 +36,7 @@ varying vec3 passNormal;
 
 uniform vec2 screenRes;
 uniform float far;
+uniform int layerIndex;
 
 #include "vertexcolors.glsl"
 #include "shadows_fragment.glsl"
@@ -53,17 +54,57 @@ void main()
 #endif
     vec4 diffuseTex = texture2D(diffuseMap, adjustedUV);
     gl_FragData[0] = vec4(diffuseTex.xyz, 1.0);
-
-#if @baseLayer
+    
     vec4 diffuseColor = getDiffuseColor();
-    gl_FragData[0].a *= diffuseColor.a;
-#endif
 
 #if @blendMap
     vec2 blendMapUV = (gl_TextureMatrix[1] * vec4(uv, 0.0, 1.0)).xy;
+    //blendMapUV.x = 1.f - blendMapUV.x;
 #if @baseLayer
+    gl_FragData[0].a *= diffuseColor.a;
 #else
-    gl_FragData[0].a = texture2D(blendMap, blendMapUV).a;
+    float blendingValue = texture2D(blendMap, blendMapUV).a;
+    bool debug  = false;
+    if(debug)
+    {
+        gl_FragData[0].rgb = vec3(0.f);
+        if(layerIndex == 1)
+        {
+            gl_FragData[0].r = blendingValue;
+        }
+        if(layerIndex == 2)
+        {
+            gl_FragData[0].g = blendingValue;
+        }
+        if(layerIndex == 3)
+        {
+            gl_FragData[0].b = blendingValue;
+        }
+        if(layerIndex == 4)
+        {
+            gl_FragData[0].rg = vec2(blendingValue);
+        }
+        if(layerIndex == 5)
+        {
+            gl_FragData[0].rb = vec2(blendingValue);
+        }
+        if(layerIndex == 6)
+        {
+            gl_FragData[0].gb = vec2(blendingValue);
+        }
+        if(layerIndex > 6)
+        {
+            gl_FragData[0].rgb = vec3(0.f);
+        }
+    }
+
+    gl_FragData[0].a = blendingValue;
+   
+
+    //gl_FragData[0].a = 1.f;
+    //gl_FragData[0].a = 0.f ; //texture2D(blendMap, blendMapUV).a;
+
+
 #endif
 #endif
 
@@ -93,7 +134,7 @@ void main()
 #endif
     vec3 diffuseLight, ambientLight, specularLight;
     doLighting(passViewPos, viewNormal, shininess, shadowing, diffuseLight, ambientLight, specularLight);
-    lighting = diffuseTex.xyz * diffuseLight + getAmbientColor().xyz * ambientLight + getEmissionColor().xyz;
+    lighting = diffuseColor.xyz * diffuseLight + getAmbientColor().xyz * ambientLight + getEmissionColor().xyz;
     specular = specularColor * specularLight;
 #endif
 

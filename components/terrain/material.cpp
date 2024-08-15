@@ -315,7 +315,11 @@ namespace Terrain
                 Stereo::shaderStereoDefines(defineMap);
 
                 if (quad >= 0)
+                {
                     stateset->setAttributeAndModes(shaderManager.getProgram("esm4terrain", defineMap));
+                    int LayerIndex = it - layers.begin();
+                    stateset->addUniform(new osg::Uniform("layerIndex", LayerIndex));
+                }
                 else
                     stateset->setAttributeAndModes(shaderManager.getProgram("terrain", defineMap));
                 stateset->addUniform(UniformCollection::value().mColorMode);
