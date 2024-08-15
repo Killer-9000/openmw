@@ -473,8 +473,6 @@ void CSVRender::Cell::setSelection(int elementMask, Selection mode)
             iter->second->setSelected(selected);
             if (selected)
                 mWorldspaceWidget->addToSelectionHistory(iter->second->getReferenceId());
-            else
-                mWorldspaceWidget->removeFromSelectionHistory(iter->second->getReferenceId());
         }
         mWorldspaceWidget->updateSelectionMarker();
     }
@@ -535,8 +533,6 @@ void CSVRender::Cell::handleSelectDrag(Object* object, DragMode dragMode)
 
     if (object->getSelected())
         mWorldspaceWidget->addToSelectionHistory(object->getReferenceId());
-    else
-        mWorldspaceWidget->removeFromSelectionHistory(object->getReferenceId());
 
     mWorldspaceWidget->updateSelectionMarker();
 }

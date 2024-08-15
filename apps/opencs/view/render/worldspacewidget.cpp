@@ -499,28 +499,34 @@ void CSVRender::WorldspaceWidget::addToSelectionHistory(const std::string& refId
 void CSVRender::WorldspaceWidget::removeFromSelectionHistory(const std::string& refId)
 {
     mSelectionHistory.erase(std::remove_if(mSelectionHistory.begin(), mSelectionHistory.end(),
-                                [&refId](const auto& objId) { return objId == refId; }),
+                                [&refId](const std::string& objId) { return objId == refId; }),
         mSelectionHistory.end());
 }
 
-void CSVRender::WorldspaceWidget::updateSelectionMarker()
+void CSVRender::WorldspaceWidget::updateSelectionMarker(const std::string& refId)
 {
-    mSelectionHistory.erase(std::remove_if(mSelectionHistory.begin(), mSelectionHistory.end(),
-                                [this](const std::string& objId) {
-                                    const auto& object = this->getObjectByReferenceId(objId);
-                                    if (object->getMarkerEnabled())
-                                    {
-                                        object->setMarkerEnabled(false);
-                                        object->updateMarker();
-                                    }
-                                    return !object->getSelected();
-                                }),
-        mSelectionHistory.end());
-
     if (mSelectionHistory.empty())
         return;
 
-    const auto& object = getObjectByReferenceId(mSelectionHistory.back());
+    std::ranges::for_each(mSelectionHistory, [this](const std::string& objId) {
+        const auto& object = getObjectByReferenceId(objId);
+
+        if (!object)
+            return;
+
+        if (object->getMarkerEnabled())
+        {
+            object->setMarkerEnabled(false);
+            object->updateMarker();
+        }
+    });
+
+    const std::string& targetId = (refId.empty() ? mSelectionHistory.back() : refId);
+    const auto& object = getObjectByReferenceId(targetId);
+
+    if (!object)
+        return;
+
     object->setMarkerEnabled(true);
     object->updateMarker();
 }

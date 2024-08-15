@@ -225,7 +225,7 @@ namespace CSVRender
 
         void removeFromSelectionHistory(const std::string& refId);
 
-        void updateSelectionMarker();
+        void updateSelectionMarker(const std::string& refId = std::string());
 
     protected:
         /// Visual elements in a scene
