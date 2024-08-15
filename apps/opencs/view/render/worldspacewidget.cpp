@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <set>
 
+#include <QApplication>
 #include <QDragEnterEvent>
 #include <QDragMoveEvent>
 #include <QDropEvent>
@@ -144,16 +145,66 @@ CSVRender::WorldspaceWidget::WorldspaceWidget(CSMDoc::Document& document, QWidge
         &WorldspaceWidget::unhideAll);
 
     connect(new CSMPrefs::Shortcut("scene-clear-selection", this), qOverload<>(&CSMPrefs::Shortcut::activated), this,
-        [this] {
-            this->clearSelection(Mask_Reference);
-            this->mSelectionHistory.clear();
-        });
+        [this] { this->clearSelection(Mask_Reference); });
+
+    connect(&mSelectionTimer, &QTimer::timeout, this, &WorldspaceWidget::selectionCycleTimerCallback);
+
+    connect(new CSMPrefs::Shortcut("scene-selection-history-up", this), qOverload<bool>(&CSMPrefs::Shortcut::activated),
+        this, [this](bool pressed) { handleSelectionCycle(pressed, false); });
+
+    connect(new CSMPrefs::Shortcut("scene-selection-history-down", this),
+        qOverload<bool>(&CSMPrefs::Shortcut::activated), this,
+        [this](bool pressed) { handleSelectionCycle(pressed, true); });
 
     CSMPrefs::Shortcut* switchPerspectiveShortcut = new CSMPrefs::Shortcut("scene-cam-cycle", this);
     connect(switchPerspectiveShortcut, qOverload<>(&CSMPrefs::Shortcut::activated), this,
         &WorldspaceWidget::cycleNavigationMode);
 
     mInConstructor = false;
+}
+
+void CSVRender::WorldspaceWidget::selectionCycleTimerCallback()
+{
+    if (mSelectionHistory.empty())
+        return;
+
+    const auto keyMods = QApplication::keyboardModifiers();
+    bool navigateToEnd = keyMods & Qt::AltModifier;
+    bool navigateAdditively = keyMods & Qt::ControlModifier;
+
+    if (navigateToEnd)
+        mHistoryIndex = mNavigatingBackwards ? 0 : mSelectionHistory.size() - 1;
+    else if (mNavigatingBackwards)
+        mHistoryIndex = (mHistoryIndex - 1 + mSelectionHistory.size()) % mSelectionHistory.size();
+    else
+        mHistoryIndex = (mHistoryIndex + 1) % mSelectionHistory.size();
+
+    if (!navigateAdditively)
+        clearSelection(Mask_Reference);
+
+    const std::string& refId = mSelectionHistory[mHistoryIndex];
+    CSVRender::Object* object = getObjectByReferenceId(refId);
+
+    if (!object)
+        return;
+
+    object->setSelected(true);
+    updateSelectionMarker(refId);
+}
+
+void CSVRender::WorldspaceWidget::handleSelectionCycle(bool pressed, bool backwards)
+{
+    if (pressed)
+    {
+        mNavigatingBackwards = backwards;
+
+        double cycleDelay = CSMPrefs::get()["3D Scene Input"]["selection-cycle-delay"].toDouble();
+        mSelectionTimer.start(cycleDelay);
+
+        selectionCycleTimerCallback();
+    }
+    else
+        mSelectionTimer.stop();
 }
 
 void CSVRender::WorldspaceWidget::settingChanged(const CSMPrefs::Setting* setting)

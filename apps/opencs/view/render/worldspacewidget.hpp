@@ -94,6 +94,9 @@ namespace CSVRender
         bool mInConstructor;
         int mSelectedNavigationMode;
         std::vector<std::string> mSelectionHistory;
+        int mHistoryIndex;
+        bool mNavigatingBackwards;
+        QTimer mSelectionTimer;
 
     public:
         enum DropType
@@ -257,6 +260,10 @@ namespace CSVRender
         virtual void handleInteractionPress(const WorldspaceHitResult& hit, InteractionType type);
 
         void settingChanged(const CSMPrefs::Setting* setting) override;
+
+        void selectionCycleTimerCallback();
+
+        void handleSelectionCycle(bool pressed, bool backwards);
 
         bool getSpeedMode();
 
