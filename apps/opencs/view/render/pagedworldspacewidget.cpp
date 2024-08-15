@@ -986,14 +986,13 @@ void CSVRender::PagedWorldspaceWidget::loadSouthCell()
     addCellToSceneFromCamera(0, -1);
 }
 
-CSVRender::Object* CSVRender::PagedWorldspaceWidget::getObjectByReferenceId(const std::string& referenceId) const
+CSVRender::Object* CSVRender::PagedWorldspaceWidget::getObjectByReferenceId(const std::string& referenceId)
 {
     for (const auto& [_, cell] : mCells)
-    {
-        auto object = cell->getObjectByReferenceId(referenceId);
-        if (object)
+        if (const auto& object = cell->getObjectByReferenceId(referenceId))
             return object;
-    }
 
-    throw std::runtime_error("Object " + referenceId + " not found in exterior worldspace");
+    Log(Debug::Warning) << "Unable to locate " << referenceId << " in the scene. Removing from selection history.";
+    removeFromSelectionHistory(referenceId);
+    return nullptr;
 }

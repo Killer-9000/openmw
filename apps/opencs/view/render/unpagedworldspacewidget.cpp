@@ -384,10 +384,14 @@ CSVRender::WorldspaceWidget::dropRequirments CSVRender::UnpagedWorldspaceWidget:
     }
 }
 
-CSVRender::Object* CSVRender::UnpagedWorldspaceWidget::getObjectByReferenceId(const std::string& referenceId) const
+CSVRender::Object* CSVRender::UnpagedWorldspaceWidget::getObjectByReferenceId(const std::string& referenceId)
 {
-    const auto target = mCell->getObjectByReferenceId(referenceId);
+    const auto& target = mCell->getObjectByReferenceId(referenceId);
     if (!target)
-        throw std::runtime_error("Object with reference ID " + referenceId + " not found in cell " + mCellId);
+    {
+        Log(Debug::Warning) << "Unable to locate " << referenceId << " in " << mCellId
+                            << ". Removing from selection history.";
+        removeFromSelectionHistory(referenceId);
+    }
     return target;
 }

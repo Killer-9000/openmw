@@ -11,6 +11,7 @@
 #include <vector>
 
 #include <apps/opencs/view/render/tagbase.hpp>
+#include <components/debug/debuglog.hpp>
 
 #include "instancedragmodes.hpp"
 #include "object.hpp"
@@ -218,7 +219,7 @@ namespace CSVRender
 
         EditMode* getEditMode();
 
-        virtual CSVRender::Object* getObjectByReferenceId(const std::string& id) const = 0;
+        virtual CSVRender::Object* getObjectByReferenceId(const std::string& id) = 0;
 
         void addToSelectionHistory(const std::string& refId);
 
