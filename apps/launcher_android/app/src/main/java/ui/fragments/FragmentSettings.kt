@@ -96,14 +96,7 @@ class FragmentSettings : PreferenceFragment(), OnSharedPreferenceChangeListener 
             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
             startActivityForResult(intent, REQUEST_CODE_OPEN_DOCUMENT_TREE)
             true
-        }
-        val deltaPluginPreference: Preference? = findPreference("delta_plugin")
-        deltaPluginPreference?.setOnPreferenceClickListener {
-            // Start DeltaPluginActivity when the preference is clicked
-            val intent = Intent(activity, DeltaPluginActivity::class.java)
-            startActivity(intent)
-            true
-        }
+        }        
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
