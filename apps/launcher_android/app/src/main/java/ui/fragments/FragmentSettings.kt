@@ -38,7 +38,6 @@ import androidx.documentfile.provider.DocumentFile
 import com.libopenmw.openmw.R
 import file.GameInstaller
 import ui.activity.ConfigureControls
-import ui.activity.DeltaPluginActivity
 import ui.activity.MainActivity
 import ui.activity.ModsActivity
 import ui.activity.SettingsActivity
