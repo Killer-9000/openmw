@@ -3,6 +3,7 @@
 # Download SDK
 mkdir -p /Android/cmdline-tools/
 curl -O https://dl.google.com/android/repository/commandlinetools-linux-${SDK_CMDLINE_TOOLS}.zip && unzip commandlinetools-linux-${SDK_CMDLINE_TOOLS}.zip -d / && mv /cmdline-tools/ /Android/cmdline-tools/latest
+
 yes | ${ANDROID_SDK_ROOT}/sdkmanager --licenses > /dev/null
 
 #Download NDK
