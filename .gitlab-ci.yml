@@ -779,7 +779,7 @@ Windows_MSBuild_CacheInit:
 
 Ubuntu_AndroidNDK_arm64-v8a:
   tags:
-    - selfmanaged_1
+    - saas-linux-medium-amd64
   image: ubuntu:22.04
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"
