@@ -337,15 +337,9 @@ class MainActivity : AppCompatActivity() {
 
             // write everything to openmw.cfg
             File(Constants.OPENMW_CFG).writeText(output)
-
-            val usercfg = File(Constants.USER_CONFIG + "/openmw.cfg").readText()
-
-            output += usercfg
-
-            File(Constants.USER_CONFIG + "/delta.cfg").writeText(output)
-
+            
         } catch (e: IOException) {
-            Log.e(TAG, "Failed to generate delta.cfg.", e)
+            Log.e(TAG, "Failed to generate openmw.cfg.", e)
         }
     }
 
