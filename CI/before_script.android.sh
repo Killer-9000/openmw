@@ -9,7 +9,6 @@ patch -d . -p1 -t -N < CI/patches/0010-android-fix-context-being-lost-on-app-min
 patch -d . -p1 -t -N < CI/patches/shaders.patch
 patch -d . -p1 -t -N < CI/patches/Post_additions.patch
 patch -d . -p1 -t -N < CI/patches/navmeshtool.patch
-#cp -R CI/patches/android_main.cpp apps/openmw/android_main.cpp
 
 mkdir -p build
 cd build
