@@ -41,7 +41,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "org.openmw.android"
+        applicationId "org.openmw.omw"
         versionCode 49
         versionName calculateVersion()
 
@@ -86,7 +86,7 @@ android {
 
         nightly {
             dimension "version"
-            applicationId "org.openmw.android_nightly"
+            applicationId "org.openmw.omw_nightly"
             versionNameSuffix "-nightly"
         }
     }
