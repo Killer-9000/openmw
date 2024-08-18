@@ -145,7 +145,11 @@ CSVRender::WorldspaceWidget::WorldspaceWidget(CSMDoc::Document& document, QWidge
         &WorldspaceWidget::unhideAll);
 
     connect(new CSMPrefs::Shortcut("scene-clear-selection", this), qOverload<>(&CSMPrefs::Shortcut::activated), this,
-        [this] { this->clearSelection(Mask_Reference); });
+        [this] {
+            if (QApplication::keyboardModifiers() & Qt::ControlModifier)
+                mSelectionHistory.clear();
+            clearSelection(Mask_Reference);
+        });
 
     connect(&mSelectionTimer, &QTimer::timeout, this, &WorldspaceWidget::selectionCycleTimerCallback);
 
