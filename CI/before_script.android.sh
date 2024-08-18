@@ -8,6 +8,7 @@ patch -d . -p1 -t -N < CI/patches/Settings_cfg_on_ok.patch
 patch -d . -p1 -t -N < CI/patches/0010-android-fix-context-being-lost-on-app-minimize.patch
 patch -d . -p1 -t -N < CI/patches/shaders.patch
 patch -d . -p1 -t -N < CI/patches/Post_additions.patch
+patch -d . -p1 -t -N < CI/patches/fix_shadows.patch
 patch -d . -p1 -t -N < CI/patches/navmeshtool.patch
 
 mkdir -p build
