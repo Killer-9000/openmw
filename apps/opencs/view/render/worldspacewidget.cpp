@@ -186,14 +186,13 @@ void CSVRender::WorldspaceWidget::selectionCycleTimerCallback()
     if (!navigateAdditively)
         clearSelection(Mask_Reference);
 
-    const std::string& refId = mSelectionHistory[mHistoryIndex];
-    CSVRender::Object* object = getObjectByReferenceId(refId);
+    const auto& refId = mSelectionHistory[mHistoryIndex];
 
-    if (!object)
-        return;
-
-    object->setSelected(true);
-    updateSelectionMarker(refId);
+    if (auto* object = getObjectByReferenceId(refId); object)
+    {
+        object->setSelected(true);
+        updateSelectionMarker(refId);
+    }
 }
 
 void CSVRender::WorldspaceWidget::handleSelectionCycle(bool pressed, bool backwards)
@@ -563,27 +562,33 @@ void CSVRender::WorldspaceWidget::updateSelectionMarker(const std::string& refId
     if (mSelectionHistory.empty())
         return;
 
-    std::ranges::for_each(mSelectionHistory, [this](const std::string& objId) {
-        const auto& object = getObjectByReferenceId(objId);
-
-        if (!object)
-            return;
-
-        if (object->getMarkerEnabled())
+    for (const auto& objId : mSelectionHistory)
+    {
+        if (const auto& object = getObjectByReferenceId(objId); object && object->getMarkerEnabled())
         {
             object->setMarkerEnabled(false);
             object->updateMarker();
         }
-    });
+    }
 
-    const std::string& targetId = (refId.empty() ? mSelectionHistory.back() : refId);
-    const auto& object = getObjectByReferenceId(targetId);
+    const auto updateMarker = [this](const std::string& objId) -> bool {
+        if (const auto& object = getObjectByReferenceId(objId); object && object->getSelected())
+        {
+            object->setMarkerEnabled(true);
+            object->updateMarker();
+            return true;
+        }
+        return false;
+    };
 
-    if (!object)
-        return;
-
-    object->setMarkerEnabled(true);
-    object->updateMarker();
+    if (refId.empty())
+    {
+        for (std::size_t index = mSelectionHistory.size(); index > 0;)
+            if (updateMarker(mSelectionHistory[--index]))
+                break;
+    }
+    else
+        updateMarker(refId);
 }
 
 void CSVRender::WorldspaceWidget::abortDrag()
