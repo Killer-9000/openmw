@@ -19,6 +19,7 @@
 #include <apps/opencs/view/render/tagbase.hpp>
 
 #include <osg/Array>
+#include <osg/BlendFunc>
 #include <osg/BoundingSphere>
 #include <osg/GL>
 #include <osg/Geometry>
@@ -420,6 +421,13 @@ void CSVRender::Object::setupCommonMarkerState(osg::ref_ptr<osg::Geometry> geome
     state->setMode(GL_BLEND, osg::StateAttribute::ON);
 
     state->setRenderingHint(osg::StateSet::TRANSPARENT_BIN);
+
+    osg::ref_ptr<osg::BlendFunc> blendFunc
+        = new osg::BlendFunc(osg::BlendFunc::SRC_ALPHA, osg::BlendFunc::ONE_MINUS_SRC_ALPHA);
+    state->setAttributeAndModes(blendFunc, osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE);
+
+    state->setMode(GL_DEPTH_TEST, osg::StateAttribute::OFF | osg::StateAttribute::OVERRIDE);
+    state->setRenderBinDetails(1000, "RenderBin");
 }
 
 osg::Vec3f CSVRender::Object::getMarkerPosition(float x, float y, float z, int axis)

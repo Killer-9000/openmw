@@ -192,6 +192,9 @@ namespace CSVRender
 
         virtual void selectWithinDistance(const osg::Vec3d& point, float distance, DragMode dragMode) = 0;
 
+        std::vector<osgUtil::LineSegmentIntersector::Intersection> getSortedIntersections(
+            osgUtil::LineSegmentIntersector* intersector) const;
+
         /// Return the next intersection with scene elements matched by
         /// \a interactionMask based on \a localPos and the camera vector.
         /// If there is no such intersection, instead a point "in front" of \a localPos will be

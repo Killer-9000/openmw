@@ -452,6 +452,29 @@ CSMDoc::Document& CSVRender::WorldspaceWidget::getDocument()
     return mDocument;
 }
 
+std::vector<osgUtil::LineSegmentIntersector::Intersection> CSVRender::WorldspaceWidget::getSortedIntersections(
+    osgUtil::LineSegmentIntersector* intersector) const
+{
+    const auto& intersections = intersector->getIntersections();
+    std::vector<osgUtil::LineSegmentIntersector::Intersection> sorted(intersections.begin(), intersections.end());
+
+    std::sort(sorted.begin(), sorted.end(), [](const auto& a, const auto& b) {
+        auto getBinNumber = [](const auto& intersection) -> int {
+            if (intersection.drawable)
+                if (const auto stateSet = intersection.drawable->getStateSet())
+                    return (stateSet->getRenderBinMode() == osg::StateSet::USE_RENDERBIN_DETAILS)
+                        ? stateSet->getBinNumber()
+                        : 0;
+            return 0;
+        };
+
+        int binA = getBinNumber(a), binB = getBinNumber(b);
+        return (binA != binB) ? (binA > binB) : (a.ratio < b.ratio);
+    });
+
+    return sorted;
+}
+
 CSVRender::WorldspaceHitResult CSVRender::WorldspaceWidget::mousePick(
     const QPoint& localPos, unsigned int interactionMask) const
 {
@@ -487,11 +510,8 @@ CSVRender::WorldspaceHitResult CSVRender::WorldspaceWidget::mousePick(
     mView->getCamera()->accept(visitor);
 
     // Get relevant data
-    for (osgUtil::LineSegmentIntersector::Intersections::iterator it = intersector->getIntersections().begin();
-         it != intersector->getIntersections().end(); ++it)
+    for (auto& intersection : getSortedIntersections(intersector))
     {
-        osgUtil::LineSegmentIntersector::Intersection intersection = *it;
-
         // reject back-facing polygons
         if (direction * intersection.getWorldIntersectNormal() > 0)
         {
