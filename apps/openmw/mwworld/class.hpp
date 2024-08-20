@@ -155,6 +155,13 @@ namespace MWWorld
         /// actor responsible for the attack. \a successful specifies if the hit is
         /// successful or not. \a sourceType classifies the damage source.
 
+        virtual void onHitLua(const MWWorld::Ptr& ptr, std::map<std::string, float> damages, const MWWorld::Ptr& object,
+            const MWWorld::Ptr& attacker, const osg::Vec3f& hitPosition, bool successful,
+            const MWMechanics::DamageSourceType sourceType) const;
+        ///< Alerts \a ptr that it's being hit for \a damage by \a object (sword, arrow, etc). \a attacker specifies the
+        /// actor responsible for the attack. \a successful specifies if the hit is
+        /// successful or not. \a sourceType classifies the damage source.
+
         virtual std::unique_ptr<Action> activate(const Ptr& ptr, const Ptr& actor) const;
         ///< Generate action for activation (default implementation: return a null action).
 

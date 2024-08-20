@@ -1,0 +1,393 @@
+local self = require('openmw.self')
+local types = require('openmw.types')
+local util = require('openmw.util')
+local core = require('openmw.core')
+local async = require('openmw.async')
+local animation = require('openmw.animation')
+local I = require('openmw.interfaces')
+local Actor = types.Actor
+local Weapon = types.Weapon
+local Player = types.Player
+local Creature = types.Creature
+local Armor = types.Armor
+local isPlayer = Player.objectIsInstance(self)
+
+local onHitHandlers = {}
+
+local settings = require('scripts.omw.combat.settings')
+local unarmedCreatureAttacksDamageArmor = false
+local function updateSettings()
+    unarmedCreatureAttacksDamageArmor = settings.combat:get('unarmedCreatureAttacksDamageArmor')
+end
+settings.combat:subscribe(async:callback(updateSettings))
+
+local function getSkill(actor, skillId)
+    if Creature.objectIsInstance(actor) then
+        local specialization = core.stats.Skill.record(skillId).specialization
+        local creatureRecord = Creature.record(actor)
+        return creatureRecord[specialization..'Skill']
+    else
+        return types.NPC.stats.skills[skillId](actor).modified
+    end
+end
+
+local armorTypeGmst = {
+    [Armor.TYPE.Boots] = core.getGMST('iBootsWeight'),
+    [Armor.TYPE.Cuirass] = core.getGMST('iCuirassWeight'),
+    [Armor.TYPE.Greaves] = core.getGMST('iGreavesWeight'),
+    [Armor.TYPE.Helmet] = core.getGMST('iHelmWeight'),
+    [Armor.TYPE.LBracer] = core.getGMST('iGauntletWeight'),
+    [Armor.TYPE.LGauntlet] = core.getGMST('iGauntletWeight'),
+    [Armor.TYPE.LPauldron] = core.getGMST('iPauldronWeight'),
+    [Armor.TYPE.RBracer] = core.getGMST('iGauntletWeight'),
+    [Armor.TYPE.RGauntlet] = core.getGMST('iGauntletWeight'),
+    [Armor.TYPE.RPauldron] = core.getGMST('iPauldronWeight'),
+    [Armor.TYPE.Shield] = core.getGMST('iShieldWeight'),
+}
+
+local armorSlots = {
+    Actor.EQUIPMENT_SLOT.Boots,
+    Actor.EQUIPMENT_SLOT.Cuirass,
+    Actor.EQUIPMENT_SLOT.Greaves,
+    Actor.EQUIPMENT_SLOT.Helmet,
+    Actor.EQUIPMENT_SLOT.LeftGauntlet,
+    Actor.EQUIPMENT_SLOT.LeftPauldron,
+    Actor.EQUIPMENT_SLOT.RightGauntlet,
+    Actor.EQUIPMENT_SLOT.RightPauldron,
+    Actor.EQUIPMENT_SLOT.CarriedLeft,
+}
+
+local function getArmorWeightClass(item)
+    if not item or not Armor.objectIsInstance(item) then return 'unarmored' end
+    local record = Armor.record(item)
+    local weightGmst = armorTypeGmst[record.type]
+    local epsilon = 0.0005
+    if record.weight <= weightGmst * core.getGMST('fLightMaxMod') + epsilon then
+        return 'lightarmor'
+    elseif record.weight <= weightGmst * core.getGMST('fMedMaxMod') + epsilon then
+        return 'mediumarmor'
+    else
+        return 'heavyarmor'
+    end
+end
+
+local function getEffectiveArmorRating(actor, item)
+    local record = Armor.record(item)
+    local skillid = I.Combat.getArmorWeightClass(item)
+    local skill = getSkill(actor, skillid)
+    if record.weight == 0 then return record.baseArmor end
+    local rating = record.baseArmor * skill / core.getGMST('iBaseArmorSkill')
+    local normalizedItemHealth = types.Item.itemData(item).condition / record.health
+    return normalizedItemHealth * rating
+end
+
+local function getArmorRating()
+    local magicShield = Actor.activeEffects(self):getEffect(core.magic.EFFECT_TYPE.Shield).magnitude
+
+    if Creature.objectIsInstance(self) then
+        return magicShield
+    end
+
+    local equipment = Actor.getEquipment(self)
+    local ratings = {}
+    local unarmored = getSkill(self, 'unarmored')
+    local fUnarmoredBase1 = core.getGMST('fUnarmoredBase1')
+    local fUnarmoredBase2 = core.getGMST('fUnarmoredBase2')
+
+    for _, v in pairs(armorSlots) do
+        if equipment[v] and Armor.objectIsInstance(equipment[v]) then
+            ratings[v] = I.Combat.getEffectiveArmorRating(self, equipment[v])
+        else
+            -- Unarmored
+            ratings[v] = (fUnarmoredBase1 * unarmored) * (fUnarmoredBase2 * unarmored)
+        end
+    end
+
+    return ratings[Actor.EQUIPMENT_SLOT.Cuirass] * 0.3
+        +  ratings[Actor.EQUIPMENT_SLOT.CarriedLeft] * 0.1
+        +  ratings[Actor.EQUIPMENT_SLOT.Helmet] * 0.1
+        +  ratings[Actor.EQUIPMENT_SLOT.Greaves] * 0.1
+        +  ratings[Actor.EQUIPMENT_SLOT.Boots] * 0.1
+        +  ratings[Actor.EQUIPMENT_SLOT.LeftPauldron] * 0.1
+        +  ratings[Actor.EQUIPMENT_SLOT.RightPauldron] * 0.1
+        +  ratings[Actor.EQUIPMENT_SLOT.LeftGauntlet] * 0.05
+        +  ratings[Actor.EQUIPMENT_SLOT.RightGauntlet] * 0.05
+        +  magicShield
+end
+
+local function adjustDamageForArmor(damage)
+    local armor = I.Combat.getArmorRating()
+    local x = damage / (damage + armor)
+    damage = damage * math.max(x, core.getGMST('fCombatArmorMinMult'))
+    damage = math.max(1, damage)
+    return damage
+end
+
+local function pickRandomArmorForHit()
+    local slot = nil
+    local roll = math.random(0, 99) -- randIntUniform(0, 100)
+    if roll >= 90 then
+        slot = Actor.EQUIPMENT_SLOT.CarriedLeft
+        if not Actor.getEquipment(self, slot) then
+            -- As a special case, if shield is empty fall back to other slots instead
+            -- of going unarmored
+            if math.random(0, 1) == 0 then -- randIntUniform(0, 2)
+                slot = Actor.EQUIPMENT_SLOT.Cuirass
+            else
+                slot = Actor.EQUIPMENT_SLOT.LeftPauldron
+            end
+        end
+    elseif roll >= 85 then
+        slot = Actor.EQUIPMENT_SLOT.RightGauntlet
+    elseif roll >= 80 then
+        slot = Actor.EQUIPMENT_SLOT.LeftGauntlet
+    elseif roll >= 70 then
+        slot = Actor.EQUIPMENT_SLOT.RightPauldron
+    elseif roll >= 60 then
+        slot = Actor.EQUIPMENT_SLOT.LeftPauldron
+    elseif roll >= 50 then
+        slot = Actor.EQUIPMENT_SLOT.Boots
+    elseif roll >= 40 then
+        slot = Actor.EQUIPMENT_SLOT.Greaves
+    elseif roll >= 30 then
+        slot = Actor.EQUIPMENT_SLOT.Helmet
+    else
+        slot = Actor.EQUIPMENT_SLOT.Cuirass
+    end
+
+    return Actor.getEquipment(self, slot)
+end
+
+local function applyArmor(attack)
+    if attack.damage and attack.damage.health then
+        local oldDamage = attack.damage.health
+        attack.damage.health = adjustDamageForArmor(attack.damage.health)
+        local diff = attack.damage.health - oldDamage
+        local item = pickRandomArmorForHit()
+        if I.SkillProgression then
+            local skillid = I.Combat.getArmorWeightClass(item)
+            I.SkillProgression.skillUsed(skillid, {useType = I.SkillProgression.SKILL_USE_TYPES.Armor_HitByOpponent})
+        end
+        if item and Armor.objectIsInstance(item) then
+            local attackerIsUnarmedCreature = attack.attacker and not attack.weapon and Creature.objectIsInstance(attack.attacker)
+            if unarmedCreatureAttacksDamageArmor or not attackerIsUnarmedCreature then
+                core.sendGlobalEvent('ModifyItemCondition', { actor = self, item = item, amount = diff })
+            end
+
+            local weightClass = I.Combat.getArmorWeightClass(item)
+            if weightClass == 'lightarmor' then
+                core.sound.playSound3d('Light Armor Hit', self)
+            elseif weightClass == 'mediumarmor' then
+                core.sound.playSound3d('Medium Armor Hit', self)
+            elseif weightClass == 'heavyarmor' then
+                core.sound.playSound3d('Heavy Armor Hit', self)
+            end
+        end
+    end
+end
+
+local function adjustDamageForDifficulty(damage, attacker)
+    local attackerIsPlayer = Player.objectIsInstance(attacker)
+    -- If both characters are NPCs or both characters are players then
+    -- difficulty settings do not apply
+    if attackerIsPlayer == isPlayer then return end
+
+    local fDifficultyMult = core.getGMST('fDifficultyMult')
+    local difficultyTerm = core.getGameDifficulty() * 0.01
+    local x = 0
+
+    if isPlayer then
+        -- Defending actor is a player
+        if difficultyTerm > 0 then
+            x = difficultyTerm * fDifficultyMult
+        else
+            x = difficultyTerm / fDifficultyMult
+        end
+    elseif attackerIsPlayer then
+        -- Defending actor is a player
+        if difficultyTerm > 0 then
+            x = -difficultyTerm / fDifficultyMult
+        else
+            x = -difficultyTerm * fDifficultyMult
+        end
+    end
+
+    return damage * (1 + x)
+end
+
+local function spawnBloodEffect(position)
+    local bloodEffectModel = 'Blood_Model_'..tostring(math.random(0, 2)) -- randIntUniformClosed(0, 2)
+
+    -- TODO: implement a Misc::correctMeshPath equivalent instead?
+    -- All it ever does it append 'meshes\\' though
+    bloodEffectModel = 'meshes\\'..core.getFallbackString(bloodEffectModel)
+
+    local bloodType = self.object.type.record(self.object).bloodType
+    local bloodTexture = 'Blood_Texture_'..tostring(bloodType)
+    bloodTexture = core.getFallbackString(bloodTexture)
+    if not bloodTexture or bloodTexture == '' then
+        bloodTexture = core.getFallbackString('Blood_Texture_0')
+    end
+    core.sendGlobalEvent('SpawnVfx', {
+        model = bloodEffectModel,
+        position = position,
+        options = {
+            mwMagicVfx = false,
+            particleTextureOverride = bloodTexture
+        },
+    })
+    core.sound.playSound3d('Health Damage', self)
+end
+
+local function onHit(data)
+    for i = #onHitHandlers, 1, -1 do
+        if onHitHandlers[i](data) == false then
+            return -- skip other handlers
+        end
+    end
+    if data.successful then
+        I.Combat.applyArmor(data)
+        if data.damage.health then
+            data.damage.health = I.Combat.adjustDamageForDifficulty(data.damage.health, data.attacker)
+        end
+        if data.damage and data.damage.health then
+            core.sound.playSound3d('Health Damage', self)
+            if data.hitPos then
+                spawnBloodEffect(data.hitPos)
+            end
+        end
+    elseif data.attacker and Player.objectIsInstance(data.attacker) then
+        core.sound.playSound3d('miss', self)
+    end
+    Actor._hit(self, data)
+end
+
+local function onInit()
+    updateSettings()
+end
+
+---
+-- Table of possible attack source types
+-- @type AttackSourceType
+-- @field #string Magic
+-- @field #string Melee
+-- @field #string Ranged
+-- @field #string Unspecified
+
+---
+-- @type AttackInfo
+-- @field [parent=#AttackInfo] #table damage A table mapping stat name (health,fatigue, or magicka) to number. For example, {health = 50, faitgue = 10} will cause 50 damage to health and 10 to fatigue (before adjusting for armor and difficulty). This field is is ignored for failed attacks.
+-- @field [parent=#AttackInfo] #number strength A number between 0 and 1 representing the attack strength. This field is ignored for failed attacks.
+-- @field [parent=#AttackInfo] #boolean successful Whether the attack was successful or not.
+-- @field [parent=#AttackInfo] #AttackSourceType sourceType What class of attack this is.
+-- @field [parent=#AttackInfo] openmw.self#ATTACK_TYPE type (Optional) Attack variant if applicable. For melee attacks this represents chop vs thrust vs slash. For unarmed creatures this implies which of its 3 possible attacks were used. For other attacks this field can be ignored.
+-- @field [parent=#AttackInfo] openmw.types#Actor attacker (Optional) Attacking actor
+-- @field [parent=#AttackInfo] openmw.types#Weapon weapon (Optional) Attacking weapon
+-- @field [parent=#AttackInfo] openmw.types#Weapon ammo (Optional) Ammo
+-- @field [parent=#AttackInfo] openmw.util#Vector3 hitPos (Optional) Where on the victim the attack is landing. Used to spawn blood effects. Blood effects are skipped if nil.
+return {
+    engineHandlers = {
+        onInit = onInit,
+        onLoad = onInit,
+    },
+    --- Basic combat interface
+    -- @module Combat
+    -- @usage require('openmw.interfaces').Combat
+    --
+    --I.Combat.addOnHitHandler(function(attack)
+    --    -- Adds fatigue loss when hit by draining fatigue when taking health damage
+    --    if attack.damage.health and not attack.damage.fatigue then
+    --        local strengthFactor = Actor.stats.attributes.strength(self).modified / 100 * 0.66
+    --        local enduranceFactor = Actor.stats.attributes.endurance(self).modified / 100 * 0.34
+    --        local factor = 1 - math.min(strengthFactor + enduranceFactor, 1)
+    --        if factor > 0 then
+    --            attack.damage.fatigue = attack.damage.health * factor
+    --        end
+    --    end
+    --end)
+
+    interfaceName = 'Combat',
+    interface = {
+        --- Interface version
+        -- @field [parent=#Combat] #number version
+        version = 0,
+
+        --- Add new onHit handler for this actor
+        -- If `handler(attack)` returns false, other handlers for
+        -- the call will be skipped. where attack is the same @{#AttackInfo} passed to #Combat.onHit
+        -- @function [parent=#Combat] addOnHitHandler
+        -- @param #function handler The handler.
+        addOnHitHandler = function(handler)
+            onHitHandlers[#onHitHandlers + 1] = handler
+        end,
+
+        --- Calculates this character's armor rating and adjusts damage accordingly.
+        -- Note that this function only adjusts the number, use #Combat.applyArmor
+        -- to include other side effects.
+        -- @function [parent=#Combat] adjustDamageForArmor
+        -- @param #number Damage The numeric damage to adjust
+        -- @return #number Damage adjusted for armor
+        adjustDamageForArmor = adjustDamageForArmor,
+
+        --- Calculates a difficulty multiplier based on current difficulty settings
+        -- and adjusts damage accordingly. Has no effect if both this actor and the
+        -- attacker are NPCs, or if both are Players.
+        -- @function [parent=#Combat] adjustDamageForDifficulty
+        -- @param #number Damage The numeric damage to adjust
+        -- @param openmw.core#GameObject Attacker The attacking entity
+        -- @return #number Damage adjusted for difficulty
+        adjustDamageForDifficulty = adjustDamageForDifficulty,
+
+        --- Applies this character's armor to the attack. Adjusts damage, reduces item
+        -- condition accordingly, progresses armor skill, and plays the armor appropriate
+        -- hit sound.
+        -- @function [parent=#Combat] applyArmor
+        -- @param #Attack attack
+        applyArmor = applyArmor,
+
+        --- Computes this character's armor rating.
+        -- Note that while overriding this function will allow you to change the effective
+        -- armor rating of the Actor, it will not display as changed in-game (pending UI dehardcoding).
+        -- @function [parent=#Combat] getArmorRating
+        -- @return #number
+        getArmorRating = getArmorRating,
+
+        --- Computes this character's armor rating.
+        -- Note that while overriding this function will allow you to change the effective
+        -- armor weight class any piece of armor, it will not display as changed in-game (pending UI dehardcoding).
+        -- @function [parent=#Combat] getArmorWeightClass
+        -- @param openmw.core#GameObject item The item
+        -- @return #string One of the armor skill identifiers, or unarmored if the item was nil or not an instace of @{openmw.types#Armor}
+        getArmorWeightClass = getArmorWeightClass,
+
+        --- Computes the effective armor rating of a single piece of @{openmw.types#Armor}
+        -- Note that while overriding this function will allow you to change the effective
+        -- armor rating of the item, it will not display as changed in-game (pending UI dehardcoding).
+        -- @function [parent=#Combat] getEffectiveArmorRating
+        -- @return #number
+        getEffectiveArmorRating = getEffectiveArmorRating,
+
+        --- Spawns a random blood effect at the given position
+        -- @function [parent=#Combat] spawnBloodEffect
+        -- @param openmw.util#Vector3 position
+        spawnBloodEffect = spawnBloodEffect,
+
+        --- Hit this actor. Normally called as Hit event from the attacking actor, with the same parameters.
+        -- @function [parent=#Combat] onHit
+        -- @param #AttackInfo attackInfo
+        onHit = onHit,
+
+        --- @{#AttackSourceType}
+        -- @field [parent=#Combat] #AttackSourceType ATTACK_SOURCE_TYPES Available attack source types
+        ATTACK_SOURCE_TYPES = {
+            Magic = 'magic',
+            Melee = 'melee',
+            Ranged = 'ranged',
+            Unspecified = 'unspecified',
+        },
+    },
+
+    eventHandlers = {
+        Hit = function(data) I.Combat.onHit(data) end,
+    },
+}

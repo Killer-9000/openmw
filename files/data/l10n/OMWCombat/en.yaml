@@ -1,0 +1,13 @@
+Combat: "OpenMW Combat"
+combatSettingsPageDescription: "OpenMW Combat settings"
+
+combatSettings: "Combat"
+
+unarmedCreatureAttacksDamageArmor: "Unarmed creature attacks damage armor"
+unarmedCreatureAttacksDamageArmorDescription: |
+    Unarmed creatures now also damage armor.
+
+npcAlwaysUseBestAttack: "NPCs always use best attack"
+npcAlwaysUseBestAttackDescription: |
+    NPCs always uses the best attack, instead of picking random attacks.
+    

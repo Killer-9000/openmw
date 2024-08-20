@@ -620,8 +620,8 @@ namespace MWClass
         float damage = 0.0f;
         if (!success)
         {
-            othercls.onHit(
-                victim, damage, false, weapon, ptr, osg::Vec3f(), false, MWMechanics::DamageSourceType::Melee);
+            MWBase::Environment::get().getLuaManager()->onHit(ptr, victim, weapon, MWWorld::Ptr(), type, attackStrength,
+                damage, false, hitPosition, false, MWMechanics::DamageSourceType::Melee);
             MWMechanics::reduceWeaponCondition(damage, false, weapon, ptr);
             MWMechanics::resistNormalWeapon(victim, ptr, weapon, damage);
             return;
@@ -694,7 +694,8 @@ namespace MWClass
 
         MWMechanics::diseaseContact(victim, ptr);
 
-        othercls.onHit(victim, damage, healthdmg, weapon, ptr, hitPosition, true, MWMechanics::DamageSourceType::Melee);
+        MWBase::Environment::get().getLuaManager()->onHit(ptr, victim, weapon, MWWorld::Ptr(), type, attackStrength,
+            damage, healthdmg, hitPosition, true, MWMechanics::DamageSourceType::Melee);
     }
 
     void Npc::onHit(const MWWorld::Ptr& ptr, float damage, bool ishealth, const MWWorld::Ptr& object,
@@ -755,6 +756,7 @@ namespace MWClass
 
         if (!object.isEmpty())
             stats.setLastHitObject(object.getCellRef().getRefId());
+
 
         if (damage < 0.001f)
             damage = 0;
@@ -886,6 +888,141 @@ namespace MWClass
             MWMechanics::DynamicStat<float> fatigue(getCreatureStats(ptr).getFatigue());
             fatigue.setCurrent(fatigue.getCurrent() - damage, true);
             stats.setFatigue(fatigue);
+        }
+
+        if (!wasDead && getCreatureStats(ptr).isDead())
+        {
+            // NPC was killed
+            if (!attacker.isEmpty() && attacker.getClass().isNpc()
+                && attacker.getClass().getNpcStats(attacker).isWerewolf())
+            {
+                attacker.getClass().getNpcStats(attacker).addWerewolfKill();
+            }
+
+            MWBase::Environment::get().getMechanicsManager()->actorKilled(ptr, attacker);
+        }
+    }
+
+    void Npc::onHitLua(const MWWorld::Ptr& ptr, std::map<std::string, float> damages, const MWWorld::Ptr& object,
+        const MWWorld::Ptr& attacker, const osg::Vec3f& hitPosition, bool successful,
+        const MWMechanics::DamageSourceType sourceType) const
+    {
+        MWMechanics::CreatureStats& stats = getCreatureStats(ptr);
+        bool wasDead = stats.isDead();
+
+        bool setOnPcHitMe = true;
+
+        // NOTE: 'object' and/or 'attacker' may be empty.
+        if (!attacker.isEmpty() && attacker.getClass().isActor() && !stats.getAiSequence().isInCombat(attacker))
+        {
+            stats.setAttacked(true);
+            bool complain = sourceType == MWMechanics::DamageSourceType::Melee;
+            bool supportFriendlyFire = sourceType != MWMechanics::DamageSourceType::Ranged;
+            if (supportFriendlyFire && MWMechanics::friendlyHit(attacker, ptr, complain))
+                setOnPcHitMe = false;
+            else
+                setOnPcHitMe = MWBase::Environment::get().getMechanicsManager()->actorAttacked(ptr, attacker);
+        }
+
+        // Attacker and target store each other as hitattemptactor if they have no one stored yet
+        if (!attacker.isEmpty() && attacker.getClass().isActor())
+        {
+            MWMechanics::CreatureStats& statsAttacker = attacker.getClass().getCreatureStats(attacker);
+            // First handle the attacked actor
+            if ((stats.getHitAttemptActorId() == -1)
+                && (statsAttacker.getAiSequence().isInCombat(ptr) || attacker == MWMechanics::getPlayer()))
+                stats.setHitAttemptActorId(statsAttacker.getActorId());
+
+            // Next handle the attacking actor
+            if ((statsAttacker.getHitAttemptActorId() == -1)
+                && (statsAttacker.getAiSequence().isInCombat(ptr) || attacker == MWMechanics::getPlayer()))
+                statsAttacker.setHitAttemptActorId(stats.getActorId());
+        }
+
+        if (!object.isEmpty())
+            stats.setLastHitAttemptObject(object.getCellRef().getRefId());
+
+        if (setOnPcHitMe && !attacker.isEmpty() && attacker == MWMechanics::getPlayer())
+        {
+            const ESM::RefId& script = getScript(ptr);
+            /* Set the OnPCHitMe script variable. The script is responsible for clearing it. */
+            if (!script.empty())
+                ptr.getRefData().getLocals().setVarByInt(script, "onpchitme", 1);
+        }
+
+        if (!successful)
+        {
+            // Missed
+            return;
+        }
+
+        if (!object.isEmpty())
+            stats.setLastHitObject(object.getCellRef().getRefId());
+
+        // This is already done once in hit(), why are we doing it a second time?
+        // TODO: Once confirmed with review i'll remove this
+        // if (damage > 0.0f && !object.isEmpty())
+        //     MWMechanics::resistNormalWeapon(ptr, attacker, object, damage);
+
+        bool godmode = ptr == MWMechanics::getPlayer() && MWBase::Environment::get().getWorld()->getGodModeState();
+
+        if (godmode)
+            damages.clear();
+
+        auto healthDamage = damages.find("health");
+        bool hasHealthDamage = healthDamage != damages.end();
+
+        if (!damages.empty() && !attacker.isEmpty())
+        {
+            // 'ptr' is losing health. Play a 'hit' voiced dialog entry if not already saying
+            // something, alert the character controller, scripts, etc.
+
+            const MWWorld::ESMStore& store = *MWBase::Environment::get().getESMStore();
+            const GMST& gmst = getGmst();
+
+            int chance = store.get<ESM::GameSetting>().find("iVoiceHitOdds")->mValue.getInteger();
+            auto& prng = MWBase::Environment::get().getWorld()->getPrng();
+            if (Misc::Rng::roll0to99(prng) < chance)
+                MWBase::Environment::get().getDialogueManager()->say(ptr, ESM::RefId::stringRefId("hit"));
+
+            // Check for knockdown
+            float agilityTerm
+                = stats.getAttribute(ESM::Attribute::Agility).getModified() * gmst.fKnockDownMult->mValue.getFloat();
+            float knockdownTerm = stats.getAttribute(ESM::Attribute::Agility).getModified()
+                    * gmst.iKnockDownOddsMult->mValue.getInteger() * 0.01f
+                + gmst.iKnockDownOddsBase->mValue.getInteger();
+            if (hasHealthDamage && agilityTerm <= healthDamage->second && knockdownTerm <= Misc::Rng::roll0to99(prng))
+                stats.setKnockedDown(true);
+            else
+                stats.setHitRecovery(true); // Is this supposed to always occur?
+        }
+
+        if (hasHealthDamage && healthDamage->second > 0.0f)
+        {
+            if (ptr == MWMechanics::getPlayer())
+                MWBase::Environment::get().getWindowManager()->activateHitOverlay();
+        }
+
+        for (auto& [stat, damage] : damages)
+        {
+            if (stat == "health")
+            {
+                MWMechanics::DynamicStat<float> health(getCreatureStats(ptr).getHealth());
+                health.setCurrent(health.getCurrent() - damage);
+                stats.setHealth(health);
+            }
+            else if (stat == "fatigue")
+            {
+                MWMechanics::DynamicStat<float> fatigue(getCreatureStats(ptr).getFatigue());
+                fatigue.setCurrent(fatigue.getCurrent() - damage);
+                stats.setFatigue(fatigue);
+            }
+            else if (stat == "magicka")
+            {
+                MWMechanics::DynamicStat<float> magicka(getCreatureStats(ptr).getMagicka());
+                magicka.setCurrent(magicka.getCurrent() - damage);
+                stats.setMagicka(magicka);
+            }
         }
 
         if (!wasDead && getCreatureStats(ptr).isDead())

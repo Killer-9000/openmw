@@ -88,6 +88,16 @@ namespace MWLua
         {
             callEngineHandlers(mOnSkillLevelUp, skillId, source);
         }
+        void hit(const LObject& victim, float strength, int type, const osg::Vec3f& hitPos, bool success)
+        {
+            sol::table options = mLua.newTable();
+            options["victim"] = victim;
+            options["strength"] = strength;
+            options["attackType"] = type;
+            options["hitPos"] = hitPos;
+            options["success"] = success;
+            callEngineHandlers(mHit, options);
+        }
 
         void applyStatsCache();
 
@@ -104,6 +114,7 @@ namespace MWLua
         EngineHandlerList mOnPlayAnimationHandlers{ "_onPlayAnimation" };
         EngineHandlerList mOnSkillUse{ "_onSkillUse" };
         EngineHandlerList mOnSkillLevelUp{ "_onSkillLevelUp" };
+        EngineHandlerList mHit{ "_hit" };
     };
 
 }

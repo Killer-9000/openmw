@@ -5,6 +5,8 @@
 
 #include <components/esm3/cellref.hpp> // defines RefNum that is used as a unique id
 
+#include <osg/Vec3f>
+
 #include "../mwworld/cellstore.hpp"
 
 namespace MWLua

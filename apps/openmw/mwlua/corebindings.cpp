@@ -5,12 +5,14 @@
 
 #include <components/debug/debuglog.hpp>
 #include <components/esm3/loadfact.hpp>
+#include <components/fallback/fallback.hpp>
 #include <components/lua/l10n.hpp>
 #include <components/lua/luastate.hpp>
 #include <components/lua/serialization.hpp>
 #include <components/lua/util.hpp>
 #include <components/misc/strings/algorithm.hpp>
 #include <components/misc/strings/lower.hpp>
+#include <components/settings/values.hpp>
 #include <components/version/version.hpp>
 
 #include "../mwbase/environment.hpp"
@@ -158,6 +160,13 @@ namespace MWLua
                     { std::move(eventName), LuaUtil::serialize(eventData, context.mSerializer) });
             };
         }
+
+        api["getGameDifficulty"] = []() { return Settings::game().mDifficulty.get(); };
+        api["getFallbackString"] = [](std::string_view fallback) { return Fallback::Map::getString(fallback); };
+        api["getFallbackFloat"] = [](std::string_view fallback) { return Fallback::Map::getFloat(fallback); };
+        api["getFallbackInt"] = [](std::string_view fallback) { return Fallback::Map::getInt(fallback); };
+        api["getFallbackBool"] = [](std::string_view fallback) { return Fallback::Map::getBool(fallback); };
+        api["getFallbackColour"] = [](std::string_view fallback) { return Fallback::Map::getColour(fallback); };
 
         sol::table readOnlyApi = LuaUtil::makeReadOnly(api);
         return context.setTypePackage(readOnlyApi, "openmw_core");

@@ -125,6 +125,12 @@ namespace MWWorld
         throw std::runtime_error("class cannot be hit");
     }
 
+    void Class::onHitLua(const Ptr& ptr, std::map<std::string, float> damages, const Ptr& object, const Ptr& attacker,
+        const osg::Vec3f& hitPosition, bool successful, const MWMechanics::DamageSourceType sourceType) const
+    {
+        throw std::runtime_error("class cannot be hit");
+    }
+
     std::unique_ptr<Action> Class::activate(const Ptr& ptr, const Ptr& actor) const
     {
         return std::make_unique<NullAction>();
