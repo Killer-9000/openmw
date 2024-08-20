@@ -64,10 +64,10 @@ namespace ESM
     struct Light;
 }
 
-const float CSVRender::Object::MarkerShaftWidth = 30;
-const float CSVRender::Object::MarkerShaftBaseLength = 70;
-const float CSVRender::Object::MarkerHeadWidth = 50;
-const float CSVRender::Object::MarkerHeadLength = 50;
+const float CSVRender::Object::MarkerShaftWidth = 15;
+const float CSVRender::Object::MarkerShaftBaseLength = 50;
+const float CSVRender::Object::MarkerHeadWidth = 25;
+const float CSVRender::Object::MarkerHeadLength = 35;
 
 namespace
 {
@@ -245,35 +245,45 @@ void CSVRender::Object::updateMarker()
     }
 }
 
+osg::ref_ptr<osg::Vec3Array> CSVRender::Object::makeMoveOrScaleVertices(const int axis) const
+{
+    const float radius = mBaseNode->getBound().radius();
+    const int scaleFactor = CSMPrefs::get()["Rendering"]["object-marker-scale-factor"].toInt();
+    const float shaftLength = MarkerShaftBaseLength + (scaleFactor * std::log(radius + 1));
+
+    const float headWidth = MarkerHeadWidth / 2;
+    const float shaftWidth = MarkerShaftWidth / 2;
+
+    const std::array<osg::Vec3f, 13> vertices = {
+        // shaft
+        getMarkerPosition(-shaftWidth, -shaftWidth, MarkerShaftWidth, axis),
+        getMarkerPosition(-shaftWidth, shaftWidth, MarkerShaftWidth, axis),
+        getMarkerPosition(shaftWidth, shaftWidth, MarkerShaftWidth, axis),
+        getMarkerPosition(shaftWidth, -shaftWidth, MarkerShaftWidth, axis),
+
+        getMarkerPosition(-shaftWidth, -shaftWidth, shaftLength, axis),
+        getMarkerPosition(-shaftWidth, shaftWidth, shaftLength, axis),
+        getMarkerPosition(shaftWidth, shaftWidth, shaftLength, axis),
+        getMarkerPosition(shaftWidth, -shaftWidth, shaftLength, axis),
+
+        // head backside
+        getMarkerPosition(-headWidth, -headWidth, shaftLength, axis),
+        getMarkerPosition(-headWidth, headWidth, shaftLength, axis),
+        getMarkerPosition(headWidth, headWidth, shaftLength, axis),
+        getMarkerPosition(headWidth, -headWidth, shaftLength, axis),
+
+        // head
+        getMarkerPosition(0, 0, shaftLength + MarkerHeadLength, axis),
+    };
+
+    return osg::ref_ptr<osg::Vec3Array>(new osg::Vec3Array(vertices.size(), vertices.data()));
+}
+
 osg::ref_ptr<osg::Node> CSVRender::Object::makeMoveOrScaleMarker(int axis)
 {
     osg::ref_ptr<osg::Geometry> geometry(new osg::Geometry);
 
-    float shaftLength = MarkerShaftBaseLength + mBaseNode->getBound().radius();
-
-    // shaft
-    osg::Vec3Array* vertices = new osg::Vec3Array;
-
-    for (int i = 0; i < 2; ++i)
-    {
-        float length = i ? shaftLength : MarkerShaftWidth;
-
-        vertices->push_back(getMarkerPosition(-MarkerShaftWidth / 2, -MarkerShaftWidth / 2, length, axis));
-        vertices->push_back(getMarkerPosition(-MarkerShaftWidth / 2, MarkerShaftWidth / 2, length, axis));
-        vertices->push_back(getMarkerPosition(MarkerShaftWidth / 2, MarkerShaftWidth / 2, length, axis));
-        vertices->push_back(getMarkerPosition(MarkerShaftWidth / 2, -MarkerShaftWidth / 2, length, axis));
-    }
-
-    // head backside
-    vertices->push_back(getMarkerPosition(-MarkerHeadWidth / 2, -MarkerHeadWidth / 2, shaftLength, axis));
-    vertices->push_back(getMarkerPosition(-MarkerHeadWidth / 2, MarkerHeadWidth / 2, shaftLength, axis));
-    vertices->push_back(getMarkerPosition(MarkerHeadWidth / 2, MarkerHeadWidth / 2, shaftLength, axis));
-    vertices->push_back(getMarkerPosition(MarkerHeadWidth / 2, -MarkerHeadWidth / 2, shaftLength, axis));
-
-    // head
-    vertices->push_back(getMarkerPosition(0, 0, shaftLength + MarkerHeadLength, axis));
-
-    geometry->setVertexArray(vertices);
+    geometry->setVertexArray(makeMoveOrScaleVertices(axis));
 
     osg::DrawElementsUShort* primitives = new osg::DrawElementsUShort(osg::PrimitiveSet::TRIANGLES, 0);
 
@@ -339,7 +349,9 @@ osg::ref_ptr<osg::Node> CSVRender::Object::makeMoveOrScaleMarker(int axis)
 
 osg::ref_ptr<osg::Node> CSVRender::Object::makeRotateMarker(int axis)
 {
-    const float InnerRadius = std::max(MarkerShaftBaseLength, mBaseNode->getBound().radius());
+    const float radius = mBaseNode->getBound().radius();
+    const int scaleFactor = CSMPrefs::get()["Rendering"]["object-marker-scale-factor"].toInt();
+    const float InnerRadius = MarkerShaftBaseLength + (scaleFactor * std::log(radius + 1));
     const float OuterRadius = InnerRadius + MarkerShaftWidth;
 
     const float SegmentDistance = 100.f;
@@ -430,7 +442,7 @@ void CSVRender::Object::setupCommonMarkerState(osg::ref_ptr<osg::Geometry> geome
     state->setRenderBinDetails(1000, "RenderBin");
 }
 
-osg::Vec3f CSVRender::Object::getMarkerPosition(float x, float y, float z, int axis)
+osg::Vec3f CSVRender::Object::getMarkerPosition(float x, float y, float z, int axis) const
 {
     switch (axis)
     {
