@@ -13,6 +13,7 @@
 #include <components/resource/scenemanager.hpp>
 #include <components/sceneutil/depth.hpp>
 #include <components/shader/shadermanager.hpp>
+#include <components/serialization/osgyaml.hpp>
 
 namespace SceneUtil
 {
@@ -44,13 +45,14 @@ namespace SceneUtil
         stateset->setAttributeAndModes(depth, osg::StateAttribute::ON);
     }
 
-    void setupFlowMap(osg::Node& node, float flowMapStrength, float flowMapSpeed, float flowMapOffset)
+    void setupFlowMap(osg::Node& node, float flowMapStrength, float flowMapSpeed, float flowMapOffset, osg::Vec2f flowMapJump)
     {
         osg::StateSet* stateset = node.getOrCreateStateSet();
 
         stateset->addUniform(new osg::Uniform("flowMapStrength", flowMapStrength));
         stateset->addUniform(new osg::Uniform("flowMapSpeed", flowMapSpeed));
         stateset->addUniform(new osg::Uniform("flowMapOffset", flowMapOffset));
+        stateset->addUniform(new osg::Uniform("flowMapJump", flowMapJump));
 
         node.setUserValue(Misc::OsgUserValues::sXFlowMap, true);
     }
@@ -91,8 +93,9 @@ namespace SceneUtil
                     auto strength = it.second["strength"].as<float>(1.0f);
                     auto speed = it.second["speed"].as<float>(1.0f);
                     auto offset = it.second["offset"].as<float>(0.0f);
+                    auto jump = it.second["jump"].as<osg::Vec2f>(osg::Vec2f(0.0, 0.0));
 
-                    setupFlowMap(node, strength, speed, offset);
+                    setupFlowMap(node, strength, speed, offset, jump);
                 }
             }
 

@@ -17,7 +17,7 @@ namespace SceneUtil
 {
     void setupSoftEffect(osg::Node& node, float size, bool falloff, float falloffDepth);
     void setupDistortion(osg::Node& node, float distortionStrength);
-    void setupFlowMap(osg::Node& node, float flowMapStrength, float flowMapSpeed, float flowMapOffset);
+    void setupFlowMap(osg::Node& node, float flowMapStrength, float flowMapSpeed, float flowMapOffset, osg::Vec2f flowMapJump);
 
     class ProcessExtraDataVisitor : public osg::NodeVisitor
     {
