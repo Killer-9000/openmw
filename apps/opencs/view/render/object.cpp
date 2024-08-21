@@ -64,11 +64,6 @@ namespace ESM
     struct Light;
 }
 
-const float CSVRender::Object::MarkerShaftWidth = 15;
-const float CSVRender::Object::MarkerShaftBaseLength = 50;
-const float CSVRender::Object::MarkerHeadWidth = 25;
-const float CSVRender::Object::MarkerHeadLength = 35;
-
 namespace
 {
 
@@ -245,7 +240,7 @@ void CSVRender::Object::updateMarker()
     }
 }
 
-osg::ref_ptr<osg::Vec3Array> CSVRender::Object::makeMoveOrScaleVertices(const int axis) const
+osg::Vec3Array* CSVRender::Object::makeMoveOrScaleVertices(const int axis) const
 {
     const float radius = mBaseNode->getBound().radius();
     const int scaleFactor = CSMPrefs::get()["Rendering"]["object-marker-scale-factor"].toInt();
@@ -276,7 +271,7 @@ osg::ref_ptr<osg::Vec3Array> CSVRender::Object::makeMoveOrScaleVertices(const in
         getMarkerPosition(0, 0, shaftLength + MarkerHeadLength, axis),
     };
 
-    return osg::ref_ptr<osg::Vec3Array>(new osg::Vec3Array(vertices.size(), vertices.data()));
+    return new osg::Vec3Array(vertices.begin(), vertices.end());
 }
 
 osg::ref_ptr<osg::Node> CSVRender::Object::makeMoveOrScaleMarker(int axis)
@@ -285,57 +280,36 @@ osg::ref_ptr<osg::Node> CSVRender::Object::makeMoveOrScaleMarker(int axis)
 
     geometry->setVertexArray(makeMoveOrScaleVertices(axis));
 
-    osg::DrawElementsUShort* primitives = new osg::DrawElementsUShort(osg::PrimitiveSet::TRIANGLES, 0);
+    constexpr std::array<unsigned short, 48> triangles = { // shaft
+        0, 4, 1, 4, 5, 1, 1, 5, 2, 5, 6, 2, 2, 6, 3, 6, 7, 3, 3, 7, 0, 7, 4, 0,
 
-    // shaft
-    for (int i = 0; i < 4; ++i)
+        // cap
+        0, 1, 2, 2, 3, 0,
+
+        // head, backside
+        8, 9, 10, 10, 11, 8,
+
+        // head
+        12, 9, 8, 12, 10, 9, 12, 11, 10, 12, 8, 11
+    };
+
+    geometry->addPrimitiveSet(
+        new osg::DrawElementsUShort(osg::PrimitiveSet::TRIANGLES, triangles.begin(), triangles.end()));
+
+    constexpr size_t totalVertices = 13;
+    constexpr float brightValue = 1.0f;
+    constexpr float dimValue = 0.2f;
+    constexpr float darkValue = 0.0f;
+
+    osg::ref_ptr<osg::Vec4Array> colours = new osg::Vec4Array(totalVertices);
+
+    for (size_t i = 0; i < totalVertices; ++i)
     {
-        int i2 = i == 3 ? 0 : i + 1;
-        primitives->push_back(i);
-        primitives->push_back(4 + i);
-        primitives->push_back(i2);
-
-        primitives->push_back(4 + i);
-        primitives->push_back(4 + i2);
-        primitives->push_back(i2);
+        const float r = (axis == 0) ? brightValue : (i < 8 ? dimValue : darkValue);
+        const float g = (axis == 1) ? brightValue : (i < 8 ? dimValue : darkValue);
+        const float b = (axis == 2) ? brightValue : (i < 8 ? dimValue : darkValue);
+        colours->at(i) = (osg::Vec4f(r, g, b, mMarkerTransparency));
     }
-
-    // cap
-    primitives->push_back(0);
-    primitives->push_back(1);
-    primitives->push_back(2);
-
-    primitives->push_back(2);
-    primitives->push_back(3);
-    primitives->push_back(0);
-
-    // head, backside
-    primitives->push_back(0 + 8);
-    primitives->push_back(1 + 8);
-    primitives->push_back(2 + 8);
-
-    primitives->push_back(2 + 8);
-    primitives->push_back(3 + 8);
-    primitives->push_back(0 + 8);
-
-    for (int i = 0; i < 4; ++i)
-    {
-        primitives->push_back(12);
-        primitives->push_back(8 + (i == 3 ? 0 : i + 1));
-        primitives->push_back(8 + i);
-    }
-
-    geometry->addPrimitiveSet(primitives);
-
-    osg::Vec4Array* colours = new osg::Vec4Array;
-
-    for (int i = 0; i < 8; ++i)
-        colours->push_back(
-            osg::Vec4f(axis == 0 ? 1.0f : 0.2f, axis == 1 ? 1.0f : 0.2f, axis == 2 ? 1.0f : 0.2f, mMarkerTransparency));
-
-    for (int i = 8; i < 8 + 4 + 1; ++i)
-        colours->push_back(
-            osg::Vec4f(axis == 0 ? 1.0f : 0.0f, axis == 1 ? 1.0f : 0.0f, axis == 2 ? 1.0f : 0.0f, mMarkerTransparency));
 
     geometry->setColorArray(colours, osg::Array::BIND_PER_VERTEX);
 
@@ -349,26 +323,24 @@ osg::ref_ptr<osg::Node> CSVRender::Object::makeMoveOrScaleMarker(int axis)
 
 osg::ref_ptr<osg::Node> CSVRender::Object::makeRotateMarker(int axis)
 {
+    constexpr float halfShaftWidth = MarkerShaftWidth / 2;
+    constexpr size_t IndicesPerSegment = 24;
+    constexpr std::array<unsigned short, IndicesPerSegment> IndexPattern
+        = { 0, 4, 5, 0, 5, 1, 2, 6, 4, 2, 4, 0, 3, 7, 6, 3, 6, 2, 1, 5, 7, 1, 7, 3 };
+    constexpr float SegmentDistance = 100.f;
+    constexpr size_t VerticesPerSegment = 4;
+
     const float radius = mBaseNode->getBound().radius();
     const int scaleFactor = CSMPrefs::get()["Rendering"]["object-marker-scale-factor"].toInt();
     const float InnerRadius = MarkerShaftBaseLength + (scaleFactor * std::log(radius + 1));
     const float OuterRadius = InnerRadius + MarkerShaftWidth;
 
-    const float SegmentDistance = 100.f;
     const size_t SegmentCount = std::clamp<int>(OuterRadius * 2 * osg::PI / SegmentDistance, 24, 64);
-    const size_t VerticesPerSegment = 4;
-    const size_t IndicesPerSegment = 24;
-
     const size_t VertexCount = SegmentCount * VerticesPerSegment;
     const size_t IndexCount = SegmentCount * IndicesPerSegment;
-
     const float Angle = 2 * osg::PI / SegmentCount;
 
-    const unsigned short IndexPattern[IndicesPerSegment]
-        = { 0, 4, 5, 0, 5, 1, 2, 6, 4, 2, 4, 0, 3, 7, 6, 3, 6, 2, 1, 5, 7, 1, 7, 3 };
-
     osg::ref_ptr<osg::Geometry> geometry = new osg::Geometry();
-
     osg::ref_ptr<osg::Vec3Array> vertices = new osg::Vec3Array(VertexCount);
     osg::ref_ptr<osg::Vec4Array> colors = new osg::Vec4Array(1);
     osg::ref_ptr<osg::DrawElementsUShort> primitives
@@ -379,26 +351,22 @@ osg::ref_ptr<osg::Node> CSVRender::Object::makeRotateMarker(int axis)
 
     for (size_t i = 0; i < SegmentCount; ++i)
     {
-        size_t index = i * VerticesPerSegment;
+        const size_t index = i * VerticesPerSegment;
+        const size_t elementOffset = i * IndicesPerSegment;
 
-        float innerX = InnerRadius * std::cos(i * Angle);
-        float innerY = InnerRadius * std::sin(i * Angle);
+        const float angle = i * Angle;
+        const float innerX = InnerRadius * std::cos(angle);
+        const float innerY = InnerRadius * std::sin(angle);
 
-        float outerX = OuterRadius * std::cos(i * Angle);
-        float outerY = OuterRadius * std::sin(i * Angle);
+        const float outerX = OuterRadius * std::cos(angle);
+        const float outerY = OuterRadius * std::sin(angle);
 
-        vertices->at(index++) = getMarkerPosition(innerX, innerY, MarkerShaftWidth / 2, axis) + offset;
-        vertices->at(index++) = getMarkerPosition(innerX, innerY, -MarkerShaftWidth / 2, axis) + offset;
-        vertices->at(index++) = getMarkerPosition(outerX, outerY, MarkerShaftWidth / 2, axis) + offset;
-        vertices->at(index++) = getMarkerPosition(outerX, outerY, -MarkerShaftWidth / 2, axis) + offset;
-    }
+        vertices->at(index) = getMarkerPosition(innerX, innerY, halfShaftWidth, axis) + offset;
+        vertices->at(index + 1) = getMarkerPosition(innerX, innerY, -halfShaftWidth, axis) + offset;
+        vertices->at(index + 2) = getMarkerPosition(outerX, outerY, halfShaftWidth, axis) + offset;
+        vertices->at(index + 3) = getMarkerPosition(outerX, outerY, -halfShaftWidth, axis) + offset;
 
-    colors->at(0)
-        = osg::Vec4f(axis == 0 ? 1.0f : 0.2f, axis == 1 ? 1.0f : 0.2f, axis == 2 ? 1.0f : 0.2f, mMarkerTransparency);
-
-    for (size_t i = 0; i < SegmentCount; ++i)
-    {
-        size_t indices[IndicesPerSegment];
+        std::array<size_t, IndicesPerSegment> indices;
         for (size_t j = 0; j < IndicesPerSegment; ++j)
         {
             indices[j] = i * VerticesPerSegment + j;
@@ -407,12 +375,26 @@ osg::ref_ptr<osg::Node> CSVRender::Object::makeRotateMarker(int axis)
                 indices[j] -= VertexCount;
         }
 
-        size_t elementOffset = i * IndicesPerSegment;
         for (size_t j = 0; j < IndicesPerSegment; ++j)
-        {
-            primitives->setElement(elementOffset++, indices[IndexPattern[j]]);
-        }
+            primitives->setElement(elementOffset + j, indices[IndexPattern[j]]);
     }
+
+    osg::Vec4f color;
+    switch (axis)
+    {
+        case 0:
+            color = osg::Vec4f(1.f, .2f, .2f, mMarkerTransparency);
+            break;
+        case 1:
+            color = osg::Vec4f(.2f, 1.f, .2f, mMarkerTransparency);
+            break;
+        case 2:
+            color = osg::Vec4f(.2f, .2f, 1.f, mMarkerTransparency);
+            break;
+        default:
+            color = osg::Vec4f(.2f, .2f, .2f, mMarkerTransparency);
+    }
+    colors->at(0) = color;
 
     geometry->setVertexArray(vertices);
     geometry->setColorArray(colors, osg::Array::BIND_OVERALL);

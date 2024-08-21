@@ -78,10 +78,10 @@ namespace CSVRender
         };
 
     private:
-        static const float MarkerShaftWidth;
-        static const float MarkerShaftBaseLength;
-        static const float MarkerHeadWidth;
-        static const float MarkerHeadLength;
+        static constexpr float MarkerShaftWidth = 15;
+        static constexpr float MarkerShaftBaseLength = 50;
+        static constexpr float MarkerHeadWidth = 25;
+        static constexpr float MarkerHeadLength = 35;
 
         CSMWorld::Data& mData;
         ESM::RefId mReferenceId;
@@ -122,7 +122,7 @@ namespace CSVRender
         /// Throws an exception if *this was constructed with referenceable
         const CSMWorld::CellRef& getReference() const;
 
-        osg::ref_ptr<osg::Vec3Array> makeMoveOrScaleVertices(const int axis) const;
+        osg::Vec3Array* makeMoveOrScaleVertices(const int axis) const;
         osg::ref_ptr<osg::Node> makeMoveOrScaleMarker(int axis);
         osg::ref_ptr<osg::Node> makeRotateMarker(int axis);
 
