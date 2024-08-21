@@ -116,7 +116,6 @@ namespace Shader
             int mTexStageRequiringTangents;
 
             bool mSoftParticles;
-            bool mFlowMap;
 
             // the Node that requested these requirements
             osg::Node* mNode;

@@ -10,7 +10,6 @@ namespace Misc
         static const std::string sFileHash;
         static const std::string sExtraData;
         static const std::string sXSoftEffect;
-        static const std::string sXFlowMap;
     };
 }
 

@@ -62,6 +62,11 @@ uniform sampler2D glossMap;
 varying vec2 glossMapUV;
 #endif
 
+#if @flowMap
+uniform sampler2D flowMap;
+varying vec2 flowMapUV;
+#endif
+
 uniform vec2 screenRes;
 uniform float near;
 uniform float far;
@@ -93,6 +98,7 @@ varying vec4 passTangent;
 #include "lib/material/parallax.glsl"
 #include "lib/material/alpha.glsl"
 #include "lib/util/distortion.glsl"
+#include "lib/util/flowmap.glsl"
 
 #include "fog.glsl"
 #include "vertexcolors.glsl"
@@ -105,10 +111,6 @@ varying vec4 passTangent;
 uniform float particleSize;
 uniform bool particleFade;
 uniform float softFalloffDepth;
-#endif
-
-#if @flowMap
-#include "lib/util/flowmap.glsl"
 #endif
 
 #if @particleOcclusion
@@ -144,10 +146,11 @@ void main()
 vec2 screenCoords = gl_FragCoord.xy / screenRes;
 
 #if @diffuseMap
-    gl_FragData[0] = texture2D(diffuseMap, diffuseMapUV + offset);
 
 #if @flowMap
-    gl_FragData[0] = applyFlowMap(diffuseMap, diffuseMapUV + offset, decalMap, osg_SimulationTime); // using decal map for placeholder
+    gl_FragData[0] = applyFlowMap(diffuseMap, diffuseMapUV + offset, flowMap, flowMapUV, osg_SimulationTime); // using decal map for placeholder
+#else
+    gl_FragData[0] = texture2D(diffuseMap, diffuseMapUV + offset);
 #endif
 
 #if defined(DISTORTION) && DISTORTION
@@ -176,10 +179,13 @@ vec2 screenCoords = gl_FragCoord.xy / screenRes;
     gl_FragData[0].a = alphaTest(gl_FragData[0].a, alphaRef);
 
 #if @normalMap
-    vec4 normalTex = texture2D(normalMap, normalMapUV + offset);
+
 #if @flowMap
-    normalTex = applyFlowMap(normalMap, normalMapUV + offset, decalMap, osg_SimulationTime); // using decal map for placeholder
+    vec4 normalTex = applyFlowMap(normalMap, normalMapUV + offset, flowMap, flowMapUV, osg_SimulationTime); // using decal map for placeholder
+#else
+    vec4 normalTex = texture2D(normalMap, normalMapUV + offset);
 #endif
+
     vec3 normal = normalTex.xyz * 2.0 - 1.0;
 #if @reconstructNormalZ
     normal.z = sqrt(1.0 - dot(normal.xy, normal.xy));
@@ -195,8 +201,7 @@ vec2 screenCoords = gl_FragCoord.xy / screenRes;
     gl_FragData[0].xyz *= texture2D(detailMap, detailMapUV).xyz * 2.0;
 #endif
 
-#if @decalMap &! @flowMap
-    // using decal map as placeholder texture for flowmap, so disable decal when flowmap is used
+#if @decalMap
     vec4 decalTex = texture2D(decalMap, decalMapUV);
     gl_FragData[0].xyz = mix(gl_FragData[0].xyz, decalTex.xyz, decalTex.a * diffuseColor.a);
 #endif
@@ -238,10 +243,13 @@ vec2 screenCoords = gl_FragCoord.xy / screenRes;
     specular = passSpecular + shadowSpecularLighting * shadowing;
 #else
 #if @specularMap
-    vec4 specTex = texture2D(specularMap, specularMapUV);
+
 #if @flowMap
-    specTex = applyFlowMap(specularMap, specularMapUV + offset, decalMap, osg_SimulationTime); // using decal map for placeholder
+    vec4 specTex = applyFlowMap(specularMap, specularMapUV, flowMap, flowMapUV, osg_SimulationTime);
+#else
+    vec4 specTex = texture2D(specularMap, specularMapUV);
 #endif
+
     float shininess = specTex.a * 255.0;
     vec3 specularColor = specTex.xyz;
 #else

@@ -1,38 +1,39 @@
 #ifndef OPENMW_COMPONENTS_RESOURCE_EXTRADATA_H
 #define OPENMW_COMPONENTS_RESOURCE_EXTRADATA_H
 
-#include <osg/NodeVisitor>
-
-namespace Resource
-{
-    class SceneManager;
-}
-
 namespace osg
 {
     class Node;
+    class vec2f;
 }
 
 namespace SceneUtil
 {
-    void setupSoftEffect(osg::Node& node, float size, bool falloff, float falloffDepth);
-    void setupDistortion(osg::Node& node, float distortionStrength);
-    void setupFlowMap(osg::Node& node, float flowMapStrength, float flowMapSpeed, float flowMapOffset, osg::Vec2f flowMapJump);
-
-    class ProcessExtraDataVisitor : public osg::NodeVisitor
+    struct SoftEffectConfig
     {
-    public:
-        ProcessExtraDataVisitor(Resource::SceneManager* sceneMgr)
-            : osg::NodeVisitor(TRAVERSE_ALL_CHILDREN)
-            , mSceneMgr(sceneMgr)
-        {
-        }
-
-        void apply(osg::Node& node) override;
-
-    private:
-        Resource::SceneManager* mSceneMgr;
+        float mSize = 45.f;
+        float mFalloffDepth = 300.f;
+        bool mFalloff = false;
     };
+
+    struct DistortionConfig
+    {
+        float mStrength = 0.1f;
+    };
+
+    struct FlowMapConfig
+    {
+        float mStrength = 1.f;
+        float mSpeed = 1.f;
+        float mOffset = 0.f;
+        osg::Vec2f mJump = { 0.f, 0.f };
+        osg::ref_ptr<osg::Texture2D> mTexture = nullptr;
+        std::size_t mTextureUnit = 0;
+    };
+
+    void setupSoftEffect(osg::Node& node, const SoftEffectConfig& config);
+    void setupDistortion(osg::Node& node, const DistortionConfig& config);
+    void setupFlowMap(osg::Node& node, const FlowMapConfig& config);
 }
 
 #endif

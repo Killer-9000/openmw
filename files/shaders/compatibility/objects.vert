@@ -49,6 +49,10 @@ varying vec2 specularMapUV;
 varying vec2 glossMapUV;
 #endif
 
+#if @flowMap
+varying vec2 flowMapUV;
+#endif
+
 #define PER_PIXEL_LIGHTING (@normalMap || @specularMap || @forcePPL)
 
 #if !PER_PIXEL_LIGHTING
@@ -145,6 +149,10 @@ void main(void)
 
 #if @glossMap
     glossMapUV = (gl_TextureMatrix[@glossMapUV] * gl_MultiTexCoord@glossMapUV).xy;
+#endif
+
+#if @flowMap
+    flowMapUV = (gl_TextureMatrix[@flowMapUV] * gl_MultiTexCoord@flowMapUV).xy;
 #endif
 
 #if !PER_PIXEL_LIGHTING

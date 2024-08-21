@@ -189,7 +189,6 @@ namespace Shader
         , mReconstructNormalZ(false)
         , mTexStageRequiringTangents(-1)
         , mSoftParticles(false)
-        , mFlowMap(false)
         , mNode(nullptr)
     {
     }
@@ -289,7 +288,7 @@ namespace Shader
     }
 
     const char* defaultTextures[] = { "diffuseMap", "normalMap", "emissiveMap", "darkMap", "detailMap", "envMap",
-        "specularMap", "decalMap", "bumpMap", "glossMap" };
+        "specularMap", "decalMap", "bumpMap", "glossMap", "flowMap" };
     bool isTextureNameRecognized(std::string_view name)
     {
         return std::find(std::begin(defaultTextures), std::end(defaultTextures), name) != std::end(defaultTextures);
@@ -308,10 +307,6 @@ namespace Shader
         bool softEffect = false;
         if (node.getUserValue(Misc::OsgUserValues::sXSoftEffect, softEffect) && softEffect)
             mRequirements.back().mSoftParticles = true;
-
-        bool flowMap = false;
-        if (node.getUserValue(Misc::OsgUserValues::sXFlowMap, flowMap) && flowMap)
-            mRequirements.back().mFlowMap = true;
 
         // Make sure to disregard any state that came from a previous call to createProgram
         osg::ref_ptr<AddedState> addedState = getAddedState(*stateset);
@@ -393,6 +388,10 @@ namespace Shader
                                     writableStateSet = getWritableStateSet(node);
                                 // As well as gloss maps
                                 writableStateSet->setTextureMode(unit, GL_TEXTURE_2D, osg::StateAttribute::ON);
+                            }
+                            else if (texName == "flowMap")
+                            {
+                                mRequirements.back().mShaderRequired = true;
                             }
                         }
                         else
@@ -758,7 +757,6 @@ namespace Shader
         }
 
         defineMap["softParticles"] = reqs.mSoftParticles ? "1" : "0";
-        defineMap["flowMap"] = reqs.mFlowMap ? "1" : "0";
 
         Stereo::shaderStereoDefines(defineMap);
 

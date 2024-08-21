@@ -13,6 +13,8 @@
 #include <osg/TexMat>
 #include <osg/ValueObject>
 
+#include <yaml-cpp/yaml.h>
+
 // resource
 #include <components/debug/debuglog.hpp>
 #include <components/misc/constants.hpp>
@@ -23,6 +25,7 @@
 #include <components/nif/parent.hpp>
 #include <components/resource/bgsmfilemanager.hpp>
 #include <components/resource/imagemanager.hpp>
+#include <components/serialization/osgyaml.hpp>
 
 // particle
 #include <osgParticle/BoxPlacer>
@@ -622,6 +625,60 @@ namespace NifOsg
             return node;
         }
 
+        void handleExtraData(
+            const Nif::NiAVObject* nifNode, const std::string& data, osg::Group* node, HandleNodeArgs& args)
+        {
+            YAML::Node root = YAML::Load(data);
+
+            for (const auto& it : root["shader"])
+            {
+                std::string key = it.first.as<std::string>();
+
+                if (key == "soft_effect")
+                {
+                    SceneUtil::SoftEffectConfig config;
+                    config.mSize = it.second["size"].as<float>(config.mSize);
+                    config.mFalloff = it.second["falloff"].as<bool>(config.mFalloff);
+                    config.mFalloffDepth = it.second["falloffDepth"].as<float>(config.mFalloffDepth);
+
+                    SceneUtil::setupSoftEffect(*node, config);
+                }
+                else if (key == "distortion")
+                {
+                    SceneUtil::DistortionConfig config;
+                    config.mStrength = it.second["strength"].as<float>(config.mStrength);
+
+                    SceneUtil::setupDistortion(*node, config);
+                }
+                else if (key == "flowmap")
+                {
+                    if (nifNode->recType != Nif::RC_NiTriShape)
+                    {
+                        throw Nif::Exception(
+                            "flowmap effect can only be used on geometry nodes such as NiTriShape", mFilename.string());
+                    }
+
+                    SceneUtil::FlowMapConfig config;
+                    config.mStrength = it.second["strength"].as<float>(config.mStrength);
+                    config.mSpeed = it.second["speed"].as<float>(config.mSpeed);
+                    config.mOffset = it.second["offset"].as<float>(config.mOffset);
+                    config.mJump = it.second["jump"].as<osg::Vec2f>(config.mJump);
+
+                    std::string path = it.second["texture"]["path"].as<std::string>();
+                    int uvSet = it.second["texture"]["uvSet"].as<int>(0);
+
+                    config.mTexture = new osg::Texture2D(getTextureImage(path));
+                    config.mTexture->setWrap(osg::Texture2D::WRAP_S, osg::Texture2D::REPEAT);
+                    config.mTexture->setWrap(osg::Texture2D::WRAP_T, osg::Texture2D::REPEAT);
+                    config.mTextureUnit = args.mBoundTextures.size();
+
+                    args.mBoundTextures.emplace_back(uvSet);
+
+                    SceneUtil::setupFlowMap(*node, config);
+                }
+            }
+        }
+
         osg::ref_ptr<osg::Node> handleNode(
             const Nif::NiAVObject* nifNode, const Nif::Parent* parent, osg::Group* parentNode, HandleNodeArgs args)
         {
@@ -648,6 +705,8 @@ namespace NifOsg
             // - establishing connections to the animated collision shapes, which are handled in a separate loader
             // - finding a random child NiNode in NiBspArrayController
             node->setUserValue("recIndex", nifNode->recIndex);
+
+            std::string extraData;
 
             for (const auto& e : nifNode->getExtraList())
             {
@@ -676,8 +735,7 @@ namespace NifOsg
                     }
                     else if (sd->mData.rfind(extraDataIdentifer, 0) == 0)
                     {
-                        node->setUserValue(
-                            Misc::OsgUserValues::sExtraData, sd->mData.substr(extraDataIdentifer.length()));
+                        extraData = sd->mData.substr(extraDataIdentifer.length());
                     }
                 }
                 else if (e->recType == Nif::RC_BSXFlags)
@@ -751,6 +809,13 @@ namespace NifOsg
 
             applyNodeProperties(nifNode, node, composite, args.mBoundTextures, args.mAnimFlags);
 
+            if (nifNode->recType == Nif::RC_NiParticles)
+                handleParticleSystem(nifNode, parent, node, composite, args.mAnimFlags);
+
+            // Apply any extra effects after processing the nodes children and particle system handling
+            if (!extraData.empty())
+                handleExtraData(nifNode, extraData, node, args);
+
             const bool isNiGeometry = isTypeNiGeometry(nifNode->recType);
             const bool isBSGeometry = isTypeBSGeometry(nifNode->recType);
             const bool isGeometry = isNiGeometry || isBSGeometry;
@@ -781,9 +846,6 @@ namespace NifOsg
                         handleMeshControllers(nifNode, node, composite, args.mBoundTextures, args.mAnimFlags);
                 }
             }
-
-            if (nifNode->recType == Nif::RC_NiParticles)
-                handleParticleSystem(nifNode, parent, node, composite, args.mAnimFlags);
 
             if (composite->getNumControllers() > 0)
             {
@@ -1409,6 +1471,12 @@ namespace NifOsg
                 trans->addChild(toAttach);
                 parentNode->addChild(trans);
             }
+
+            // Set up soft particles on all NIF particle systems (setting dependent)
+            SceneUtil::setupSoftEffect(*partsys,
+                {
+                    .mSize = partsys->getDefaultParticleTemplate().getSizeRange().maximum,
+                });
         }
 
         void handleNiGeometryData(const Nif::NiAVObject* nifNode, const Nif::Parent* parent, osg::Geometry* geometry,
@@ -2306,7 +2374,12 @@ namespace NifOsg
                 auto bgem = static_cast<const Bgsm::BGEMFile*>(shaderMat);
                 mat->setEmission(osg::Material::FRONT_AND_BACK, osg::Vec4f(bgem->mEmittanceColor, 1.f));
                 if (bgem->mSoft)
-                    SceneUtil::setupSoftEffect(node, bgem->mSoftDepth, true, bgem->mSoftDepth);
+                    SceneUtil::setupSoftEffect(node,
+                        {
+                            .mSize = bgem->mSoftDepth,
+                            .mFalloffDepth = bgem->mSoftDepth,
+                            .mFalloff = true,
+                        });
             }
         }
 
@@ -2499,7 +2572,12 @@ namespace NifOsg
                             node->getName(), stateset, boundTextures);
                     handleTextureControllers(texprop, composite, stateset, animflags);
                     if (texprop->refraction())
-                        SceneUtil::setupDistortion(*node, texprop->mRefraction.mStrength);
+                    {
+                        SceneUtil::setupDistortion(*node,
+                            {
+                                .mStrength = texprop->mRefraction.mStrength,
+                            });
+                    }
                     break;
                 }
                 case Nif::RC_BSShaderNoLightingProperty:
@@ -2550,7 +2628,10 @@ namespace NifOsg
                         stateset->addUniform(new osg::Uniform("useTreeAnim", true));
                     handleDepthFlags(stateset, texprop->depthTest(), texprop->depthWrite());
                     if (texprop->refraction())
-                        SceneUtil::setupDistortion(*node, texprop->mRefractionStrength);
+                        SceneUtil::setupDistortion(*node,
+                            {
+                                .mStrength = texprop->mRefractionStrength,
+                            });
                     break;
                 }
                 case Nif::RC_BSEffectShaderProperty:
@@ -2814,8 +2895,12 @@ namespace NifOsg
                         }
                         handleDecal(shaderprop->decal(), hasSortAlpha, *node);
                         if (shaderprop->softEffect())
-                            SceneUtil::setupSoftEffect(
-                                *node, shaderprop->mFalloffDepth, true, shaderprop->mFalloffDepth);
+                            SceneUtil::setupSoftEffect(*node,
+                                {
+                                    .mSize = shaderprop->mFalloffDepth,
+                                    .mFalloffDepth = shaderprop->mFalloffDepth,
+                                    .mFalloff = true,
+                                });
                         break;
                     }
                     default:
@@ -2943,5 +3028,4 @@ namespace NifOsg
         LoaderImpl impl(kf.getFilename(), kf.getVersion(), kf.getUserVersion(), kf.getBethVersion());
         impl.loadKf(kf, target);
     }
-
 }
