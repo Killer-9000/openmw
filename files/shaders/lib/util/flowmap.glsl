@@ -1,15 +1,12 @@
 #ifndef LIB_UTIL_FLOWMAP
 #define LIB_UTIL_FLOWMAP
 
-uniform float osg_SimulationTime;
-
 uniform float flowMapStrength;
 uniform float flowMapSpeed;
 uniform float flowMapOffset;
 
-vec3 flowUVW(in vec2 uv, in vec2 flowVector, in vec2 jump, in float flowOffset, in float time, in bool flowB)
+vec3 flowUVW(vec2 uv, vec2 flowVector, vec2 jump, float flowOffset, float time, float phaseOffset)
 {
-    float phaseOffset = flowB ? 0.5 : 0.0;
     float alpha = fract(time + phaseOffset);
 
     vec3 uvw;
@@ -21,7 +18,7 @@ vec3 flowUVW(in vec2 uv, in vec2 flowVector, in vec2 jump, in float flowOffset, 
     return uvw;
 }
 
-vec4 applyFlowMap(in sampler2D tex, in vec2 uv, in sampler2D flowMapTex)
+vec4 applyFlowMap(sampler2D tex, vec2 uv, sampler2D flowMapTex, float time)
 {
     // Based on https://catlikecoding.com/unity/tutorials/flow/texture-distortion/
     // TODO: When using this on a normal map the blended normals are incorrect, does this need a unique function or is it 'good enough'?
@@ -34,10 +31,10 @@ vec4 applyFlowMap(in sampler2D tex, in vec2 uv, in sampler2D flowMapTex)
     flowVector *= flowMapStrength;
 
     float noise = texture2D(flowMapTex, uv * tiling).a;
-    float time = osg_SimulationTime * flowMapSpeed + noise;
+    time = time * flowMapSpeed + noise;
 
-    vec3 uvwA = flowUVW(uv, flowVector, jump, flowMapOffset, time, false);
-    vec3 uvwB = flowUVW(uv, flowVector, jump, flowMapOffset, time, true);
+    vec3 uvwA = flowUVW(uv, flowVector, jump, flowMapOffset, time, 0.0);
+    vec3 uvwB = flowUVW(uv, flowVector, jump, flowMapOffset, time, 0.5);
 
     vec4 texA = texture2D(tex, uvwA.xy) * uvwA.z;
     vec4 texB = texture2D(tex, uvwB.xy) * uvwB.z;

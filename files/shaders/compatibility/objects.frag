@@ -118,6 +118,7 @@ varying vec3 orthoDepthMapCoord;
 #endif
 
 uniform sampler2D opaqueDepthTex;
+uniform float osg_SimulationTime;
 
 void main()
 {
@@ -146,7 +147,7 @@ vec2 screenCoords = gl_FragCoord.xy / screenRes;
     gl_FragData[0] = texture2D(diffuseMap, diffuseMapUV + offset);
 
 #if @flowMap
-    gl_FragData[0] = applyFlowMap(diffuseMap, diffuseMapUV + offset, decalMap); // using decal map for placeholder
+    gl_FragData[0] = applyFlowMap(diffuseMap, diffuseMapUV + offset, decalMap, osg_SimulationTime); // using decal map for placeholder
 #endif
 
 #if defined(DISTORTION) && DISTORTION
@@ -177,7 +178,7 @@ vec2 screenCoords = gl_FragCoord.xy / screenRes;
 #if @normalMap
     vec4 normalTex = texture2D(normalMap, normalMapUV + offset);
 #if @flowMap
-    normalTex = applyFlowMap(normalMap, normalMapUV + offset, decalMap); // using decal map for placeholder
+    normalTex = applyFlowMap(normalMap, normalMapUV + offset, decalMap, osg_SimulationTime); // using decal map for placeholder
 #endif
     vec3 normal = normalTex.xyz * 2.0 - 1.0;
 #if @reconstructNormalZ
@@ -239,7 +240,7 @@ vec2 screenCoords = gl_FragCoord.xy / screenRes;
 #if @specularMap
     vec4 specTex = texture2D(specularMap, specularMapUV);
 #if @flowMap
-    specTex = applyFlowMap(specularMap, specularMapUV + offset, decalMap); // using decal map for placeholder
+    specTex = applyFlowMap(specularMap, specularMapUV + offset, decalMap, osg_SimulationTime); // using decal map for placeholder
 #endif
     float shininess = specTex.a * 255.0;
     vec3 specularColor = specTex.xyz;
