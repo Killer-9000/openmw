@@ -2,7 +2,6 @@
 #define OPENCS_VIEW_OBJECT_H
 
 #include <memory>
-#include <osg/Array>
 #include <string>
 
 #include <osg/Vec3f>
@@ -122,12 +121,16 @@ namespace CSVRender
         /// Throws an exception if *this was constructed with referenceable
         const CSMWorld::CellRef& getReference() const;
 
-        osg::Vec3Array* makeMoveOrScaleVertices(const int axis) const;
-        osg::ref_ptr<osg::Node> makeMoveOrScaleMarker(int axis);
-        osg::ref_ptr<osg::Node> makeRotateMarker(int axis);
+        osg::ref_ptr<osg::Node> makeSelectionMarker(const int axis) const;
+
+        osg::ref_ptr<osg::PositionAttitudeTransform> setupCommonMarkerTransform(
+            osg::ref_ptr<osg::Geometry> geometry, const int axis) const;
 
         /// Sets up a stateset with properties common to all marker types.
-        void setupCommonMarkerState(osg::ref_ptr<osg::Geometry> geometry);
+        void setupCommonMarkerState(osg::ref_ptr<osg::Geometry> geometry) const;
+
+        std::pair<osg::ref_ptr<osg::DrawElementsUShort>, osg::ref_ptr<osg::Vec3Array>> getMarkerGeometry(
+            bool isRotateMarker) const;
 
         osg::Vec3f getMarkerPosition(float x, float y, float z, int axis) const;
 

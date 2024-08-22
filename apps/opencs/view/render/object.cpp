@@ -27,7 +27,6 @@
 #include <osg/Math>
 #include <osg/Node>
 #include <osg/PositionAttitudeTransform>
-#include <osg/PrimitiveSet>
 #include <osg/Quat>
 #include <osg/Shape>
 #include <osg/ShapeDrawable>
@@ -215,200 +214,71 @@ void CSVRender::Object::updateMarker()
 
         if (mSelected)
         {
-            if (mSubMode == 0)
-            {
-                mMarker[i] = makeMoveOrScaleMarker(i);
-                mMarker[i]->setUserData(new ObjectMarkerTag(this, i));
+            mMarker[i] = makeSelectionMarker(i);
+            mMarker[i]->setUserData(new ObjectMarkerTag(this, i));
 
-                mRootNode->addChild(mMarker[i]);
-            }
-            else if (mSubMode == 1)
-            {
-                mMarker[i] = makeRotateMarker(i);
-                mMarker[i]->setUserData(new ObjectMarkerTag(this, i));
-
-                mRootNode->addChild(mMarker[i]);
-            }
-            else if (mSubMode == 2)
-            {
-                mMarker[i] = makeMoveOrScaleMarker(i);
-                mMarker[i]->setUserData(new ObjectMarkerTag(this, i));
-
-                mRootNode->addChild(mMarker[i]);
-            }
+            mRootNode->addChild(mMarker[i]);
         }
     }
 }
 
-osg::Vec3Array* CSVRender::Object::makeMoveOrScaleVertices(const int axis) const
+osg::ref_ptr<osg::Node> CSVRender::Object::makeSelectionMarker(const int axis) const
 {
-    const float radius = mBaseNode->getBound().radius();
-    const int scaleFactor = CSMPrefs::get()["Rendering"]["object-marker-scale-factor"].toInt();
-    const float shaftLength = MarkerShaftBaseLength + (scaleFactor * std::log(radius + 1));
+    osg::ref_ptr<osg::Geometry> geometry = new osg::Geometry();
+    osg::ref_ptr<osg::Group> group = new osg::Group();
 
-    const float headWidth = MarkerHeadWidth / 2;
-    const float shaftWidth = MarkerShaftWidth / 2;
+    const bool isRotateMarker = (mSubMode == 1);
+    const auto& [triangles, vertices] = getMarkerGeometry(isRotateMarker);
 
-    const std::array<osg::Vec3f, 13> vertices = {
-        // shaft
-        getMarkerPosition(-shaftWidth, -shaftWidth, MarkerShaftWidth, axis),
-        getMarkerPosition(-shaftWidth, shaftWidth, MarkerShaftWidth, axis),
-        getMarkerPosition(shaftWidth, shaftWidth, MarkerShaftWidth, axis),
-        getMarkerPosition(shaftWidth, -shaftWidth, MarkerShaftWidth, axis),
-
-        getMarkerPosition(-shaftWidth, -shaftWidth, shaftLength, axis),
-        getMarkerPosition(-shaftWidth, shaftWidth, shaftLength, axis),
-        getMarkerPosition(shaftWidth, shaftWidth, shaftLength, axis),
-        getMarkerPosition(shaftWidth, -shaftWidth, shaftLength, axis),
-
-        // head backside
-        getMarkerPosition(-headWidth, -headWidth, shaftLength, axis),
-        getMarkerPosition(-headWidth, headWidth, shaftLength, axis),
-        getMarkerPosition(headWidth, headWidth, shaftLength, axis),
-        getMarkerPosition(headWidth, -headWidth, shaftLength, axis),
-
-        // head
-        getMarkerPosition(0, 0, shaftLength + MarkerHeadLength, axis),
-    };
-
-    return new osg::Vec3Array(vertices.begin(), vertices.end());
-}
-
-osg::ref_ptr<osg::Node> CSVRender::Object::makeMoveOrScaleMarker(int axis)
-{
-    osg::ref_ptr<osg::Geometry> geometry(new osg::Geometry);
-
-    geometry->setVertexArray(makeMoveOrScaleVertices(axis));
-
-    constexpr std::array<unsigned short, 48> triangles = { // shaft
-        0, 4, 1, 4, 5, 1, 1, 5, 2, 5, 6, 2, 2, 6, 3, 6, 7, 3, 3, 7, 0, 7, 4, 0,
-
-        // cap
-        0, 1, 2, 2, 3, 0,
-
-        // head, backside
-        8, 9, 10, 10, 11, 8,
-
-        // head
-        12, 9, 8, 12, 10, 9, 12, 11, 10, 12, 8, 11
-    };
-
-    geometry->addPrimitiveSet(
-        new osg::DrawElementsUShort(osg::PrimitiveSet::TRIANGLES, triangles.begin(), triangles.end()));
-
-    constexpr size_t totalVertices = 13;
-    constexpr float brightValue = 1.0f;
-    constexpr float dimValue = 0.2f;
-    constexpr float darkValue = 0.0f;
-
-    osg::ref_ptr<osg::Vec4Array> colours = new osg::Vec4Array(totalVertices);
-
-    for (size_t i = 0; i < totalVertices; ++i)
+    if (isRotateMarker)
     {
-        const float r = (axis == 0) ? brightValue : (i < 8 ? dimValue : darkValue);
-        const float g = (axis == 1) ? brightValue : (i < 8 ? dimValue : darkValue);
-        const float b = (axis == 2) ? brightValue : (i < 8 ? dimValue : darkValue);
-        colours->at(i) = (osg::Vec4f(r, g, b, mMarkerTransparency));
+        // prevent some depth collision issues from overlaps
+        const osg::Vec3f offset = getMarkerPosition(0, MarkerShaftWidth / 4, 0, axis);
+        std::for_each(vertices->begin(), vertices->end(), [&offset](osg::Vec3f& vertex) { vertex += offset; });
     }
 
-    geometry->setColorArray(colours, osg::Array::BIND_PER_VERTEX);
+    geometry->setVertexArray(vertices);
+    geometry->addPrimitiveSet(triangles);
 
     setupCommonMarkerState(geometry);
 
-    osg::ref_ptr<osg::Group> group(new osg::Group);
-    group->addChild(geometry);
+    const auto& markerTransform = setupCommonMarkerTransform(geometry, axis);
+    markerTransform->addChild(geometry);
+    group->addChild(markerTransform);
 
     return group;
 }
 
-osg::ref_ptr<osg::Node> CSVRender::Object::makeRotateMarker(int axis)
+osg::ref_ptr<osg::PositionAttitudeTransform> CSVRender::Object::setupCommonMarkerTransform(
+    osg::ref_ptr<osg::Geometry> geometry, const int axis) const
 {
-    constexpr float halfShaftWidth = MarkerShaftWidth / 2;
-    constexpr size_t IndicesPerSegment = 24;
-    constexpr std::array<unsigned short, IndicesPerSegment> IndexPattern
-        = { 0, 4, 5, 0, 5, 1, 2, 6, 4, 2, 4, 0, 3, 7, 6, 3, 6, 2, 1, 5, 7, 1, 7, 3 };
-    constexpr float SegmentDistance = 100.f;
-    constexpr size_t VerticesPerSegment = 4;
-
-    const float radius = mBaseNode->getBound().radius();
-    const int scaleFactor = CSMPrefs::get()["Rendering"]["object-marker-scale-factor"].toInt();
-    const float InnerRadius = MarkerShaftBaseLength + (scaleFactor * std::log(radius + 1));
-    const float OuterRadius = InnerRadius + MarkerShaftWidth;
-
-    const size_t SegmentCount = std::clamp<int>(OuterRadius * 2 * osg::PI / SegmentDistance, 24, 64);
-    const size_t VertexCount = SegmentCount * VerticesPerSegment;
-    const size_t IndexCount = SegmentCount * IndicesPerSegment;
-    const float Angle = 2 * osg::PI / SegmentCount;
-
-    osg::ref_ptr<osg::Geometry> geometry = new osg::Geometry();
-    osg::ref_ptr<osg::Vec3Array> vertices = new osg::Vec3Array(VertexCount);
-    osg::ref_ptr<osg::Vec4Array> colors = new osg::Vec4Array(1);
-    osg::ref_ptr<osg::DrawElementsUShort> primitives
-        = new osg::DrawElementsUShort(osg::PrimitiveSet::TRIANGLES, IndexCount);
-
-    // prevent some depth collision issues from overlaps
-    osg::Vec3f offset = getMarkerPosition(0, MarkerShaftWidth / 4, 0, axis);
-
-    for (size_t i = 0; i < SegmentCount; ++i)
-    {
-        const size_t index = i * VerticesPerSegment;
-        const size_t elementOffset = i * IndicesPerSegment;
-
-        const float angle = i * Angle;
-        const float innerX = InnerRadius * std::cos(angle);
-        const float innerY = InnerRadius * std::sin(angle);
-
-        const float outerX = OuterRadius * std::cos(angle);
-        const float outerY = OuterRadius * std::sin(angle);
-
-        vertices->at(index) = getMarkerPosition(innerX, innerY, halfShaftWidth, axis) + offset;
-        vertices->at(index + 1) = getMarkerPosition(innerX, innerY, -halfShaftWidth, axis) + offset;
-        vertices->at(index + 2) = getMarkerPosition(outerX, outerY, halfShaftWidth, axis) + offset;
-        vertices->at(index + 3) = getMarkerPosition(outerX, outerY, -halfShaftWidth, axis) + offset;
-
-        std::array<size_t, IndicesPerSegment> indices;
-        for (size_t j = 0; j < IndicesPerSegment; ++j)
-        {
-            indices[j] = i * VerticesPerSegment + j;
-
-            if (indices[j] >= VertexCount)
-                indices[j] -= VertexCount;
-        }
-
-        for (size_t j = 0; j < IndicesPerSegment; ++j)
-            primitives->setElement(elementOffset + j, indices[IndexPattern[j]]);
-    }
-
+    osg::ref_ptr<osg::PositionAttitudeTransform> markerTransform = new osg::PositionAttitudeTransform();
+    osg::ref_ptr<osg::Vec4Array> colours = new osg::Vec4Array(1);
     osg::Vec4f color;
+
     switch (axis)
     {
         case 0:
+            markerTransform->setAttitude(osg::Quat(osg::PI_2, osg::Vec3(0, 1, 0)));
             color = osg::Vec4f(1.f, .2f, .2f, mMarkerTransparency);
             break;
         case 1:
+            markerTransform->setAttitude(osg::Quat(osg::PI_2, osg::Vec3(1, 0, 0)));
             color = osg::Vec4f(.2f, 1.f, .2f, mMarkerTransparency);
             break;
         case 2:
             color = osg::Vec4f(.2f, .2f, 1.f, mMarkerTransparency);
             break;
-        default:
-            color = osg::Vec4f(.2f, .2f, .2f, mMarkerTransparency);
     }
-    colors->at(0) = color;
 
-    geometry->setVertexArray(vertices);
-    geometry->setColorArray(colors, osg::Array::BIND_OVERALL);
-    geometry->addPrimitiveSet(primitives);
+    colours->at(0) = color;
 
-    setupCommonMarkerState(geometry);
+    geometry->setColorArray(colours, osg::Array::BIND_OVERALL);
 
-    osg::ref_ptr<osg::Group> group = new osg::Group();
-    group->addChild(geometry);
-
-    return group;
+    return markerTransform;
 }
 
-void CSVRender::Object::setupCommonMarkerState(osg::ref_ptr<osg::Geometry> geometry)
+void CSVRender::Object::setupCommonMarkerState(osg::ref_ptr<osg::Geometry> geometry) const
 {
     osg::ref_ptr<osg::StateSet> state = geometry->getOrCreateStateSet();
     state->setMode(GL_LIGHTING, osg::StateAttribute::OFF);
@@ -422,6 +292,111 @@ void CSVRender::Object::setupCommonMarkerState(osg::ref_ptr<osg::Geometry> geome
 
     state->setMode(GL_DEPTH_TEST, osg::StateAttribute::OFF | osg::StateAttribute::OVERRIDE);
     state->setRenderBinDetails(1000, "RenderBin");
+}
+
+std::pair<osg::ref_ptr<osg::DrawElementsUShort>, osg::ref_ptr<osg::Vec3Array>> CSVRender::Object::getMarkerGeometry(
+    bool isRotateMarker) const
+{
+    if (isRotateMarker)
+    {
+        const std::array<osg::Vec3f, 96> rotateVerts
+            = { osg::Vec3f(50, 0, 7.5), osg::Vec3f(50, 0, -7.5), osg::Vec3f(65, 0, 7.5), osg::Vec3f(65, 0, -7.5),
+                  osg::Vec3f(48.296295, 12.940934, 7.5), osg::Vec3f(48.296295, 12.940934, -7.5),
+                  osg::Vec3f(62.785187, 16.823215, 7.5), osg::Vec3f(62.785187, 16.823215, -7.5),
+                  osg::Vec3f(43.30129, 24.999968, 7.5), osg::Vec3f(43.30129, 24.999968, -7.5),
+                  osg::Vec3f(56.291676, 32.499958, 7.5), osg::Vec3f(56.291676, 32.499958, -7.5),
+                  osg::Vec3f(35.355377, 35.3553, 7.5), osg::Vec3f(35.355377, 35.3553, -7.5),
+                  osg::Vec3f(45.96199, 45.96189, 7.5), osg::Vec3f(45.96199, 45.96189, -7.5),
+                  osg::Vec3f(25.000065, 43.301235, 7.5), osg::Vec3f(25.000065, 43.301235, -7.5),
+                  osg::Vec3f(32.500084, 56.291603, 7.5), osg::Vec3f(32.500084, 56.291603, -7.5),
+                  osg::Vec3f(12.941046, 48.29627, 7.5), osg::Vec3f(12.941046, 48.29627, -7.5),
+                  osg::Vec3f(16.82336, 62.78515, 7.5), osg::Vec3f(16.82336, 62.78515, -7.5),
+                  osg::Vec3f(0.00011106325, 50, 7.5), osg::Vec3f(0.00011106325, 50, -7.5),
+                  osg::Vec3f(0.00014438223, 65, 7.5), osg::Vec3f(0.00014438223, 65, -7.5),
+                  osg::Vec3f(-12.940825, 48.296326, 7.5), osg::Vec3f(-12.940825, 48.296326, -7.5),
+                  osg::Vec3f(-16.823072, 62.785225, 7.5), osg::Vec3f(-16.823072, 62.785225, -7.5),
+                  osg::Vec3f(-24.999868, 43.301346, 7.5), osg::Vec3f(-24.999868, 43.301346, -7.5),
+                  osg::Vec3f(-32.49983, 56.29175, 7.5), osg::Vec3f(-32.49983, 56.29175, -7.5),
+                  osg::Vec3f(-35.35522, 35.355457, 7.5), osg::Vec3f(-35.35522, 35.355457, -7.5),
+                  osg::Vec3f(-45.96179, 45.962093, 7.5), osg::Vec3f(-45.96179, 45.962093, -7.5),
+                  osg::Vec3f(-43.301174, 25.000168, 7.5), osg::Vec3f(-43.301174, 25.000168, -7.5),
+                  osg::Vec3f(-56.291527, 32.500217, 7.5), osg::Vec3f(-56.291527, 32.500217, -7.5),
+                  osg::Vec3f(-48.296238, 12.941154, 7.5), osg::Vec3f(-48.296238, 12.941154, -7.5),
+                  osg::Vec3f(-62.785107, 16.8235, 7.5), osg::Vec3f(-62.785107, 16.8235, -7.5),
+                  osg::Vec3f(-50, 0.0002221265, 7.5), osg::Vec3f(-50, 0.0002221265, -7.5),
+                  osg::Vec3f(-65, 0.00028876445, 7.5), osg::Vec3f(-65, 0.00028876445, -7.5),
+                  osg::Vec3f(-48.296356, -12.940712, 7.5), osg::Vec3f(-48.296356, -12.940712, -7.5),
+                  osg::Vec3f(-62.785263, -16.822926, 7.5), osg::Vec3f(-62.785263, -16.822926, -7.5),
+                  osg::Vec3f(-43.3014, -24.999771, 7.5), osg::Vec3f(-43.3014, -24.999771, -7.5),
+                  osg::Vec3f(-56.29182, -32.499702, 7.5), osg::Vec3f(-56.29182, -32.499702, -7.5),
+                  osg::Vec3f(-35.355545, -35.355133, 7.5), osg::Vec3f(-35.355545, -35.355133, -7.5),
+                  osg::Vec3f(-45.962208, -45.961674, 7.5), osg::Vec3f(-45.962208, -45.961674, -7.5),
+                  osg::Vec3f(-25.000263, -43.301117, 7.5), osg::Vec3f(-25.000263, -43.301117, -7.5),
+                  osg::Vec3f(-32.50034, -56.291454, 7.5), osg::Vec3f(-32.50034, -56.291454, -7.5),
+                  osg::Vec3f(-12.941271, -48.296207, 7.5), osg::Vec3f(-12.941271, -48.296207, -7.5),
+                  osg::Vec3f(-16.823652, -62.78507, 7.5), osg::Vec3f(-16.823652, -62.78507, -7.5),
+                  osg::Vec3f(-0.00033318976, -50, 7.5), osg::Vec3f(-0.00033318976, -50, -7.5),
+                  osg::Vec3f(-0.0004331467, -65, 7.5), osg::Vec3f(-0.0004331467, -65, -7.5),
+                  osg::Vec3f(12.940605, -48.296383, 7.5), osg::Vec3f(12.940605, -48.296383, -7.5),
+                  osg::Vec3f(16.822786, -62.785297, 7.5), osg::Vec3f(16.822786, -62.785297, -7.5),
+                  osg::Vec3f(24.999666, -43.301464, 7.5), osg::Vec3f(24.999666, -43.301464, -7.5),
+                  osg::Vec3f(32.499565, -56.2919, 7.5), osg::Vec3f(32.499565, -56.2919, -7.5),
+                  osg::Vec3f(35.355064, -35.355614, 7.5), osg::Vec3f(35.355064, -35.355614, -7.5),
+                  osg::Vec3f(45.961582, -45.962296, 7.5), osg::Vec3f(45.961582, -45.962296, -7.5),
+                  osg::Vec3f(43.301064, -25.00036, 7.5), osg::Vec3f(43.301064, -25.00036, -7.5),
+                  osg::Vec3f(56.29138, -32.50047, 7.5), osg::Vec3f(56.29138, -32.50047, -7.5),
+                  osg::Vec3f(48.296177, -12.941379, 7.5), osg::Vec3f(48.296177, -12.941379, -7.5),
+                  osg::Vec3f(62.78503, -16.823792, 7.5), osg::Vec3f(62.78503, -16.823792, -7.5) };
+
+        constexpr std::array<unsigned short, 576> rotateTris = { 0, 4, 5, 0, 5, 1, 2, 6, 4, 2, 4, 0, 3, 7, 6, 3, 6, 2,
+            1, 5, 7, 1, 7, 3, 4, 8, 9, 4, 9, 5, 6, 10, 8, 6, 8, 4, 7, 11, 10, 7, 10, 6, 5, 9, 11, 5, 11, 7, 8, 12, 13,
+            8, 13, 9, 10, 14, 12, 10, 12, 8, 11, 15, 14, 11, 14, 10, 9, 13, 15, 9, 15, 11, 12, 16, 17, 12, 17, 13, 14,
+            18, 16, 14, 16, 12, 15, 19, 18, 15, 18, 14, 13, 17, 19, 13, 19, 15, 16, 20, 21, 16, 21, 17, 18, 22, 20, 18,
+            20, 16, 19, 23, 22, 19, 22, 18, 17, 21, 23, 17, 23, 19, 20, 24, 25, 20, 25, 21, 22, 26, 24, 22, 24, 20, 23,
+            27, 26, 23, 26, 22, 21, 25, 27, 21, 27, 23, 24, 28, 29, 24, 29, 25, 26, 30, 28, 26, 28, 24, 27, 31, 30, 27,
+            30, 26, 25, 29, 31, 25, 31, 27, 28, 32, 33, 28, 33, 29, 30, 34, 32, 30, 32, 28, 31, 35, 34, 31, 34, 30, 29,
+            33, 35, 29, 35, 31, 32, 36, 37, 32, 37, 33, 34, 38, 36, 34, 36, 32, 35, 39, 38, 35, 38, 34, 33, 37, 39, 33,
+            39, 35, 36, 40, 41, 36, 41, 37, 38, 42, 40, 38, 40, 36, 39, 43, 42, 39, 42, 38, 37, 41, 43, 37, 43, 39, 40,
+            44, 45, 40, 45, 41, 42, 46, 44, 42, 44, 40, 43, 47, 46, 43, 46, 42, 41, 45, 47, 41, 47, 43, 44, 48, 49, 44,
+            49, 45, 46, 50, 48, 46, 48, 44, 47, 51, 50, 47, 50, 46, 45, 49, 51, 45, 51, 47, 48, 52, 53, 48, 53, 49, 50,
+            54, 52, 50, 52, 48, 51, 55, 54, 51, 54, 50, 49, 53, 55, 49, 55, 51, 52, 56, 57, 52, 57, 53, 54, 58, 56, 54,
+            56, 52, 55, 59, 58, 55, 58, 54, 53, 57, 59, 53, 59, 55, 56, 60, 61, 56, 61, 57, 58, 62, 60, 58, 60, 56, 59,
+            63, 62, 59, 62, 58, 57, 61, 63, 57, 63, 59, 60, 64, 65, 60, 65, 61, 62, 66, 64, 62, 64, 60, 63, 67, 66, 63,
+            66, 62, 61, 65, 67, 61, 67, 63, 64, 68, 69, 64, 69, 65, 66, 70, 68, 66, 68, 64, 67, 71, 70, 67, 70, 66, 65,
+            69, 71, 65, 71, 67, 68, 72, 73, 68, 73, 69, 70, 74, 72, 70, 72, 68, 71, 75, 74, 71, 74, 70, 69, 73, 75, 69,
+            75, 71, 72, 76, 77, 72, 77, 73, 74, 78, 76, 74, 76, 72, 75, 79, 78, 75, 78, 74, 73, 77, 79, 73, 79, 75, 76,
+            80, 81, 76, 81, 77, 78, 82, 80, 78, 80, 76, 79, 83, 82, 79, 82, 78, 77, 81, 83, 77, 83, 79, 80, 84, 85, 80,
+            85, 81, 82, 86, 84, 82, 84, 80, 83, 87, 86, 83, 86, 82, 81, 85, 87, 81, 87, 83, 84, 88, 89, 84, 89, 85, 86,
+            90, 88, 86, 88, 84, 87, 91, 90, 87, 90, 86, 85, 89, 91, 85, 91, 87, 88, 92, 93, 88, 93, 89, 90, 94, 92, 90,
+            92, 88, 91, 95, 94, 91, 94, 90, 89, 93, 95, 89, 95, 91, 92, 0, 1, 92, 1, 93, 94, 2, 0, 94, 0, 92, 95, 3, 2,
+            95, 2, 94, 93, 1, 3, 93, 3, 95 };
+
+        return std::make_pair(
+            new osg::DrawElementsUShort(osg::PrimitiveSet::TRIANGLES, rotateTris.begin(), rotateTris.end()),
+            new osg::Vec3Array(rotateVerts.begin(), rotateVerts.end()));
+    }
+
+    constexpr float headWidth = MarkerHeadWidth / 2;
+
+    const std::array<osg::Vec3f, 5> moveScaleVerts = {
+        // head backside
+        osg::Vec3f(-headWidth, -headWidth, MarkerShaftBaseLength),
+        osg::Vec3f(-headWidth, headWidth, MarkerShaftBaseLength),
+        osg::Vec3f(headWidth, headWidth, MarkerShaftBaseLength),
+        osg::Vec3f(headWidth, -headWidth, MarkerShaftBaseLength),
+        // head
+        osg::Vec3f(0, 0, MarkerShaftBaseLength + MarkerHeadLength),
+    };
+
+    constexpr std::array<unsigned short, 18> moveScaleTris = { // head, backside
+        0, 1, 2, 2, 3, 0,
+        // head
+        4, 1, 0, 4, 2, 1, 4, 3, 2, 4, 0, 3
+    };
+
+    return std::make_pair(
+        new osg::DrawElementsUShort(osg::PrimitiveSet::TRIANGLES, moveScaleTris.begin(), moveScaleTris.end()),
+        new osg::Vec3Array(moveScaleVerts.begin(), moveScaleVerts.end()));
 }
 
 osg::Vec3f CSVRender::Object::getMarkerPosition(float x, float y, float z, int axis) const
