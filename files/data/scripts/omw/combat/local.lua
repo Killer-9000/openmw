@@ -119,7 +119,6 @@ local function adjustDamageForArmor(damage)
 end
 
 local function pickRandomArmorForHit()
-    print('settings.redistributeShieldHitsWhenNotWearingShield: '..tostring(settings.redistributeShieldHitsWhenNotWearingShield))
     local slot = nil
     local roll = math.random(0, 99) -- randIntUniform(0, 100)
     if roll >= 10 then
