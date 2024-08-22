@@ -215,14 +215,15 @@ local function spawnBloodEffect(position)
 
     -- TODO: implement a Misc::correctMeshPath equivalent instead?
     -- All it ever does it append 'meshes\\' though
-    bloodEffectModel = 'meshes\\'..core.getFallbackString(bloodEffectModel)
+    bloodEffectModel = 'meshes\\'..core.getGMST(bloodEffectModel)
 
     local bloodType = self.object.type.record(self.object).bloodType
     local bloodTexture = 'Blood_Texture_'..tostring(bloodType)
-    bloodTexture = core.getFallbackString(bloodTexture)
+    bloodTexture = core.getGMST(bloodTexture)
     if not bloodTexture or bloodTexture == '' then
-        bloodTexture = core.getFallbackString('Blood_Texture_0')
+        bloodTexture = core.getGMST('Blood_Texture_0')
     end
+    print('blood texture: '..tostring(bloodTexture))
     core.sendGlobalEvent('SpawnVfx', {
         model = bloodEffectModel,
         position = position,

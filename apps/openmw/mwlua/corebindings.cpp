@@ -162,11 +162,6 @@ namespace MWLua
         }
 
         api["getGameDifficulty"] = []() { return Settings::game().mDifficulty.get(); };
-        api["getFallbackString"] = [](std::string_view fallback) { return Fallback::Map::getString(fallback); };
-        api["getFallbackFloat"] = [](std::string_view fallback) { return Fallback::Map::getFloat(fallback); };
-        api["getFallbackInt"] = [](std::string_view fallback) { return Fallback::Map::getInt(fallback); };
-        api["getFallbackBool"] = [](std::string_view fallback) { return Fallback::Map::getBool(fallback); };
-        api["getFallbackColour"] = [](std::string_view fallback) { return Fallback::Map::getColour(fallback); };
 
         sol::table readOnlyApi = LuaUtil::makeReadOnly(api);
         return context.setTypePackage(readOnlyApi, "openmw_core");
