@@ -9,10 +9,12 @@ return {
         local section = storage.globalSection(combatGroup)
 
         local settings = {
-            unarmedCreatureAttacksDamageArmor = false
+            unarmedCreatureAttacksDamageArmor = false,
+            redistributeShieldHitsWhenNotWearingShield = false
         }
         local function updateSettings()
             settings.unarmedCreatureAttacksDamageArmor = section:get('unarmedCreatureAttacksDamageArmor')
+            settings.redistributeShieldHitsWhenNotWearingShield = section:get('redistributeShieldHitsWhenNotWearingShield')
         end
         section:subscribe(async:callback(updateSettings))
         updateSettings()
@@ -46,6 +48,7 @@ return {
             order = 0,
             settings = {
                 boolSetting('unarmedCreatureAttacksDamageArmor', false),
+                boolSetting('redistributeShieldHitsWhenNotWearingShield', false),
             },
         })
     end,

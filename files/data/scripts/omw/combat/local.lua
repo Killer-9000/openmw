@@ -119,13 +119,14 @@ local function adjustDamageForArmor(damage)
 end
 
 local function pickRandomArmorForHit()
+    print('settings.redistributeShieldHitsWhenNotWearingShield: '..tostring(settings.redistributeShieldHitsWhenNotWearingShield))
     local slot = nil
     local roll = math.random(0, 99) -- randIntUniform(0, 100)
-    if roll >= 90 then
+    if roll >= 10 then
         slot = Actor.EQUIPMENT_SLOT.CarriedLeft
-        if not Actor.getEquipment(self, slot) then
-            -- As a special case, if shield is empty fall back to other slots instead
-            -- of going unarmored
+        local item = Actor.getEquipment(self, slot)
+        local haveShield = item and Armor.objectIsInstance(item)
+        if settings.redistributeShieldHitsWhenNotWearingShield and not haveShield then
             if math.random(0, 1) == 0 then -- randIntUniform(0, 2)
                 slot = Actor.EQUIPMENT_SLOT.Cuirass
             else

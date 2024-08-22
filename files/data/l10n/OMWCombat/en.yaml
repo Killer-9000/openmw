@@ -7,7 +7,7 @@ unarmedCreatureAttacksDamageArmor: "Unarmed creature attacks damage armor"
 unarmedCreatureAttacksDamageArmorDescription: |
     Unarmed creatures now also damage armor.
 
-npcAlwaysUseBestAttack: "NPCs always use best attack"
-npcAlwaysUseBestAttackDescription: |
-    NPCs always uses the best attack, instead of picking random attacks.
+redistributeShieldHitsWhenNotWearingShield: "Redistribute shield hits when not wearing a shield"
+redistributeShieldHitsWhenNotWearingShieldDescription: |
+    Equivalent to "Shield hit location fix" from MCP. Redistributes hits to the shield armor slot to left pauldron or cuirass when not wearing a shield.
     
