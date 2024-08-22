@@ -88,3 +88,57 @@ Example usage.
             }
         }
     }
+
+Flow Map
+--------
+
+This effect animates and distorts the uv map of a texture using a flow map texture. This can be commonly
+used to simulate flowing liquids or magical effects. It works by distorting the uv according to the flow map texture,
+then blending to another phase of the same uv at a different time offset. The flow map effect can only be applied to
+geometry nodes, such as `NiTriShape`. The flow map effect only gets applied to the diffuse texture, and if they exist
+then it applies to the normal map and specular map as well.
+
+Variables.
+
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| Name    | Description                                                                                            | Type    | Default |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| strength| The strength of the flow map uv distortion. Scales linearly.                                           | float   | 1       |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| speed   | The speed of the flow map, affects both the uv distortion and the phase change.                        | float   | 1       |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| offset  | The time offset of the flow map. Controls where the animation starts.                                  | float   | 0       |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| jump    | Controls the uv offset applied with each phase shift, along the x and y axis.                          | vec2f   | [0, 0]  |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+
+The flow map requires a texture and uv set to use. The red and green channels of the flow map texture are the flow directions
+in x and y respectively, the alpha channel is used to offset the phase change, hiding repetition. The blue channel is ignored.
+The texture path and uv set are defined in a JSON object with the name `texture`.
+
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| Name    | Description                                                                                            | Type    | Default |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| path    | Path to the flow map texture in the VFS. This is required.                                             | string  | nullptr |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| uvSet   | ID of the uv set to use for the flow map texture.                                                      | int     | 0       |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+
+Example usage.
+
+::
+
+    omw:data {
+        "shader" : {
+            "flowmap" : {
+                "strength": 0.5,
+                "speed": 1.0,
+                "offset": 0.0,
+                "jump": [0.25, 0.24],
+                "texture": {
+                    "path" : "flowmap.tga",
+                    "uvSet": 1
+                }
+            }
+        }
+    }

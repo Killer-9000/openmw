@@ -148,7 +148,7 @@ vec2 screenCoords = gl_FragCoord.xy / screenRes;
 #if @diffuseMap
 
 #if @flowMap
-    gl_FragData[0] = applyFlowMap(diffuseMap, diffuseMapUV + offset, flowMap, flowMapUV, osg_SimulationTime); // using decal map for placeholder
+    gl_FragData[0] = applyFlowMap(diffuseMap, diffuseMapUV + offset, flowMap, flowMapUV, osg_SimulationTime);
 #else
     gl_FragData[0] = texture2D(diffuseMap, diffuseMapUV + offset);
 #endif
@@ -181,7 +181,7 @@ vec2 screenCoords = gl_FragCoord.xy / screenRes;
 #if @normalMap
 
 #if @flowMap
-    vec4 normalTex = applyFlowMap(normalMap, normalMapUV + offset, flowMap, flowMapUV, osg_SimulationTime); // using decal map for placeholder
+    vec4 normalTex = applyFlowMap(normalMap, normalMapUV + offset, flowMap, flowMapUV, osg_SimulationTime);
 #else
     vec4 normalTex = texture2D(normalMap, normalMapUV + offset);
 #endif
