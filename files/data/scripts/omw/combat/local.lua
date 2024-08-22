@@ -224,7 +224,6 @@ local function spawnBloodEffect(position)
     if not bloodTexture or bloodTexture == '' then
         bloodTexture = core.getGMST('Blood_Texture_0')
     end
-    print('blood texture: '..tostring(bloodTexture))
     core.sendGlobalEvent('SpawnVfx', {
         model = bloodEffectModel,
         position = position,
@@ -256,7 +255,7 @@ local function onHit(data)
     elseif data.attacker and Player.objectIsInstance(data.attacker) then
         core.sound.playSound3d('miss', self)
     end
-    Actor._hit(self, data)
+    Actor._onHit(self, data)
 end
 
 ---

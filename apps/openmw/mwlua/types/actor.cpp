@@ -420,7 +420,7 @@ namespace MWLua
             return ptr.getClass().getCapacity(ptr);
         };
 
-        actor["_hit"] = [context](const SelfObject& self, const sol::table& options) {
+        actor["_onHit"] = [context](const SelfObject& self, const sol::table& options) {
             sol::table damageLua = options.get<sol::table>("damage");
             std::map<std::string, float> damageCpp;
             for (auto& [key, value] : damageLua)
