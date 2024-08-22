@@ -14,12 +14,7 @@ local isPlayer = Player.objectIsInstance(self)
 
 local onHitHandlers = {}
 
-local settings = require('scripts.omw.combat.settings')
-local unarmedCreatureAttacksDamageArmor = false
-local function updateSettings()
-    unarmedCreatureAttacksDamageArmor = settings.combat:get('unarmedCreatureAttacksDamageArmor')
-end
-settings.combat:subscribe(async:callback(updateSettings))
+local settings = require('scripts.omw.combat.common').getSettings()
 
 local function getSkill(actor, skillId)
     if Creature.objectIsInstance(actor) then
@@ -170,7 +165,7 @@ local function applyArmor(attack)
         end
         if item and Armor.objectIsInstance(item) then
             local attackerIsUnarmedCreature = attack.attacker and not attack.weapon and Creature.objectIsInstance(attack.attacker)
-            if unarmedCreatureAttacksDamageArmor or not attackerIsUnarmedCreature then
+            if settings.unarmedCreatureAttacksDamageArmor or not attackerIsUnarmedCreature then
                 core.sendGlobalEvent('ModifyItemCondition', { actor = self, item = item, amount = diff })
             end
 
@@ -262,10 +257,6 @@ local function onHit(data)
     Actor._hit(self, data)
 end
 
-local function onInit()
-    updateSettings()
-end
-
 ---
 -- Table of possible attack source types
 -- @type AttackSourceType
@@ -286,10 +277,6 @@ end
 -- @field [parent=#AttackInfo] openmw.types#Weapon ammo (Optional) Ammo
 -- @field [parent=#AttackInfo] openmw.util#Vector3 hitPos (Optional) Where on the victim the attack is landing. Used to spawn blood effects. Blood effects are skipped if nil.
 return {
-    engineHandlers = {
-        onInit = onInit,
-        onLoad = onInit,
-    },
     --- Basic combat interface
     -- @module Combat
     -- @usage require('openmw.interfaces').Combat

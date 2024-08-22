@@ -1,33 +1,36 @@
+local async = require('openmw.async')
 local storage = require('openmw.storage')
 local I = require('openmw.interfaces')
 
 local combatGroup = 'SettingsOMWCombat'
 
-if I.Settings then
-    if I.Settings.registerPage then
-        -- Can only register pages from the player script
+return {
+    getSettings = function()
+        local section = storage.globalSection(combatGroup)
+
+        local settings = {
+            unarmedCreatureAttacksDamageArmor = false
+        }
+        local function updateSettings()
+            settings.unarmedCreatureAttacksDamageArmor = section:get('unarmedCreatureAttacksDamageArmor')
+        end
+        section:subscribe(async:callback(updateSettings))
+        updateSettings()
+        return settings
+    end,
+    registerSettingsPage = function()
         I.Settings.registerPage({
           key = 'OMWCombat',
           l10n = 'OMWCombat',
           name = 'Combat',
           description = 'combatSettingsPageDescription',
         })
-    else
-        -- Register settings from the global script as they must be accessible to all actors
+    end,
+    registerSettingsGroup = function()
         local function boolSetting(key, default)
             return {
                 key = key,
                 renderer = 'checkbox',
-                name = key,
-                description = key..'Description',
-                default = default,
-            }
-        end
-
-        local function floatSetting(key, default)
-            return {
-                key = key,
-                renderer = 'number',
                 name = key,
                 description = key..'Description',
                 default = default,
@@ -45,11 +48,5 @@ if I.Settings then
                 boolSetting('unarmedCreatureAttacksDamageArmor', false),
             },
         })
-    end
-end
-
-local settings = {
-    combat = storage.globalSection(combatGroup),
+    end,
 }
-
-return settings

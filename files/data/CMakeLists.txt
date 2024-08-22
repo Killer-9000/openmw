@@ -88,9 +88,10 @@ set(BUILTIN_DATA_FILES
     scripts/omw/camera/settings.lua
     scripts/omw/camera/move360.lua
     scripts/omw/camera/first_person_auto_switch.lua
+    scripts/omw/combat/common.lua
     scripts/omw/combat/global.lua
     scripts/omw/combat/local.lua
-    scripts/omw/combat/settings.lua
+    scripts/omw/combat/player.lua
     scripts/omw/console/global.lua
     scripts/omw/console/local.lua
     scripts/omw/console/player.lua
