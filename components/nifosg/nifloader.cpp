@@ -630,6 +630,10 @@ namespace NifOsg
         {
             YAML::Node root = YAML::Load(data);
 
+            const bool isNiGeometry = isTypeNiGeometry(nifNode->recType);
+            const bool isBSGeometry = isTypeBSGeometry(nifNode->recType);
+            const bool isGeometry = isNiGeometry || isBSGeometry;
+
             for (const auto& it : root["shader"])
             {
                 std::string key = it.first.as<std::string>();
@@ -652,7 +656,7 @@ namespace NifOsg
                 }
                 else if (key == "flowmap")
                 {
-                    if (nifNode->recType != Nif::RC_NiTriShape)
+                    if (!isGeometry)
                     {
                         throw Nif::Exception(
                             "flowmap effect can only be used on geometry nodes such as NiTriShape", mFilename.string());

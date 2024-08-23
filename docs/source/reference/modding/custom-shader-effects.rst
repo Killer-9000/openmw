@@ -92,11 +92,18 @@ Example usage.
 Flow Map
 --------
 
-This effect animates and distorts the uv map of a texture using a flow map texture. This can be commonly
-used to simulate flowing liquids or magical effects. It works by distorting the uv according to the flow map texture,
-then blending to another phase of the same uv at a different time offset. The flow map effect can only be applied to
-geometry nodes, such as `NiTriShape`. The flow map effect only gets applied to the diffuse texture, and if they exist
-then it applies to the normal map and specular map as well.
++-----------------+
+| Supported Nodes |
++-----------------+
+| NiTriShape      |
++-----------------+
+| NiTriStrips     |
++-----------------+
+
+This effect allows textured geometry to be animated and distorted using flow map textures. This can be useful for simulating
+flowing liquids or magical effects. UV maps are distorted according to the flow map texture. They are then blended with
+another phase of the same UV at a different time offset. Flow maps can only be applied to geometry nodes, such as `NiTriShape`,
+and affects the diffuse, normal, and specular maps.
 
 Variables.
 
@@ -113,8 +120,8 @@ Variables.
 +---------+--------------------------------------------------------------------------------------------------------+---------+---------+
 
 The flow map requires a texture and uv set to use. The red and green channels of the flow map texture are the flow directions
-in x and y respectively, the alpha channel is used to offset the phase change, hiding repetition. The blue channel is ignored.
-The texture path and uv set are defined in a JSON object with the name `texture`.
+in x and y respectively, the blue channel is used to offset the phase change, hiding repetition. The texture path and uv set
+are defined in a JSON object with the name `texture`.
 
 +---------+--------------------------------------------------------------------------------------------------------+---------+---------+
 | Name    | Description                                                                                            | Type    | Default |

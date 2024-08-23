@@ -26,7 +26,7 @@ vec4 applyFlowMap(sampler2D tex, vec2 texUV, sampler2D flowMapTex, vec2 flowMapU
     vec2 flowVector = texture2D(flowMapTex, flowMapUV).xy * 2.0 - 1.0;
     flowVector *= flowMapStrength;
 
-    float noise = texture2D(flowMapTex, flowMapUV).a;
+    float noise = texture2D(flowMapTex, flowMapUV).z;
     time = time * flowMapSpeed + noise;
 
     vec3 uvwA = flowUVW(texUV, flowVector, flowMapJump, flowMapOffset, time, 0.0);
