@@ -121,12 +121,12 @@ end
 local function pickRandomArmorForHit()
     local slot = nil
     local roll = math.random(0, 99) -- randIntUniform(0, 100)
-    if roll >= 10 then
+    if roll >= 90 then
         slot = Actor.EQUIPMENT_SLOT.CarriedLeft
         local item = Actor.getEquipment(self, slot)
         local haveShield = item and Armor.objectIsInstance(item)
         if settings.redistributeShieldHitsWhenNotWearingShield and not haveShield then
-            if math.random(0, 1) == 0 then -- randIntUniform(0, 2)
+            if roll >= 95 then
                 slot = Actor.EQUIPMENT_SLOT.Cuirass
             else
                 slot = Actor.EQUIPMENT_SLOT.LeftPauldron
