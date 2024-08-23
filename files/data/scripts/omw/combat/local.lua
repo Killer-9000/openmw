@@ -199,7 +199,7 @@ local function adjustDamageForDifficulty(damage, attacker)
             x = difficultyTerm / fDifficultyMult
         end
     elseif attackerIsPlayer then
-        -- Defending actor is a player
+        -- Attacking actor is a player
         if difficultyTerm > 0 then
             x = -difficultyTerm / fDifficultyMult
         else
