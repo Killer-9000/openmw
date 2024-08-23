@@ -5,21 +5,6 @@ local I = require('openmw.interfaces')
 local combatGroup = 'SettingsOMWCombat'
 
 return {
-    getSettings = function()
-        local section = storage.globalSection(combatGroup)
-
-        local settings = {
-            unarmedCreatureAttacksDamageArmor = false,
-            redistributeShieldHitsWhenNotWearingShield = false
-        }
-        local function updateSettings()
-            settings.unarmedCreatureAttacksDamageArmor = section:get('unarmedCreatureAttacksDamageArmor')
-            settings.redistributeShieldHitsWhenNotWearingShield = section:get('redistributeShieldHitsWhenNotWearingShield')
-        end
-        section:subscribe(async:callback(updateSettings))
-        updateSettings()
-        return settings
-    end,
     registerSettingsPage = function()
         I.Settings.registerPage({
           key = 'OMWCombat',

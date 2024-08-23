@@ -1,10 +1,11 @@
+local animation = require('openmw.animation')
+local async = require('openmw.async')
+local core = require('openmw.core')
+local I = require('openmw.interfaces')
 local self = require('openmw.self')
+local storage = require('openmw.storage')
 local types = require('openmw.types')
 local util = require('openmw.util')
-local core = require('openmw.core')
-local async = require('openmw.async')
-local animation = require('openmw.animation')
-local I = require('openmw.interfaces')
 local Actor = types.Actor
 local Weapon = types.Weapon
 local Player = types.Player
@@ -14,7 +15,7 @@ local isPlayer = Player.objectIsInstance(self)
 
 local onHitHandlers = {}
 
-local settings = require('scripts.omw.combat.common').getSettings()
+local settings = storage.globalSection('SettingsOMWCombat')
 
 local function getSkill(actor, skillId)
     if Creature.objectIsInstance(actor) then
@@ -125,7 +126,7 @@ local function pickRandomArmorForHit()
         slot = Actor.EQUIPMENT_SLOT.CarriedLeft
         local item = Actor.getEquipment(self, slot)
         local haveShield = item and Armor.objectIsInstance(item)
-        if settings.redistributeShieldHitsWhenNotWearingShield and not haveShield then
+        if settings:get('redistributeShieldHitsWhenNotWearingShield') and not haveShield then
             if roll >= 95 then
                 slot = Actor.EQUIPMENT_SLOT.Cuirass
             else
@@ -165,7 +166,7 @@ local function applyArmor(attack)
         end
         if item and Armor.objectIsInstance(item) then
             local attackerIsUnarmedCreature = attack.attacker and not attack.weapon and Creature.objectIsInstance(attack.attacker)
-            if settings.unarmedCreatureAttacksDamageArmor or not attackerIsUnarmedCreature then
+            if settings:get('unarmedCreatureAttacksDamageArmor') or not attackerIsUnarmedCreature then
                 core.sendGlobalEvent('ModifyItemCondition', { actor = self, item = item, amount = diff })
             end
 
