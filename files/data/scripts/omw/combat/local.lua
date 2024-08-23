@@ -211,14 +211,14 @@ local function adjustDamageForDifficulty(damage, attacker)
 end
 
 local function spawnBloodEffect(position)
-    local bloodEffectModel = 'Blood_Model_'..tostring(math.random(0, 2)) -- randIntUniformClosed(0, 2)
+    local bloodEffectModel = string.format('Blood_Model_%d', math.random(0, 2)) -- randIntUniformClosed(0, 2)
 
     -- TODO: implement a Misc::correctMeshPath equivalent instead?
     -- All it ever does it append 'meshes\\' though
-    bloodEffectModel = 'meshes\\'..core.getGMST(bloodEffectModel)
+    bloodEffectModel = 'meshes/'..core.getGMST(bloodEffectModel)
 
-    local bloodType = self.object.type.record(self.object).bloodType
-    local bloodTexture = 'Blood_Texture_'..tostring(bloodType)
+    local record = self.object.type.record(self.object)
+    local bloodTexture = string.format('Blood_Texture_%d', record.bloodType)
     bloodTexture = core.getGMST(bloodTexture)
     if not bloodTexture or bloodTexture == '' then
         bloodTexture = core.getGMST('Blood_Texture_0')
