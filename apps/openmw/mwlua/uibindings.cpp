@@ -17,6 +17,7 @@
 
 #include "../mwbase/environment.hpp"
 #include "../mwbase/windowmanager.hpp"
+#include "../mwgui/inventorywindow.hpp"
 
 namespace MWLua
 {

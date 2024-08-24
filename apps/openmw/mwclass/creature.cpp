@@ -31,6 +31,8 @@
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
 
+#include "../mwlua/localscripts.hpp"
+
 #include "../mwworld/actionopen.hpp"
 #include "../mwworld/actiontalk.hpp"
 #include "../mwworld/cellstore.hpp"
@@ -593,8 +595,7 @@ namespace MWClass
 
     float Creature::getArmorRating(const MWWorld::Ptr& ptr) const
     {
-        // Equipment armor rating is deliberately ignored.
-        return getCreatureStats(ptr).getMagicEffects().getOrDefault(ESM::MagicEffect::Shield).getMagnitude();
+        return ptr.getRefData().getLuaScripts()->callInterface<int>("Combat", "getArmorRating").value_or(0);
     }
 
     float Creature::getCapacity(const MWWorld::Ptr& ptr) const

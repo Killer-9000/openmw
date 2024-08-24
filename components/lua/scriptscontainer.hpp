@@ -164,6 +164,25 @@ namespace LuaUtil
 
         virtual bool isActive() const { return false; }
 
+        // Call a function on an interface.
+        template <typename T, typename... Args>
+        std::optional<T> callInterface(std::string_view interfaceName, std::string_view identifier, const Args&... args)
+        {
+            auto I = mPublicInterfaces.get<sol::optional<sol::table>>(interfaceName);
+            if (I)
+            {
+                auto o = I->get_or<sol::object>(identifier, sol::nil);
+                if (o.is<sol::function>())
+                {
+                    sol::object res = o.as<sol::function>().call(args...);
+                    if (res.is<T>())
+                        return res.as<T>();
+                }
+            }
+
+            return std::nullopt;
+        }
+
     protected:
         struct Handler
         {

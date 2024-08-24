@@ -29,6 +29,8 @@
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
 
+#include "../mwlua/localscripts.hpp"
+
 #include "../mwmechanics/actorutil.hpp"
 #include "../mwmechanics/aisetting.hpp"
 #include "../mwmechanics/autocalcspell.hpp"
@@ -1069,50 +1071,7 @@ namespace MWClass
 
     float Npc::getArmorRating(const MWWorld::Ptr& ptr) const
     {
-        const MWWorld::Store<ESM::GameSetting>& store
-            = MWBase::Environment::get().getESMStore()->get<ESM::GameSetting>();
-
-        MWMechanics::NpcStats& stats = getNpcStats(ptr);
-        const MWWorld::InventoryStore& invStore = getInventoryStore(ptr);
-
-        float fUnarmoredBase1 = store.find("fUnarmoredBase1")->mValue.getFloat();
-        float fUnarmoredBase2 = store.find("fUnarmoredBase2")->mValue.getFloat();
-        float unarmoredSkill = getSkill(ptr, ESM::Skill::Unarmored);
-
-        float ratings[MWWorld::InventoryStore::Slots];
-        for (int i = 0; i < MWWorld::InventoryStore::Slots; i++)
-        {
-            MWWorld::ConstContainerStoreIterator it = invStore.getSlot(i);
-            if (it == invStore.end() || it->getType() != ESM::Armor::sRecordId)
-            {
-                // unarmored
-                ratings[i] = (fUnarmoredBase1 * unarmoredSkill) * (fUnarmoredBase2 * unarmoredSkill);
-            }
-            else
-            {
-                ratings[i] = it->getClass().getEffectiveArmorRating(*it, ptr);
-
-                // Take in account armor condition
-                const bool hasHealth = it->getClass().hasItemHealth(*it);
-                if (hasHealth)
-                {
-                    ratings[i] *= it->getClass().getItemNormalizedHealth(*it);
-                }
-            }
-        }
-
-        float shield = stats.getMagicEffects().getOrDefault(ESM::MagicEffect::Shield).getMagnitude();
-
-        return ratings[MWWorld::InventoryStore::Slot_Cuirass] * 0.3f
-            + (ratings[MWWorld::InventoryStore::Slot_CarriedLeft] + ratings[MWWorld::InventoryStore::Slot_Helmet]
-                  + ratings[MWWorld::InventoryStore::Slot_Greaves] + ratings[MWWorld::InventoryStore::Slot_Boots]
-                  + ratings[MWWorld::InventoryStore::Slot_LeftPauldron]
-                  + ratings[MWWorld::InventoryStore::Slot_RightPauldron])
-            * 0.1f
-            + (ratings[MWWorld::InventoryStore::Slot_LeftGauntlet]
-                  + ratings[MWWorld::InventoryStore::Slot_RightGauntlet])
-            * 0.05f
-            + shield;
+        return ptr.getRefData().getLuaScripts()->callInterface<int>("Combat", "getArmorRating").value_or(0);
     }
 
     void Npc::adjustScale(const MWWorld::ConstPtr& ptr, osg::Vec3f& scale, bool rendering) const
