@@ -147,18 +147,10 @@ namespace MWWorld
         ///               enums. ignored for creature attacks.
         /// (default implementation: throw an exception)
 
-        virtual void onHit(const MWWorld::Ptr& ptr, float damage, bool ishealth, const MWWorld::Ptr& object,
-            const MWWorld::Ptr& attacker, const osg::Vec3f& hitPosition, bool successful,
-            const MWMechanics::DamageSourceType sourceType) const;
-        ///< Alerts \a ptr that it's being hit for \a damage points to health if \a ishealth is
-        /// true (else fatigue) by \a object (sword, arrow, etc). \a attacker specifies the
-        /// actor responsible for the attack. \a successful specifies if the hit is
-        /// successful or not. \a sourceType classifies the damage source.
-
-        virtual void onHitLua(const MWWorld::Ptr& ptr, std::map<std::string, float> damages, const MWWorld::Ptr& object,
-            const MWWorld::Ptr& attacker, const osg::Vec3f& hitPosition, bool successful,
-            const MWMechanics::DamageSourceType sourceType) const;
-        ///< Alerts \a ptr that it's being hit for \a damage by \a object (sword, arrow, etc). \a attacker specifies the
+        virtual void onHit(const MWWorld::Ptr& ptr, std::map<std::string, float> damages, const MWWorld::Ptr& object,
+            const MWWorld::Ptr& attacker, bool successful, const MWMechanics::DamageSourceType sourceType) const;
+        ///< Alerts \a ptr that it's being hit for \a damages by \a object (sword, arrow, etc). \a attacker specifies
+        ///< the
         /// actor responsible for the attack. \a successful specifies if the hit is
         /// successful or not. \a sourceType classifies the damage source.
 

@@ -421,11 +421,14 @@ namespace MWLua
         };
 
         actor["_onHit"] = [context](const SelfObject& self, const sol::table& options) {
-            sol::table damageLua = options.get<sol::table>("damage");
+            sol::optional<sol::table> damageLua = options.get<sol::optional<sol::table>>("damage");
             std::map<std::string, float> damageCpp;
-            for (auto& [key, value] : damageLua)
+            if (damageLua)
             {
-                damageCpp[key.as<std::string>()] = value.as<float>();
+                for (auto& [key, value] : damageLua.value())
+                {
+                    damageCpp[key.as<std::string>()] = value.as<float>();
+                }
             }
             std::string sourceTypeStr = options.get_or<std::string>("sourceType", "unspecified");
             MWMechanics::DamageSourceType sourceType = MWMechanics::DamageSourceType::Unspecified;
@@ -435,19 +438,20 @@ namespace MWLua
                 sourceType = MWMechanics::DamageSourceType::Ranged;
             else if (sourceTypeStr == "magic")
                 sourceType = MWMechanics::DamageSourceType::Magical;
+            sol::optional<Object> weapon = options.get<sol::optional<Object>>("weapon");
+            sol::optional<Object> ammo = options.get<sol::optional<Object>>("ammo");
 
             context.mLuaManager->addAction(
                 [self = self, damages = std::move(damageCpp), attacker = options.get<sol::optional<Object>>("attacker"),
-                    weapon = options.get<sol::optional<Object>>("weapon"), hitPos = options.get<osg::Vec3f>("hitPos"),
-                    successful = options.get<bool>("successful"), sourceType = sourceType] {
+                    weapon = ammo ? ammo : weapon, successful = options.get<bool>("successful"),
+                    sourceType = sourceType] {
                     MWWorld::Ptr attackerPtr;
                     MWWorld::Ptr weaponPtr;
                     if (attacker)
                         attackerPtr = attacker->ptr();
                     if (weapon)
                         weaponPtr = weapon->ptr();
-                    self.ptr().getClass().onHitLua(
-                        self.ptr(), damages, weaponPtr, attackerPtr, hitPos, successful, sourceType);
+                    self.ptr().getClass().onHit(self.ptr(), damages, weaponPtr, attackerPtr, successful, sourceType);
                 },
                 "HitAction");
         };
