@@ -29,7 +29,7 @@ return {
             page = 'OMWCombat',
             l10n = 'OMWCombat',
             name = 'combatSettings',
-            permanentStorage = true,
+            permanentStorage = false,
             order = 0,
             settings = {
                 boolSetting('unarmedCreatureAttacksDamageArmor', false),
