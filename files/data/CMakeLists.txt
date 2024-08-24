@@ -91,7 +91,7 @@ set(BUILTIN_DATA_FILES
     scripts/omw/combat/common.lua
     scripts/omw/combat/global.lua
     scripts/omw/combat/local.lua
-    scripts/omw/combat/player.lua
+    scripts/omw/combat/menu.lua
     scripts/omw/console/global.lua
     scripts/omw/console/local.lua
     scripts/omw/console/player.lua
