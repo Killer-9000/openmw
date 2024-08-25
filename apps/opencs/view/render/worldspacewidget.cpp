@@ -193,7 +193,7 @@ void CSVRender::WorldspaceWidget::selectionCycleTimerCallback()
     if (auto* object = getObjectByReferenceId(refId); object)
     {
         object->setSelected(true);
-        updateSelectionMarker(refId);
+        mSelectionMarker->updateSelectionMarker(refId);
     }
 }
 
@@ -888,19 +888,4 @@ void CSVRender::WorldspaceWidget::handleInteraction(InteractionType type, bool a
             handleInteractionPress(hit, type);
         }
     }
-}
-
-void CSVRender::WorldspaceWidget::addToSelectionHistory(const std::string& refId)
-{
-    mSelectionMarker->addToSelectionHistory(refId);
-}
-
-void CSVRender::WorldspaceWidget::removeFromSelectionHistory(const std::string& refId)
-{
-    mSelectionMarker->removeFromSelectionHistory(refId);
-}
-
-void CSVRender::WorldspaceWidget::updateSelectionMarker(const std::string& refId)
-{
-    mSelectionMarker->updateSelectionMarker(refId);
 }

@@ -389,6 +389,6 @@ CSVRender::Object* CSVRender::UnpagedWorldspaceWidget::getObjectByReferenceId(co
 {
     const auto& target = mCell->getObjectByReferenceId(referenceId);
     if (!target)
-        removeFromSelectionHistory(referenceId);
+        getSelectionMarker()->removeFromSelectionHistory(referenceId);
     return target;
 }

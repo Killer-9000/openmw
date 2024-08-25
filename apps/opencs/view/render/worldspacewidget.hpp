@@ -14,7 +14,6 @@
 #include <components/debug/debuglog.hpp>
 
 #include "instancedragmodes.hpp"
-#include "object.hpp"
 #include "objectmarker.hpp"
 #include "scenewidget.hpp"
 
@@ -227,12 +226,6 @@ namespace CSVRender
         EditMode* getEditMode();
 
         virtual CSVRender::Object* getObjectByReferenceId(const std::string& id) = 0;
-
-        void addToSelectionHistory(const std::string& refId);
-
-        void removeFromSelectionHistory(const std::string& refId);
-
-        void updateSelectionMarker(const std::string& refId = std::string());
 
         ObjectMarker* getSelectionMarker() { return mSelectionMarker.get(); }
         const ObjectMarker* getSelectionMarker() const { return mSelectionMarker.get(); }

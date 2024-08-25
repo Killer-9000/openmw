@@ -995,6 +995,6 @@ CSVRender::Object* CSVRender::PagedWorldspaceWidget::getObjectByReferenceId(cons
         if (const auto& object = cell->getObjectByReferenceId(referenceId))
             return object;
 
-    removeFromSelectionHistory(referenceId);
+    getSelectionMarker()->removeFromSelectionHistory(referenceId);
     return nullptr;
 }
