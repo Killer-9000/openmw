@@ -537,6 +537,8 @@ void CSVRender::Cell::handleSelectDrag(Object* object, DragMode dragMode)
 
 void CSVRender::Cell::selectInsideCube(const osg::Vec3d& pointA, const osg::Vec3d& pointB, DragMode dragMode)
 {
+    mSelectionMarker->detachMarker();
+
     for (auto& object : mObjects)
     {
         if (dragMode == DragMode_Select_Only)
