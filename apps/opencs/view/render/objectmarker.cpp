@@ -11,7 +11,7 @@
 
 namespace
 {
-    osg::Node* getNodeByName(osg::Group* root, const std::string& name)
+    osg::Node* getNodeByName(osg::Group* root, std::string_view name)
     {
         if (!root)
             return nullptr;
@@ -39,6 +39,10 @@ namespace
 
 namespace CSVRender
 {
+    static constexpr std::array<std::array<std::string_view, 3>, 3> NodeNames
+        = { { { { "X_Axis", "Y_Axis", "Z_Axis" } }, { { "X_Axis_Rot", "Y_Axis_Rot", "Z_Axis_Rot" } },
+            { { "X_Axis_Scale", "Y_Axis_Scale", "Z_Axis_Scale" } } } };
+
     ObjectMarkerTag::ObjectMarkerTag(Object* object, int axis)
         : ObjectTag(object)
         , mAxis(axis)
@@ -70,13 +74,46 @@ namespace CSVRender
         mBaseNode->setScale(osg::Vec3f(scale, scale, scale));
     }
 
-    void ObjectMarker::updateMarker(Object* object)
+    bool ObjectMarker::updateMarker(const std::string& refId)
     {
-        if (auto subMode = object->getSubMode(); subMode != mSubMode)
+        const auto& object = mWorldspaceWidget->getObjectByReferenceId(refId);
+
+        if (!object || !object->getSelected())
+            return false;
+
+        if (!object->getRootNode()->addChild(mRootNode))
+            throw std::runtime_error("Failed to add marker to object");
+
+        std::string markerName;
+
+        switch (object->getSubMode())
         {
-            mSubMode = subMode;
-            detachMarker();
+            case (Object::Mode_Rotate):
+                markerName = "rotateMarkers";
+                break;
+            case (Object::Mode_Scale):
+                markerName = "scaleMarkers";
+                break;
+            case (Object::Mode_Move):
+            default:
+                markerName = "moveMarkers";
+                break;
         }
+
+        if (const auto& targetMarker = getNodeByName(mBaseNode->asGroup(), markerName))
+        {
+            targetMarker->setNodeMask(Mask_Marker);
+            for (std::size_t axis = 0; axis < 3; ++axis)
+            {
+                std::string_view targetNode = NodeNames[object->getSubMode()][axis];
+                if (const auto& axisElement = getNodeByName(targetMarker->asGroup(), targetNode); axisElement)
+                    axisElement->setUserData(new ObjectMarkerTag(object, axis));
+                else
+                    throw std::runtime_error("Failed to find axis element!");
+            }
+            return true;
+        }
+        return false;
     }
 
     void ObjectMarker::detachMarker()
@@ -123,27 +160,6 @@ namespace CSVRender
             return;
 
         detachMarker();
-
-        const auto updateMarker = [this](const std::string& objId) -> bool {
-            if (const auto& object = mWorldspaceWidget->getObjectByReferenceId(objId); object && object->getSelected())
-            {
-                if (!object->getRootNode()->addChild(mRootNode))
-                    throw std::runtime_error("Failed to add marker to object");
-
-                if (const auto& moveScaleMarker = getNodeByName(mBaseNode->asGroup(), "moveMarkers"))
-                {
-                    for (const auto& [nodeName, axis] : mAxisData)
-                    {
-                        if (const auto& markerElement = getNodeByName(moveScaleMarker->asGroup(), nodeName))
-                            markerElement->setUserData(new ObjectMarkerTag(object, axis));
-                        else
-                            throw std::runtime_error("Failed to find marker element!");
-                    }
-                    return true;
-                }
-            }
-            return false;
-        };
 
         if (refId.empty())
         {

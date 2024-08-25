@@ -23,14 +23,6 @@ namespace CSVRender
     {
         friend class WorldspaceWidget;
 
-        static constexpr float MarkerShaftWidth = 15;
-        static constexpr float MarkerShaftBaseLength = 50;
-        static constexpr float MarkerHeadWidth = 25;
-        static constexpr float MarkerHeadLength = 35;
-
-        static constexpr std::array mAxisData = { std::tuple{ "X_Axis", Object::Axis_X },
-            std::tuple{ "Y_Axis", Object::Axis_Y }, std::tuple{ "Z_Axis", Object::Axis_Z } };
-
         WorldspaceWidget* mWorldspaceWidget;
         Resource::ResourceSystem* mResourceSystem;
         std::vector<std::string> mSelectionHistory;
@@ -58,7 +50,7 @@ namespace CSVRender
 
         void detachMarker();
 
-        void updateMarker(Object* object);
+        bool updateMarker(const std::string& refId);
 
         void addToSelectionHistory(const std::string& refId, bool update = true);
 
