@@ -21,6 +21,8 @@ namespace CSVRender
 
     class ObjectMarker
     {
+        friend class WorldspaceWidget;
+
         static constexpr float MarkerShaftWidth = 15;
         static constexpr float MarkerShaftBaseLength = 50;
         static constexpr float MarkerHeadWidth = 25;
@@ -41,10 +43,18 @@ namespace CSVRender
         /// Sets up a stateset with properties common to all marker types.
         void setupCommonMarkerState(osg::ref_ptr<osg::Node> node) const;
 
-    public:
         ObjectMarker(WorldspaceWidget* worldspaceWidget, Resource::ResourceSystem* resourceSystem);
-        ObjectMarker() = delete;
+
+        static std::unique_ptr<ObjectMarker> create(WorldspaceWidget* widget, Resource::ResourceSystem* resourceSystem)
+        {
+            return std::unique_ptr<ObjectMarker>(new ObjectMarker(widget, resourceSystem));
+        }
+
+    public:
         ObjectMarker(ObjectMarker&) = delete;
+        ObjectMarker(ObjectMarker&&) = delete;
+        ObjectMarker& operator=(const ObjectMarker&) = delete;
+        ObjectMarker& operator=(ObjectMarker&&) = delete;
 
         void detachMarker();
 

@@ -48,7 +48,7 @@ namespace CSVRender
 
     class Cell
     {
-        ObjectMarker* mSelectionMarker;
+        ObjectMarker* const mSelectionMarker;
         CSMWorld::Data& mData;
         ESM::RefId mId;
         osg::ref_ptr<osg::Group> mCellNode;

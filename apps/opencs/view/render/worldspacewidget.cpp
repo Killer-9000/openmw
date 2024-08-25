@@ -62,7 +62,7 @@ CSVRender::WorldspaceWidget::WorldspaceWidget(CSMDoc::Document& document, QWidge
     , mDocument(document)
     , mInteractionMask(0)
     , mEditMode(nullptr)
-    , mSelectionMarker(std::make_unique<ObjectMarker>(this, document.getData().getResourceSystem().get()))
+    , mSelectionMarker(ObjectMarker::create(this, document.getData().getResourceSystem().get()))
     , mLocked(false)
     , mDragMode(InteractionType_None)
     , mDragging(false)

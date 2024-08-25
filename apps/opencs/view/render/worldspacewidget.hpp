@@ -78,7 +78,7 @@ namespace CSVRender
         unsigned int mInteractionMask;
         CSVWidget::SceneToolMode* mEditMode;
         CSVWidget::SceneToolMode* mCameraMode;
-        std::unique_ptr<CSVRender::ObjectMarker> mSelectionMarker;
+        const std::unique_ptr<CSVRender::ObjectMarker> mSelectionMarker;
         bool mLocked;
         int mDragMode;
         bool mDragging;
