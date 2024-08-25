@@ -56,7 +56,7 @@
 #include "pathgridmode.hpp"
 
 CSVRender::WorldspaceWidget::WorldspaceWidget(CSMDoc::Document& document, QWidget* parent)
-: SceneWidget(document.getData().getResourceSystem(), parent, Qt::WindowFlags(), false)
+    : SceneWidget(document.getData().getResourceSystem(), parent, Qt::WindowFlags(), false)
     , mSceneElements(nullptr)
     , mRun(nullptr)
     , mDocument(document)
