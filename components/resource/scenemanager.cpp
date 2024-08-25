@@ -906,6 +906,10 @@ namespace Resource
             // (most of them are usually named like 'xbase_anim.nif' anyway, but not all of them :( )
             if (basename.starts_with("base_anim") || basename.starts_with("skin"))
                 return false;
+
+            // CS Widgets cannot be optimized
+            if (basename == "widget.dae")
+                return false;
         }
 
         // For spell VFX, DummyXX nodes must remain intact. Not adding those to reservedNames to avoid being overly
