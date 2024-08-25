@@ -445,6 +445,27 @@ CSMDoc::Document& CSVRender::WorldspaceWidget::getDocument()
     return mDocument;
 }
 
+template <typename Tag>
+std::optional<CSVRender::WorldspaceHitResult> CSVRender::WorldspaceWidget::checkTag(
+    const osgUtil::LineSegmentIntersector::Intersection& intersection) const
+{
+    for (auto* node : intersection.nodePath)
+    {
+        if (auto* tag = dynamic_cast<Tag*>(node->getUserData()))
+        {
+            WorldspaceHitResult hit = { true, tag, 0, 0, 0, intersection.getWorldIntersectPoint() };
+            if (intersection.indexList.size() >= 3)
+            {
+                hit.index0 = intersection.indexList[0];
+                hit.index1 = intersection.indexList[1];
+                hit.index2 = intersection.indexList[2];
+            }
+            return hit;
+        }
+    }
+    return std::nullopt;
+}
+
 CSVRender::WorldspaceHitResult CSVRender::WorldspaceWidget::mousePick(
     const QPoint& localPos, unsigned int interactionMask) const
 {
@@ -481,68 +502,40 @@ CSVRender::WorldspaceHitResult CSVRender::WorldspaceWidget::mousePick(
 
     auto intersections = intersector->getIntersections();
 
-    for (const auto& intersection : intersections)
-    {
-        // reject back-facing polygons
-        if (direction * intersection.getWorldIntersectNormal() > 0)
-            continue;
+    std::vector<osgUtil::LineSegmentIntersector::Intersection> validIntersections
+        = { intersections.begin(), intersections.end() };
 
-        for (auto node : intersection.nodePath)
-        {
-            if (osg::ref_ptr<CSVRender::ObjectMarkerTag> markerTag
-                = dynamic_cast<CSVRender::ObjectMarkerTag*>(node->getUserData()))
-            {
-                WorldspaceHitResult hit
-                    = { true, std::move(markerTag), 0, 0, 0, intersection.getWorldIntersectPoint() };
-                if (intersection.indexList.size() >= 3)
-                {
-                    hit.index0 = intersection.indexList[0];
-                    hit.index1 = intersection.indexList[1];
-                    hit.index2 = intersection.indexList[2];
-                }
-                return hit;
-            }
-        }
+    const auto& removeBackfaces = [direction = direction](const osgUtil::LineSegmentIntersector::Intersection& i) {
+        return direction * i.getWorldIntersectNormal() > 0;
+    };
+
+    validIntersections.erase(std::remove_if(validIntersections.begin(), validIntersections.end(), removeBackfaces),
+        validIntersections.end());
+
+    if (validIntersections.empty())
+    {
+        // Default placement
+        direction.normalize();
+        direction *= CSMPrefs::get()["3D Scene Editing"]["distance"].toInt();
+        return WorldspaceHitResult{ false, nullptr, 0, 0, 0, start + direction };
     }
 
-    // Get relevant data
-    for (const auto& intersection : intersections)
+    const auto& firstHit = validIntersections.front();
+
+    for (const auto& hit : validIntersections)
+        if (const auto& markerHit = checkTag<ObjectMarkerTag>(hit))
+            return *markerHit;
+    if (const auto& hit = checkTag<TagBase>(firstHit))
+        return *hit;
+
+    // Something untagged, probably terrain
+    WorldspaceHitResult hit = { true, nullptr, 0, 0, 0, firstHit.getWorldIntersectPoint() };
+    if (firstHit.indexList.size() >= 3)
     {
-        // reject back-facing polygons
-        if (direction * intersection.getWorldIntersectNormal() > 0)
-            continue;
-
-        for (auto node : intersection.nodePath)
-        {
-            if (osg::ref_ptr<CSVRender::TagBase> tag = dynamic_cast<CSVRender::TagBase*>(node->getUserData()))
-            {
-                WorldspaceHitResult hit = { true, std::move(tag), 0, 0, 0, intersection.getWorldIntersectPoint() };
-                if (intersection.indexList.size() >= 3)
-                {
-                    hit.index0 = intersection.indexList[0];
-                    hit.index1 = intersection.indexList[1];
-                    hit.index2 = intersection.indexList[2];
-                }
-                return hit;
-            }
-        }
-
-        // Something untagged, probably terrain
-        WorldspaceHitResult hit = { true, nullptr, 0, 0, 0, intersection.getWorldIntersectPoint() };
-        if (intersection.indexList.size() >= 3)
-        {
-            hit.index0 = intersection.indexList[0];
-            hit.index1 = intersection.indexList[1];
-            hit.index2 = intersection.indexList[2];
-        }
-        return hit;
+        hit.index0 = firstHit.indexList[0];
+        hit.index1 = firstHit.indexList[1];
+        hit.index2 = firstHit.indexList[2];
     }
-
-    // Default placement
-    direction.normalize();
-    direction *= CSMPrefs::get()["3D Scene Editing"]["distance"].toInt();
-
-    WorldspaceHitResult hit = { false, nullptr, 0, 0, 0, start + direction };
     return hit;
 }
 
