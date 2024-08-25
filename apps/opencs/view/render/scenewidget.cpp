@@ -445,6 +445,17 @@ namespace CSVRender
             mCurrentCamControl->setup(mRootNode, Mask_Reference | Mask_Terrain, CameraController::WorldUp);
             mCamPositionSet = true;
         }
+
+        if (mSelectionMarkerNode && mSelectionMarkerNode->getNumParents() > 0)
+        {
+            osg::NodePathList nodepath = mSelectionMarkerNode->getParentalNodePaths();
+            osg::Vec3f position = osg::computeLocalToWorld(nodepath[0]).getTrans();
+            osg::Vec3f eye, _;
+            mView->getCamera()->getViewMatrix().getLookAt(eye, _, _);
+            float distance = (position - eye).length();
+            float scale = std::max(distance / 75.0f, 1.0f);
+            mSelectionMarkerNode->setScale(osg::Vec3(scale, scale, scale));
+        }
     }
 
     void SceneWidget::settingChanged(const CSMPrefs::Setting* setting)
