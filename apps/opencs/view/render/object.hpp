@@ -68,6 +68,21 @@ namespace CSVRender
             Override_Scale = 4
         };
 
+        enum SubMode
+        {
+            Mode_Move,
+            Mode_Rotate,
+            Mode_Scale,
+            Mode_None,
+        };
+
+        enum Axis
+        {
+            Axis_X,
+            Axis_Y,
+            Axis_Z
+        };
+
     private:
         CSMWorld::Data& mData;
         ESM::RefId mReferenceId;
