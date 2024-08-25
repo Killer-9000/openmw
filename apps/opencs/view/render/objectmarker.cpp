@@ -83,6 +83,10 @@ namespace CSVRender
     {
         for (std::size_t index = mRootNode->getNumParents(); index > 0;)
             mRootNode->getParent(--index)->removeChild(mRootNode);
+
+        if (const auto& widgetRoot = getNodeByName(mBaseNode->asGroup(), "unitArrows"); widgetRoot)
+            for (std::size_t index = widgetRoot->asGroup()->getNumChildren(); index > 0;)
+                widgetRoot->asGroup()->getChild(--index)->setNodeMask(Mask_Hidden);
     }
 
     void ObjectMarker::setupCommonMarkerState(osg::ref_ptr<osg::Node> node) const
