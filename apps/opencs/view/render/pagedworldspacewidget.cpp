@@ -86,7 +86,8 @@ bool CSVRender::PagedWorldspaceWidget::adjustCells()
                 {
                     modified = true;
 
-                    auto cell = std::make_unique<Cell>(this, mRootNode, iter->first.getId(mWorldspace), deleted, true);
+                    auto cell = std::make_unique<Cell>(
+                        getDocument(), getSelectionMarker(), mRootNode, iter->first.getId(mWorldspace), deleted, true);
 
                     delete iter->second;
                     iter->second = cell.release();
@@ -464,7 +465,8 @@ void CSVRender::PagedWorldspaceWidget::addCellToScene(const CSMWorld::CellCoordi
 
     bool deleted = index == -1 || cells.getRecord(index).mState == CSMWorld::RecordBase::State_Deleted;
 
-    auto cell = std::make_unique<Cell>(this, mRootNode, coordinates.getId(mWorldspace), deleted, true);
+    auto cell = std::make_unique<Cell>(
+        getDocument(), getSelectionMarker(), mRootNode, coordinates.getId(mWorldspace), deleted, true);
     EditMode* editMode = getEditMode();
     cell->setSubMode(editMode->getSubMode(), editMode->getInteractionMask());
 
@@ -749,6 +751,7 @@ void CSVRender::PagedWorldspaceWidget::clearSelection(int elementMask)
         iter->second->setSelection(elementMask, Cell::Selection_Clear);
 
     flagAsModified();
+    getSelectionMarker()->detachMarker();
 }
 
 void CSVRender::PagedWorldspaceWidget::invertSelection(int elementMask)
@@ -992,7 +995,6 @@ CSVRender::Object* CSVRender::PagedWorldspaceWidget::getObjectByReferenceId(cons
         if (const auto& object = cell->getObjectByReferenceId(referenceId))
             return object;
 
-    Log(Debug::Warning) << "Unable to locate " << referenceId << " in the scene. Removing from selection history.";
     removeFromSelectionHistory(referenceId);
     return nullptr;
 }

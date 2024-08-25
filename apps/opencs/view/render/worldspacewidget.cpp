@@ -56,12 +56,13 @@
 #include "pathgridmode.hpp"
 
 CSVRender::WorldspaceWidget::WorldspaceWidget(CSMDoc::Document& document, QWidget* parent)
-    : SceneWidget(document.getData().getResourceSystem(), parent, Qt::WindowFlags(), false)
+: SceneWidget(document.getData().getResourceSystem(), parent, Qt::WindowFlags(), false)
     , mSceneElements(nullptr)
     , mRun(nullptr)
     , mDocument(document)
     , mInteractionMask(0)
     , mEditMode(nullptr)
+    , mSelectionMarker(std::make_unique<ObjectMarker>(this, document.getData().getResourceSystem().get()))
     , mLocked(false)
     , mDragMode(InteractionType_None)
     , mDragging(false)
@@ -147,7 +148,7 @@ CSVRender::WorldspaceWidget::WorldspaceWidget(CSMDoc::Document& document, QWidge
     connect(new CSMPrefs::Shortcut("scene-clear-selection", this), qOverload<>(&CSMPrefs::Shortcut::activated), this,
         [this] {
             if (QApplication::keyboardModifiers() & Qt::ControlModifier)
-                mSelectionHistory.clear();
+                mSelectionMarker->clearSelectionHistory();
             clearSelection(Mask_Reference);
         });
 
@@ -169,24 +170,25 @@ CSVRender::WorldspaceWidget::WorldspaceWidget(CSMDoc::Document& document, QWidge
 
 void CSVRender::WorldspaceWidget::selectionCycleTimerCallback()
 {
-    if (mSelectionHistory.empty())
+    if (mSelectionMarker->empty())
         return;
 
+    const std::size_t historySize = mSelectionMarker->size();
     const auto keyMods = QApplication::keyboardModifiers();
     bool navigateToEnd = keyMods & Qt::AltModifier;
     bool navigateAdditively = keyMods & Qt::ControlModifier;
 
     if (navigateToEnd)
-        mHistoryIndex = mNavigatingBackwards ? 0 : mSelectionHistory.size() - 1;
+        mHistoryIndex = mNavigatingBackwards ? 0 : historySize - 1;
     else if (mNavigatingBackwards)
-        mHistoryIndex = (mHistoryIndex - 1 + mSelectionHistory.size()) % mSelectionHistory.size();
+        mHistoryIndex = (mHistoryIndex - 1 + historySize) % historySize;
     else
-        mHistoryIndex = (mHistoryIndex + 1) % mSelectionHistory.size();
+        mHistoryIndex = (mHistoryIndex + 1) % historySize;
 
     if (!navigateAdditively)
         clearSelection(Mask_Reference);
 
-    const auto& refId = mSelectionHistory[mHistoryIndex];
+    const auto& refId = mSelectionMarker->getItemFromHistory(mHistoryIndex);
 
     if (auto* object = getObjectByReferenceId(refId); object)
     {
@@ -218,17 +220,8 @@ void CSVRender::WorldspaceWidget::settingChanged(const CSMPrefs::Setting* settin
         mDragWheelFactor = setting->toDouble();
     else if (*setting == "3D Scene Input/drag-shift-factor")
         mDragShiftFactor = setting->toDouble();
-    else if (*setting == "Rendering/object-marker-alpha" && !mInConstructor)
-    {
-        float alpha = setting->toDouble();
-        // getSelection is virtual, thus this can not be called from the constructor
-        auto selection = getSelection(Mask_Reference);
-        for (osg::ref_ptr<TagBase> tag : selection)
-        {
-            if (auto objTag = dynamic_cast<ObjectTag*>(tag.get()))
-                objTag->mObject->setMarkerTransparency(alpha);
-        }
-    }
+    else if (*setting == "Rendering/object-marker-scale")
+        mSelectionMarker->updateScale(setting->toDouble());
     else if (*setting == "Tooltips/scene-delay")
         mToolTipDelay = setting->toInt();
     else if (*setting == "Tooltips/scene")
@@ -510,7 +503,7 @@ CSVRender::WorldspaceHitResult CSVRender::WorldspaceWidget::mousePick(
     mView->getCamera()->accept(visitor);
 
     // Get relevant data
-    for (auto& intersection : getSortedIntersections(intersector))
+    for (auto intersection : getSortedIntersections(intersector))
     {
         // reject back-facing polygons
         if (direction * intersection.getWorldIntersectNormal() > 0)
@@ -557,58 +550,6 @@ CSVRender::WorldspaceHitResult CSVRender::WorldspaceWidget::mousePick(
 CSVRender::EditMode* CSVRender::WorldspaceWidget::getEditMode()
 {
     return dynamic_cast<CSVRender::EditMode*>(mEditMode->getCurrent());
-}
-
-void CSVRender::WorldspaceWidget::addToSelectionHistory(const std::string& refId)
-{
-    auto foundObject = std::find_if(mSelectionHistory.begin(), mSelectionHistory.end(),
-        [&refId](const std::string& objId) { return objId == refId; });
-
-    if (foundObject == mSelectionHistory.end())
-        mSelectionHistory.push_back(refId);
-    else
-        std::rotate(foundObject, foundObject + 1, mSelectionHistory.end());
-}
-
-void CSVRender::WorldspaceWidget::removeFromSelectionHistory(const std::string& refId)
-{
-    mSelectionHistory.erase(std::remove_if(mSelectionHistory.begin(), mSelectionHistory.end(),
-                                [&refId](const std::string& objId) { return objId == refId; }),
-        mSelectionHistory.end());
-}
-
-void CSVRender::WorldspaceWidget::updateSelectionMarker(const std::string& refId)
-{
-    if (mSelectionHistory.empty())
-        return;
-
-    for (const auto& objId : mSelectionHistory)
-    {
-        if (const auto& object = getObjectByReferenceId(objId); object && object->getMarkerEnabled())
-        {
-            object->setMarkerEnabled(false);
-            object->updateMarker();
-        }
-    }
-
-    const auto updateMarker = [this](const std::string& objId) -> bool {
-        if (const auto& object = getObjectByReferenceId(objId); object && object->getSelected())
-        {
-            object->setMarkerEnabled(true);
-            object->updateMarker();
-            return true;
-        }
-        return false;
-    };
-
-    if (refId.empty())
-    {
-        for (std::size_t index = mSelectionHistory.size(); index > 0;)
-            if (updateMarker(mSelectionHistory[--index]))
-                break;
-    }
-    else
-        updateMarker(refId);
 }
 
 void CSVRender::WorldspaceWidget::abortDrag()
@@ -947,4 +888,19 @@ void CSVRender::WorldspaceWidget::handleInteraction(InteractionType type, bool a
             handleInteractionPress(hit, type);
         }
     }
+}
+
+void CSVRender::WorldspaceWidget::addToSelectionHistory(const std::string& refId)
+{
+    mSelectionMarker->addToSelectionHistory(refId);
+}
+
+void CSVRender::WorldspaceWidget::removeFromSelectionHistory(const std::string& refId)
+{
+    mSelectionMarker->removeFromSelectionHistory(refId);
+}
+
+void CSVRender::WorldspaceWidget::updateSelectionMarker(const std::string& refId)
+{
+    mSelectionMarker->updateSelectionMarker(refId);
 }

@@ -25,7 +25,7 @@
 #include "cellwater.hpp"
 #include "instancedragmodes.hpp"
 #include "mask.hpp"
-#include "object.hpp"
+#include "objectmarker.hpp"
 #include "pathgrid.hpp"
 #include "terrainstorage.hpp"
 #include "worldspacewidget.hpp"
@@ -85,7 +85,7 @@ bool CSVRender::Cell::removeObject(const std::string& id)
 std::map<std::string, CSVRender::Object*>::iterator CSVRender::Cell::removeObject(
     std::map<std::string, Object*>::iterator iter)
 {
-    mWorldspaceWidget->removeFromSelectionHistory(iter->second->getReferenceId());
+    mSelectionMarker->removeFromSelectionHistory(iter->second->getReferenceId());
     delete iter->second;
     mObjects.erase(iter++);
     return iter;
@@ -170,10 +170,10 @@ void CSVRender::Cell::unloadLand()
         mCellBorder.reset();
 }
 
-CSVRender::Cell::Cell(CSVRender::WorldspaceWidget* worldspaceWidget, osg::Group* rootNode, const std::string& id,
-    bool deleted, bool isExterior)
-    : mWorldspaceWidget(worldspaceWidget)
-    , mData(worldspaceWidget->getDocument().getData())
+CSVRender::Cell::Cell(CSMDoc::Document& document, ObjectMarker* selectionMarker, osg::Group* rootNode,
+    const std::string& id, bool deleted, bool isExterior)
+    : mSelectionMarker(selectionMarker)
+    , mData(document.getData())
     , mId(ESM::RefId::stringRefId(id))
     , mDeleted(deleted)
     , mSubMode(0)
@@ -194,8 +194,6 @@ CSVRender::Cell::Cell(CSVRender::WorldspaceWidget* worldspaceWidget, osg::Group*
     rootNode->addChild(mCellNode);
 
     setCellMarker();
-
-    auto& document = worldspaceWidget->getDocument();
 
     if (!mDeleted)
     {
@@ -472,9 +470,9 @@ void CSVRender::Cell::setSelection(int elementMask, Selection mode)
 
             iter->second->setSelected(selected);
             if (selected)
-                mWorldspaceWidget->addToSelectionHistory(iter->second->getReferenceId());
+                mSelectionMarker->addToSelectionHistory(iter->second->getReferenceId());
         }
-        mWorldspaceWidget->updateSelectionMarker();
+        mSelectionMarker->updateSelectionMarker();
     }
     if (mPathgrid && elementMask & Mask_Pathgrid)
     {
@@ -514,10 +512,10 @@ void CSVRender::Cell::selectAllWithSameParentId(int elementMask)
         if (!iter->second->getSelected() && ids.find(iter->second->getReferenceableId()) != ids.end())
         {
             iter->second->setSelected(true);
-            mWorldspaceWidget->addToSelectionHistory(iter->second->getReferenceId());
+            mSelectionMarker->addToSelectionHistory(iter->second->getReferenceId());
         }
     }
-    mWorldspaceWidget->updateSelectionMarker();
+    mSelectionMarker->updateSelectionMarker();
 }
 
 void CSVRender::Cell::handleSelectDrag(Object* object, DragMode dragMode)
@@ -532,9 +530,9 @@ void CSVRender::Cell::handleSelectDrag(Object* object, DragMode dragMode)
         object->setSelected(!object->getSelected());
 
     if (object->getSelected())
-        mWorldspaceWidget->addToSelectionHistory(object->getReferenceId());
+        mSelectionMarker->addToSelectionHistory(object->getReferenceId());
 
-    mWorldspaceWidget->updateSelectionMarker();
+    mSelectionMarker->updateSelectionMarker();
 }
 
 void CSVRender::Cell::selectInsideCube(const osg::Vec3d& pointA, const osg::Vec3d& pointB, DragMode dragMode)
@@ -571,7 +569,7 @@ void CSVRender::Cell::selectWithinDistance(const osg::Vec3d& point, float distan
             handleSelectDrag(object.second, dragMode);
     }
 
-    mWorldspaceWidget->updateSelectionMarker();
+    mSelectionMarker->updateSelectionMarker();
 }
 
 void CSVRender::Cell::setCellArrows(int mask)
@@ -642,11 +640,11 @@ void CSVRender::Cell::selectFromGroup(const std::vector<std::string>& group)
             if (objectName == object->getReferenceId())
             {
                 object->setSelected(true, osg::Vec4f(1, 0, 1, 1));
-                mWorldspaceWidget->addToSelectionHistory(object->getReferenceId());
+                mSelectionMarker->addToSelectionHistory(object->getReferenceId());
             }
         }
     }
-    mWorldspaceWidget->updateSelectionMarker();
+    mSelectionMarker->updateSelectionMarker();
 }
 
 void CSVRender::Cell::unhideAll()

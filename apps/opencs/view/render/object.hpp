@@ -58,14 +58,6 @@ namespace CSVRender
         QString getToolTip(bool hideBasics, const WorldspaceHitResult& hit) const override;
     };
 
-    class ObjectMarkerTag : public ObjectTag
-    {
-    public:
-        ObjectMarkerTag(Object* object, int axis);
-
-        int mAxis;
-    };
-
     class Object
     {
     public:
@@ -77,11 +69,6 @@ namespace CSVRender
         };
 
     private:
-        static constexpr float MarkerShaftWidth = 15;
-        static constexpr float MarkerShaftBaseLength = 50;
-        static constexpr float MarkerHeadWidth = 25;
-        static constexpr float MarkerHeadLength = 35;
-
         CSMWorld::Data& mData;
         ESM::RefId mReferenceId;
         ESM::RefId mReferenceableId;
@@ -96,11 +83,8 @@ namespace CSVRender
         ESM::Position mPositionOverride;
         float mScaleOverride;
         int mOverrideFlags;
-        osg::ref_ptr<osg::Node> mMarker[3];
         int mSubMode;
-        float mMarkerTransparency;
         std::unique_ptr<Actor> mActor;
-        bool mUseMarkers;
 
         /// Not implemented
         Object(const Object&);
@@ -120,19 +104,6 @@ namespace CSVRender
 
         /// Throws an exception if *this was constructed with referenceable
         const CSMWorld::CellRef& getReference() const;
-
-        osg::ref_ptr<osg::Node> makeSelectionMarker(const int axis) const;
-
-        osg::ref_ptr<osg::PositionAttitudeTransform> setupCommonMarkerTransform(
-            osg::ref_ptr<osg::Geometry> geometry, const int axis) const;
-
-        /// Sets up a stateset with properties common to all marker types.
-        void setupCommonMarkerState(osg::ref_ptr<osg::Geometry> geometry) const;
-
-        std::pair<osg::ref_ptr<osg::DrawElementsUShort>, osg::ref_ptr<osg::Vec3Array>> getMarkerGeometry(
-            bool isRotateMarker) const;
-
-        osg::Vec3f getMarkerPosition(float x, float y, float z, int axis) const;
 
     public:
         Object(CSMWorld::Data& data, osg::Group* cellNode, const std::string& id, bool referenceable,
@@ -205,11 +176,7 @@ namespace CSVRender
 
         void setSubMode(int subMode);
 
-        bool getMarkerEnabled() { return mUseMarkers; }
-
-        void setMarkerEnabled(bool markerState) { mUseMarkers = markerState; }
-
-        void updateMarker();
+        int getSubMode() const { return mSubMode; }
 
         /// Erase all overrides and restore the visual representation of the object to its
         /// true state.

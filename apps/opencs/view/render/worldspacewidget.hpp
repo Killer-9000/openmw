@@ -15,6 +15,7 @@
 
 #include "instancedragmodes.hpp"
 #include "object.hpp"
+#include "objectmarker.hpp"
 #include "scenewidget.hpp"
 
 class QDragEnterEvent;
@@ -78,6 +79,7 @@ namespace CSVRender
         unsigned int mInteractionMask;
         CSVWidget::SceneToolMode* mEditMode;
         CSVWidget::SceneToolMode* mCameraMode;
+        std::unique_ptr<CSVRender::ObjectMarker> mSelectionMarker;
         bool mLocked;
         int mDragMode;
         bool mDragging;
@@ -93,8 +95,7 @@ namespace CSVRender
         int mToolTipDelay;
         bool mInConstructor;
         int mSelectedNavigationMode;
-        std::vector<std::string> mSelectionHistory;
-        int mHistoryIndex;
+        std::size_t mHistoryIndex;
         bool mNavigatingBackwards;
         QTimer mSelectionTimer;
 
@@ -232,6 +233,9 @@ namespace CSVRender
         void removeFromSelectionHistory(const std::string& refId);
 
         void updateSelectionMarker(const std::string& refId = std::string());
+
+        ObjectMarker* getSelectionMarker() { return mSelectionMarker.get(); }
+        const ObjectMarker* getSelectionMarker() const { return mSelectionMarker.get(); }
 
     protected:
         /// Visual elements in a scene

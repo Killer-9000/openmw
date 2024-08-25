@@ -44,9 +44,11 @@ namespace CSVRender
     class CellBorder;
     class CellMarker;
 
+    class ObjectMarker;
+
     class Cell
     {
-        CSVRender::WorldspaceWidget* mWorldspaceWidget;
+        ObjectMarker* mSelectionMarker;
         CSMWorld::Data& mData;
         ESM::RefId mId;
         osg::ref_ptr<osg::Group> mCellNode;
@@ -91,7 +93,7 @@ namespace CSVRender
     public:
         /// \note Deleted covers both cells that are deleted and cells that don't exist in
         /// the first place.
-        Cell(CSVRender::WorldspaceWidget* worldspaceWidget, osg::Group* rootNode, const std::string& id,
+        Cell(CSMDoc::Document& document, ObjectMarker* selectionMarker, osg::Group* rootNode, const std::string& id,
             bool deleted = false, bool isExterior = false);
 
         ~Cell();

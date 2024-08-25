@@ -1,0 +1,70 @@
+#ifndef OPENCS_VIEW_OBJECT_MARKER_H
+#define OPENCS_VIEW_OBJECT_MARKER_H
+
+#include <components/sceneutil/nodecallback.hpp>
+#include <osg/PositionAttitudeTransform>
+#include <osgUtil/CullVisitor>
+
+#include "object.hpp"
+
+namespace CSVRender
+{
+    class WorldspaceWidget;
+
+    class ObjectMarkerTag : public ObjectTag
+    {
+    public:
+        ObjectMarkerTag(Object* object, int axis);
+
+        int mAxis;
+    };
+
+    class ObjectMarker
+    {
+        static constexpr float MarkerShaftWidth = 15;
+        static constexpr float MarkerShaftBaseLength = 50;
+        static constexpr float MarkerHeadWidth = 25;
+        static constexpr float MarkerHeadLength = 35;
+
+        static constexpr std::array mAxisData = { std::tuple{ "X_Axis", Object::Axis_X },
+            std::tuple{ "Y_Axis", Object::Axis_Y }, std::tuple{ "Z_Axis", Object::Axis_Z } };
+
+        WorldspaceWidget* mWorldspaceWidget;
+        Resource::ResourceSystem* mResourceSystem;
+        std::vector<std::string> mSelectionHistory;
+        osg::ref_ptr<osg::PositionAttitudeTransform> mBaseNode;
+        osg::ref_ptr<osg::PositionAttitudeTransform> mRootNode;
+        std::string mLastSelectedRefId;
+        float mMarkerScale;
+        int mSubMode;
+
+        /// Sets up a stateset with properties common to all marker types.
+        void setupCommonMarkerState(osg::ref_ptr<osg::Node> node) const;
+
+    public:
+        ObjectMarker(WorldspaceWidget* worldspaceWidget, Resource::ResourceSystem* resourceSystem);
+        ObjectMarker() = delete;
+        ObjectMarker(ObjectMarker&) = delete;
+
+        void detachMarker();
+
+        void updateMarker(Object* object);
+
+        void addToSelectionHistory(const std::string& refId, bool update = true);
+
+        void removeFromSelectionHistory(const std::string& refId);
+
+        void updateSelectionMarker(const std::string& refId = std::string());
+
+        std::string getItemFromHistory(const std::size_t index) const;
+
+        void clearSelectionHistory();
+
+        bool empty() const { return mSelectionHistory.empty(); }
+
+        std::size_t size() const { return mSelectionHistory.size(); }
+
+        void updateScale(const float scale);
+    };
+}
+#endif // OPENCS_VIEW_OBJECT_MARKER_H
