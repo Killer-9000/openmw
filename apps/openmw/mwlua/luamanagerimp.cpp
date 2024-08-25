@@ -529,7 +529,6 @@ namespace MWLua
             case MWMechanics::DamageSourceType::Magical:
                 data["sourceType"] = "magic";
                 break;
-                break;
         }
 
         sendLocalEvent(victim, "Hit", data);

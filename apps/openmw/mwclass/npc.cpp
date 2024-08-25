@@ -700,7 +700,7 @@ namespace MWClass
             damage, healthdmg, hitPosition, true, MWMechanics::DamageSourceType::Melee);
     }
 
-    void Npc::onHit(const MWWorld::Ptr& ptr, std::map<std::string, float> damages, const MWWorld::Ptr& object,
+    void Npc::onHit(const MWWorld::Ptr& ptr, const std::map<std::string, float>& damages, const MWWorld::Ptr& object,
         const MWWorld::Ptr& attacker, bool successful, const MWMechanics::DamageSourceType sourceType) const
     {
         MWMechanics::CreatureStats& stats = getCreatureStats(ptr);
@@ -755,15 +755,8 @@ namespace MWClass
         if (!object.isEmpty())
             stats.setLastHitObject(object.getCellRef().getRefId());
 
-        // This is already done once in hit(), why are we doing it a second time?
-        // TODO: Once confirmed with review i'll remove this
-        // if (damage > 0.0f && !object.isEmpty())
-        //     MWMechanics::resistNormalWeapon(ptr, attacker, object, damage);
-
-        bool godmode = ptr == MWMechanics::getPlayer() && MWBase::Environment::get().getWorld()->getGodModeState();
-
-        if (godmode)
-            damages.clear();
+        if (ptr == MWMechanics::getPlayer() && MWBase::Environment::get().getWorld()->getGodModeState())
+            return;
 
         auto healthDamage = damages.find("health");
         bool hasHealthDamage = healthDamage != damages.end();

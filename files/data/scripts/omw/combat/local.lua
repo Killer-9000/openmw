@@ -13,6 +13,12 @@ local Creature = types.Creature
 local Armor = types.Armor
 local isPlayer = Player.objectIsInstance(self)
 
+local godMode = function() return false end
+if isPlayer then
+    -- openmw.debug is only allowed on player scripts
+    godMode = function() return require('openmw.debug').isGodMode() end
+end
+
 local onHitHandlers = {}
 
 local settings = storage.globalSection('SettingsOMWCombat')
@@ -241,7 +247,7 @@ local function onHit(data)
             return -- skip other handlers
         end
     end
-    if data.successful then
+    if data.successful and not godMode() then
         I.Combat.applyArmor(data)
         if data.damage.health then
             data.damage.health = I.Combat.adjustDamageForDifficulty(data.damage.health, data.attacker)
