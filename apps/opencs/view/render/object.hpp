@@ -98,7 +98,6 @@ namespace CSVRender
         ESM::Position mPositionOverride;
         float mScaleOverride;
         int mOverrideFlags;
-        int mSubMode;
         std::unique_ptr<Actor> mActor;
 
         /// Not implemented
@@ -188,10 +187,6 @@ namespace CSVRender
 
         /// Apply override changes via command and end edit mode
         void apply(CSMWorld::CommandMacro& commands);
-
-        void setSubMode(int subMode);
-
-        int getSubMode() const { return mSubMode; }
 
         /// Erase all overrides and restore the visual representation of the object to its
         /// true state.

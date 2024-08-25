@@ -74,6 +74,14 @@ namespace CSVRender
         mBaseNode->setScale(osg::Vec3f(scale, scale, scale));
     }
 
+    void ObjectMarker::setSubMode(const int subMode)
+    {
+        if (subMode == mSubMode)
+            return;
+        mSubMode = subMode;
+        updateSelectionMarker();
+    }
+
     bool ObjectMarker::updateMarker(const std::string& refId)
     {
         const auto& object = mWorldspaceWidget->getObjectByReferenceId(refId);
@@ -86,7 +94,7 @@ namespace CSVRender
 
         std::string markerName;
 
-        switch (object->getSubMode())
+        switch (mSubMode)
         {
             case (Object::Mode_Rotate):
                 markerName = "rotateMarkers";
@@ -105,7 +113,7 @@ namespace CSVRender
             targetMarker->setNodeMask(Mask_Marker);
             for (std::size_t axis = 0; axis < 3; ++axis)
             {
-                std::string_view targetNode = NodeNames[object->getSubMode()][axis];
+                std::string_view targetNode = NodeNames[mSubMode][axis];
                 if (const auto& axisElement = getNodeByName(targetMarker->asGroup(), targetNode); axisElement)
                     axisElement->setUserData(new ObjectMarkerTag(object, axis));
                 else

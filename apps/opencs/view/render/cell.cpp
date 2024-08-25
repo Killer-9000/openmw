@@ -109,9 +109,6 @@ bool CSVRender::Cell::addObjects(int start, int end)
 
             auto object = std::make_unique<Object>(mData, mCellNode, id, false);
 
-            if (mSubModeElementMask & Mask_Reference)
-                object->setSubMode(mSubMode);
-
             mObjects.insert(std::make_pair(id, object.release()));
             modified = true;
         }
@@ -692,8 +689,7 @@ void CSVRender::Cell::setSubMode(int subMode, unsigned int elementMask)
     mSubModeElementMask = elementMask;
 
     if (elementMask & Mask_Reference)
-        for (std::map<std::string, Object*>::const_iterator iter(mObjects.begin()); iter != mObjects.end(); ++iter)
-            iter->second->setSubMode(subMode);
+        mSelectionMarker->setSubMode(subMode);
 }
 
 void CSVRender::Cell::reset(unsigned int elementMask)

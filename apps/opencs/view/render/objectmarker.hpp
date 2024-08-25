@@ -66,6 +66,8 @@ namespace CSVRender
 
         std::size_t size() const { return mSelectionHistory.size(); }
 
+        void setSubMode(const int subMode);
+
         void updateScale(const float scale);
     };
 }

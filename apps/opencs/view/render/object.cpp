@@ -189,7 +189,6 @@ CSVRender::Object::Object(
     , mForceBaseToZero(forceBaseToZero)
     , mScaleOverride(1)
     , mOverrideFlags(0)
-    , mSubMode(Mode_None)
 {
     mRootNode = new osg::PositionAttitudeTransform;
 
@@ -520,12 +519,6 @@ void CSVRender::Object::apply(CSMWorld::CommandMacro& commands)
     }
 
     mOverrideFlags = 0;
-}
-
-void CSVRender::Object::setSubMode(int subMode)
-{
-    if (subMode != mSubMode)
-        mSubMode = subMode;
 }
 
 void CSVRender::Object::reset()
