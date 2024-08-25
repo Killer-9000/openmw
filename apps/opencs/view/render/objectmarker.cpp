@@ -52,7 +52,7 @@ namespace CSVRender
         , mSubMode(Object::Mode_None)
     {
         mBaseNode = new osg::PositionAttitudeTransform;
-        mBaseNode->setNodeMask(Mask_Reference);
+        mBaseNode->setNodeMask(Mask_Marker);
         mBaseNode->setScale(osg::Vec3f(mMarkerScale, mMarkerScale, mMarkerScale));
 
         mRootNode = new osg::PositionAttitudeTransform;

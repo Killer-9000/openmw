@@ -17,6 +17,8 @@ namespace CSVRender
         Mask_Water = 0x4,
         Mask_Terrain = 0x8,
 
+        Mask_Marker = 0x10,
+
         // used within models
         Mask_ParticleSystem = 0x100,
 

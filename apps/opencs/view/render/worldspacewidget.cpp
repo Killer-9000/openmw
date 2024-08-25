@@ -445,29 +445,6 @@ CSMDoc::Document& CSVRender::WorldspaceWidget::getDocument()
     return mDocument;
 }
 
-std::vector<osgUtil::LineSegmentIntersector::Intersection> CSVRender::WorldspaceWidget::getSortedIntersections(
-    osgUtil::LineSegmentIntersector* intersector) const
-{
-    const auto& intersections = intersector->getIntersections();
-    std::vector<osgUtil::LineSegmentIntersector::Intersection> sorted(intersections.begin(), intersections.end());
-
-    std::sort(sorted.begin(), sorted.end(), [](const auto& a, const auto& b) {
-        auto getBinNumber = [](const auto& intersection) -> int {
-            if (intersection.drawable)
-                if (const auto stateSet = intersection.drawable->getStateSet())
-                    return (stateSet->getRenderBinMode() == osg::StateSet::USE_RENDERBIN_DETAILS)
-                        ? stateSet->getBinNumber()
-                        : 0;
-            return 0;
-        };
-
-        int binA = getBinNumber(a), binB = getBinNumber(b);
-        return (binA != binB) ? (binA > binB) : (a.ratio < b.ratio);
-    });
-
-    return sorted;
-}
-
 CSVRender::WorldspaceHitResult CSVRender::WorldspaceWidget::mousePick(
     const QPoint& localPos, unsigned int interactionMask) const
 {
@@ -498,23 +475,45 @@ CSVRender::WorldspaceHitResult CSVRender::WorldspaceWidget::mousePick(
     intersector->setIntersectionLimit(osgUtil::LineSegmentIntersector::NO_LIMIT);
     osgUtil::IntersectionVisitor visitor(intersector);
 
-    visitor.setTraversalMask(interactionMask);
+    visitor.setTraversalMask(interactionMask | Mask_Marker);
 
     mView->getCamera()->accept(visitor);
 
-    // Get relevant data
-    for (auto intersection : getSortedIntersections(intersector))
+    auto intersections = intersector->getIntersections();
+
+    for (const auto& intersection : intersections)
     {
         // reject back-facing polygons
         if (direction * intersection.getWorldIntersectNormal() > 0)
-        {
             continue;
-        }
 
-        for (std::vector<osg::Node*>::iterator nodeIter = intersection.nodePath.begin();
-             nodeIter != intersection.nodePath.end(); ++nodeIter)
+        for (auto node : intersection.nodePath)
         {
-            osg::Node* node = *nodeIter;
+            if (osg::ref_ptr<CSVRender::ObjectMarkerTag> markerTag
+                = dynamic_cast<CSVRender::ObjectMarkerTag*>(node->getUserData()))
+            {
+                WorldspaceHitResult hit
+                    = { true, std::move(markerTag), 0, 0, 0, intersection.getWorldIntersectPoint() };
+                if (intersection.indexList.size() >= 3)
+                {
+                    hit.index0 = intersection.indexList[0];
+                    hit.index1 = intersection.indexList[1];
+                    hit.index2 = intersection.indexList[2];
+                }
+                return hit;
+            }
+        }
+    }
+
+    // Get relevant data
+    for (const auto& intersection : intersections)
+    {
+        // reject back-facing polygons
+        if (direction * intersection.getWorldIntersectNormal() > 0)
+            continue;
+
+        for (auto node : intersection.nodePath)
+        {
             if (osg::ref_ptr<CSVRender::TagBase> tag = dynamic_cast<CSVRender::TagBase*>(node->getUserData()))
             {
                 WorldspaceHitResult hit = { true, std::move(tag), 0, 0, 0, intersection.getWorldIntersectPoint() };
