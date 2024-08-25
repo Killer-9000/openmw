@@ -72,8 +72,6 @@ namespace CSVRender
 
     void ObjectMarker::updateMarker(Object* object)
     {
-        const auto& rootNode = object->getRootNode();
-
         if (auto subMode = object->getSubMode(); subMode != mSubMode)
         {
             mSubMode = subMode;
