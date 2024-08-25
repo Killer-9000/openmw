@@ -470,7 +470,7 @@ void CSVRender::Cell::setSelection(int elementMask, Selection mode)
 
             iter->second->setSelected(selected);
             if (selected)
-                mSelectionMarker->addToSelectionHistory(iter->second->getReferenceId());
+                mSelectionMarker->addToSelectionHistory(iter->second->getReferenceId(), false);
         }
         mSelectionMarker->updateSelectionMarker();
     }
@@ -512,7 +512,7 @@ void CSVRender::Cell::selectAllWithSameParentId(int elementMask)
         if (!iter->second->getSelected() && ids.find(iter->second->getReferenceableId()) != ids.end())
         {
             iter->second->setSelected(true);
-            mSelectionMarker->addToSelectionHistory(iter->second->getReferenceId());
+            mSelectionMarker->addToSelectionHistory(iter->second->getReferenceId(), false);
         }
     }
     mSelectionMarker->updateSelectionMarker();
@@ -530,7 +530,7 @@ void CSVRender::Cell::handleSelectDrag(Object* object, DragMode dragMode)
         object->setSelected(!object->getSelected());
 
     if (object->getSelected())
-        mSelectionMarker->addToSelectionHistory(object->getReferenceId());
+        mSelectionMarker->addToSelectionHistory(object->getReferenceId(), false);
 
     mSelectionMarker->updateSelectionMarker();
 }
@@ -640,7 +640,7 @@ void CSVRender::Cell::selectFromGroup(const std::vector<std::string>& group)
             if (objectName == object->getReferenceId())
             {
                 object->setSelected(true, osg::Vec4f(1, 0, 1, 1));
-                mSelectionMarker->addToSelectionHistory(object->getReferenceId());
+                mSelectionMarker->addToSelectionHistory(object->getReferenceId(), false);
             }
         }
     }

@@ -491,7 +491,7 @@ void CSVRender::InstanceMode::secondarySelectPressed(const WorldspaceHitResult& 
         const auto selectionMarker = getWorldspaceWidget().getSelectionMarker();
 
         if (object->getSelected())
-            selectionMarker->addToSelectionHistory(object->getReferenceId());
+            selectionMarker->addToSelectionHistory(object->getReferenceId(), false);
 
         selectionMarker->updateSelectionMarker();
     }
