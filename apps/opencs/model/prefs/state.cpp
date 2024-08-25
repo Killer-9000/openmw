@@ -183,12 +183,10 @@ void CSMPrefs::State::declare()
     declareInt(mValues->mRendering.mCameraOrthoSize, "Orthographic Projection Size Parameter")
         .setTooltip("Size of the orthographic frustum, greater value will allow the camera to see more of the world.")
         .setRange(10, 10000);
-    declareDouble(mValues->mRendering.mObjectMarkerAlpha, "Object Marker Transparency").setPrecision(2).setRange(0, 1);
-    declareInt(mValues->mRendering.mObjectMarkerScaleFactor, "Object Marker Scale Factor")
-        .setRange(1, 100)
-        .setTooltip(
-            "Multiplier for the length of object selection markers. Multiplies log of an object's bound radius with "
-            "this, and adds the result to a minimum marker length. Default 3.0.");
+    declareDouble(mValues->mRendering.mObjectMarkerScale, "Object Marker Scale Factor")
+        .setPrecision(2)
+        .setRange(.01f, 100.f)
+        .setTooltip("Multiplier for the size of object selection markers.");
     declareBool(mValues->mRendering.mSceneUseGradient, "Use Gradient Background");
     declareColour(mValues->mRendering.mSceneDayBackgroundColour, "Day Background Colour");
     declareColour(mValues->mRendering.mSceneDayGradientColour, "Day Gradient  Colour")

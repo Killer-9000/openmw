@@ -53,7 +53,7 @@ namespace CSMPrefs
         explicit EnumSettingValue(Settings::Index& index, std::string_view category, std::string_view name,
             std::span<const EnumValueView> values, std::size_t defaultValueIndex)
             : mValue(
-                index, category, name, std::string(values[defaultValueIndex].mValue), makeEnumSanitizerString(values))
+                  index, category, name, std::string(values[defaultValueIndex].mValue), makeEnumSanitizerString(values))
             , mEnumValues(values)
         {
         }
@@ -259,8 +259,7 @@ namespace CSMPrefs
         Settings::SettingValue<int> mCameraFov{ mIndex, sName, "camera-fov", 90 };
         Settings::SettingValue<bool> mCameraOrtho{ mIndex, sName, "camera-ortho", false };
         Settings::SettingValue<int> mCameraOrthoSize{ mIndex, sName, "camera-ortho-size", 100 };
-        Settings::SettingValue<double> mObjectMarkerAlpha{ mIndex, sName, "object-marker-alpha", 0.5 };
-        Settings::SettingValue<int> mObjectMarkerScaleFactor{ mIndex, sName, "object-marker-scale-factor", 3 };
+        Settings::SettingValue<double> mObjectMarkerScale{ mIndex, sName, "object-marker-scale", 5.0 };
         Settings::SettingValue<bool> mSceneUseGradient{ mIndex, sName, "scene-use-gradient", true };
         Settings::SettingValue<std::string> mSceneDayBackgroundColour{ mIndex, sName, "scene-day-background-colour",
             "#6e7880" };
