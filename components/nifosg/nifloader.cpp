@@ -503,6 +503,7 @@ namespace NifOsg
                         ++itr;
                     }
                 }
+                ranges.emplace_back(std::initializer_list{ range });
             }
             size_t childIndex = 0;
             for (auto rangeVec : ranges)
