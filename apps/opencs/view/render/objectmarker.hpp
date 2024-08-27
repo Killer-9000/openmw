@@ -50,7 +50,7 @@ namespace CSVRender
 
         void detachMarker();
 
-        bool updateMarker(const std::string& refId);
+        bool attachMarker(const std::string& refId);
 
         void addToSelectionHistory(const std::string& refId, bool update = true);
 

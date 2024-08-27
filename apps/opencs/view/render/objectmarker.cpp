@@ -99,7 +99,7 @@ namespace CSVRender
         updateSelectionMarker();
     }
 
-    bool ObjectMarker::updateMarker(const std::string& refId)
+    bool ObjectMarker::attachMarker(const std::string& refId)
     {
         const auto& object = mWorldspaceWidget->getObjectByReferenceId(refId);
 
@@ -189,11 +189,11 @@ namespace CSVRender
         if (refId.empty())
         {
             for (std::size_t index = mSelectionHistory.size(); index > 0;)
-                if (updateMarker(mSelectionHistory[--index]))
+                if (attachMarker(mSelectionHistory[--index]))
                     break;
         }
         else
-            updateMarker(refId);
+            attachMarker(refId);
     }
 
     void ObjectMarker::resetMarkerHighlight()
