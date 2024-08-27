@@ -28,7 +28,7 @@ namespace CSVRender
         std::vector<std::string> mSelectionHistory;
         osg::ref_ptr<osg::PositionAttitudeTransform> mBaseNode;
         osg::ref_ptr<osg::PositionAttitudeTransform> mRootNode;
-        std::string mLastSelectedRefId;
+        std::pair<std::string, osg::Vec4f> mLastHighlightedNode;
         float mMarkerScale;
         int mSubMode;
 
@@ -57,6 +57,10 @@ namespace CSVRender
         void removeFromSelectionHistory(const std::string& refId);
 
         void updateSelectionMarker(const std::string& refId = std::string());
+
+        void resetMarkerHighlight();
+
+        void updateMarkerHighlight(const std::string_view hitNode = std::string());
 
         std::string getItemFromHistory(const std::size_t index) const;
 
