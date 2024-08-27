@@ -1,4 +1,5 @@
 #include <osg/BlendFunc>
+#include <osg/ClipPlane>
 #include <osg/Geometry>
 #include <osg/Group>
 
@@ -60,6 +61,24 @@ namespace CSVRender
         { "Z_Axis_Scale", "Z_Wall_Scale" },
     };
 
+    class ToCamera : public SceneUtil::NodeCallback<ToCamera, osg::Node*, osgUtil::CullVisitor*>
+    {
+    public:
+        ToCamera(osg::ref_ptr<osg::ClipPlane> clipPlane)
+            : mClipPlane(std::move(clipPlane))
+        {
+        }
+        void operator()(osg::Node* node, osgUtil::CullVisitor* cv)
+        {
+            osg::Vec3f normal = cv->getEyePoint();
+            mClipPlane->setClipPlane(normal.x(), normal.y(), normal.z(), 0);
+            traverse(node, cv);
+        }
+
+    private:
+        osg::ref_ptr<osg::ClipPlane> mClipPlane;
+    };
+
     ObjectMarkerTag::ObjectMarkerTag(Object* object, int axis)
         : ObjectTag(object)
         , mAxis(axis)
@@ -83,6 +102,12 @@ namespace CSVRender
         mResourceSystem->getSceneManager()->getInstance("meshes/widget.dae", mBaseNode);
 
         setupCommonMarkerState(mBaseNode);
+
+        osg::ClipPlane* clip = new osg::ClipPlane(0);
+        osg::ref_ptr<osg::Node> rotateMarkers = getNodeByName(mBaseNode, "rotateMarkers");
+        osg::StateSet* rotateState = rotateMarkers->getOrCreateStateSet();
+        rotateMarkers->setCullCallback(new ToCamera(clip));
+        rotateState->setAttributeAndModes(clip, osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE);
     }
 
     void ObjectMarker::updateScale(const float scale)
