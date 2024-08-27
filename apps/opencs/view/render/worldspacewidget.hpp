@@ -196,6 +196,8 @@ namespace CSVRender
         std::optional<WorldspaceHitResult> checkTag(
             const osgUtil::LineSegmentIntersector::Intersection& intersection) const;
 
+        std::tuple<osg::Vec3d, osg::Vec3d, osg::Vec3d> getStartEndDirection(int pointX, int pointY) const;
+
         /// Return the next intersection with scene elements matched by
         /// \a interactionMask based on \a localPos and the camera vector.
         /// If there is no such intersection, instead a point "in front" of \a localPos will be
