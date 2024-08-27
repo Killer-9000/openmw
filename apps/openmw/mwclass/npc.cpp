@@ -1064,7 +1064,7 @@ namespace MWClass
 
     float Npc::getArmorRating(const MWWorld::Ptr& ptr) const
     {
-        return ptr.getRefData().getLuaScripts()->callInterface<int>("Combat", "getArmorRating").value_or(0);
+        return ptr.getRefData().getLuaScripts()->callInterface<float>("Combat", "getArmorRating").value_or(0);
     }
 
     void Npc::adjustScale(const MWWorld::ConstPtr& ptr, osg::Vec3f& scale, bool rendering) const

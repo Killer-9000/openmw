@@ -596,7 +596,7 @@ namespace MWClass
 
     float Creature::getArmorRating(const MWWorld::Ptr& ptr) const
     {
-        return ptr.getRefData().getLuaScripts()->callInterface<int>("Combat", "getArmorRating").value_or(0);
+        return ptr.getRefData().getLuaScripts()->callInterface<float>("Combat", "getArmorRating").value_or(0);
     }
 
     float Creature::getCapacity(const MWWorld::Ptr& ptr) const
