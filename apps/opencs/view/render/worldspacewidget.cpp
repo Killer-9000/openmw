@@ -496,7 +496,7 @@ CSVRender::WorldspaceHitResult CSVRender::WorldspaceWidget::mousePick(
     intersector->setIntersectionLimit(osgUtil::LineSegmentIntersector::NO_LIMIT);
     osgUtil::IntersectionVisitor visitor(intersector);
 
-    visitor.setTraversalMask(interactionMask | Mask_Marker);
+    visitor.setTraversalMask(interactionMask);
 
     mView->getCamera()->accept(visitor);
 
