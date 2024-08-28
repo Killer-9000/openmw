@@ -1,3 +1,7 @@
+#include <unordered_set>
+
+#include <QFile>
+
 #include <osg/ClipPlane>
 #include <osg/Material>
 #include <osg/PositionAttitudeTransform>
@@ -94,7 +98,14 @@ namespace CSVRender
         mRootNode->addChild(mBaseNode);
         worldspaceWidget->setSelectionMarkerRoot(mRootNode);
 
-        mResourceSystem->getSceneManager()->getInstance("meshes/widget.dae", mBaseNode);
+        QFile file(":render/selection-marker");
+
+        if (!file.open(QIODevice::ReadOnly))
+            throw std::runtime_error("Failed to open selection marker file");
+
+        auto markerData = file.readAll();
+
+        mResourceSystem->getSceneManager()->loadSelectionMarker(mBaseNode, markerData.data(), markerData.size());
 
         setupCommonMarkerState(mBaseNode);
 
