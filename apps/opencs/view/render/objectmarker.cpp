@@ -57,23 +57,22 @@ namespace
         osg::ref_ptr<osg::ClipPlane> mClipPlane;
     };
 
-    static constexpr std::array<std::array<std::string_view, 3>, 3> NodeNames = { {
-        { { "X_Axis", "Y_Axis", "Z_Axis" } },
-        { { "X_Axis_Rot", "Y_Axis_Rot", "Z_Axis_Rot" } },
-        { { "X_Axis_Scale", "Y_Axis_Scale", "Z_Axis_Scale" } },
-    } };
-
-    static const std::unordered_map<std::string_view, std::string_view> MarkerToHighlightMap = {
-        { "X_Axis", "X_Wall" },
-        { "Y_Axis", "Y_Wall" },
-        { "Z_Axis", "Z_Wall" },
-        { "X_Axis_Rot", "X_Axis_Rot" },
-        { "Y_Axis_Rot", "Y_Axis_Rot" },
-        { "Z_Axis_Rot", "Z_Axis_Rot" },
-        { "X_Axis_Scale", "X_Wall_Scale" },
-        { "Y_Axis_Scale", "Y_Wall_Scale" },
-        { "Z_Axis_Scale", "Z_Wall_Scale" },
+    static constexpr std::array<std::string_view, 9> sNodesToHighlight = {
+        "X_Axis",
+        "Y_Axis",
+        "Z_Axis",
+        "X_Axis_Rot",
+        "Y_Axis_Rot",
+        "Z_Axis_Rot",
+        "X_Axis_Scale",
+        "Y_Axis_Scale",
+        "Z_Axis_Scale",
     };
+
+    constexpr bool isNodeHighlightable(std::string_view nodeName)
+    {
+        return std::find(sNodesToHighlight.begin(), sNodesToHighlight.end(), nodeName) != sNodesToHighlight.end();
+    }
 }
 
 namespace CSVRender
@@ -261,44 +260,44 @@ namespace CSVRender
 
         resetMarkerHighlight();
 
-        if (const auto& targetNode = MarkerToHighlightMap.find(hitNode); targetNode != MarkerToHighlightMap.end())
+        if (!isNodeHighlightable(hitNode))
+            return;
+
+        std::string colorName;
+
+        switch (axis)
         {
-            std::string colorName;
-
-            switch (axis)
-            {
-                case Object::Axis_X:
-                    colorName = "red";
-                    break;
-                case Object::Axis_Y:
-                    colorName = "green";
-                    break;
-                case Object::Axis_Z:
-                    colorName = "blue";
-                    break;
-                default:
-                    throw std::runtime_error("Invalid axis for highlighting: " + std::to_string(axis));
-            }
-
-            std::vector<std::string> targetMaterials = { colorName + "-material" };
-
-            if (mSubMode != Object::Mode_Rotate)
-                targetMaterials.emplace_back(colorName + "_alpha-material");
-
-            for (const auto& materialNodeName : targetMaterials)
-            {
-                osg::ref_ptr<osg::Node> matNode = mMarkerNodes[materialNodeName];
-                osg::StateSet* state = matNode->getOrCreateStateSet();
-                osg::StateAttribute* matAttr = state->getAttribute(osg::StateAttribute::MATERIAL);
-
-                osg::Material* mat = static_cast<osg::Material*>(matAttr);
-                mat->setEmission(osg::Material::FRONT_AND_BACK, mOriginalColors[materialNodeName]);
-
-                mLastHighlightedNodes.emplace(std::make_pair(matNode->getName(), mat));
-            }
-
-            mLastHitNode = hitNode;
+            case Object::Axis_X:
+                colorName = "red";
+                break;
+            case Object::Axis_Y:
+                colorName = "green";
+                break;
+            case Object::Axis_Z:
+                colorName = "blue";
+                break;
+            default:
+                throw std::runtime_error("Invalid axis for highlighting: " + std::to_string(axis));
         }
+
+        std::vector<std::string> targetMaterials = { colorName + "-material" };
+
+        if (mSubMode != Object::Mode_Rotate)
+            targetMaterials.emplace_back(colorName + "_alpha-material");
+
+        for (const auto& materialNodeName : targetMaterials)
+        {
+            osg::ref_ptr<osg::Node> matNode = mMarkerNodes[materialNodeName];
+            osg::StateSet* state = matNode->getOrCreateStateSet();
+            osg::StateAttribute* matAttr = state->getAttribute(osg::StateAttribute::MATERIAL);
+
+            osg::Material* mat = static_cast<osg::Material*>(matAttr);
+            mat->setEmission(osg::Material::FRONT_AND_BACK, mOriginalColors[materialNodeName]);
+
+            mLastHighlightedNodes.emplace(std::make_pair(matNode->getName(), mat));
+        }
+
+        mLastHitNode = hitNode;
     }
 
     std::string ObjectMarker::getItemFromHistory(const std::size_t index) const
