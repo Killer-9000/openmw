@@ -62,7 +62,6 @@ CSVRender::WorldspaceWidget::WorldspaceWidget(CSMDoc::Document& document, QWidge
     , mDocument(document)
     , mInteractionMask(0)
     , mEditMode(nullptr)
-    , mSelectionMarker(ObjectMarker::create(this, document.getData().getResourceSystem().get()))
     , mLocked(false)
     , mDragMode(InteractionType_None)
     , mDragging(false)
@@ -77,6 +76,7 @@ CSVRender::WorldspaceWidget::WorldspaceWidget(CSMDoc::Document& document, QWidge
     , mToolTipDelay(0)
     , mInConstructor(true)
     , mSelectedNavigationMode(0)
+    , mSelectionMarker(ObjectMarker::create(this, document.getData().getResourceSystem().get()))
 {
     setAcceptDrops(true);
 

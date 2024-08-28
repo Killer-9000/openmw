@@ -78,7 +78,6 @@ namespace CSVRender
         unsigned int mInteractionMask;
         CSVWidget::SceneToolMode* mEditMode;
         CSVWidget::SceneToolMode* mCameraMode;
-        const std::unique_ptr<CSVRender::ObjectMarker> mSelectionMarker;
         bool mLocked;
         int mDragMode;
         bool mDragging;
@@ -234,6 +233,8 @@ namespace CSVRender
         const ObjectMarker* getSelectionMarker() const { return mSelectionMarker.get(); }
 
     protected:
+        const std::unique_ptr<CSVRender::ObjectMarker> mSelectionMarker;
+
         /// Visual elements in a scene
         /// @note do not change the enumeration values, they are used in pre-existing button file names!
         enum ButtonId

@@ -79,7 +79,7 @@ CSVRender::UnpagedWorldspaceWidget::UnpagedWorldspaceWidget(
 
     update();
 
-    mCell = std::make_unique<Cell>(getDocument(), getSelectionMarker(), mRootNode, mCellId);
+    mCell = std::make_unique<Cell>(document, mSelectionMarker.get(), mRootNode, mCellId);
 }
 
 void CSVRender::UnpagedWorldspaceWidget::cellDataChanged(const QModelIndex& topLeft, const QModelIndex& bottomRight)
@@ -127,7 +127,7 @@ bool CSVRender::UnpagedWorldspaceWidget::handleDrop(
 
     mCellId = universalIdData.begin()->getId();
 
-    mCell = std::make_unique<Cell>(getDocument(), getSelectionMarker(), mRootNode, mCellId);
+    mCell = std::make_unique<Cell>(getDocument(), mSelectionMarker.get(), mRootNode, mCellId);
     mCamPositionSet = false;
     mOrbitCamControl->reset();
 
@@ -141,7 +141,7 @@ void CSVRender::UnpagedWorldspaceWidget::clearSelection(int elementMask)
 {
     mCell->setSelection(elementMask, Cell::Selection_Clear);
     flagAsModified();
-    getSelectionMarker()->detachMarker();
+    mSelectionMarker->detachMarker();
 }
 
 void CSVRender::UnpagedWorldspaceWidget::invertSelection(int elementMask)
@@ -219,7 +219,7 @@ std::vector<osg::ref_ptr<CSVRender::TagBase>> CSVRender::UnpagedWorldspaceWidget
 void CSVRender::UnpagedWorldspaceWidget::setSubMode(int subMode, unsigned int elementMask)
 {
     mCell->setSubMode(subMode, elementMask);
-    getSelectionMarker()->updateSelectionMarker();
+    mSelectionMarker->updateSelectionMarker();
 }
 
 void CSVRender::UnpagedWorldspaceWidget::reset(unsigned int elementMask)
@@ -390,6 +390,6 @@ CSVRender::Object* CSVRender::UnpagedWorldspaceWidget::getObjectByReferenceId(co
 {
     const auto& target = mCell->getObjectByReferenceId(referenceId);
     if (!target)
-        getSelectionMarker()->removeFromSelectionHistory(referenceId);
+        mSelectionMarker->removeFromSelectionHistory(referenceId);
     return target;
 }
