@@ -79,6 +79,27 @@ namespace CSVRender
         osg::ref_ptr<osg::ClipPlane> mClipPlane;
     };
 
+    static constexpr std::array<std::array<std::string_view, 3>, 3> NodeNames = { {
+        { { "X_Axis", "Y_Axis", "Z_Axis" } },
+        { { "X_Axis_Rot", "Y_Axis_Rot", "Z_Axis_Rot" } },
+        { { "X_Axis_Scale", "Y_Axis_Scale", "Z_Axis_Scale" } },
+    } };
+
+    static const std::unordered_map<std::string_view, std::string_view> MarkerToHighlightMap = {
+        { "X_Axis", "X_Wall" },
+        { "Y_Axis", "Y_Wall" },
+        { "Z_Axis", "Z_Wall" },
+        { "X_Axis_Rot", "X_Axis_Rot" },
+        { "Y_Axis_Rot", "Y_Axis_Rot" },
+        { "Z_Axis_Rot", "Z_Axis_Rot" },
+        { "X_Axis_Scale", "X_Wall_Scale" },
+        { "Y_Axis_Scale", "Y_Wall_Scale" },
+        { "Z_Axis_Scale", "Z_Wall_Scale" },
+    };
+}
+
+namespace CSVRender
+{
     ObjectMarkerTag::ObjectMarkerTag(Object* object, int axis)
         : ObjectTag(object)
         , mAxis(axis)
