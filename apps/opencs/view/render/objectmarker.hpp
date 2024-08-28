@@ -48,6 +48,8 @@ namespace CSVRender
             return std::unique_ptr<ObjectMarker>(new ObjectMarker(widget, resourceSystem));
         }
 
+        bool attachMarker(const std::string& refId);
+
     public:
         ObjectMarker(ObjectMarker&) = delete;
         ObjectMarker(ObjectMarker&&) = delete;
@@ -55,8 +57,6 @@ namespace CSVRender
         ObjectMarker& operator=(ObjectMarker&&) = delete;
 
         void detachMarker();
-
-        bool attachMarker(const std::string& refId);
 
         void addToSelectionHistory(const std::string& refId, bool update = true);
 
