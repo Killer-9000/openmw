@@ -1,14 +1,17 @@
 #ifndef OPENCS_VIEW_OBJECT_MARKER_H
 #define OPENCS_VIEW_OBJECT_MARKER_H
 
-#include <components/sceneutil/nodecallback.hpp>
-#include <osg/PositionAttitudeTransform>
-#include <osgUtil/CullVisitor>
-
 #include "object.hpp"
+
+namespace osg
+{
+    class PositionAttitudeTransform;
+    class Material;
+}
 
 namespace CSVRender
 {
+    using NodeMap = std::unordered_map<std::string, osg::ref_ptr<osg::Node>>;
     class WorldspaceWidget;
 
     class ObjectMarkerTag : public ObjectTag
@@ -25,10 +28,13 @@ namespace CSVRender
 
         WorldspaceWidget* mWorldspaceWidget;
         Resource::ResourceSystem* mResourceSystem;
-        std::vector<std::string> mSelectionHistory;
+        NodeMap mMarkerNodes;
         osg::ref_ptr<osg::PositionAttitudeTransform> mBaseNode;
         osg::ref_ptr<osg::PositionAttitudeTransform> mRootNode;
-        std::pair<std::string, osg::Vec4f> mLastHighlightedNode;
+        std::unordered_map<std::string, osg::Vec4f> mOriginalColors;
+        std::vector<std::string> mSelectionHistory;
+        std::string mLastHitNode;
+        std::unordered_map<std::string, osg::Material*> mLastHighlightedNodes;
         float mMarkerScale;
         int mSubMode;
 
@@ -60,7 +66,7 @@ namespace CSVRender
 
         void resetMarkerHighlight();
 
-        void updateMarkerHighlight(const std::string_view hitNode = std::string());
+        void updateMarkerHighlight(const std::string_view hitNode, const int axis);
 
         std::string getItemFromHistory(const std::size_t index) const;
 

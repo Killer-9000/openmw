@@ -719,10 +719,10 @@ void CSVRender::WorldspaceWidget::handleMarkerHighlight(const int x, const int y
     {
         for (const auto& node : intersection.nodePath)
         {
-            if (dynamic_cast<ObjectMarkerTag*>(node->getUserData()))
+            if (const auto& marker = dynamic_cast<ObjectMarkerTag*>(node->getUserData()))
             {
                 hitMarker = true;
-                mSelectionMarker->updateMarkerHighlight(node->getName());
+                mSelectionMarker->updateMarkerHighlight(node->getName(), marker->mAxis);
                 break;
             }
         }

@@ -1,12 +1,11 @@
-#include <osg/BlendFunc>
 #include <osg/ClipPlane>
-#include <osg/Geometry>
-#include <osg/Group>
+#include <osg/Material>
+#include <osg/PositionAttitudeTransform>
+#include <osgUtil/CullVisitor>
 
 #include <components/resource/resourcesystem.hpp>
 #include <components/resource/scenemanager.hpp>
-#include <osg/Material>
-#include <osg/StateAttribute>
+#include <components/sceneutil/visitor.hpp>
 
 #include "../../model/prefs/state.hpp"
 #include "objectmarker.hpp"
@@ -14,51 +13,26 @@
 
 namespace
 {
-    osg::ref_ptr<osg::Node> findNodeIf(osg::Node* startNode, const std::function<bool(osg::Node*)>& predicate)
+    class FindMaterialVisitor : public osg::NodeVisitor
     {
-        if (!startNode)
-            return nullptr;
-
-        if (predicate(startNode))
-            return startNode;
-
-        if (osg::Group* group = startNode->asGroup())
+    public:
+        FindMaterialVisitor(CSVRender::NodeMap& map)
+            : osg::NodeVisitor(osg::NodeVisitor::TRAVERSE_ALL_CHILDREN)
+            , mMap(map)
         {
-            for (unsigned int i = 0; i < group->getNumChildren(); ++i)
-            {
-                osg::Node* result = findNodeIf(group->getChild(i), predicate);
-                if (result)
-                    return result;
-            }
         }
 
-        return nullptr;
-    }
+        void apply(osg::Geometry& node) override
+        {
+            osg::StateSet* state = node.getOrCreateStateSet();
+            if (state->getAttribute(osg::StateAttribute::MATERIAL))
+                mMap.emplace(node.getName(), &node);
 
-    osg::ref_ptr<osg::Node> getNodeByName(osg::Node* root, std::string_view name)
-    {
-        return findNodeIf(root, [name](osg::Node* node) { return node->getName() == name; });
-    }
-}
+            traverse(node);
+        }
 
-namespace CSVRender
-{
-    static constexpr std::array<std::array<std::string_view, 3>, 3> NodeNames = { {
-        { { "X_Axis", "Y_Axis", "Z_Axis" } },
-        { { "X_Axis_Rot", "Y_Axis_Rot", "Z_Axis_Rot" } },
-        { { "X_Axis_Scale", "Y_Axis_Scale", "Z_Axis_Scale" } },
-    } };
-
-    static const std::unordered_map<std::string_view, std::string_view> MarkerToHighlightMap = {
-        { "X_Axis", "X_Wall" },
-        { "Y_Axis", "Y_Wall" },
-        { "Z_Axis", "Z_Wall" },
-        { "X_Axis_Rot", "X_Axis_Rot" },
-        { "Y_Axis_Rot", "Y_Axis_Rot" },
-        { "Z_Axis_Rot", "Z_Axis_Rot" },
-        { "X_Axis_Scale", "X_Wall_Scale" },
-        { "Y_Axis_Scale", "Y_Wall_Scale" },
-        { "Z_Axis_Scale", "Z_Wall_Scale" },
+    private:
+        CSVRender::NodeMap& mMap;
     };
 
     class ToCamera : public SceneUtil::NodeCallback<ToCamera, osg::Node*, osgUtil::CullVisitor*>
@@ -124,9 +98,27 @@ namespace CSVRender
 
         setupCommonMarkerState(mBaseNode);
 
-        osg::ClipPlane* clip = new osg::ClipPlane(0);
-        osg::ref_ptr<osg::Node> rotateMarkers = getNodeByName(mBaseNode, "rotateMarkers");
+        FindMaterialVisitor matMapper(mMarkerNodes);
+
+        mBaseNode->accept(matMapper);
+
+        for (const auto& [name, node] : mMarkerNodes)
+        {
+            osg::StateSet* state = node->getOrCreateStateSet();
+            osg::Material* mat = static_cast<osg::Material*>(state->getAttribute(osg::StateAttribute::MATERIAL));
+            osg::Vec4f emis = mat->getEmission(osg::Material::FRONT_AND_BACK);
+            mOriginalColors.emplace(name, emis);
+        }
+
+        SceneUtil::NodeMap sceneNodes;
+        SceneUtil::NodeMapVisitor nodeMapper(sceneNodes);
+        mBaseNode->accept(nodeMapper);
+
+        mMarkerNodes.insert(sceneNodes.begin(), sceneNodes.end());
+
+        osg::ref_ptr<osg::Node> rotateMarkers = mMarkerNodes["rotateMarkers"];
         osg::StateSet* rotateState = rotateMarkers->getOrCreateStateSet();
+        osg::ClipPlane* clip = new osg::ClipPlane(0);
         rotateMarkers->setCullCallback(new ToCamera(clip));
         rotateState->setAttributeAndModes(clip, osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE);
     }
@@ -171,20 +163,16 @@ namespace CSVRender
                 break;
         }
 
-        if (const auto& targetMarker = getNodeByName(mBaseNode, markerName))
+        mMarkerNodes[markerName]->asGroup()->setNodeMask(Mask_Reference);
+
+        for (std::size_t axis = 0; axis < 3; ++axis)
         {
-            targetMarker->setNodeMask(Mask_Reference);
-            for (std::size_t axis = 0; axis < 3; ++axis)
-            {
-                std::string_view targetNode = NodeNames[mSubMode][axis];
-                if (const auto& axisElement = getNodeByName(targetMarker, targetNode); axisElement)
-                    axisElement->setUserData(new ObjectMarkerTag(object, axis));
-                else
-                    throw std::runtime_error("Failed to find axis element!");
-            }
-            return true;
+            const char* axisName = NodeNames[mSubMode][axis].data();
+            osg::ref_ptr<osg::Node> axisElement = mMarkerNodes[axisName];
+            axisElement->setUserData(new ObjectMarkerTag(object, axis));
         }
-        return false;
+
+        return true;
     }
 
     void ObjectMarker::detachMarker()
@@ -192,9 +180,9 @@ namespace CSVRender
         for (std::size_t index = mRootNode->getNumParents(); index > 0;)
             mRootNode->getParent(--index)->removeChild(mRootNode);
 
-        if (const auto& widgetRoot = getNodeByName(mBaseNode, "unitArrows"); widgetRoot)
-            for (std::size_t index = widgetRoot->asGroup()->getNumChildren(); index > 0;)
-                widgetRoot->asGroup()->getChild(--index)->setNodeMask(Mask_Hidden);
+        osg::ref_ptr<osg::Group> widgetRoot = mMarkerNodes["unitArrows"]->asGroup();
+        for (std::size_t index = widgetRoot->getNumChildren(); index > 0;)
+            widgetRoot->getChild(--index)->setNodeMask(Mask_Hidden);
     }
 
     void ObjectMarker::setupCommonMarkerState(osg::ref_ptr<osg::Node> node) const
@@ -244,56 +232,62 @@ namespace CSVRender
 
     void ObjectMarker::resetMarkerHighlight()
     {
-        if (mLastHighlightedNode.first.empty())
+        if (mLastHighlightedNodes.empty())
             return;
 
-        const auto& [nodeName, nodeColor] = mLastHighlightedNode;
+        for (const auto& [nodeName, mat] : mLastHighlightedNodes)
+            mat->setEmission(osg::Material::FRONT_AND_BACK, mOriginalColors[nodeName]);
 
-        osg::ref_ptr<osg::Node> materialNode = getNodeByName(mBaseNode, nodeName);
-        osg::StateSet* state = materialNode->getOrCreateStateSet();
-        osg::StateAttribute* matAttr = state->getAttribute(osg::StateAttribute::MATERIAL);
-        osg::Material* mat = static_cast<osg::Material*>(matAttr);
-        mat->setEmission(osg::Material::FRONT_AND_BACK, nodeColor);
-
-        mLastHighlightedNode = std::make_pair("", osg::Vec4f());
+        mLastHighlightedNodes.clear();
+        mLastHitNode.clear();
     }
 
-    void ObjectMarker::updateMarkerHighlight(const std::string_view hitNode)
+    void ObjectMarker::updateMarkerHighlight(const std::string_view hitNode, const int axis)
     {
-        if (hitNode == mLastHighlightedNode.first)
+        if (hitNode == mLastHitNode)
             return;
 
         resetMarkerHighlight();
 
         if (const auto& targetNode = MarkerToHighlightMap.find(hitNode); targetNode != MarkerToHighlightMap.end())
         {
-            if (const auto& targetMarker = getNodeByName(mBaseNode, targetNode->second); targetMarker)
+            std::string colorName;
+            std::vector<std::string> targetMaterials;
+
+            switch (axis)
             {
-                std::string materialNodeName;
+                case Object::Axis_X:
+                    colorName = "red";
+                    break;
+                case Object::Axis_Y:
+                    colorName = "green";
+                    break;
+                case Object::Axis_Z:
+                    colorName = "blue";
+                    break;
+                default:
+                    throw std::runtime_error("Invalid axis for highlighting: " + std::to_string(axis));
+            }
 
-                if (targetNode->second.ends_with("Rot"))
-                    materialNodeName = "material";
-                else
-                    materialNodeName = "alpha-material";
+            std::vector<std::string> targetMaterials = { colorName + "-material" };
 
-                osg::ref_ptr<osg::Node> materialNode = findNodeIf(targetMarker, [&](osg::Node* node) {
-                    osg::StateSet* state = node->getOrCreateStateSet();
-                    return state->getAttribute(osg::StateAttribute::MATERIAL) != nullptr
-                        && node->getName().ends_with(materialNodeName);
-                });
+            if (mSubMode != Object::Mode_Rotate)
+                targetMaterials.emplace_back(colorName + "_alpha-material");
 
-                if (!materialNode)
-                    return;
-
-                osg::StateSet* state = materialNode->getOrCreateStateSet();
+            for (const auto& materialNodeName : targetMaterials)
+            {
+                osg::ref_ptr<osg::Node> matNode = mMarkerNodes[materialNodeName];
+                osg::StateSet* state = matNode->getOrCreateStateSet();
                 osg::StateAttribute* matAttr = state->getAttribute(osg::StateAttribute::MATERIAL);
 
                 osg::Material* mat = static_cast<osg::Material*>(matAttr);
                 osg::Vec4f emis = mat->getEmission(osg::Material::FRONT_AND_BACK);
                 mat->setEmission(osg::Material::FRONT_AND_BACK, emis / 4);
 
-                mLastHighlightedNode = std::make_pair(materialNode->getName(), emis);
+                mLastHighlightedNodes.emplace(std::make_pair(matNode->getName(), mat));
             }
+
+            mLastHitNode = hitNode;
         }
     }
 
