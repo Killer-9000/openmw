@@ -107,6 +107,7 @@ namespace CSVRender
             osg::StateSet* state = node->getOrCreateStateSet();
             osg::Material* mat = static_cast<osg::Material*>(state->getAttribute(osg::StateAttribute::MATERIAL));
             osg::Vec4f emis = mat->getEmission(osg::Material::FRONT_AND_BACK);
+            mat->setEmission(osg::Material::FRONT_AND_BACK, emis / 4);
             mOriginalColors.emplace(name, emis);
         }
 
@@ -236,7 +237,7 @@ namespace CSVRender
             return;
 
         for (const auto& [nodeName, mat] : mLastHighlightedNodes)
-            mat->setEmission(osg::Material::FRONT_AND_BACK, mOriginalColors[nodeName]);
+            mat->setEmission(osg::Material::FRONT_AND_BACK, mat->getEmission(osg::Material::FRONT_AND_BACK) / 4);
 
         mLastHighlightedNodes.clear();
         mLastHitNode.clear();
@@ -252,7 +253,6 @@ namespace CSVRender
         if (const auto& targetNode = MarkerToHighlightMap.find(hitNode); targetNode != MarkerToHighlightMap.end())
         {
             std::string colorName;
-            std::vector<std::string> targetMaterials;
 
             switch (axis)
             {
@@ -281,8 +281,7 @@ namespace CSVRender
                 osg::StateAttribute* matAttr = state->getAttribute(osg::StateAttribute::MATERIAL);
 
                 osg::Material* mat = static_cast<osg::Material*>(matAttr);
-                osg::Vec4f emis = mat->getEmission(osg::Material::FRONT_AND_BACK);
-                mat->setEmission(osg::Material::FRONT_AND_BACK, emis / 4);
+                mat->setEmission(osg::Material::FRONT_AND_BACK, mOriginalColors[materialNodeName]);
 
                 mLastHighlightedNodes.emplace(std::make_pair(matNode->getName(), mat));
             }
