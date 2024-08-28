@@ -158,30 +158,30 @@ namespace CSVRender
         if (!object->getRootNode()->addChild(mRootNode))
             throw std::runtime_error("Failed to add marker to object");
 
-        std::string markerName;
+        std::string parentMarkerNode;
+        std::string markerSuffix;
 
         switch (mSubMode)
         {
             case (Object::Mode_Rotate):
-                markerName = "rotateMarkers";
+                parentMarkerNode = "rotateMarkers";
+                markerSuffix = "_Axis_Rot";
                 break;
             case (Object::Mode_Scale):
-                markerName = "scaleMarkers";
+                parentMarkerNode = "scaleMarkers";
+                markerSuffix = "_Axis_Scale";
                 break;
             case (Object::Mode_Move):
             default:
-                markerName = "moveMarkers";
+                parentMarkerNode = "moveMarkers";
+                markerSuffix = "_Axis";
                 break;
         }
 
-        mMarkerNodes[markerName]->asGroup()->setNodeMask(Mask_Reference);
+        mMarkerNodes[parentMarkerNode]->asGroup()->setNodeMask(Mask_Reference);
 
-        for (std::size_t axis = 0; axis < 3; ++axis)
-        {
-            const char* axisName = NodeNames[mSubMode][axis].data();
-            osg::ref_ptr<osg::Node> axisElement = mMarkerNodes[axisName];
-            axisElement->setUserData(new ObjectMarkerTag(object, axis));
-        }
+        for (char axis = 'X'; axis <= 'Z'; ++axis)
+            mMarkerNodes[axis + markerSuffix]->setUserData(new ObjectMarkerTag(object, axis - 'X'));
 
         return true;
     }
