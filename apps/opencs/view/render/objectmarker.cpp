@@ -131,7 +131,7 @@ namespace CSVRender
         osg::StateSet* rotateState = rotateMarkers->getOrCreateStateSet();
         osg::ClipPlane* clip = new osg::ClipPlane(0);
         rotateMarkers->setCullCallback(new ToCamera(clip));
-        rotateState->setAttributeAndModes(clip, osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE);
+        rotateState->setAttributeAndModes(clip, osg::StateAttribute::OFF | osg::StateAttribute::OVERRIDE);
     }
 
     void ObjectMarker::updateScale(const float scale)
@@ -146,6 +146,13 @@ namespace CSVRender
             return;
         mSubMode = subMode;
         updateSelectionMarker();
+
+        osg::StateSet* rotateState = mMarkerNodes["rotateMarkers"]->getOrCreateStateSet();
+        osg::ClipPlane* clip = static_cast<osg::ClipPlane*>(rotateState->getAttribute(osg::StateAttribute::CLIPPLANE));
+        osg::StateAttribute::Values useClip
+            = mSubMode == Object::Mode_Rotate ? osg::StateAttribute::ON : osg::StateAttribute::OFF;
+
+        rotateState->setAttributeAndModes(clip, useClip | osg::StateAttribute::OVERRIDE);
     }
 
     bool ObjectMarker::hitBehindMarker(const osg::Vec3d& hitPos, osg::ref_ptr<osg::Camera> camera)
