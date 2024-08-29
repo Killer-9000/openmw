@@ -322,18 +322,4 @@ namespace CSVRender
 
         mLastHitNode = hitNode;
     }
-
-    std::string ObjectMarker::getItemFromHistory(const std::size_t index) const
-    {
-        if (index >= mSelectionHistory.size())
-            return {};
-
-        return mSelectionHistory[index];
-    }
-
-    void ObjectMarker::clearSelectionHistory()
-    {
-        detachMarker();
-        mSelectionHistory.clear();
-    }
 }

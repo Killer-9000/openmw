@@ -11,7 +11,6 @@
 #include <vector>
 
 #include <apps/opencs/view/render/tagbase.hpp>
-#include <components/debug/debuglog.hpp>
 
 #include "instancedragmodes.hpp"
 #include "objectmarker.hpp"
@@ -91,11 +90,7 @@ namespace CSVRender
         QPoint mToolTipPos;
         bool mShowToolTips;
         int mToolTipDelay;
-        bool mInConstructor;
         int mSelectedNavigationMode;
-        std::size_t mHistoryIndex;
-        bool mNavigatingBackwards;
-        QTimer mSelectionTimer;
 
     public:
         enum DropType
@@ -264,10 +259,6 @@ namespace CSVRender
         virtual void handleInteractionPress(const WorldspaceHitResult& hit, InteractionType type);
 
         void settingChanged(const CSMPrefs::Setting* setting) override;
-
-        void selectionCycleTimerCallback();
-
-        void handleSelectionCycle(bool pressed, bool backwards);
 
         bool getSpeedMode();
 

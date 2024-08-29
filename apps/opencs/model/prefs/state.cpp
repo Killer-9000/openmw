@@ -170,9 +170,6 @@ void CSMPrefs::State::declare()
         .setTooltip("Acceleration factor during drag operations while holding down shift")
         .setRange(0.001, 100.0);
     declareDouble(mValues->mSceneInput.mRotateFactor, "Free rotation factor").setPrecision(4).setRange(0.0001, 0.1);
-    declareDouble(mValues->mSceneInput.mSelectionCycleDelay, "Selection Cycle Delay")
-        .setTooltip("Delay in ms between selecting a new object when cycling through the selection history")
-        .setRange(1, 10000.0);
 
     declareCategory("Rendering");
     declareInt(mValues->mRendering.mFramerateLimit, "FPS Limit")
@@ -382,8 +379,6 @@ void CSMPrefs::State::declare()
     declareShortcut(mValues->mKeyBindings.mSceneScaleSubmode, "Scale Object Submode");
     declareShortcut(mValues->mKeyBindings.mSceneRotateSubmode, "Rotate Object Submode");
     declareShortcut(mValues->mKeyBindings.mSceneCameraCycle, "Cycle Camera Mode");
-    declareShortcut(mValues->mKeyBindings.mSceneSelectionHistoryDown, "Select Previous Object in History");
-    declareShortcut(mValues->mKeyBindings.mSceneSelectionHistoryUp, "Select Next Object in History");
 
     declareSubcategory("1st/Free Camera");
     declareShortcut(mValues->mKeyBindings.mFreeForward, "Forward");

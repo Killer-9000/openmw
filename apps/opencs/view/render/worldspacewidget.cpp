@@ -74,7 +74,6 @@ CSVRender::WorldspaceWidget::WorldspaceWidget(CSMDoc::Document& document, QWidge
     , mToolTipPos(-1, -1)
     , mShowToolTips(false)
     , mToolTipDelay(0)
-    , mInConstructor(true)
     , mSelectedNavigationMode(0)
     , mSelectionMarker(ObjectMarker::create(this, document.getData().getResourceSystem().get()))
 {
@@ -146,70 +145,11 @@ CSVRender::WorldspaceWidget::WorldspaceWidget(CSMDoc::Document& document, QWidge
         &WorldspaceWidget::unhideAll);
 
     connect(new CSMPrefs::Shortcut("scene-clear-selection", this), qOverload<>(&CSMPrefs::Shortcut::activated), this,
-        [this] {
-            if (QApplication::keyboardModifiers() & Qt::ControlModifier)
-                mSelectionMarker->clearSelectionHistory();
-            clearSelection(Mask_Reference);
-        });
-
-    connect(&mSelectionTimer, &QTimer::timeout, this, &WorldspaceWidget::selectionCycleTimerCallback);
-
-    connect(new CSMPrefs::Shortcut("scene-selection-history-up", this), qOverload<bool>(&CSMPrefs::Shortcut::activated),
-        this, [this](bool pressed) { handleSelectionCycle(pressed, false); });
-
-    connect(new CSMPrefs::Shortcut("scene-selection-history-down", this),
-        qOverload<bool>(&CSMPrefs::Shortcut::activated), this,
-        [this](bool pressed) { handleSelectionCycle(pressed, true); });
+        [this] { clearSelection(Mask_Reference); });
 
     CSMPrefs::Shortcut* switchPerspectiveShortcut = new CSMPrefs::Shortcut("scene-cam-cycle", this);
     connect(switchPerspectiveShortcut, qOverload<>(&CSMPrefs::Shortcut::activated), this,
         &WorldspaceWidget::cycleNavigationMode);
-
-    mInConstructor = false;
-}
-
-void CSVRender::WorldspaceWidget::selectionCycleTimerCallback()
-{
-    if (mSelectionMarker->empty())
-        return;
-
-    const std::size_t historySize = mSelectionMarker->size();
-    const auto keyMods = QApplication::keyboardModifiers();
-    bool navigateToEnd = keyMods & Qt::AltModifier;
-    bool navigateAdditively = keyMods & Qt::ControlModifier;
-
-    if (navigateToEnd)
-        mHistoryIndex = mNavigatingBackwards ? 0 : historySize - 1;
-    else if (mNavigatingBackwards)
-        mHistoryIndex = (mHistoryIndex - 1 + historySize) % historySize;
-    else
-        mHistoryIndex = (mHistoryIndex + 1) % historySize;
-
-    if (!navigateAdditively)
-        clearSelection(Mask_Reference);
-
-    const auto& refId = mSelectionMarker->getItemFromHistory(mHistoryIndex);
-
-    if (auto* object = getObjectByReferenceId(refId); object)
-    {
-        object->setSelected(true);
-        mSelectionMarker->updateSelectionMarker(refId);
-    }
-}
-
-void CSVRender::WorldspaceWidget::handleSelectionCycle(bool pressed, bool backwards)
-{
-    if (pressed)
-    {
-        mNavigatingBackwards = backwards;
-
-        double cycleDelay = CSMPrefs::get()["3D Scene Input"]["selection-cycle-delay"].toDouble();
-        mSelectionTimer.start(cycleDelay);
-
-        selectionCycleTimerCallback();
-    }
-    else
-        mSelectionTimer.stop();
 }
 
 void CSVRender::WorldspaceWidget::settingChanged(const CSMPrefs::Setting* setting)

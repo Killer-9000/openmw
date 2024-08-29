@@ -246,7 +246,6 @@ namespace CSMPrefs
         Settings::SettingValue<double> mDragWheelFactor{ mIndex, sName, "drag-wheel-factor", 1 };
         Settings::SettingValue<double> mDragShiftFactor{ mIndex, sName, "drag-shift-factor", 4 };
         Settings::SettingValue<double> mRotateFactor{ mIndex, sName, "rotate-factor", 0.007 };
-        Settings::SettingValue<double> mSelectionCycleDelay{ mIndex, sName, "selection-cycle-delay", 200 };
     };
 
     struct RenderingCategory : Settings::WithIndex
@@ -493,10 +492,6 @@ namespace CSMPrefs
         Settings::SettingValue<std::string> mSceneRotateSubmode{ mIndex, sName, "scene-submode-rotate", "R" };
         Settings::SettingValue<std::string> mSceneCameraCycle{ mIndex, sName, "scene-cam-cycle", "Tab" };
         Settings::SettingValue<std::string> mSceneToggleMarkers{ mIndex, sName, "scene-toggle-markers", "F4" };
-        Settings::SettingValue<std::string> mSceneSelectionHistoryDown{ mIndex, sName, "scene-selection-history-down",
-            "Minus" };
-        Settings::SettingValue<std::string> mSceneSelectionHistoryUp{ mIndex, sName, "scene-selection-history-up",
-            "Equal" };
         Settings::SettingValue<std::string> mFreeForward{ mIndex, sName, "free-forward", "W" };
         Settings::SettingValue<std::string> mFreeBackward{ mIndex, sName, "free-backward", "S" };
         Settings::SettingValue<std::string> mFreeLeft{ mIndex, sName, "free-left", "A" };

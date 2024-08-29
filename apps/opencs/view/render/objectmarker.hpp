@@ -69,14 +69,6 @@ namespace CSVRender
 
         void updateMarkerHighlight(const std::string_view hitNode, const int axis);
 
-        std::string getItemFromHistory(const std::size_t index) const;
-
-        void clearSelectionHistory();
-
-        bool empty() const { return mSelectionHistory.empty(); }
-
-        std::size_t size() const { return mSelectionHistory.size(); }
-
         void setSubMode(const int subMode);
 
         void updateScale(const float scale);
