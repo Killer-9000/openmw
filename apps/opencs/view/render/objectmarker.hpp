@@ -55,6 +55,8 @@ namespace CSVRender
         ObjectMarker& operator=(const ObjectMarker&) = delete;
         ObjectMarker& operator=(ObjectMarker&&) = delete;
 
+        void toggleVisibility();
+
         bool hitBehindMarker(const osg::Vec3d& hitPos, osg::ref_ptr<osg::Camera> camera);
 
         void detachMarker();

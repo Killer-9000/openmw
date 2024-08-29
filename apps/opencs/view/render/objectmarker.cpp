@@ -134,6 +134,12 @@ namespace CSVRender
         rotateState->setAttributeAndModes(clip, osg::StateAttribute::OFF | osg::StateAttribute::OVERRIDE);
     }
 
+    void ObjectMarker::toggleVisibility()
+    {
+        bool isVisible = mBaseNode->getNodeMask() == Mask_Reference;
+        mBaseNode->setNodeMask(isVisible ? Mask_Hidden : Mask_Reference);
+    }
+
     void ObjectMarker::updateScale(const float scale)
     {
         mMarkerScale = scale;
