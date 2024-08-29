@@ -148,6 +148,22 @@ namespace CSVRender
         updateSelectionMarker();
     }
 
+    bool ObjectMarker::hitBehindMarker(const osg::Vec3d& hitPos, osg::ref_ptr<osg::Camera> camera)
+    {
+        if (mSubMode != Object::Mode_Rotate)
+            return false;
+
+        osg::Vec3d center, eye, forwardVector, _;
+        std::vector<osg::Node*> rotMark = mMarkerNodes["rotateMarkers"]->getParentalNodePaths()[0];
+        const osg::Vec3f markerPos = osg::computeLocalToWorld(rotMark).getTrans();
+
+        camera->getViewMatrixAsLookAt(eye, center, _);
+        forwardVector = center - eye;
+        forwardVector.normalize();
+
+        return (hitPos - markerPos) * forwardVector > 0;
+    }
+
     bool ObjectMarker::attachMarker(const std::string& refId)
     {
         const auto& object = mWorldspaceWidget->getObjectByReferenceId(refId);

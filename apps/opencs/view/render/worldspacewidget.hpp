@@ -258,8 +258,6 @@ namespace CSVRender
 
         virtual void updateOverlay();
 
-        void handleMarkerHighlight(const int x, const int y);
-
         void mouseMoveEvent(QMouseEvent* event) override;
         void wheelEvent(QWheelEvent* event) override;
 
@@ -276,6 +274,10 @@ namespace CSVRender
         void cycleNavigationMode();
 
     private:
+        bool hitBehindMarker(const osg::Vec3d& hitPos) const;
+
+        void handleMarkerHighlight(const int x, const int y);
+
         void dragEnterEvent(QDragEnterEvent* event) override;
 
         void dropEvent(QDropEvent* event) override;

@@ -5,7 +5,6 @@
 
 namespace osg
 {
-    class PositionAttitudeTransform;
     class Material;
 }
 
@@ -55,6 +54,8 @@ namespace CSVRender
         ObjectMarker(ObjectMarker&&) = delete;
         ObjectMarker& operator=(const ObjectMarker&) = delete;
         ObjectMarker& operator=(ObjectMarker&&) = delete;
+
+        bool hitBehindMarker(const osg::Vec3d& hitPos, osg::ref_ptr<osg::Camera> camera);
 
         void detachMarker();
 

@@ -519,20 +519,24 @@ CSVRender::WorldspaceHitResult CSVRender::WorldspaceWidget::mousePick(
     validIntersections.erase(std::remove_if(validIntersections.begin(), validIntersections.end(), removeBackfaces),
         validIntersections.end());
 
+    // Default placement
+    direction.normalize();
+    direction *= CSMPrefs::get()["3D Scene Editing"]["distance"].toInt();
+
     if (validIntersections.empty())
-    {
-        // Default placement
-        direction.normalize();
-        direction *= CSMPrefs::get()["3D Scene Editing"]["distance"].toInt();
         return WorldspaceHitResult{ false, nullptr, 0, 0, 0, start + direction };
-    }
 
     const auto& firstHit = validIntersections.front();
 
     for (const auto& hit : validIntersections)
         if (const auto& markerHit = checkTag<ObjectMarkerTag>(hit))
-            return *markerHit;
-    if (const auto& hit = checkTag<TagBase>(firstHit))
+        {
+            if (mSelectionMarker->hitBehindMarker(markerHit->worldPos, mView->getCamera()))
+                return WorldspaceHitResult{ false, nullptr, 0, 0, 0, start + direction };
+            else
+                return *markerHit;
+        }
+    if (auto hit = checkTag<TagBase>(firstHit))
         return *hit;
 
     // Something untagged, probably terrain
@@ -717,6 +721,9 @@ void CSVRender::WorldspaceWidget::handleMarkerHighlight(const int x, const int y
     bool hitMarker = false;
     for (const auto& intersection : intersector->getIntersections())
     {
+        if (mSelectionMarker->hitBehindMarker(intersection.getWorldIntersectPoint(), mView->getCamera()))
+            continue;
+
         for (const auto& node : intersection.nodePath)
         {
             if (const auto& marker = dynamic_cast<ObjectMarkerTag*>(node->getUserData()))
