@@ -388,8 +388,5 @@ CSVRender::WorldspaceWidget::dropRequirments CSVRender::UnpagedWorldspaceWidget:
 
 CSVRender::Object* CSVRender::UnpagedWorldspaceWidget::getObjectByReferenceId(const std::string& referenceId)
 {
-    const auto& target = mCell->getObjectByReferenceId(referenceId);
-    if (!target)
-        mSelectionMarker->removeFromSelectionHistory(referenceId);
-    return target;
+    return mCell->getObjectByReferenceId(referenceId);
 }

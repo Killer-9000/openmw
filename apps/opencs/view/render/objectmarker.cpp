@@ -181,6 +181,9 @@ namespace CSVRender
     {
         const auto& object = mWorldspaceWidget->getObjectByReferenceId(refId);
 
+        if (!object)
+            removeFromSelectionHistory(refId);
+
         if (!object || !object->getSelected())
             return false;
 

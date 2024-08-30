@@ -85,7 +85,6 @@ bool CSVRender::Cell::removeObject(const std::string& id)
 std::map<std::string, CSVRender::Object*>::iterator CSVRender::Cell::removeObject(
     std::map<std::string, Object*>::iterator iter)
 {
-    mSelectionMarker->removeFromSelectionHistory(iter->second->getReferenceId());
     delete iter->second;
     mObjects.erase(iter++);
     return iter;

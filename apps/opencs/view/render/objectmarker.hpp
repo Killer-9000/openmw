@@ -49,6 +49,8 @@ namespace CSVRender
 
         bool attachMarker(const std::string& refId);
 
+        void removeFromSelectionHistory(const std::string& refId);
+
     public:
         ObjectMarker(ObjectMarker&) = delete;
         ObjectMarker(ObjectMarker&&) = delete;
@@ -62,8 +64,6 @@ namespace CSVRender
         void detachMarker();
 
         void addToSelectionHistory(const std::string& refId, bool update = true);
-
-        void removeFromSelectionHistory(const std::string& refId);
 
         void updateSelectionMarker(const std::string& refId = std::string());
 
