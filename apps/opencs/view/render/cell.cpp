@@ -528,14 +528,10 @@ void CSVRender::Cell::handleSelectDrag(Object* object, DragMode dragMode)
 
     if (object->getSelected())
         mSelectionMarker->addToSelectionHistory(object->getReferenceId(), false);
-
-    mSelectionMarker->updateSelectionMarker();
 }
 
 void CSVRender::Cell::selectInsideCube(const osg::Vec3d& pointA, const osg::Vec3d& pointB, DragMode dragMode)
 {
-    mSelectionMarker->detachMarker();
-
     for (auto& object : mObjects)
     {
         if (dragMode == DragMode_Select_Only)
@@ -554,6 +550,8 @@ void CSVRender::Cell::selectInsideCube(const osg::Vec3d& pointA, const osg::Vec3
             }
         }
     }
+
+    mSelectionMarker->updateSelectionMarker();
 }
 
 void CSVRender::Cell::selectWithinDistance(const osg::Vec3d& point, float distance, DragMode dragMode)
