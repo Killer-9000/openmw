@@ -5,6 +5,7 @@
 
 namespace osg
 {
+    class Camera;
     class Material;
 }
 
