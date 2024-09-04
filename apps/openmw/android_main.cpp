@@ -24,7 +24,6 @@ int stderr = 0; // Hack: fix linker error
 extern void SDL_Android_Init(JNIEnv* env, jclass cls);
 extern int argcData;
 extern const char** argvData;
-static osg::GraphicsContext* ctx;
 void releaseArgv();
 
 extern "C" int Java_org_libsdl_app_SDLActivity_getMouseX(JNIEnv* env, jclass cls, jobject obj)
@@ -72,13 +71,13 @@ extern "C" int Java_org_libsdl_app_SDLActivity_nativeInit(JNIEnv* env, jclass cl
     return 0;
 }
 
+static osg::GraphicsContext* ctx;
+
 class CtxReleaseOperation final : public osg::Operation
 {
 public:
     explicit CtxReleaseOperation(const osg::ref_ptr<osg::GraphicsContext>& ctx)
-        : mCtx(ctx)
-    {
-    }
+    : mCtx(ctx) {}
 
     void operator()(osg::Object* caller) override
     {
@@ -96,9 +95,7 @@ class CtxAcquireOperation final : public osg::Operation
 {
 public:
     explicit CtxAcquireOperation(const osg::ref_ptr<osg::GraphicsContext>& ctx)
-        : mCtx(ctx)
-    {
-    }
+    : mCtx(ctx) {}
 
     void operator()(osg::Object* caller) override
     {
@@ -112,18 +109,20 @@ private:
     osg::observer_ptr<osg::GraphicsContext> mCtx;
 };
 
-extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceDestroyed(JNIEnv* env, jclass cls, jobject obj)
-{
+extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceDestroyed(JNIEnv *env, jclass cls, jobject obj) {
     if (!ctx)
         return;
 
     osg::ref_ptr<osg::GraphicsContext> context = ctx;
     CtxReleaseOperation op(context);
     op(nullptr);
+
+    auto win = (MWBase::WindowManager *)MWBase::Environment::get().getWindowManager();
+    if (win)
+        win->windowVisibilityChange(false);
 }
 
-extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceRecreated(JNIEnv* env, jclass cls, jobject obj)
-{
+extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceRecreated(JNIEnv *env, jclass cls, jobject obj) {
     if (!ctx)
         return;
 
@@ -131,7 +130,7 @@ extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceRecreated(JNIEnv* env,
     CtxAcquireOperation op(context);
     op(nullptr);
 
-    auto win = (MWBase::WindowManager*)MWBase::Environment::get().getWindowManager();
+    auto win = (MWBase::WindowManager *)MWBase::Environment::get().getWindowManager();
     if (win)
         win->windowVisibilityChange(true);
 }
