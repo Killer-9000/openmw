@@ -122,7 +122,7 @@ extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceDestroyed(JNIEnv* env,
     CtxReleaseOperation op(context);
     op(nullptr);
 
-    auto win = (MWBase::WindowManager *)MWBase::Environment::get().getWindowManager();
+    auto win = (MWBase::WindowManager*)MWBase::Environment::get().getWindowManager();
     if (win)
         win->windowVisibilityChange(false);
 }
