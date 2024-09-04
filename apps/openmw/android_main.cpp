@@ -98,10 +98,10 @@ public:
 
     void operator()(osg::Object* caller) override
     {
-        osg::ref_ptr<osg::GraphicsContext> locked;
+        osg::ref_ptr<osg::GraphicsContext> locked = mCtx.get();
         mCtx.lock(locked);
-        if (locked == nullptr)
-            locked->ctx->makeCurrent();
+        if (locked != nullptr)
+            locked->makeCurrent();
     }
 
 private:
@@ -112,14 +112,18 @@ extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceDestroyed(JNIEnv *env,
     if (!ctx)
         return;
 
-    osg::ref_ptr<CtxReleaseOperation> = new CtxReleaseOperation();
+    osg::ref_ptr<osg::GraphicsContext> context = ctx;
+    CtxReleaseOperation op(context);
+    op(nullptr);
 }
 
 extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceRecreated(JNIEnv *env, jclass cls, jobject obj) {
     if (!ctx)
         return;
 
-    osg::ref_ptr<CtxAcquireOperation> = new CtxAcquireOperation();
+    osg::ref_ptr<osg::GraphicsContext> context = ctx;
+    CtxAcquireOperation op(context);
+    op(nullptr);
 
     auto win = (MWBase::WindowManager *)MWBase::Environment::get().getWindowManager();
     if (win)
