@@ -77,7 +77,9 @@ class CtxReleaseOperation final : public osg::Operation
 {
 public:
     explicit CtxReleaseOperation(const osg::ref_ptr<osg::GraphicsContext>& ctx)
-    : mCtx(ctx) {}
+    : mCtx(ctx)
+    {
+    }
 
     void operator()(osg::Object* caller) override
     {
@@ -95,7 +97,9 @@ class CtxAcquireOperation final : public osg::Operation
 {
 public:
     explicit CtxAcquireOperation(const osg::ref_ptr<osg::GraphicsContext>& ctx)
-    : mCtx(ctx) {}
+    : mCtx(ctx)
+    {
+    }
 
     void operator()(osg::Object* caller) override
     {
@@ -109,7 +113,7 @@ private:
     osg::observer_ptr<osg::GraphicsContext> mCtx;
 };
 
-extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceDestroyed(JNIEnv *env, jclass cls, jobject obj) {
+extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceDestroyed(JNIEnv* env, jclass cls, jobject obj) {
     if (!ctx)
         return;
 
@@ -122,7 +126,7 @@ extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceDestroyed(JNIEnv *env,
         win->windowVisibilityChange(false);
 }
 
-extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceRecreated(JNIEnv *env, jclass cls, jobject obj) {
+extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceRecreated(JNIEnv* env, jclass cls, jobject obj) {
     if (!ctx)
         return;
 
