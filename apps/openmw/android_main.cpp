@@ -76,7 +76,9 @@ class CtxReleaseOperation final : public osg::Operation
 {
 public:
     explicit CtxReleaseOperation(const osg::ref_ptr<osg::GraphicsContext>& ctx)
-    : mCtx(ctx) {}
+    : mCtx(ctx)
+    {
+    }
 
     void operator()(osg::Object* caller) override
     {
@@ -94,11 +96,13 @@ class CtxAcquireOperation final : public osg::Operation
 {
 public:
     explicit CtxAcquireOperation(const osg::ref_ptr<osg::GraphicsContext>& ctx)
-    : mCtx(ctx) {}
+    : mCtx(ctx)
+    {
+    }
 
     void operator()(osg::Object* caller) override
     {
-        osg::ref_ptr<osg::GraphicsContext> locked = mCtx.get();
+        osg::ref_ptr<osg::GraphicsContext> locked;
         mCtx.lock(locked);
         if (locked != nullptr)
             locked->makeCurrent();
