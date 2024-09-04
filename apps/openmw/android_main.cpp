@@ -45,16 +45,15 @@ extern "C" int Java_org_libsdl_app_SDLActivity_isMouseShown(JNIEnv* env, jclass 
     return SDL_ShowCursor(SDL_QUERY);
 }
 
-extern "C" int SDL_SendMouseMotion(SDL_Window* window, int mouseID, int relative, int x, int y);
-extern "C" void Java_org_libsdl_app_SDLActivity_sendRelativeMouseMotion(JNIEnv* env, jclass cls, int x, int y)
-{
-    SDL_SendMouseMotion(SDL_Window* window, 0, 1, x, y);
+extern SDL_Window *Android_Window;
+extern "C" int SDL_SendMouseMotion(SDL_Window * window, int mouseID, int relative, int x, int y);
+extern "C" void Java_org_libsdl_app_SDLActivity_sendRelativeMouseMotion(JNIEnv *env, jclass cls, int x, int y) {
+    SDL_SendMouseMotion(Android_Window, 0, 1, x, y);
 }
 
-extern "C" int SDL_SendMouseButton(SDL_Window* window, int mouseID, Uint8 state, Uint8 button);
-extern "C" void Java_org_libsdl_app_SDLActivity_sendMouseButton(JNIEnv* env, jclass cls, int state, int button)
-{
-    SDL_SendMouseButton(SDL_Window* window, 0, state, button);
+extern "C" int SDL_SendMouseButton(SDL_Window * window, int mouseID, Uint8 state, Uint8 button);
+extern "C" void Java_org_libsdl_app_SDLActivity_sendMouseButton(JNIEnv *env, jclass cls, int state, int button) {
+    SDL_SendMouseButton(Android_Window, 0, state, button);
 }
 
 extern "C" int Java_org_libsdl_app_SDLActivity_nativeInit(JNIEnv* env, jclass cls, jobject obj)
@@ -110,15 +109,14 @@ extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceDestroyed(JNIEnv *env,
     if (!ctx)
         return;
 
-    osg::ref_ptr<CtxReleaseOperation> op = new CtxReleaseOperation();
-
+    osg::ref_ptr<CtxReleaseOperation> = new CtxReleaseOperation();
 }
 
 extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceRecreated(JNIEnv *env, jclass cls, jobject obj) {
     if (!ctx)
         return;
 
-    osg::ref_ptr<CtxAcquireOperation> op = new CtxAcquireOperation();
+    osg::ref_ptr<CtxAcquireOperation> = new CtxAcquireOperation();
 
     auto win = (MWBase::WindowManager *)MWBase::Environment::get().getWindowManager();
     if (win)
