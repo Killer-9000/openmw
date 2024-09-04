@@ -24,7 +24,7 @@ int stderr = 0; // Hack: fix linker error
 extern void SDL_Android_Init(JNIEnv* env, jclass cls);
 extern int argcData;
 extern const char** argvData;
-static osg::GraphicsContext *ctx;
+static osg::GraphicsContext* ctx;
 void releaseArgv();
 
 extern "C" int Java_org_libsdl_app_SDLActivity_getMouseX(JNIEnv* env, jclass cls, jobject obj)
@@ -76,7 +76,7 @@ class CtxReleaseOperation final : public osg::Operation
 {
 public:
     explicit CtxReleaseOperation(const osg::ref_ptr<osg::GraphicsContext>& ctx)
-    : mCtx(ctx)
+        : mCtx(ctx)
     {
     }
 
@@ -96,7 +96,7 @@ class CtxAcquireOperation final : public osg::Operation
 {
 public:
     explicit CtxAcquireOperation(const osg::ref_ptr<osg::GraphicsContext>& ctx)
-    : mCtx(ctx)
+        : mCtx(ctx)
     {
     }
 
@@ -112,7 +112,8 @@ private:
     osg::observer_ptr<osg::GraphicsContext> mCtx;
 };
 
-extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceDestroyed(JNIEnv *env, jclass cls, jobject obj) {
+extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceDestroyed(JNIEnv *env, jclass cls, jobject obj)
+{
     if (!ctx)
         return;
 
@@ -121,7 +122,8 @@ extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceDestroyed(JNIEnv *env,
     op(nullptr);
 }
 
-extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceRecreated(JNIEnv *env, jclass cls, jobject obj) {
+extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceRecreated(JNIEnv *env, jclass cls, jobject obj)
+{
     if (!ctx)
         return;
 
@@ -129,7 +131,7 @@ extern "C" void Java_org_libsdl_app_SDLActivity_omwSurfaceRecreated(JNIEnv *env,
     CtxAcquireOperation op(context);
     op(nullptr);
 
-    auto win = (MWBase::WindowManager *)MWBase::Environment::get().getWindowManager();
+    auto win = (MWBase::WindowManager*)MWBase::Environment::get().getWindowManager();
     if (win)
         win->windowVisibilityChange(true);
 }
