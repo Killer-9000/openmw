@@ -17,6 +17,7 @@
 #include <MyGUI_WidgetInput.h>
 #include <MyGUI_Window.h>
 
+#include <components/files/configurationmanager.hpp>
 #include <components/fx/technique.hpp>
 #include <components/fx/widgets.hpp>
 
@@ -30,6 +31,8 @@
 #include "../mwbase/environment.hpp"
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
+
+extern Files::ConfigurationManager *g_cfgMgr;
 
 namespace MWGui
 {
@@ -235,6 +238,8 @@ namespace MWGui
 
     void PostProcessorHud::onClose()
     {
+        Settings::ShaderManager::get().save();
+        Settings::Manager::saveUser(g_cfgMgr->getUserConfigPath() / "settings.cfg");
         toggleMode(Settings::ShaderManager::Mode::Normal);
     }
 
