@@ -467,6 +467,9 @@ namespace MWGui
 
     void SettingsWindow::onOkButtonClicked(MyGUI::Widget* _sender)
     {
+        Files::ConfigurationManager cfgMgr;
+        std::string settingspath = (cfgMgr.getUserConfigPath() / "settings.cfg").string();
+        Settings::Manager::saveUser(settingspath);
         setVisible(false);
     }
 
