@@ -32,7 +32,7 @@
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
 
-extern Files::ConfigurationManager *g_cfgMgr;
+extern Files::ConfigurationManager* g_cfgMgr;
 
 namespace MWGui
 {
