@@ -9,6 +9,7 @@
 
 #include "../mwgui/mode.hpp"
 #include "../mwrender/animationpriority.hpp"
+#include <components/files/configurationmanager.hpp>
 #include <components/sdlutil/events.hpp>
 
 namespace MWWorld
