@@ -5,6 +5,7 @@
 
 #include <MyGUI_ListBox.h>
 
+#include <components/files/configurationmanager.hpp>
 #include <components/settings/shadermanager.hpp>
 
 namespace MyGUI
@@ -31,7 +32,7 @@ namespace MWGui
         };
 
     public:
-        PostProcessorHud();
+        PostProcessorHud(Files::ConfigurationManager& cfgMgr);
 
         void onOpen() override;
 
@@ -98,6 +99,8 @@ namespace MWGui
         std::string mOverrideHint;
 
         int mOffset = 0;
+
+        Files::ConfigurationManager& mCfgMgr;
     };
 }
 
