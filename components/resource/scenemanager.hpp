@@ -227,9 +227,6 @@ namespace Resource
 
         void setUpNormalsRTForStateSet(osg::StateSet* stateset, bool enabled);
 
-        void setSoftParticles(bool enabled) { mSoftParticles = enabled; }
-        bool getSoftParticles() const { return mSoftParticles; }
-
         void setWeatherParticleOcclusion(bool value) { mWeatherParticleOcclusion = value; }
 
     private:

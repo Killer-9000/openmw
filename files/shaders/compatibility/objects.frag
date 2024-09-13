@@ -62,6 +62,11 @@ uniform sampler2D glossMap;
 varying vec2 glossMapUV;
 #endif
 
+#if @flowMap
+uniform sampler2D flowMap;
+varying vec2 flowMapUV;
+#endif
+
 uniform vec2 screenRes;
 uniform float near;
 uniform float far;
@@ -93,6 +98,7 @@ varying vec4 passTangent;
 #include "lib/material/parallax.glsl"
 #include "lib/material/alpha.glsl"
 #include "lib/util/distortion.glsl"
+#include "lib/util/flowmap.glsl"
 
 #include "fog.glsl"
 #include "vertexcolors.glsl"
@@ -114,6 +120,7 @@ varying vec3 orthoDepthMapCoord;
 #endif
 
 uniform sampler2D opaqueDepthTex;
+uniform float osg_SimulationTime;
 
 void main()
 {
@@ -139,7 +146,12 @@ void main()
 vec2 screenCoords = gl_FragCoord.xy / screenRes;
 
 #if @diffuseMap
+
+#if @flowMap
+    gl_FragData[0] = applyFlowMap(diffuseMap, diffuseMapUV + offset, flowMap, flowMapUV, osg_SimulationTime);
+#else
     gl_FragData[0] = texture2D(diffuseMap, diffuseMapUV + offset);
+#endif
 
 #if defined(DISTORTION) && DISTORTION
     gl_FragData[0].a *= getDiffuseColor().a;
@@ -167,7 +179,13 @@ vec2 screenCoords = gl_FragCoord.xy / screenRes;
     gl_FragData[0].a = alphaTest(gl_FragData[0].a, alphaRef);
 
 #if @normalMap
+
+#if @flowMap
+    vec4 normalTex = applyFlowMap(normalMap, normalMapUV + offset, flowMap, flowMapUV, osg_SimulationTime);
+#else
     vec4 normalTex = texture2D(normalMap, normalMapUV + offset);
+#endif
+
     vec3 normal = normalTex.xyz * 2.0 - 1.0;
 #if @reconstructNormalZ
     normal.z = sqrt(1.0 - dot(normal.xy, normal.xy));
@@ -225,7 +243,13 @@ vec2 screenCoords = gl_FragCoord.xy / screenRes;
     specular = passSpecular + shadowSpecularLighting * shadowing;
 #else
 #if @specularMap
+
+#if @flowMap
+    vec4 specTex = applyFlowMap(specularMap, specularMapUV, flowMap, flowMapUV, osg_SimulationTime);
+#else
     vec4 specTex = texture2D(specularMap, specularMapUV);
+#endif
+
     float shininess = specTex.a * 255.0;
     vec3 specularColor = specTex.xyz;
 #else
