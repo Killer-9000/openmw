@@ -1,6 +1,7 @@
 #ifndef GAME_MWBASE_LUAMANAGER_H
 #define GAME_MWBASE_LUAMANAGER_H
 
+#include <filesystem>
 #include <map>
 #include <string>
 #include <variant>
@@ -9,7 +10,6 @@
 
 #include "../mwgui/mode.hpp"
 #include "../mwrender/animationpriority.hpp"
-#include <components/files/configurationmanager.hpp>
 #include <components/sdlutil/events.hpp>
 
 namespace MWWorld
