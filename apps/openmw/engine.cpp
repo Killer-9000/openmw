@@ -1063,11 +1063,6 @@ void OMW::Engine::go()
 
     mLuaWorker->join();
 
-    // Save user settings
-    Settings::Manager::saveUser(mCfgMgr.getUserConfigPath() / "settings.cfg");
-    Settings::ShaderManager::get().save();
-    mLuaManager->savePermanentStorage(mCfgMgr.getUserConfigPath());
-
     Log(Debug::Info) << "Quitting peacefully.";
 }
 
