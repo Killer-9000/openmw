@@ -116,7 +116,7 @@ namespace MWInput
 
         bool mControlsDisabled;
 
-        void saveBindings();
+        void saveBindings() override;
 
         std::unique_ptr<SDLUtil::InputWrapper> mInputWrapper;
         std::unique_ptr<BindingsManager> mBindingsManager;
