@@ -34,6 +34,7 @@ namespace Settings
         SettingValue<bool> mColorTopicEnable{ mIndex, "GUI", "color topic enable" };
         SettingValue<MyGUI::Colour> mColorTopicSpecific{ mIndex, "GUI", "color topic specific" };
         SettingValue<MyGUI::Colour> mColorTopicExhausted{ mIndex, "GUI", "color topic exhausted" };
+        SettingValue<bool> mUse24HourClock{ mIndex, "GUI", "use 24-hour clock" };
     };
 }
 

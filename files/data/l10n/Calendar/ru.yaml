@@ -38,3 +38,6 @@ weekday7: "суббота"
 am: "д.п."
 pm: "п.п."
 day: "День"
+
+formattedHour12: "{hour} {period}"
+formattedHour24: "{hour} ч."

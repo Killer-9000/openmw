@@ -26,6 +26,7 @@
 #include "../mwbase/statemanager.hpp"
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
+#include "../mwgui/timeformat.hpp"
 #include "../mwworld/datetimemanager.hpp"
 #include "../mwworld/esmstore.hpp"
 
@@ -421,11 +422,7 @@ namespace MWGui
         text << "#{sCell=" << mCurrentSlot->mProfile.mPlayerCellName << "}\n";
 
         int hour = int(mCurrentSlot->mProfile.mInGameTime.mGameHour);
-        bool pm = hour >= 12;
-        if (hour >= 13)
-            hour -= 12;
-        if (hour == 0)
-            hour = 12;
+        std::string formattedHour = MWGui::TimeFormat::formatHour(hour);
 
         if (mCurrentSlot->mProfile.mCurrentDay > 0)
             text << "#{Calendar:day} " << mCurrentSlot->mProfile.mCurrentDay << "\n";
@@ -433,7 +430,7 @@ namespace MWGui
         text << mCurrentSlot->mProfile.mInGameTime.mDay << " "
              << MWBase::Environment::get().getWorld()->getTimeManager()->getMonthName(
                     mCurrentSlot->mProfile.mInGameTime.mMonth)
-             << " " << hour << " " << (pm ? "#{Calendar:pm}" : "#{Calendar:am}");
+             << " " << formattedHour;
 
         if (mCurrentSlot->mProfile.mTimePlayed > 0)
         {

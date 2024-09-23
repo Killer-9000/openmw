@@ -39,3 +39,6 @@ weekday7: "Saturday"
 am: "a.m."
 pm: "p.m."
 day: "Day"
+
+formattedHour12: "{hour} {period}"
+formattedHour24: "{hour} o'clock"
