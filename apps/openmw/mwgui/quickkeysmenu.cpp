@@ -18,6 +18,7 @@
 #include "../mwworld/player.hpp"
 
 #include "../mwbase/environment.hpp"
+#include "../mwbase/luamanager.hpp"
 #include "../mwbase/mechanicsmanager.hpp"
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
@@ -342,112 +343,23 @@ namespace MWGui
 
         keyData* key = &mKey[index - 1];
 
-        MWWorld::Ptr player = MWMechanics::getPlayer();
-        MWWorld::InventoryStore& store = player.getClass().getInventoryStore(player);
-        const MWMechanics::CreatureStats& playerStats = player.getClass().getCreatureStats(player);
-
         validate(index - 1);
 
-        // Delay action executing,
-        // if player is busy for now (casting a spell, attacking someone, etc.)
-        bool isDelayNeeded = MWBase::Environment::get().getMechanicsManager()->isAttackingOrSpell(player)
-            || playerStats.getKnockedDown() || playerStats.getHitRecovery();
-
-        bool isReturnNeeded = playerStats.isParalyzed() || playerStats.isDead();
-
-        if (isReturnNeeded)
+        MWWorld::Ptr itemPtr;
+        switch (key->type)
         {
-            return;
+            case ESM::QuickKeys::Type::Unassigned:
+            case ESM::QuickKeys::Type::HandToHand:
+            case ESM::QuickKeys::Type::Magic:
+                itemPtr = MWWorld::Ptr();
+                break;
+            case ESM::QuickKeys::Type::Item:
+            case ESM::QuickKeys::Type::MagicItem:
+                itemPtr = *key->button->getUserData<MWWorld::Ptr>();
+                break;
         }
-        else if (isDelayNeeded)
-        {
-            mActivated = key;
-            return;
-        }
-        else
-        {
-            mActivated = nullptr;
-        }
-
-        if (key->type == ESM::QuickKeys::Type::Item || key->type == ESM::QuickKeys::Type::MagicItem)
-        {
-            MWWorld::Ptr item = *key->button->getUserData<MWWorld::Ptr>();
-
-            MWWorld::ContainerStoreIterator it = store.begin();
-            for (; it != store.end(); ++it)
-            {
-                if (*it == item)
-                    break;
-            }
-            if (it == store.end())
-                item = nullptr;
-
-            // check the item is available and not broken
-            if (item.isEmpty() || item.getCellRef().getCount() < 1
-                || (item.getClass().hasItemHealth(item) && item.getClass().getItemHealth(item) <= 0))
-            {
-                item = store.findReplacement(key->id);
-
-                if (item.isEmpty() || item.getCellRef().getCount() < 1)
-                {
-                    MWBase::Environment::get().getWindowManager()->messageBox("#{sQuickMenu5} " + key->name);
-
-                    return;
-                }
-            }
-
-            if (key->type == ESM::QuickKeys::Type::Item)
-            {
-                if (!store.isEquipped(item))
-                    MWBase::Environment::get().getWindowManager()->useItem(item);
-                MWWorld::ConstContainerStoreIterator rightHand
-                    = store.getSlot(MWWorld::InventoryStore::Slot_CarriedRight);
-                // change draw state only if the item is in player's right hand
-                if (rightHand != store.end() && item == *rightHand)
-                {
-                    MWBase::Environment::get().getWorld()->getPlayer().setDrawState(MWMechanics::DrawState::Weapon);
-                }
-            }
-            else if (key->type == ESM::QuickKeys::Type::MagicItem)
-            {
-                // equip, if it can be equipped and isn't yet equipped
-                if (!item.getClass().getEquipmentSlots(item).first.empty() && !store.isEquipped(item))
-                {
-                    MWBase::Environment::get().getWindowManager()->useItem(item);
-
-                    // make sure that item was successfully equipped
-                    if (!store.isEquipped(item))
-                        return;
-                }
-
-                store.setSelectedEnchantItem(it);
-                MWBase::Environment::get().getWorld()->getPlayer().setDrawState(MWMechanics::DrawState::Spell);
-            }
-        }
-        else if (key->type == ESM::QuickKeys::Type::Magic)
-        {
-            const ESM::RefId& spellId = key->id;
-
-            // Make sure the player still has this spell
-            MWMechanics::CreatureStats& stats = player.getClass().getCreatureStats(player);
-            MWMechanics::Spells& spells = stats.getSpells();
-
-            if (!spells.hasSpell(spellId))
-            {
-                MWBase::Environment::get().getWindowManager()->messageBox("#{sQuickMenu5} " + key->name);
-                return;
-            }
-
-            store.setSelectedEnchantItem(store.end());
-            MWBase::Environment::get().getWindowManager()->setSelectedSpell(
-                spellId, int(MWMechanics::getSpellSuccessChance(spellId, player)));
-            MWBase::Environment::get().getWorld()->getPlayer().setDrawState(MWMechanics::DrawState::Spell);
-        }
-        else if (key->type == ESM::QuickKeys::Type::HandToHand)
-        {
-            store.unequipSlot(MWWorld::InventoryStore::Slot_CarriedRight);
-            MWBase::Environment::get().getWorld()->getPlayer().setDrawState(MWMechanics::DrawState::Weapon);
-        }
+        const auto& luaMgr = MWBase::Environment::get().getLuaManager();
+        luaMgr->activateQuickKey(itemPtr, key->index, key->name, key->id.serializeText(), static_cast<int>(key->type));
     }
 
     // ---------------------------------------------------------------------------------------------------------

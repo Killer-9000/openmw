@@ -20,7 +20,8 @@ namespace MWLua
             : LocalScripts(lua, obj)
             , mInputProcessor(this)
         {
-            registerEngineHandlers({ &mConsoleCommandHandlers, &mOnFrameHandlers, &mQuestUpdate, &mUiModeChanged });
+            registerEngineHandlers(
+                { &mConsoleCommandHandlers, &mOnFrameHandlers, &mQuestUpdate, &mUiModeChanged, &mActivateQuickKey });
         }
 
         void processInputEvent(const MWBase::LuaManager::InputEvent& event)
@@ -47,6 +48,12 @@ namespace MWLua
                 callEngineHandlers(mUiModeChanged, byLuaAction, LObject(arg));
         }
 
+        void activateQuickKey(const MWWorld::Ptr item, int index, std::string_view name, std::string_view id, int type)
+        {
+            sol::object itemOrNil = !item.isEmpty() ? sol::make_object(this->mLua.sol(), LObject(item)) : sol::lua_nil;
+            callEngineHandlers(mActivateQuickKey, itemOrNil, index, name, id, type);
+        }
+
     private:
         friend class MWLua::InputProcessor<PlayerScripts>;
         InputProcessor<PlayerScripts> mInputProcessor;
@@ -54,6 +61,7 @@ namespace MWLua
         EngineHandlerList mOnFrameHandlers{ "onFrame" };
         EngineHandlerList mQuestUpdate{ "onQuestUpdate" };
         EngineHandlerList mUiModeChanged{ "_onUiModeChanged" };
+        EngineHandlerList mActivateQuickKey{ "_onActivateQuickKey" };
     };
 
 }

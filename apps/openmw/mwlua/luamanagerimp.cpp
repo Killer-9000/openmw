@@ -703,6 +703,18 @@ namespace MWLua
         }
     }
 
+    void LuaManager::activateQuickKey(
+        const MWWorld::Ptr& item, int index, std::string_view name, std::string_view id, int type)
+    {
+        if (mPlayer.isEmpty())
+            return;
+        PlayerScripts* playerScripts = nullptr;
+        if (!mPlayer.isEmpty())
+            playerScripts = dynamic_cast<PlayerScripts*>(mPlayer.getRefData().getLuaScripts());
+        if (playerScripts)
+            playerScripts->activateQuickKey(item, index, name, id, type);
+    }
+
     void LuaManager::handleConsoleCommand(
         const std::string& consoleMode, const std::string& command, const MWWorld::Ptr& selectedPtr)
     {

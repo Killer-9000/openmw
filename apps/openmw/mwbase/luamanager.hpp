@@ -149,6 +149,10 @@ namespace MWBase
             const std::string& consoleMode, const std::string& command, const MWWorld::Ptr& selectedPtr)
             = 0;
 
+        virtual void activateQuickKey(
+            const MWWorld::Ptr& item, int index, std::string_view name, std::string_view id, int type)
+            = 0;
+
         virtual std::string formatResourceUsageStats() const = 0;
     };
 
