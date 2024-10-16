@@ -93,6 +93,7 @@ set(BUILTIN_DATA_FILES
     scripts/omw/console/menu.lua
     scripts/omw/mechanics/animationcontroller.lua
     scripts/omw/mechanics/playercontroller.lua
+    scripts/omw/mechanics/worldmechanics.lua
     scripts/omw/settings/menu.lua
     scripts/omw/music/actor.lua
     scripts/omw/music/helpers.lua

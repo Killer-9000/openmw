@@ -14,6 +14,7 @@ GLOBAL: scripts/omw/worldeventhandlers.lua
 CREATURE, NPC, PLAYER: scripts/omw/mechanics/animationcontroller.lua
 PLAYER: scripts/omw/skillhandlers.lua
 PLAYER: scripts/omw/mechanics/playercontroller.lua
+GLOBAL: scripts/omw/mechanics/worldmechanics.lua
 MENU: scripts/omw/camera/settings.lua
 MENU: scripts/omw/input/settings.lua
 PLAYER: scripts/omw/input/playercontrols.lua

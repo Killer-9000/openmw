@@ -73,6 +73,23 @@ Equivalent to ``I.UI.setMode``, but can be sent from another object or global sc
 
     player:sendEvent('SetUiMode', {mode = 'Book', target = book})
 
+**PlaySound**
+
+Equivalent to ``ambient.playSound``, but can be sent from another object or global script.
+
+.. code-block:: Lua
+
+    player:sendEvent('PlaySound', "Item Potion Up")
+
+**ShowMessage**
+
+Equivalent to ``ui.showMessage``, but can be sent from another object or global script.
+
+.. code-block:: Lua
+
+    player:sendEvent('ShowMessage', "You have levelled up!")
+
+
 World events
 ------------
 

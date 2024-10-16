@@ -43,3 +43,6 @@
     - by player scripts
     - | High-level UI modes interface. Allows to override parts
       | of the interface.
+  * - :ref:`WorldMechanics <Interface WorldMechanics>`
+    - by global scripts
+    - Allows to extend or override built-in world mechanics.

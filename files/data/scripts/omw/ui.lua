@@ -251,5 +251,11 @@ return {
         UiModeChanged = onUiModeChangedEvent,
         AddUiMode = function(options) addMode(options.mode, options) end,
         SetUiMode = function(options) setMode(options.mode, options) end,
+        ShowMessage = function (message)
+            ui.showMessage(message)
+        end,
+        PlaySound = function (sound)
+            ambient.playSound(sound)
+        end
     },
 }
