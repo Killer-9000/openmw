@@ -1,5 +1,7 @@
 #include "languageselectionpage.hpp"
 
+#include <components/misc/scalableicon.hpp>
+
 #include "mainwizard.hpp"
 
 Wizard::LanguageSelectionPage::LanguageSelectionPage(QWidget* parent)
@@ -8,6 +10,8 @@ Wizard::LanguageSelectionPage::LanguageSelectionPage(QWidget* parent)
     mWizard = qobject_cast<MainWizard*>(parent);
 
     setupUi(this);
+
+    flagIcon->setIcon(Misc::ScalableIcon::load(":preferences-desktop-locale"));
 
     registerField(QLatin1String("installation.language"), languageComboBox, "currentData", "currentDataChanged");
 }
