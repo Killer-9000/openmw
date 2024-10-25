@@ -7,6 +7,7 @@
 #include <QList>
 #include <QMainWindow>
 
+#include "apps/opencs/model/world/objectprocgentool.hpp"
 #include <apps/opencs/model/world/universalid.hpp>
 
 #include "subviewfactory.hpp"
@@ -57,6 +58,7 @@ namespace CSVDoc
         GlobalDebugProfileMenu* mGlobalDebugProfileMenu;
         QScrollArea* mScroll;
         bool mScrollbarOnly;
+        CSMWorld::ObjectProcGenTool mProcGenTool;
 
     private:
         void closeEvent(QCloseEvent* event) override;
@@ -258,6 +260,8 @@ namespace CSVDoc
         void run(const std::string& profile, const std::string& startupInstruction = "");
 
         void stop();
+
+        void showProcGenTool();
 
         void closeRequest(SubView* subView);
 

@@ -208,6 +208,10 @@ void CSVDoc::View::setupWorldMenu()
 
     QAction* regionMap = createMenuEntry(CSMWorld::UniversalId::Type_RegionMap, world, "document-world-regionmap");
     connect(regionMap, &QAction::triggered, this, &View::addRegionMapSubView);
+
+    QAction* procGen
+        = createMenuEntry(CSMWorld::UniversalId::Type_ObjectProcGenTool, world, "document-world-proceduralgeneration");
+    connect(procGen, &QAction::triggered, this, &View::showProcGenTool);
 }
 
 void CSVDoc::View::setupMechanicsMenu()
@@ -498,6 +502,7 @@ CSVDoc::View::View(ViewManager& viewManager, CSMDoc::Document* document, int tot
     , mViewTotal(totalViews)
     , mScroll(nullptr)
     , mScrollbarOnly(false)
+    , mProcGenTool(*document, this)
 {
     CSMPrefs::Category& windows = CSMPrefs::State::get()["Windows"];
 
@@ -1164,4 +1169,14 @@ void CSVDoc::View::onRequestFocus(const std::string& id)
     {
         addSubView(CSMWorld::UniversalId(CSMWorld::UniversalId::Type_Reference, id));
     }
+}
+
+void CSVDoc::View::showProcGenTool()
+{
+    if (mProcGenTool.isHidden())
+        mProcGenTool.show();
+
+    mProcGenTool.move(QCursor::pos());
+    mProcGenTool.raise();
+    mProcGenTool.activateWindow();
 }

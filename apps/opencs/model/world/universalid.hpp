@@ -131,6 +131,7 @@ namespace CSMWorld
             Type_Land,
             Type_LandTextures,
             Type_LandTexture,
+            Type_ObjectProcGenTool,
             Type_Pathgrids,
             Type_Pathgrid,
             Type_SelectionGroup,
