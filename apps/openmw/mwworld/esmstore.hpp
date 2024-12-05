@@ -106,6 +106,7 @@ namespace ESM4
     struct Race;
     struct Reference;
     struct Static;
+    struct StaticCollection;
     struct Terminal;
     struct Tree;
     struct Weapon;
@@ -145,7 +146,8 @@ namespace MWWorld
             Store<ESM4::Land>, Store<ESM4::LandTexture>, Store<ESM4::LevelledCreature>, Store<ESM4::LevelledItem>,
             Store<ESM4::LevelledNpc>, Store<ESM4::Light>, Store<ESM4::MiscItem>, Store<ESM4::MovableStatic>,
             Store<ESM4::Npc>, Store<ESM4::Outfit>, Store<ESM4::Potion>, Store<ESM4::Race>, Store<ESM4::Reference>,
-            Store<ESM4::Static>, Store<ESM4::Terminal>, Store<ESM4::Tree>, Store<ESM4::Weapon>, Store<ESM4::World>>;
+            Store<ESM4::Static>, Store<ESM4::StaticCollection>, Store<ESM4::Terminal>, Store<ESM4::Tree>,
+            Store<ESM4::Weapon>, Store<ESM4::World>>;
 
     private:
         template <typename T>
@@ -162,7 +164,7 @@ namespace MWWorld
         std::vector<StoreBase*> mStores;
         std::vector<DynamicStore*> mDynamicStores;
 
-        unsigned int mDynamicCount;
+        uint64_t mDynamicCount;
 
         mutable std::unordered_map<ESM::RefId, std::weak_ptr<MWMechanics::SpellList>> mSpellListCache;
 
@@ -209,6 +211,7 @@ namespace MWWorld
 
         void clearDynamic();
         void rebuildIdsIndex();
+        ESM::RefId generateId() { return ESM::RefId::generated(mDynamicCount++); }
 
         void movePlayerRecord();
 
@@ -229,7 +232,7 @@ namespace MWWorld
         template <class T>
         const T* insert(const T& x)
         {
-            const ESM::RefId id = ESM::RefId::generated(mDynamicCount++);
+            const ESM::RefId id = generateId();
 
             Store<T>& store = getWritable<T>();
             if (store.search(id) != nullptr)

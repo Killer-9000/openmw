@@ -79,7 +79,7 @@ namespace VFS::Path
     public:
         constexpr NormalizedView() noexcept = default;
 
-        constexpr NormalizedView(const char* value)
+        constexpr explicit NormalizedView(const char* value)
             : mValue(value)
         {
             if (!isNormalized(mValue))
@@ -88,7 +88,13 @@ namespace VFS::Path
 
         NormalizedView(const Normalized& value) noexcept;
 
+        explicit NormalizedView(const std::string&) = delete;
+
+        explicit NormalizedView(std::string&&) = delete;
+
         constexpr std::string_view value() const noexcept { return mValue; }
+
+        constexpr bool empty() const noexcept { return mValue.empty(); }
 
         friend constexpr bool operator==(const NormalizedView& lhs, const NormalizedView& rhs) = default;
 
@@ -130,7 +136,7 @@ namespace VFS::Path
     public:
         Normalized() = default;
 
-        Normalized(std::string_view value)
+        explicit Normalized(std::string_view value)
             : mValue(normalizeFilename(value))
         {
         }
@@ -162,6 +168,8 @@ namespace VFS::Path
 
         std::string_view view() const { return mValue; }
 
+        bool empty() const { return mValue.empty(); }
+
         operator std::string_view() const { return mValue; }
 
         operator const std::string&() const { return mValue; }
@@ -179,11 +187,29 @@ namespace VFS::Path
             return true;
         }
 
+        void clear() { mValue.clear(); }
+
+        Normalized& operator=(NormalizedView value)
+        {
+            mValue = value.value();
+            return *this;
+        }
+
         Normalized& operator/=(NormalizedView value)
         {
             mValue.reserve(mValue.size() + value.value().size() + 1);
             mValue += separator;
             mValue += value.value();
+            return *this;
+        }
+
+        Normalized& operator/=(std::string_view value)
+        {
+            mValue.reserve(mValue.size() + value.size() + 1);
+            mValue += separator;
+            const std::size_t offset = mValue.size();
+            mValue += value;
+            normalizeFilenameInPlace(mValue.begin() + offset, mValue.end());
             return *this;
         }
 
@@ -248,6 +274,33 @@ namespace VFS::Path
         result /= rhs;
         return result;
     }
+
+    struct Hash
+    {
+        using is_transparent = void;
+
+        [[nodiscard]] std::size_t operator()(std::string_view sv) const { return std::hash<std::string_view>{}(sv); }
+
+        [[nodiscard]] std::size_t operator()(const std::string& s) const { return std::hash<std::string>{}(s); }
+
+        [[nodiscard]] std::size_t operator()(const Normalized& s) const { return std::hash<std::string>{}(s.value()); }
+
+        [[nodiscard]] std::size_t operator()(NormalizedView s) const
+        {
+            return std::hash<std::string_view>{}(s.value());
+        }
+    };
+
+    // A special function to be removed once conversion to VFS::Path::Normalized* is complete
+    template <class T>
+    Normalized toNormalized(T&& value)
+    {
+        return Normalized(std::forward<T>(value));
+    }
+
+    Normalized toNormalized(NormalizedView value) = delete;
+
+    Normalized toNormalized(Normalized value) = delete;
 }
 
 #endif

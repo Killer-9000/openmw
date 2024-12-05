@@ -25,6 +25,7 @@ namespace ContentSelectorView
 namespace Config
 {
     class GameSettings;
+    struct SettingValue;
     class LauncherSettings;
 }
 
@@ -41,6 +42,7 @@ namespace Launcher
         ContentSelectorView::ContentSelector* mSelector;
         Ui::DataFilesPage ui;
         QMenu* mArchiveContextMenu;
+        QMenu* mDataFilesContextMenu;
 
     public:
         explicit DataFilesPage(const Files::ConfigurationManager& cfg, Config::GameSettings& gameSettings,
@@ -73,11 +75,12 @@ namespace Launcher
         void updateCloneProfileOkButton(const QString& text);
         void addSubdirectories(bool append);
         void sortDirectories();
+        void sortArchives();
         void removeDirectory();
-        void moveArchives(int step);
-        void moveDirectory(int step);
+        void moveSources(QListWidget* sourceList, int step);
 
         void slotShowArchiveContextMenu(const QPoint& pos);
+        void slotShowDataFilesContextMenu(const QPoint& pos);
         void slotCheckMultiSelectedItems();
         void slotUncheckMultiSelectedItems();
 
@@ -126,9 +129,9 @@ namespace Launcher
 
         void addArchive(const QString& name, Qt::CheckState selected, int row = -1);
         void addArchivesFromDir(const QString& dir);
-        bool moveArchive(QListWidgetItem* listItem, int step);
         void buildView();
         void buildArchiveContextMenu();
+        void buildDataFilesContextMenu();
         void setCheckStateForMultiSelectedItems(bool checked);
         void setProfile(int index, bool savePrevious);
         void setProfile(const QString& previous, const QString& current, bool savePrevious);
@@ -140,14 +143,16 @@ namespace Launcher
         void reloadCells(QStringList selectedFiles);
         void refreshDataFilesView();
         void updateNavMeshProgress(int minDataSize);
+        void slotCopySelectedItemsPaths();
+        void slotOpenSelectedItemsPaths();
 
         /**
          * Returns the file paths of all selected content files
          * @return the file paths of all selected content files
          */
         QStringList selectedFilePaths() const;
-        QStringList selectedArchivePaths() const;
-        QStringList selectedDirectoriesPaths() const;
+        QList<Config::SettingValue> selectedArchivePaths() const;
+        QList<Config::SettingValue> selectedDirectoriesPaths() const;
     };
 }
 #endif

@@ -365,7 +365,7 @@ namespace MWScript
 
                 const MWMechanics::CreatureStats& stats = ptr.getClass().getCreatureStats(ptr);
 
-                runtime.push(stats.getDynamic(mIndex).getRatio());
+                runtime.push(stats.getDynamic(mIndex).getRatio(false));
             }
         };
 
@@ -560,7 +560,7 @@ namespace MWScript
                 runtime.pop();
 
                 if (ptr.getClass().isActor())
-                    ptr.getClass().getCreatureStats(ptr).getActiveSpells().removeEffects(ptr, spellid);
+                    ptr.getClass().getCreatureStats(ptr).getActiveSpells().removeEffectsBySourceSpellId(ptr, spellid);
             }
         };
 

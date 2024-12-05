@@ -1,6 +1,7 @@
 #include "contentmodel.hpp"
 #include "esmfile.hpp"
 
+#include <algorithm>
 #include <fstream>
 #include <memory>
 #include <stdexcept>
@@ -18,9 +19,11 @@
 #include <components/files/openfile.hpp>
 #include <components/files/qtconversion.hpp>
 
-ContentSelectorModel::ContentModel::ContentModel(QObject* parent, QIcon& warningIcon, bool showOMWScripts)
+ContentSelectorModel::ContentModel::ContentModel(
+    QObject* parent, QIcon& warningIcon, QIcon& errorIcon, bool showOMWScripts)
     : QAbstractTableModel(parent)
     , mWarningIcon(warningIcon)
+    , mErrorIcon(errorIcon)
     , mShowOMWScripts(showOMWScripts)
     , mMimeType("application/omwcontent")
     , mMimeTypes(QStringList() << mMimeType)
@@ -109,6 +112,9 @@ Qt::ItemFlags ContentSelectorModel::ContentModel::flags(const QModelIndex& index
     if (!file)
         return Qt::NoItemFlags;
 
+    if (file->builtIn() || file->fromAnotherConfigFile())
+        return Qt::ItemIsEnabled;
+
     // game files can always be checked
     if (file == mGameFile)
         return Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsUserCheckable;
@@ -130,7 +136,7 @@ Qt::ItemFlags ContentSelectorModel::ContentModel::flags(const QModelIndex& index
                 continue;
 
             noGameFiles = false;
-            if (mCheckedFiles.contains(depFile))
+            if (depFile->builtIn() || depFile->fromAnotherConfigFile() || mCheckedFiles.contains(depFile))
             {
                 gamefileChecked = true;
                 break;
@@ -165,7 +171,12 @@ QVariant ContentSelectorModel::ContentModel::data(const QModelIndex& index, int 
     {
         case Qt::DecorationRole:
         {
-            return isLoadOrderError(file) ? mWarningIcon : QVariant();
+            if (file->isMissing())
+                return mErrorIcon;
+            else if (isLoadOrderError(file))
+                return mWarningIcon;
+            else
+                return QVariant();
         }
 
         case Qt::FontRole:
@@ -217,7 +228,8 @@ QVariant ContentSelectorModel::ContentModel::data(const QModelIndex& index, int 
             if (file == mGameFile)
                 return QVariant();
 
-            return mCheckedFiles.contains(file) ? Qt::Checked : Qt::Unchecked;
+            return (file->builtIn() || file->fromAnotherConfigFile() || mCheckedFiles.contains(file)) ? Qt::Checked
+                                                                                                      : Qt::Unchecked;
         }
 
         case Qt::UserRole:
@@ -279,7 +291,12 @@ bool ContentSelectorModel::ContentModel::setData(const QModelIndex& index, const
         {
             int checkValue = value.toInt();
             bool setState = false;
-            if (checkValue == Qt::Checked && !mCheckedFiles.contains(file))
+            if (file->builtIn() || file->fromAnotherConfigFile())
+            {
+                setState = false;
+                success = false;
+            }
+            else if (checkValue == Qt::Checked && !mCheckedFiles.contains(file))
             {
                 setState = true;
                 success = true;
@@ -374,6 +391,13 @@ bool ContentSelectorModel::ContentModel::dropMimeData(
     else if (parent.isValid())
         beginRow = parent.row();
 
+    int firstModifiable = 0;
+    while (item(firstModifiable)->builtIn() || item(firstModifiable)->fromAnotherConfigFile())
+        ++firstModifiable;
+
+    if (beginRow < firstModifiable)
+        return false;
+
     QByteArray encodedData = data->data(mMimeType);
     QDataStream stream(&encodedData, QIODevice::ReadOnly);
 
@@ -434,10 +458,6 @@ void ContentSelectorModel::ContentModel::addFiles(const QString& path, bool newf
     {
         QFileInfo info(dir.absoluteFilePath(path2));
 
-        // Enabled by default in system openmw.cfg; shouldn't be shown in content list.
-        if (info.fileName().compare("builtin.omwscripts", Qt::CaseInsensitive) == 0)
-            continue;
-
         EsmFile* file = const_cast<EsmFile*>(item(info.fileName()));
         bool add = file == nullptr;
         std::unique_ptr<EsmFile> newFile;
@@ -452,6 +472,11 @@ void ContentSelectorModel::ContentModel::addFiles(const QString& path, bool newf
             file->setFileName(path2);
             file->setGameFiles({});
         }
+
+        if (info.fileName().compare("builtin.omwscripts", Qt::CaseInsensitive) == 0)
+            file->setBuiltIn(true);
+
+        file->setFromAnotherConfigFile(mNonUserContent.contains(info.fileName().toLower()));
 
         if (info.fileName().endsWith(".omwscripts", Qt::CaseInsensitive))
         {
@@ -491,13 +516,6 @@ void ContentSelectorModel::ContentModel::addFiles(const QString& path, bool newf
                     file->setDescription(QString::fromUtf8(fileReader.getDesc().c_str()));
                     for (const auto& master : fileReader.getGameFiles())
                         file->addGameFile(QString::fromUtf8(master.name.c_str()));
-
-                    // HACK
-                    // Load order constraint of Bloodmoon.esm needing Tribunal.esm is missing
-                    // from the file supplied by Bethesda, so we have to add it ourselves
-                    if (file->fileName().compare("Bloodmoon.esm", Qt::CaseInsensitive) == 0)
-                        file->addGameFile(QString::fromUtf8("Tribunal.esm"));
-
                     break;
                 }
                 case ESM::Format::Tes4:
@@ -583,20 +601,55 @@ void ContentSelectorModel::ContentModel::setCurrentGameFile(const EsmFile* file)
 void ContentSelectorModel::ContentModel::sortFiles()
 {
     emit layoutAboutToBeChanged();
+
+    // make both Qt5 (int) and Qt6 (qsizetype aka size_t) happy
+    using index_t = ContentFileList::size_type;
+
+    // ensure built-in are first
+    index_t firstModifiable = 0;
+    for (index_t i = 0; i < mFiles.length(); ++i)
+    {
+        if (mFiles.at(i)->builtIn())
+            mFiles.move(i, firstModifiable++);
+    }
+
+    // then non-user content
+    for (const auto& filename : mNonUserContent)
+    {
+        const EsmFile* file = item(filename);
+        int filePosition = indexFromItem(file).row();
+        if (filePosition >= 0)
+            mFiles.move(filePosition, firstModifiable++);
+        else
+        {
+            // the file is not in the VFS, and will be displayed with an error
+            auto missingFile = std::make_unique<EsmFile>(filename);
+            missingFile->setFromAnotherConfigFile(true);
+            mFiles.insert(firstModifiable++, missingFile.release());
+        }
+    }
+
+    // For the purposes of dependency sort we'll hallucinate that Bloodmoon is dependent on Tribunal
+    const EsmFile* tribunalFile = item("Tribunal.esm");
+    const EsmFile* bloodmoonFile = item("Bloodmoon.esm");
+    const bool sortExpansions = tribunalFile != nullptr && bloodmoonFile != nullptr;
+
     // Dependency sort
     std::unordered_set<const EsmFile*> moved;
-    for (int i = mFiles.size() - 1; i > 0;)
+    for (int i = mFiles.size() - 1; i > firstModifiable;)
     {
         const auto file = mFiles.at(i);
         if (moved.find(file) == moved.end())
         {
             int index = -1;
-            for (int j = 0; j < i; ++j)
+            for (int j = firstModifiable; j < i; ++j)
             {
-                const QStringList& gameFiles = mFiles.at(j)->gameFiles();
+                const EsmFile* addonFile = mFiles.at(j);
+                const QStringList& gameFiles = addonFile->gameFiles();
                 // All addon files are implicitly dependent on the game file
                 // so that they don't accidentally become the game file
-                if (gameFiles.contains(file->fileName(), Qt::CaseInsensitive) || file == mGameFile)
+                if (gameFiles.contains(file->fileName(), Qt::CaseInsensitive) || file == mGameFile
+                    || (sortExpansions && file == tribunalFile && addonFile == bloodmoonFile))
                 {
                     index = j;
                     break;
@@ -641,6 +694,17 @@ void ContentSelectorModel::ContentModel::setNew(const QString& filepath, bool is
     mNewFiles[filepath] = isNew;
 }
 
+void ContentSelectorModel::ContentModel::setNonUserContent(const QStringList& fileList)
+{
+    mNonUserContent.clear();
+    for (const auto& file : fileList)
+        mNonUserContent.append(file.toLower());
+    for (auto* file : mFiles)
+        file->setFromAnotherConfigFile(mNonUserContent.contains(file->fileName().toLower()));
+
+    sortFiles();
+}
+
 bool ContentSelectorModel::ContentModel::isLoadOrderError(const EsmFile* file) const
 {
     return mPluginsWithLoadOrderError.contains(file->filePath());
@@ -654,6 +718,7 @@ void ContentSelectorModel::ContentModel::setContentList(const QStringList& fileL
     {
         if (setCheckState(filepath, true))
         {
+            // setCheckState already gracefully handles builtIn and fromAnotherConfigFile
             // as necessary, move plug-ins in visible list to match sequence of supplied filelist
             const EsmFile* file = item(filepath);
             int filePosition = indexFromItem(file).row();
@@ -712,6 +777,15 @@ QList<ContentSelectorModel::LoadOrderError> ContentSelectorModel::ContentModel::
             }
         }
     }
+
+    if (file->fileName().compare("Bloodmoon.esm", Qt::CaseInsensitive) == 0)
+    {
+        // Warn the user if Bloodmoon is loaded before Tribunal (Tribunal is not a hard dependency)
+        const EsmFile* tribunalFile = item("Tribunal.esm");
+        if (tribunalFile != nullptr && mCheckedFiles.contains(tribunalFile) && row < indexFromItem(tribunalFile).row())
+            errors.append(LoadOrderError(LoadOrderError::ErrorCode_LoadOrder, "Tribunal.esm"));
+    }
+
     return errors;
 }
 
@@ -751,7 +825,7 @@ bool ContentSelectorModel::ContentModel::setCheckState(const QString& filepath, 
 
     const EsmFile* file = item(filepath);
 
-    if (!file)
+    if (!file || file->builtIn() || file->fromAnotherConfigFile())
         return false;
 
     if (checkState)
@@ -793,6 +867,17 @@ bool ContentSelectorModel::ContentModel::setCheckState(const QString& filepath, 
 
                 emit dataChanged(indexFromItem(downstreamFile), indexFromItem(downstreamFile));
             }
+        }
+    }
+
+    // Need to manually let Bloodmoon entry know if Tribunal is checked/unchecked
+    if (file->fileName().compare("Tribunal.esm", Qt::CaseInsensitive) == 0)
+    {
+        const EsmFile* bloodmoonFile = item("Bloodmoon.esm");
+        if (bloodmoonFile != nullptr)
+        {
+            QModelIndex bloodmoonIndex = indexFromItem(bloodmoonFile);
+            emit dataChanged(bloodmoonIndex, bloodmoonIndex);
         }
     }
 

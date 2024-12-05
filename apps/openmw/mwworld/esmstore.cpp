@@ -171,31 +171,31 @@ namespace
             auto iter = spell.mEffects.mList.begin();
             while (iter != spell.mEffects.mList.end())
             {
-                const ESM::MagicEffect* mgef = magicEffects.search(iter->mEffectID);
+                const ESM::MagicEffect* mgef = magicEffects.search(iter->mData.mEffectID);
                 if (!mgef)
                 {
                     Log(Debug::Verbose) << RecordType::getRecordType() << " " << spell.mId
-                                        << ": dropping invalid effect (index " << iter->mEffectID << ")";
+                                        << ": dropping invalid effect (index " << iter->mData.mEffectID << ")";
                     iter = spell.mEffects.mList.erase(iter);
                     changed = true;
                     continue;
                 }
 
-                if (!(mgef->mData.mFlags & ESM::MagicEffect::TargetAttribute) && iter->mAttribute != -1)
+                if (!(mgef->mData.mFlags & ESM::MagicEffect::TargetAttribute) && iter->mData.mAttribute != -1)
                 {
-                    iter->mAttribute = -1;
+                    iter->mData.mAttribute = -1;
                     Log(Debug::Verbose) << RecordType::getRecordType() << " " << spell.mId
                                         << ": dropping unexpected attribute argument of "
-                                        << ESM::MagicEffect::indexToGmstString(iter->mEffectID) << " effect";
+                                        << ESM::MagicEffect::indexToGmstString(iter->mData.mEffectID) << " effect";
                     changed = true;
                 }
 
-                if (!(mgef->mData.mFlags & ESM::MagicEffect::TargetSkill) && iter->mSkill != -1)
+                if (!(mgef->mData.mFlags & ESM::MagicEffect::TargetSkill) && iter->mData.mSkill != -1)
                 {
-                    iter->mSkill = -1;
+                    iter->mData.mSkill = -1;
                     Log(Debug::Verbose) << RecordType::getRecordType() << " " << spell.mId
                                         << ": dropping unexpected skill argument of "
-                                        << ESM::MagicEffect::indexToGmstString(iter->mEffectID) << " effect";
+                                        << ESM::MagicEffect::indexToGmstString(iter->mData.mEffectID) << " effect";
                     changed = true;
                 }
 
@@ -366,6 +366,7 @@ namespace MWWorld
             case ESM::REC_DOOR4:
             case ESM::REC_FLOR4:
             case ESM::REC_FURN4:
+            case ESM::REC_IMOD4:
             case ESM::REC_INGR4:
             case ESM::REC_LIGH4:
             case ESM::REC_LVLI4:
@@ -374,6 +375,7 @@ namespace MWWorld
             case ESM::REC_MISC4:
             case ESM::REC_MSTT4:
             case ESM::REC_NPC_4:
+            case ESM::REC_SCOL4:
             case ESM::REC_STAT4:
             case ESM::REC_TERM4:
             case ESM::REC_TREE4:
@@ -388,11 +390,6 @@ namespace MWWorld
     {
         if (listener != nullptr)
             listener->setProgressRange(::EsmLoader::fileProgress);
-
-        // Land texture loading needs to use a separate internal store for each plugin.
-        // We set the number of plugins here so we can properly verify if valid plugin
-        // indices are being passed to the LandTexture Store retrieval methods.
-        getWritable<ESM::LandTexture>().resize(esm.getIndex() + 1);
 
         // Loop through all records
         while (esm.hasMoreRecs())
@@ -687,7 +684,7 @@ namespace MWWorld
             + get<ESM::Activator>().getDynamicSize() + get<ESM::Miscellaneous>().getDynamicSize()
             + get<ESM::Weapon>().getDynamicSize() + get<ESM::CreatureLevList>().getDynamicSize()
             + get<ESM::ItemLevList>().getDynamicSize() + get<ESM::Creature>().getDynamicSize()
-            + get<ESM::Container>().getDynamicSize();
+            + get<ESM::Container>().getDynamicSize() + get<ESM::Light>().getDynamicSize();
     }
 
     void ESMStore::write(ESM::ESMWriter& writer, Loading::Listener& progress) const
@@ -713,6 +710,7 @@ namespace MWWorld
         get<ESM::ItemLevList>().write(writer, progress);
         get<ESM::Creature>().write(writer, progress);
         get<ESM::Container>().write(writer, progress);
+        get<ESM::Light>().write(writer, progress);
     }
 
     bool ESMStore::readRecord(ESM::ESMReader& reader, uint32_t type_id)
@@ -732,6 +730,7 @@ namespace MWWorld
             case ESM::REC_WEAP:
             case ESM::REC_LEVI:
             case ESM::REC_LEVC:
+            case ESM::REC_LIGH:
                 mStoreImp->mRecNameToStore[type]->read(reader);
                 return true;
             case ESM::REC_NPC_:
@@ -742,7 +741,16 @@ namespace MWWorld
 
             case ESM::REC_DYNA:
                 reader.getSubNameIs("COUN");
-                reader.getHT(mDynamicCount);
+                if (reader.getFormatVersion() <= ESM::MaxActiveSpellTypeVersion)
+                {
+                    uint32_t dynamicCount32 = 0;
+                    reader.getHT(dynamicCount32);
+                    mDynamicCount = dynamicCount32;
+                }
+                else
+                {
+                    reader.getHT(mDynamicCount);
+                }
                 return true;
 
             default:

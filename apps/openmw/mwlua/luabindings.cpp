@@ -14,6 +14,7 @@
 #include "debugbindings.hpp"
 #include "inputbindings.hpp"
 #include "localscripts.hpp"
+#include "markupbindings.hpp"
 #include "menuscripts.hpp"
 #include "nearbybindings.hpp"
 #include "objectbindings.hpp"
@@ -28,13 +29,14 @@ namespace MWLua
 {
     std::map<std::string, sol::object> initCommonPackages(const Context& context)
     {
-        sol::state_view lua = context.mLua->sol();
+        sol::state_view lua = context.mLua->unsafeState();
         MWWorld::DateTimeManager* tm = MWBase::Environment::get().getWorld()->getTimeManager();
         return {
             { "openmw.animation", initAnimationPackage(context) },
             { "openmw.async",
                 LuaUtil::getAsyncPackageInitializer(
                     lua, [tm] { return tm->getSimulationTime(); }, [tm] { return tm->getGameTime(); }) },
+            { "openmw.markup", initMarkupPackage(context) },
             { "openmw.util", LuaUtil::initUtilPackage(lua) },
             { "openmw.vfs", initVFSPackage(context) },
         };
@@ -67,7 +69,7 @@ namespace MWLua
     {
         return {
             { "openmw.ambient", initAmbientPackage(context) },
-            { "openmw.camera", initCameraPackage(context.mLua->sol()) },
+            { "openmw.camera", initCameraPackage(context.sol()) },
             { "openmw.debug", initDebugPackage(context) },
             { "openmw.input", initInputPackage(context) },
             { "openmw.postprocessing", initPostprocessingPackage(context) },
@@ -78,7 +80,7 @@ namespace MWLua
     std::map<std::string, sol::object> initMenuPackages(const Context& context)
     {
         return {
-            { "openmw.core", initCorePackageForMenuScripts(context) },
+            { "openmw.core", initCorePackage(context) },
             { "openmw.ambient", initAmbientPackage(context) },
             { "openmw.ui", initUserInterfacePackage(context) },
             { "openmw.menu", initMenuPackage(context) },

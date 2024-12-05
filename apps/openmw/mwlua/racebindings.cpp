@@ -1,14 +1,13 @@
+#include "racebindings.hpp"
+
 #include <components/esm/attr.hpp>
 #include <components/esm3/loadrace.hpp>
 #include <components/lua/luastate.hpp>
 
 #include "../mwbase/environment.hpp"
-#include "../mwworld/class.hpp"
 #include "../mwworld/esmstore.hpp"
 
 #include "idcollectionbindings.hpp"
-#include "luamanagerimp.hpp"
-#include "racebindings.hpp"
 #include "types/types.hpp"
 
 namespace
@@ -44,8 +43,8 @@ namespace MWLua
 {
     sol::table initRaceRecordBindings(const Context& context)
     {
-        sol::state_view& lua = context.mLua->sol();
-        sol::table races(context.mLua->sol(), sol::create);
+        sol::state_view lua = context.sol();
+        sol::table races(lua, sol::create);
         addRecordFunctionBinding<ESM::Race>(races, context);
 
         auto raceT = lua.new_usertype<ESM::Race>("ESM3_Race");

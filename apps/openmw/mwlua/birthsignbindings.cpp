@@ -1,15 +1,13 @@
+#include "birthsignbindings.hpp"
+
 #include <components/esm3/loadbsgn.hpp>
 #include <components/lua/luastate.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/resource/resourcesystem.hpp>
 
 #include "../mwbase/environment.hpp"
-#include "../mwworld/class.hpp"
-#include "../mwworld/esmstore.hpp"
 
-#include "birthsignbindings.hpp"
 #include "idcollectionbindings.hpp"
-#include "luamanagerimp.hpp"
 #include "types/types.hpp"
 
 namespace sol
@@ -24,8 +22,8 @@ namespace MWLua
 {
     sol::table initBirthSignRecordBindings(const Context& context)
     {
-        sol::state_view& lua = context.mLua->sol();
-        sol::table birthSigns(context.mLua->sol(), sol::create);
+        sol::state_view lua = context.sol();
+        sol::table birthSigns(lua, sol::create);
         addRecordFunctionBinding<ESM::BirthSign>(birthSigns, context);
 
         auto signT = lua.new_usertype<ESM::BirthSign>("ESM3_BirthSign");
