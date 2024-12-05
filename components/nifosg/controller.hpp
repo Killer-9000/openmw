@@ -238,6 +238,8 @@ namespace NifOsg
         osg::Vec3f getTranslation(float time) const override;
         osg::Callback* getAsCallback() override { return this; }
 
+        KfTransform getCurrentTransformation(osg::NodeVisitor* nv) override;
+
         void operator()(NifOsg::MatrixTransform*, osg::NodeVisitor*);
 
     private:
@@ -347,7 +349,9 @@ namespace NifOsg
 
     private:
         Vec3Interpolator mData;
-        Nif::NiMaterialColorController::TargetColor mTargetColor;
+        Nif::NiMaterialColorController::TargetColor mTargetColor{
+            Nif::NiMaterialColorController::TargetColor::Ambient
+        };
         osg::ref_ptr<const osg::Material> mBaseMaterial;
     };
 

@@ -9,6 +9,7 @@
 #include <yaml-cpp/yaml.h>
 
 #include <components/misc/osguservalues.hpp>
+#include <components/misc/strings/algorithm.hpp>
 #include <components/resource/scenemanager.hpp>
 #include <components/sceneutil/depth.hpp>
 #include <components/shader/shadermanager.hpp>
@@ -17,7 +18,8 @@ namespace SceneUtil
 {
     void setupSoftEffect(osg::Node& node, float size, bool falloff, float falloffDepth)
     {
-        static const osg::ref_ptr<SceneUtil::AutoDepth> depth = new SceneUtil::AutoDepth(osg::Depth::LESS, 0, 1, false);
+        static const osg::ref_ptr<SceneUtil::AutoDepth> depth
+            = new SceneUtil::AutoDepth(osg::Depth::LEQUAL, 0, 1, false);
 
         osg::StateSet* stateset = node.getOrCreateStateSet();
 
@@ -27,6 +29,20 @@ namespace SceneUtil
         stateset->setAttributeAndModes(depth, osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE);
 
         node.setUserValue(Misc::OsgUserValues::sXSoftEffect, true);
+    }
+
+    void setupDistortion(osg::Node& node, float distortionStrength)
+    {
+        static const osg::ref_ptr<SceneUtil::AutoDepth> depth
+            = new SceneUtil::AutoDepth(osg::Depth::ALWAYS, 0, 1, false);
+
+        osg::StateSet* stateset = node.getOrCreateStateSet();
+
+        stateset->setNestRenderBins(false);
+        stateset->setRenderBinDetails(14, "Distortion", osg::StateSet::OVERRIDE_PROTECTED_RENDERBIN_DETAILS);
+        stateset->addUniform(new osg::Uniform("distortionStrength", distortionStrength));
+
+        stateset->setAttributeAndModes(depth, osg::StateAttribute::ON);
     }
 
     void ProcessExtraDataVisitor::apply(osg::Node& node)
@@ -53,6 +69,12 @@ namespace SceneUtil
                     auto falloffDepth = it.second["falloffDepth"].as<float>(defaultFalloffDepth);
 
                     setupSoftEffect(node, size, falloff, falloffDepth);
+                }
+                else if (key == "distortion")
+                {
+                    auto strength = it.second["strength"].as<float>(0.1f);
+
+                    setupDistortion(node, strength);
                 }
             }
 

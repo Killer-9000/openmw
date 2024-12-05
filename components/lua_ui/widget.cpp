@@ -9,6 +9,7 @@ namespace LuaUi
         : mForcePosition(false)
         , mForceSize(false)
         , mPropagateEvents(true)
+        , mVisible(true)
         , mLua(nullptr)
         , mWidget(nullptr)
         , mSlot(this)
@@ -18,13 +19,15 @@ namespace LuaUi
         , mExternal(sol::nil)
         , mParent(nullptr)
         , mTemplateChild(false)
+        , mElementRoot(false)
     {
     }
 
-    void WidgetExtension::initialize(lua_State* lua, MyGUI::Widget* self)
+    void WidgetExtension::initialize(lua_State* lua, MyGUI::Widget* self, bool isRoot)
     {
         mLua = lua;
         mWidget = self;
+        mElementRoot = isRoot;
         initialize();
         updateTemplate();
     }
@@ -39,8 +42,6 @@ namespace LuaUi
     {
         clearCallbacks();
         clearEvents(mWidget);
-
-        mOnCoordChange.reset();
 
         for (WidgetExtension* w : mChildren)
             w->deinitialize();
@@ -92,14 +93,23 @@ namespace LuaUi
     {
         // workaround for MyGUI bug
         // parent visibility doesn't affect added children
-        MyGUI::Widget* widget = this->widget();
-        MyGUI::Widget* parent = widget->getParent();
-        bool inheritedVisible = widget->getVisible() && (parent == nullptr || parent->getInheritedVisible());
-        widget->setVisible(inheritedVisible);
+        MyGUI::Widget* parent = widget()->getParent();
+        bool inheritedVisible = mVisible && (parent == nullptr || parent->getInheritedVisible());
+        widget()->setVisible(inheritedVisible);
     }
 
     void WidgetExtension::attach(WidgetExtension* ext)
     {
+        if (ext->mParent != this)
+        {
+            if (ext->mParent)
+            {
+                auto children = ext->mParent->children();
+                std::erase(children, this);
+                ext->mParent->setChildren(children);
+            }
+            ext->detachFromParent();
+        }
         ext->mParent = this;
         ext->mTemplateChild = false;
         ext->widget()->attachToWidget(mSlot->widget());
@@ -110,6 +120,13 @@ namespace LuaUi
         ext->mParent = this;
         ext->mTemplateChild = true;
         ext->widget()->attachToWidget(widget());
+    }
+
+    void WidgetExtension::detachFromParent()
+    {
+        mParent = nullptr;
+        widget()->detachFromWidget();
+        widget()->detachFromLayer();
     }
 
     WidgetExtension* WidgetExtension::findDeep(std::string_view flagName)
@@ -262,8 +279,6 @@ namespace LuaUi
         if (oldCoord != newCoord)
             mWidget->setCoord(newCoord);
         updateChildrenCoord();
-        if (oldCoord != newCoord && mOnCoordChange.has_value())
-            mOnCoordChange.value()(this, newCoord);
     }
 
     void WidgetExtension::setProperties(const sol::object& props)
@@ -280,7 +295,8 @@ namespace LuaUi
         mRelativeCoord = propertyValue("relativePosition", MyGUI::FloatPoint());
         mRelativeCoord = propertyValue("relativeSize", MyGUI::FloatSize());
         mAnchor = propertyValue("anchor", MyGUI::FloatSize());
-        mWidget->setVisible(propertyValue("visible", true));
+        mVisible = propertyValue("visible", true);
+        mWidget->setVisible(mVisible);
         mWidget->setPointer(propertyValue("pointer", std::string("arrow")));
         mWidget->setAlpha(propertyValue("alpha", 1.f));
         mWidget->setInheritsAlpha(propertyValue("inheritAlpha", true));
@@ -294,7 +310,7 @@ namespace LuaUi
             w->updateCoord();
     }
 
-    MyGUI::IntSize WidgetExtension::parentSize()
+    MyGUI::IntSize WidgetExtension::parentSize() const
     {
         if (!mParent)
             return widget()->getParentSize(); // size of the layer
@@ -304,7 +320,7 @@ namespace LuaUi
             return mParent->childScalingSize();
     }
 
-    MyGUI::IntSize WidgetExtension::calculateSize()
+    MyGUI::IntSize WidgetExtension::calculateSize() const
     {
         if (mForceSize)
             return mForcedCoord.size();
@@ -317,7 +333,7 @@ namespace LuaUi
         return newSize;
     }
 
-    MyGUI::IntPoint WidgetExtension::calculatePosition(const MyGUI::IntSize& size)
+    MyGUI::IntPoint WidgetExtension::calculatePosition(const MyGUI::IntSize& size) const
     {
         if (mForcePosition)
             return mForcedCoord.point();
@@ -329,7 +345,7 @@ namespace LuaUi
         return newPosition;
     }
 
-    MyGUI::IntCoord WidgetExtension::calculateCoord()
+    MyGUI::IntCoord WidgetExtension::calculateCoord() const
     {
         MyGUI::IntCoord newCoord;
         newCoord = calculateSize();
@@ -337,12 +353,12 @@ namespace LuaUi
         return newCoord;
     }
 
-    MyGUI::IntSize WidgetExtension::childScalingSize()
+    MyGUI::IntSize WidgetExtension::childScalingSize() const
     {
         return mSlot->widget()->getSize();
     }
 
-    MyGUI::IntSize WidgetExtension::templateScalingSize()
+    MyGUI::IntSize WidgetExtension::templateScalingSize() const
     {
         return widget()->getSize();
     }

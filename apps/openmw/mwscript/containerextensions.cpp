@@ -109,7 +109,7 @@ namespace MWScript
                     return;
 
                 if (item == "gold_005" || item == "gold_010" || item == "gold_025" || item == "gold_100")
-                    item = ESM::RefId::stringRefId("gold_001");
+                    item = MWWorld::ContainerStore::sGoldId;
 
                 // Check if "item" can be placed in a container
                 MWWorld::ManualRef manualRef(*MWBase::Environment::get().getESMStore(), item, 1);
@@ -189,13 +189,19 @@ namespace MWScript
         public:
             void execute(Interpreter::Runtime& runtime) override
             {
-                MWWorld::Ptr ptr = R()(runtime);
+                MWWorld::Ptr ptr = R()(runtime, false);
 
                 ESM::RefId item = ESM::RefId::stringRefId(runtime.getStringLiteral(runtime[0].mInteger));
                 runtime.pop();
 
+                if (ptr.isEmpty() || (ptr.getType() != ESM::Container::sRecordId && !ptr.getClass().isActor()))
+                {
+                    runtime.push(0);
+                    return;
+                }
+
                 if (item == "gold_005" || item == "gold_010" || item == "gold_025" || item == "gold_100")
-                    item = ESM::RefId::stringRefId("gold_001");
+                    item = MWWorld::ContainerStore::sGoldId;
 
                 MWWorld::ContainerStore& store = ptr.getClass().getContainerStore(ptr);
 
@@ -231,7 +237,7 @@ namespace MWScript
                     return;
 
                 if (item == "gold_005" || item == "gold_010" || item == "gold_025" || item == "gold_100")
-                    item = ESM::RefId::stringRefId("gold_001");
+                    item = MWWorld::ContainerStore::sGoldId;
 
                 // Explicit calls to non-unique actors affect the base record
                 if (!R::implicit && ptr.getClass().isActor()
@@ -460,7 +466,7 @@ namespace MWScript
                      it != invStore.cend(); ++it)
                 {
                     if (it->getCellRef().getSoul() == name)
-                        count += it->getRefData().getCount();
+                        count += it->getCellRef().getCount();
                 }
                 runtime.push(count);
             }
