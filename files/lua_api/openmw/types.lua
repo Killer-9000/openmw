@@ -1240,7 +1240,7 @@
 -- @param #boolean value
 
 ---
--- Sets a player's global reputation.
+-- Sets a player's global reputation. Must be a number in the range of 0-255.
 -- Can be used only in global or player scripts.
 -- @function [parent=#Player] setReputation
 -- @param openmw.core#GameObject player
