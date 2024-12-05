@@ -163,6 +163,36 @@ namespace MWLua
         }
     };
 
+    class ReputationStat
+    {
+        ObjectVariant mObject;
+
+        ReputationStat(ObjectVariant object)
+            : mObject(std::move(object))
+        {
+        }
+
+    public:
+        sol::object getCurrent(const Context& context) const
+        {
+            return getValue(context, mObject, &setNpcValue, std::monostate{}, "current",
+                [](const MWWorld::Ptr& ptr) { return ptr.getClass().getNpcStats(ptr).getReputation(); });
+        }
+
+        void setCurrent(const Context& context, const sol::object& value) const
+        {
+            SelfObject* obj = mObject.asSelfObject();
+            obj->ptr().getClass().getNpcStats(obj->ptr()).setReputation(value.as<int>());
+        }
+
+        static std::optional<ReputationStat> create(ObjectVariant object, Index)
+        {
+            if (!object.ptr().getClass().isNpc())
+                return {};
+            return ReputationStat{ std::move(object) };
+        }
+    };
+
     class LevelStat
     {
         ObjectVariant mObject;
@@ -498,6 +528,10 @@ namespace sol
     {
     };
     template <>
+    struct is_automagical<MWLua::ReputationStat> : std::false_type
+    {
+    };
+    template <>
     struct is_automagical<MWLua::DynamicStat> : std::false_type
     {
     };
@@ -623,6 +657,12 @@ namespace MWLua
         npcStats["skills"] = LuaUtil::makeReadOnly(skills);
         for (const ESM::Skill& skill : MWBase::Environment::get().getESMStore()->get<ESM::Skill>())
             skills[ESM::RefId(skill.mId).serializeText()] = addIndexedAccessor<SkillStat>(skill.mId);
+
+        auto reputationStatT = lua.new_usertype<ReputationStat>("ReputationStat");
+        reputationStatT["current"]
+            = sol::property([context](const ReputationStat& stat) { return stat.getCurrent(context); },
+                [context](const ReputationStat& stat, const sol::object& value) { stat.setCurrent(context, value); });
+        npcStats["reputation"] = addIndexedAccessor<ReputationStat>(0);
     }
 
     sol::table initCoreStatsBindings(const Context& context)

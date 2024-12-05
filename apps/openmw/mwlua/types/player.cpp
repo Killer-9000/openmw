@@ -185,17 +185,6 @@ namespace MWLua
                 throw std::runtime_error("Only player and global scripts can toggle control switches.");
             input->toggleControlSwitch(key, v);
         };
-        player["getReputation"] = [input](const Object& player) {
-            verifyPlayer(player);
-            return player.ptr().getClass().getNpcStats(player.ptr()).getReputation();
-        };
-        player["setReputation"] = [input](const Object& player, int level) {
-            verifyPlayer(player);
-            if (dynamic_cast<const LObject*>(&player) && !dynamic_cast<const SelfObject*>(&player))
-                throw std::runtime_error("Only player and global scripts can set reputation.");
-
-            player.ptr().getClass().getNpcStats(player.ptr()).setReputation(level);
-        };
         player["isTeleportingEnabled"] = [](const Object& player) -> bool {
             verifyPlayer(player);
             return MWBase::Environment::get().getWorld()->isTeleportingEnabled();

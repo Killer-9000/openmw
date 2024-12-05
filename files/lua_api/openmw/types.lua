@@ -426,6 +426,10 @@
 -- @field #SkillIncreasesForSpecializationStats skillIncreasesForSpecialization The NPC's attribute contributions towards the next level up. Values affect the graphic used on the level up screen.
 
 ---
+-- @type ReputationStat
+-- @field #number current The actor's current Reputation. Must be a number in the range of 0-255.
+
+---
 -- @type DynamicStat
 -- @field #number base
 -- @field #number current
@@ -728,6 +732,7 @@
 -- @param openmw.core#GameObject actor
 -- @return #LevelStat
 
+
 --- The actor's stats.
 -- @field [parent=#Actor] #ActorStats stats
 
@@ -735,6 +740,9 @@
 -- @type NpcStats
 -- @extends ActorStats
 -- @field #SkillStats skills
+-- @field #ReputationStat reputation
+
+
 
 
 --------------------------------------------------------------------------------
@@ -1238,19 +1246,6 @@
 -- @param openmw.core#GameObject player
 -- @param #ControlSwitch key Control type (see @{openmw.types#CONTROL_SWITCH})
 -- @param #boolean value
-
----
--- Sets a player's global reputation. Must be a number in the range of 0-255.
--- Can be used only in global or player scripts.
--- @function [parent=#Player] setReputation
--- @param openmw.core#GameObject player
--- @param #number rep New reputation value
-
----
--- Gets a player's global reputation
--- @function [parent=#Player] getReputation
--- @param openmw.core#GameObject player
--- @return #number
 
 ---
 -- String id of a @{#CONTROL_SWITCH}
