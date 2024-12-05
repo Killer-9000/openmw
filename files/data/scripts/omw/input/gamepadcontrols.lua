@@ -1,12 +1,27 @@
 local input = require('openmw.input')
-
+local ui = require("openmw.ui")
 return {
 
     interfaceName = 'GamepadControls',
     ---
     -- Gamepad control interface
     -- @module GamepadControls
-
+    engineHandlers = {
+        onControllerButtonPress = function(id)
+            if id == input.CONTROLLER_BUTTON.LeftStick then
+                local gamePadActive = input._isGamepadCursorActive()
+                local options = {
+                    showInDialog = false
+                }
+                if gamePadActive then
+                    ui.showMessage("Gamepad Cursor active", options)
+                else
+                    ui.showMessage("Gamepad Cursor inactive, Tab mode engaged", options) --temp
+                end
+                input._setGamepadCursorActive(not gamePadActive)
+            end
+        end
+    },
     interface = {
         --- Interface version
         -- @field [parent=#GamepadControls] #number version

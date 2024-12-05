@@ -282,10 +282,6 @@ namespace MWInput
             case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER:
                 MWBase::Environment::get().getWindowManager()->injectKeyPress(MyGUI::KeyCode::Slash, 0, false);
                 return true;
-            case SDL_CONTROLLER_BUTTON_LEFTSTICK:
-                mGamepadGuiCursorEnabled = !mGamepadGuiCursorEnabled;
-                MWBase::Environment::get().getWindowManager()->setCursorActive(mGamepadGuiCursorEnabled);
-                return true;
             default:
                 return false;
         }
