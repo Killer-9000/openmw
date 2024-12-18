@@ -1719,10 +1719,8 @@ namespace MWMechanics
             // if guard starts combat with player, guards pursuing player should do the same
             if (ptr.getClass().isClass(ptr, "Guard"))
             {
-                stats.setHitAttemptActorId(
-                    target.getClass()
-                        .getCreatureStats(target)
-                        .getActorId()); // Stops guard from ending combat if player is unreachable
+                const ESM::RefNum playerNum = target.getCellRef().getRefNum();
+                stats.setHitAttemptActor(playerNum); // Stops guard from ending combat if player is unreachable
                 for (const Actor& actor : mActors)
                 {
                     if (actor.getPtr().getClass().isClass(actor.getPtr(), "Guard"))
@@ -1736,10 +1734,8 @@ namespace MWMechanics
                             actor.getPtr()
                                 .getClass()
                                 .getCreatureStats(actor.getPtr())
-                                .setHitAttemptActorId(
-                                    target.getClass()
-                                        .getCreatureStats(target)
-                                        .getActorId()); // Stops guard from ending combat if player is unreachable
+                                .setHitAttemptActor(
+                                    playerNum); // Stops guard from ending combat if player is unreachable
                         }
                     }
                 }
