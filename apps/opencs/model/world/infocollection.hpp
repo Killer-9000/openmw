@@ -54,6 +54,8 @@ namespace CSMWorld
         int getAppendIndex(const ESM::RefId& id, UniversalId::Type type = UniversalId::Type_None) const override;
 
         bool reorderRows(int baseIndex, const std::vector<int>& newOrder) override;
+
+        void updateLinks(int index) override;
     };
 
     ESM::RefId makeCompositeInfoRefId(const ESM::RefId& topicId, const ESM::RefId& infoId);

@@ -208,6 +208,8 @@ namespace CSMWorld
         ///< \attention This function must not change the ID.
 
         NestableColumn* getNestableColumn(int column) const;
+
+        virtual void updateLinks(int index) {}
     };
 
     template <typename ESXRecordT>
@@ -216,6 +218,7 @@ namespace CSMWorld
         return mRecords;
     }
 
+    // initialize the order of the rows
     template <typename ESXRecordT>
     void Collection<ESXRecordT>::reorderRowsImp(const std::vector<int>& indexOrder)
     {
@@ -224,7 +227,7 @@ namespace CSMWorld
         std::vector<std::unique_ptr<Record<ESXRecordT>>> orderedRecords;
         for (const int index : indexOrder)
         {
-            mIndex.at(mRecords[index]->get().mId) = static_cast<int>(orderedRecords.size());
+            mIndex.at(getRecordId(mRecords[index]->get())) = static_cast<int>(orderedRecords.size());
             orderedRecords.push_back(std::move(mRecords[index]));
         }
         mRecords = std::move(orderedRecords);
@@ -245,20 +248,24 @@ namespace CSMWorld
 
             // reorder records
             std::vector<std::unique_ptr<Record<ESXRecordT>>> buffer(size);
-
             for (int i = 0; i < size; ++i)
-            {
                 buffer[newOrder[i]] = std::move(mRecords[baseIndex + i]);
-                if (buffer[newOrder[i]])
-                    buffer[newOrder[i]]->setModified(buffer[newOrder[i]]->get());
-            }
 
             std::move(buffer.begin(), buffer.end(), mRecords.begin() + baseIndex);
 
+            auto lastIndex = baseIndex + size;
+
             // adjust index
             for (auto& [id, index] : mIndex)
-                if (index >= baseIndex && index < baseIndex + size)
+                if (index >= baseIndex && index < lastIndex)
                     index = newOrder.at(index - baseIndex) + baseIndex;
+
+            // mark records modified and update links
+            auto lowerBound = baseIndex > 0 ? baseIndex - 1 : baseIndex;
+            auto upperBound = lastIndex <= (int)mRecords.size() ? lastIndex : (lastIndex - 1);
+            for (auto i = lowerBound; i < upperBound; ++i)
+                if (mRecords.at(i))
+                    updateLinks(i);
         }
 
         return true;
@@ -284,7 +291,7 @@ namespace CSMWorld
 
         if constexpr (std::is_same_v<ESXRecordT, ESM::Dialogue>)
         {
-            copy->mModified.mStringId = copy->mModified.mId.getRefIdString();
+            copy->mModified.mStringId = getRecordId(copy->mModified).getRefIdString();
         }
 
         const int index = getAppendIndex(destination, type);
@@ -496,7 +503,7 @@ namespace CSMWorld
 
         if constexpr (std::is_same_v<ESXRecordT, ESM::Dialogue>)
         {
-            record.mStringId = record.mId.getRefIdString();
+            record.mStringId = getRecordId(record).getRefIdString();
         }
 
         auto record2 = std::make_unique<Record<ESXRecordT>>();
