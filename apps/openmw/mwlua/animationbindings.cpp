@@ -322,13 +322,17 @@ namespace MWLua
                       bool noLighting = options->get_or("noLighting", false);
                       context.mLuaManager->addAction(
                           [world, model = VFS::Path::Normalized(model), texture = std::move(texture), worldPos, scale,
-                           magicVfx, noLighting]() { world->spawnEffect(model, texture, worldPos, scale, magicVfx, noLighting); },
+                           magicVfx, noLighting]() {
+                              world->spawnEffect(model, texture, worldPos, scale, magicVfx, noLighting);
+                          },
                           "openmw.vfx.spawn");
                   }
                   else
                   {
                       context.mLuaManager->addAction([world, model = VFS::Path::Normalized(model),
-                                                         worldPos]() { world->spawnEffect(model, "", worldPos); },
+                                                         worldPos]() {
+                          world->spawnEffect(model, "", worldPos, 1.f, true, false);
+                      },
                           "openmw.vfx.spawn");
                   }
               };
