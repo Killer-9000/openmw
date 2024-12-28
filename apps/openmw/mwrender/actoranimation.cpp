@@ -69,7 +69,7 @@ namespace MWRender
     PartHolderPtr ActorAnimation::attachMesh(
         VFS::Path::NormalizedView model, std::string_view bonename, const osg::Vec4f* glowColor)
     {
-        osg::Group* parent = getBoneByName(bonename, mObjectRoot);
+        osg::Group* parent = getBoneByName(bonename);
         if (!parent)
             return nullptr;
 
@@ -281,13 +281,13 @@ namespace MWRender
         return false;
     }
 
-    osg::Group* ActorAnimation::getBoneByName(std::string_view boneName, osg::Group* searchRoot) const
+    osg::Group* ActorAnimation::getBoneByName(std::string_view boneName) const
     {
-        if (!searchRoot)
+        if (!mObjectRoot)
             return nullptr;
 
         SceneUtil::FindByNameVisitor findVisitor(boneName);
-        searchRoot->accept(findVisitor);
+        mObjectRoot->accept(findVisitor);
 
         return findVisitor.mFoundNode;
     }
@@ -368,12 +368,7 @@ namespace MWRender
         if (mScabbard && weaponClass == ESM::WeaponType::Ranged)
             resetControllers(mScabbard->getNode());
 
-        osg::Group* weaponNode = nullptr;
-        if (mScabbard)
-            weaponNode = getBoneByName("Bip01 Weapon", mScabbard->getNode()->asGroup());
-        else
-            weaponNode = getBoneByName("Bip01 Weapon", mObjectRoot);
-
+        osg::Group* weaponNode = getBoneByName("Bip01 Weapon");
         if (!weaponNode)
             return;
 
@@ -423,7 +418,7 @@ namespace MWRender
         if (mesh.empty() || boneName.empty())
             return;
 
-        osg::Group* ammoNode = getBoneByName("Bip01 Ammo", mObjectRoot);
+        osg::Group* ammoNode = getBoneByName("Bip01 Ammo");
         if (!ammoNode)
             return;
 
@@ -436,7 +431,7 @@ namespace MWRender
         if (weaponType->mWeaponClass == ESM::WeaponType::Thrown)
         {
             ammoCount = ammo->getCellRef().getCount();
-            osg::Group* throwingWeaponNode = getBoneByName(weaponType->mAttachBone, mObjectRoot);
+            osg::Group* throwingWeaponNode = getBoneByName(weaponType->mAttachBone);
             if (throwingWeaponNode && throwingWeaponNode->getNumChildren())
                 ammoCount--;
 
