@@ -322,17 +322,17 @@ namespace MWLua
                       bool useAmbientLight = options->get_or("useAmbientLight", true);
                       context.mLuaManager->addAction(
                           [world, model = VFS::Path::Normalized(model), texture = std::move(texture), worldPos, scale,
-                           magicVfx, useAmbientLight]() {
+                              magicVfx, useAmbientLight]() {
                               world->spawnEffect(model, texture, worldPos, scale, magicVfx, useAmbientLight);
                           },
                           "openmw.vfx.spawn");
                   }
                   else
                   {
-                      context.mLuaManager->addAction([world, model = VFS::Path::Normalized(model),
-                                                         worldPos]() {
-                          world->spawnEffect(model, "", worldPos, 1.f, true, true);
-                      },
+                      context.mLuaManager->addAction(
+                          [world, model = VFS::Path::Normalized(model), worldPos]() {
+                              world->spawnEffect(model, "", worldPos, 1.f, true, true);
+                          },
                           "openmw.vfx.spawn");
                   }
               };
