@@ -319,9 +319,10 @@ namespace MWLua
                       bool magicVfx = options->get_or("mwMagicVfx", true);
                       std::string texture = options->get_or<std::string>("particleTextureOverride", "");
                       float scale = options->get_or("scale", 1.f);
+                      bool noLighting = options->get_or("noLighting", false);
                       context.mLuaManager->addAction(
                           [world, model = VFS::Path::Normalized(model), texture = std::move(texture), worldPos, scale,
-                              magicVfx]() { world->spawnEffect(model, texture, worldPos, scale, magicVfx); },
+                           magicVfx, noLighting]() { world->spawnEffect(model, texture, worldPos, scale, magicVfx, noLighting); },
                           "openmw.vfx.spawn");
                   }
                   else

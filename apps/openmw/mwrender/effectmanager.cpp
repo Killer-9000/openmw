@@ -1,5 +1,6 @@
 #include "effectmanager.hpp"
 
+#include <osg/LightModel>
 #include <osg/PositionAttitudeTransform>
 
 #include <components/resource/resourcesystem.hpp>
@@ -15,6 +16,23 @@
 
 namespace MWRender
 {
+    // TODO duplicate code
+    namespace
+    {
+        osg::ref_ptr<osg::LightModel> makeVFXLightModelInstance()
+        {
+            osg::ref_ptr<osg::LightModel> lightModel = new osg::LightModel;
+            lightModel->setAmbientIntensity({ 1, 1, 1, 1 });
+            return lightModel;
+        }
+
+        const osg::ref_ptr<osg::LightModel>& getVFXLightModelInstance()
+        {
+            static const osg::ref_ptr<osg::LightModel> lightModel = makeVFXLightModelInstance();
+            return lightModel;
+        }
+    }
+
 
     EffectManager::EffectManager(osg::ref_ptr<osg::Group> parent, Resource::ResourceSystem* resourceSystem)
         : mParentNode(std::move(parent))
@@ -28,7 +46,7 @@ namespace MWRender
     }
 
     void EffectManager::addEffect(VFS::Path::NormalizedView model, std::string_view textureOverride,
-        const osg::Vec3f& worldPosition, float scale, bool isMagicVFX)
+        const osg::Vec3f& worldPosition, float scale, bool isMagicVFX, bool noLighting)
     {
         osg::ref_ptr<osg::Node> node = mResourceSystem->getSceneManager()->getInstance(model);
 
@@ -57,6 +75,15 @@ namespace MWRender
             overrideTexture(textureOverride, mResourceSystem, *node);
 
         mParentNode->addChild(trans);
+
+        // TODO test this
+        if (!noLighting)
+        {
+            // Morrowind has a white ambient light attached to the root VFX node of the scenegraph
+            node->getOrCreateStateSet()->setAttributeAndModes(
+                getVFXLightModelInstance(), osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE);
+            mResourceSystem->getSceneManager()->setUpNormalsRTForStateSet(node->getOrCreateStateSet(), false);
+        }
 
         mEffects.push_back(std::move(effect));
     }
