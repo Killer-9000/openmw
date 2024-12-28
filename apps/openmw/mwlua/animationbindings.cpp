@@ -268,10 +268,10 @@ namespace MWLua
                         effectId = options->get_or<std::string>("vfxId", ""), loop = options->get_or("loop", false),
                         boneName = options->get_or<std::string>("boneName", ""),
                         particleTexture = options->get_or<std::string>("particleTextureOverride", ""),
-                        noLighting = options->get_or("noLighting", false)] {
+                        useAmbientLight = options->get_or("useAmbientLight", true)] {
                         MWRender::Animation* anim = getMutableAnimationOrThrow(ObjectVariant(object));
 
-                        anim->addEffect(model, effectId, loop, boneName, particleTexture, noLighting);
+                        anim->addEffect(model, effectId, loop, boneName, particleTexture, useAmbientLight);
                     },
                     "addVfxAction");
             }
@@ -319,11 +319,11 @@ namespace MWLua
                       bool magicVfx = options->get_or("mwMagicVfx", true);
                       std::string texture = options->get_or<std::string>("particleTextureOverride", "");
                       float scale = options->get_or("scale", 1.f);
-                      bool noLighting = options->get_or("noLighting", false);
+                      bool useAmbientLight = options->get_or("useAmbientLight", true);
                       context.mLuaManager->addAction(
                           [world, model = VFS::Path::Normalized(model), texture = std::move(texture), worldPos, scale,
-                           magicVfx, noLighting]() {
-                              world->spawnEffect(model, texture, worldPos, scale, magicVfx, noLighting);
+                           magicVfx, useAmbientLight]() {
+                              world->spawnEffect(model, texture, worldPos, scale, magicVfx, useAmbientLight);
                           },
                           "openmw.vfx.spawn");
                   }
@@ -331,7 +331,7 @@ namespace MWLua
                   {
                       context.mLuaManager->addAction([world, model = VFS::Path::Normalized(model),
                                                          worldPos]() {
-                          world->spawnEffect(model, "", worldPos, 1.f, true, false);
+                          world->spawnEffect(model, "", worldPos, 1.f, true, true);
                       },
                           "openmw.vfx.spawn");
                   }

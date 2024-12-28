@@ -1725,7 +1725,7 @@ namespace MWRender
     }
 
     void Animation::addEffect(std::string_view model, std::string_view effectId, bool loop, std::string_view bonename,
-        std::string_view texture, bool noLighting)
+        std::string_view texture, bool useAmbientLight)
     {
         if (!mObjectRoot.get())
             return;
@@ -1778,7 +1778,7 @@ namespace MWRender
         osg::ref_ptr<osg::Node> node
             = mResourceSystem->getSceneManager()->getInstance(VFS::Path::toNormalized(model), trans);
 
-        if (!noLighting)
+        if (useAmbientLight)
         {
             // Morrowind has a white ambient light attached to the root VFX node of the scenegraph
             node->getOrCreateStateSet()->setAttributeAndModes(
