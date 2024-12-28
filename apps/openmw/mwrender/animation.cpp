@@ -1778,7 +1778,8 @@ namespace MWRender
         osg::ref_ptr<osg::Node> node
             = mResourceSystem->getSceneManager()->getInstance(VFS::Path::toNormalized(model), trans);
 
-        if (doOverrideLighting) {
+        if (doOverrideLighting)
+        {
             // Morrowind has a white ambient light attached to the root VFX node of the scenegraph
             node->getOrCreateStateSet()->setAttributeAndModes(
                 getVFXLightModelInstance(), osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE);
