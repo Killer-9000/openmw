@@ -76,7 +76,6 @@ namespace MWRender
 
         mParentNode->addChild(trans);
 
-        // TODO test this
         if (!noLighting)
         {
             // Morrowind has a white ambient light attached to the root VFX node of the scenegraph
