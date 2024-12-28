@@ -369,7 +369,7 @@ namespace MWRender
         if (!mScabbard || !mScabbard->getNode())
             return;
 
-        if (mScabbard && weaponClass == ESM::WeaponType::Ranged)
+        if (weaponClass == ESM::WeaponType::Ranged)
             resetControllers(mScabbard->getNode());
 
         SceneUtil::FindByNameVisitor findVisitor("Bip01 Weapon");
