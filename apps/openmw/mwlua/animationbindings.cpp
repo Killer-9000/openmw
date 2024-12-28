@@ -267,10 +267,11 @@ namespace MWLua
                     [object = ObjectVariant(object), model = std::string(model),
                         effectId = options->get_or<std::string>("vfxId", ""), loop = options->get_or("loop", false),
                         boneName = options->get_or<std::string>("boneName", ""),
-                        particleTexture = options->get_or<std::string>("particleTextureOverride", "")] {
+                        particleTexture = options->get_or<std::string>("particleTextureOverride", ""),
+                        overwriteLighting = options->get_or("overwriteLighting", true)] {
                         MWRender::Animation* anim = getMutableAnimationOrThrow(ObjectVariant(object));
 
-                        anim->addEffect(model, effectId, loop, boneName, particleTexture);
+                        anim->addEffect(model, effectId, loop, boneName, particleTexture, overwriteLighting);
                     },
                     "addVfxAction");
             }
