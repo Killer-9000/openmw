@@ -236,7 +236,7 @@ namespace MWRender
             return nullptr;
 
         // Try to find and attachment bone in actor's skeleton, otherwise fall back to the ArrowBone in weapon's mesh
-        osg::Group* bone = getBoneByName(MWMechanics::getWeaponType(ammoType)->mAttachBone);
+        osg::Group* bone = getBoneByName(MWMechanics::getWeaponType(ammoType)->mAttachBone, mObjectRoot);
         if (bone == nullptr)
         {
             SceneUtil::FindByNameVisitor findVisitor("ArrowBone");
