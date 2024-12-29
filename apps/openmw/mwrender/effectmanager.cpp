@@ -16,23 +16,6 @@
 
 namespace MWRender
 {
-    // TODO duplicate code
-    namespace
-    {
-        osg::ref_ptr<osg::LightModel> makeVFXLightModelInstance()
-        {
-            osg::ref_ptr<osg::LightModel> lightModel = new osg::LightModel;
-            lightModel->setAmbientIntensity({ 1, 1, 1, 1 });
-            return lightModel;
-        }
-
-        const osg::ref_ptr<osg::LightModel>& getVFXLightModelInstance()
-        {
-            static const osg::ref_ptr<osg::LightModel> lightModel = makeVFXLightModelInstance();
-            return lightModel;
-        }
-    }
-
     EffectManager::EffectManager(osg::ref_ptr<osg::Group> parent, Resource::ResourceSystem* resourceSystem)
         : mParentNode(std::move(parent))
         , mResourceSystem(resourceSystem)
