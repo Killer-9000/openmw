@@ -1767,8 +1767,9 @@ namespace MWRender
             // Morrowind has a white ambient light attached to the root VFX node of the scenegraph
             node->getOrCreateStateSet()->setAttributeAndModes(
                 getVFXLightModelInstance(), osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE);
-            mResourceSystem->getSceneManager()->setUpNormalsRTForStateSet(node->getOrCreateStateSet(), false);
         }
+
+        mResourceSystem->getSceneManager()->setUpNormalsRTForStateSet(node->getOrCreateStateSet(), false);
 
         SceneUtil::FindMaxControllerLengthVisitor findMaxLengthVisitor;
         node->accept(findMaxLengthVisitor);
