@@ -1,6 +1,5 @@
 #include "effectmanager.hpp"
 
-#include <osg/LightModel>
 #include <osg/PositionAttitudeTransform>
 
 #include <components/resource/resourcesystem.hpp>
@@ -16,6 +15,7 @@
 
 namespace MWRender
 {
+
     EffectManager::EffectManager(osg::ref_ptr<osg::Group> parent, Resource::ResourceSystem* resourceSystem)
         : mParentNode(std::move(parent))
         , mResourceSystem(resourceSystem)
