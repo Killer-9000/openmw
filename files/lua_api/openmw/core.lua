@@ -450,9 +450,29 @@
 -- @usage for _, item in ipairs(inventory:findAll('common_shirt_01')) do ... end
 
 
+--- @{#Land}: Functions for interacting with land data
+-- @field [parent=#core] #Land land
+
+
 --- @{#Magic}: spells and spell effects
 -- @field [parent=#core] #Magic magic
 
+
+---
+-- Get the terrain height at a given location.
+-- @function [parent=#Land] getHeightAt
+-- @param openmw.util#Vector3 position
+-- @param #any cellOrName (optional) cell or cell name in their exterior world space to query
+-- @return #number
+
+---
+-- Get the terrain texture at a given location.
+-- @function [parent=#Land] getTextureAt
+-- @param openmw.util#Vector3 position
+-- @param #any cellOrName (optional) cell or cell name in their exterior world space to query
+-- @return #nil, #number Land texture index or nil if failed to retrieve the texture. Landscape textures created through editors such as openmw-cs can be assigned an id to differentiate them, that is also used for terrain rendering. The value returned here corresponds to that value. See also LTEX records (https://en.uesp.net/wiki/Morrowind_Mod:Mod_File_Format/LTEX)
+-- @return #nil, #number Plugin id or nil if failed to retrieve the texture
+-- @return #nil, #string Texture path or nil if one isn't defined
 
 --- Possible @{#SpellRange} values
 -- @field [parent=#Magic] #SpellRange RANGE
