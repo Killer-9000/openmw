@@ -132,7 +132,8 @@ namespace Settings
                     return 1;
             }
 
-            Log(Debug::Warning) << "Invalid StereoMix value: " << static_cast<int>(value) << ", fallback to direct (-1)";
+            Log(Debug::Warning) << "Invalid StereoMix value: " << static_cast<int>(value)
+                                << ", fallback to direct (-1)";
             return -1;
         }
     }

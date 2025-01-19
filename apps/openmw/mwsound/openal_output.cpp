@@ -1121,12 +1121,12 @@ namespace MWSound
 
         if (AL.SOFT_direct_channels_remix && AL.SOFT_UHJ)
         {
-            if (Settings::sound().mStereoMix.get() == Settings::StereoMix::Direct) 
+            if (Settings::sound().mStereoMix.get() == Settings::StereoMix::Direct)
             {
                 alSourcei(source, AL_DIRECT_CHANNELS_SOFT, AL_REMIX_UNMATCHED_SOFT);
                 Log(Debug::Info) << "Stereo mix: Direct";
             }
-            else if (Settings::sound().mStereoMix.get() == Settings::StereoMix::SuperStereo) 
+            else if (Settings::sound().mStereoMix.get() == Settings::StereoMix::SuperStereo)
             {
                 alSourcef(source, AL_SUPER_STEREO_WIDTH_SOFT, Settings::sound().mSuperStereoWidth.get());
                 alSourcei(source, AL_STEREO_MODE_SOFT, AL_SUPER_STEREO_SOFT);
