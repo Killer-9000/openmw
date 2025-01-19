@@ -9,6 +9,13 @@ namespace Settings
         Enable,
         Auto,
     };
+
+    enum class StereoMix
+    {
+        Direct,
+        PanningVirtualization,
+        SuperStereo,
+    };
 }
 
 #endif

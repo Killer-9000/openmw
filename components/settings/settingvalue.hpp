@@ -43,6 +43,7 @@ namespace Settings
         NavMeshRenderMode,
         LightingMethod,
         HrtfMode,
+        StereoMix,
         WindowMode,
         VSyncMode,
         NormalizedPath,
@@ -166,6 +167,12 @@ namespace Settings
     }
 
     template <>
+    inline constexpr SettingValueType getSettingValueType<StereoMix>()
+    {
+        return SettingValueType::StereoMix;
+    }
+
+    template <>
     inline constexpr SettingValueType getSettingValueType<WindowMode>()
     {
         return SettingValueType::WindowMode;
@@ -225,6 +232,8 @@ namespace Settings
                 return "lighting method";
             case SettingValueType::HrtfMode:
                 return "hrtf mode";
+            case SettingValueType::StereoMix:
+                return "stereo mix mode";
             case SettingValueType::WindowMode:
                 return "window mode";
             case SettingValueType::VSyncMode:

@@ -128,6 +128,36 @@ The default value is empty, which uses the default profile.
 
 This setting can be controlled in the Settings tab of the launcher.
 
+stereo mix mode
+---------------
+
+:Type:      integer
+:Range:     -1, 0, 1
+:Default:   0
+
+This setting determines how 2D stereo sounds get mixed. By default when HRTF is enabled,
+OpenAL will mix 2D stereo sounds into virtualized panning, which can alter the sound of an audio mix.
+This setting allows you to override the default OpenAL behaviour.
+A value of -1 disables any processing and plays the sound directly, 0 will use panning virtualization,
+and a value of 1 will mix the sound into super stereo (a.k.a. stereo enhance).
+Super stereo is the only mode that will have any effect when HRTF is not enabled.
+
+This setting can be controlled in the Settings tab of the launcher.
+
+super stereo width
+------------------
+
+:Type:		floating point
+:Range:		0.0 to 1.0
+:Default:	0.5
+
+This setting determines the width of the super stereo effect.
+A value of 0 results in the sound being a focused point at the front of the soundfield,
+a value of 0.5 results in the sound covering the front half of the soundfield,
+and a value of 1.0 results in the sound covering all around.
+
+This setting can be controlled in the Settings tab of the launcher.
+
 camera listener
 ---------------
 

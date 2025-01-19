@@ -69,6 +69,20 @@ namespace
         }
         return 0;
     }
+
+    int toIndex(Settings::StereoMix value)
+    {
+        switch (value)
+        {
+            case Settings::StereoMix::Direct:
+                return 0;
+            case Settings::StereoMix::PanningVirtualization:
+                return 1;
+            case Settings::StereoMix::SuperStereo:
+                return 2;
+        }
+        return 0;
+    }
 }
 
 Launcher::SettingsPage::SettingsPage(Config::GameSettings& gameSettings, QWidget* parent)
@@ -292,6 +306,8 @@ bool Launcher::SettingsPage::loadSettings()
                 hrtfProfileSelectorComboBox->setCurrentIndex(hrtfProfileIndex);
             }
         }
+        stereoMixComboBox->setCurrentIndex(toIndex(Settings::sound().mStereoMix));
+        superStereoSpinBox->setValue(Settings::sound().mSuperStereoWidth);
         loadSettingBool(Settings::sound().mCameraListener, *cameraListenerCheckBox);
     }
 
@@ -483,6 +499,15 @@ void Launcher::SettingsPage::saveSettings()
             Settings::sound().mHrtf.set(hrtfProfileSelectorComboBox->currentText().toStdString());
         else
             Settings::sound().mHrtf.set({});
+
+        static constexpr std::array<Settings::StereoMix, 3> stereoMixModes{
+            Settings::StereoMix::Direct,
+            Settings::StereoMix::PanningVirtualization,
+            Settings::StereoMix::SuperStereo,
+        };
+        Settings::sound().mStereoMix.set(stereoMixModes[stereoMixComboBox->currentIndex()]);
+
+        Settings::sound().mSuperStereoWidth.set(superStereoSpinBox->value());
 
         const bool cCameraListener = cameraListenerCheckBox->checkState() != Qt::Unchecked;
         Settings::sound().mCameraListener.set(cCameraListener);

@@ -1466,5 +1466,33 @@ de ordinarie fonterna i Morrowind. Bocka denna ruta om du ändå föredrar ordin
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;If enabled - makes transitions between different animations/poses much smoother. Also allows to load animation blending config YAML files that can be bundled with animations in order to customise blending styles.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Vid aktivering gör denna funktion att övergångarna mellan olika animationer och poser blir mycket mjukare. Funktionen gör det också möjligt att konfigurera animationsövergångarna i YAML-filer. Dessa filer kan buntas ihop tillsammans med nya animationsfiler.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
+    <message>
+        <source>This setting controls the width of the Super Stereo effect. Only has an effect when Super Stereo is selected as the Stereo Mix Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Super Stereo Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direct</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panning Virtualization</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Super Stereo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This setting controls how 2D stereo sounds get mixed while HRTF is enabled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stereo Mix Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>

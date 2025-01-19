@@ -1450,5 +1450,33 @@ to default Morrowind fonts. Check this box if you still prefer original fonts ov
         <source>Run Script After Startup:</source>
         <translation>Script à lancer après démarrage :</translation>
     </message>
+    <message>
+        <source>This setting controls the width of the Super Stereo effect. Only has an effect when Super Stereo is selected as the Stereo Mix Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Super Stereo Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direct</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panning Virtualization</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Super Stereo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This setting controls how 2D stereo sounds get mixed while HRTF is enabled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stereo Mix Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>
