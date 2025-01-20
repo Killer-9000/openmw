@@ -1124,18 +1124,15 @@ namespace MWSound
             if (Settings::sound().mStereoMix.get() == Settings::StereoMix::Direct)
             {
                 alSourcei(source, AL_DIRECT_CHANNELS_SOFT, AL_REMIX_UNMATCHED_SOFT);
-                Log(Debug::Info) << "Stereo mix: Direct";
             }
             else if (Settings::sound().mStereoMix.get() == Settings::StereoMix::SuperStereo)
             {
                 alSourcef(source, AL_SUPER_STEREO_WIDTH_SOFT, Settings::sound().mSuperStereoWidth.get());
                 alSourcei(source, AL_STEREO_MODE_SOFT, AL_SUPER_STEREO_SOFT);
-                Log(Debug::Info) << "Stereo mix: Super Stereo";
             }
             else
             {
                 alSourcei(source, AL_DIRECT_CHANNELS_SOFT, AL_FALSE);
-                Log(Debug::Info) << "Stereo mix: Panning Virtualization";
             }
         };
 
@@ -1176,6 +1173,12 @@ namespace MWSound
         alSourcei(source, AL_LOOPING, loop ? AL_TRUE : AL_FALSE);
         if (AL.SOFT_source_spatialize)
             alSourcei(source, AL_SOURCE_SPATIALIZE_SOFT, AL_TRUE);
+
+        if (AL.SOFT_direct_channels_remix && AL.SOFT_UHJ)
+        {
+                alSourcei(source, AL_STEREO_MODE_SOFT, AL_NORMAL_SOFT);
+                alSourcei(source, AL_DIRECT_CHANNELS_SOFT, AL_FALSE);
+        };
 
         if ((pos - mListenerPos).length2() > maxdist * maxdist)
             gain = 0.0f;
