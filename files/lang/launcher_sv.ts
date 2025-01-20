@@ -1487,11 +1487,11 @@ de ordinarie fonterna i Morrowind. Bocka denna ruta om du ändå föredrar ordin
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This setting controls how 2D stereo sounds get mixed while HRTF is enabled.</source>
+        <source>Stereo Mix Mode</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Stereo Mix Mode</source>
+        <source>This setting controls how 2D stereo sounds get mixed when using HRTF or a surround sound output. Super Stereo also affects plain stereo output.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

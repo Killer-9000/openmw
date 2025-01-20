@@ -1176,8 +1176,8 @@ namespace MWSound
 
         if (AL.SOFT_direct_channels_remix && AL.SOFT_UHJ)
         {
-                alSourcei(source, AL_STEREO_MODE_SOFT, AL_NORMAL_SOFT);
-                alSourcei(source, AL_DIRECT_CHANNELS_SOFT, AL_FALSE);
+            alSourcei(source, AL_STEREO_MODE_SOFT, AL_NORMAL_SOFT);
+            alSourcei(source, AL_DIRECT_CHANNELS_SOFT, AL_FALSE);
         };
 
         if ((pos - mListenerPos).length2() > maxdist * maxdist)
