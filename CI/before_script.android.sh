@@ -1,49 +1,45 @@
 #!/bin/sh -ex
 
-# hack to work around: FFmpeg version is too old, 3.2 is required
-sed -i s/"NOT FFVER_OK"/"FALSE"/ CMakeLists.txt
-
 # Silence a git warning
 git config --global advice.detachedHead false
+
+# Patches
+patch -d . -p1 -t -N < CI/patches/Settings_cfg_on_ok.patch
+patch -d . -p1 -t -N < CI/patches/0010-android-fix-context-being-lost-on-app-minimize.patch
+patch -d . -p1 -t -N < CI/patches/shaders.patch
+patch -d . -p1 -t -N < CI/patches/Post_additions.patch
+patch -d . -p1 -t -N < CI/patches/fix_shadows.patch
+patch -d . -p1 -t -N < CI/patches/navmeshtool.patch
 
 mkdir -p build
 cd build
 
-# Build a version of ICU for the host so that it can use the tools during the cross-compilation
-mkdir -p icu-host-build
-cd icu-host-build
-if [ -r ../extern/fetched/icu/icu4c/source/configure ]; then
-    ICU_SOURCE_DIR=../extern/fetched/icu/icu4c/source
-else
-    wget https://github.com/unicode-org/icu/archive/refs/tags/release-70-1.zip
-    unzip release-70-1.zip
-    ICU_SOURCE_DIR=./icu-release-70-1/icu4c/source
-fi
-${ICU_SOURCE_DIR}/configure --disable-tests --disable-samples --disable-icuio --disable-extras CC="ccache gcc" CXX="ccache g++"
-make -j $(nproc)
-cd ..
-
 cmake \
--DCMAKE_TOOLCHAIN_FILE=/android-ndk-r22/build/cmake/android.toolchain.cmake \
--DANDROID_ABI=arm64-v8a \
--DANDROID_PLATFORM=android-21 \
--DANDROID_LD=deprecated \
+-DANDROID_ABI=${ABI} \
+-DANDROID_ALLOW_UNDEFINED_VERSION_SCRIPT_SYMBOLS=ON \
+-DANDROID_CPP_FEATURES= \
+-DANDROID_PLATFORM=${API} \
+-DANDROID_STL=c++_shared \
+-DCMAKE_BUILD_TYPE=RelWithDebInfo \
 -DCMAKE_C_COMPILER_LAUNCHER=ccache \
 -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+-DCMAKE_CXX_FLAGS="-fPIC -O3 -frtti -flto=thin" \
 -DCMAKE_INSTALL_PREFIX=install \
+-DCMAKE_TOOLCHAIN_FILE=/Android/ndk/${NDK_VERSION}/build/cmake/android.toolchain.cmake \
 -DBUILD_BSATOOL=0 \
--DBUILD_NIFTEST=0 \
+-DBUILD_BULLETOBJECTTOOL=0 \
 -DBUILD_ESMTOOL=0 \
+-DBUILD_ESSIMPORTER=0 \
 -DBUILD_LAUNCHER=0 \
 -DBUILD_MWINIIMPORTER=0 \
--DBUILD_ESSIMPORTER=0 \
+-DBUILD_NAVMESHTOOL=0 \
+-DBUILD_NIFTEST=0 \
 -DBUILD_OPENCS=0 \
 -DBUILD_WIZARD=0 \
--DBUILD_NAVMESHTOOL=OFF \
--DBUILD_BULLETOBJECTTOOL=OFF \
--DOPENMW_USE_SYSTEM_MYGUI=OFF \
+-DMyGUI_LIBRARY=${TOOLCHAIN}/sysroot/usr/lib/libMyGUIEngineStatic.a \
+-DOPENMW_GL4ES_MANUAL_INIT=ON \
+-DOPENMW_USE_SYSTEM_ICU=ON \
 -DOPENMW_USE_SYSTEM_SQLITE3=OFF \
 -DOPENMW_USE_SYSTEM_YAML_CPP=OFF \
--DOPENMW_USE_SYSTEM_ICU=OFF \
--DOPENMW_ICU_HOST_BUILD_DIR="$(pwd)/icu-host-build" \
+-DOSG_STATIC=TRUE \
 ..

@@ -872,20 +872,27 @@ Windows_MSBuild_CacheInit:
     targets: "get-version"
   when: manual
 
-.Ubuntu_AndroidNDK_arm64-v8a:
+Ubuntu_AndroidNDK_arm64-v8a:
   tags:
     - saas-linux-medium-amd64
-  image: psi29a/android-ndk:focal-ndk22
+  image: ubuntu:22.04
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"
   variables:
-    CCACHE_SIZE: 3G
+    CCACHE_SIZE: 2G
+    API: 24
+    ABI: arm64-v8a
+    NDK_VERSION: 26.3.11579264
+    SDK_CMDLINE_TOOLS: 8512546_latest
+    ANDROID_SDK_ROOT: /Android/cmdline-tools/latest/bin
+    ANDROID_HOME: /Android
+    TOOLCHAIN: /Android/ndk/${NDK_VERSION}/toolchains/llvm/prebuilt/linux-x86_64
+    LIBRARIES_DATE: 20240812
+    DST: ../apps/launcher_android/app/src/main
   cache:
-    key: Ubuntu__Focal_AndroidNDK_r22b_arm64-v8a.v2
+    key: Ubuntu__Focal_AndroidNDK_${NDK_VERSION}
     paths:
-      - apt-cache/
       - ccache/
-      - build/extern/fetched/
   before_script:
     - CI/install_debian_deps.sh android
   stage: build
@@ -898,17 +905,31 @@ Windows_MSBuild_CacheInit:
     - CI/before_script.android.sh
     - cd build
     - cmake --build . -- -j $(nproc)
-    # - cmake --install .  # no one uses builds anyway, disable until 'no space left' is resolved
+    - cmake --install .
+    - cp ${TOOLCHAIN}/sysroot/usr/lib/{libopenal,libSDL2,libGL,libcollada-dom2.5-dp}.so install/bin/
+    - mkdir -p ${DST}/jniLibs/${ABI}/
+    - mkdir -p ${DST}/assets/libopenmw/openmw/
+    - cp install/bin/*.so ${DST}/jniLibs/${ABI}/
+    - cp ${TOOLCHAIN}/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so ${DST}/jniLibs/${ABI}/
+    - cp -R gamecontrollerdb.txt defaults.bin ${DST}/assets/libopenmw/openmw/
+    - cp -R install/share/games/openmw/resources ${DST}/assets/libopenmw/
+    - cat "openmw.cfg" | grep -v "data=" | grep -v "data-local=" >> "${DST}/assets/libopenmw/openmw/openmw.base.cfg"
+    - cat "../apps/launcher_android/app/openmw.base.cfg" >> "${DST}/assets/libopenmw/openmw/openmw.base.cfg"
+    - echo "${LIBRARIES_DATE}" >> ${DST}/assets/libopenmw/resources/version
+    - sed -i "92i\    ndkVersion \"${NDK_VERSION}\"" ../apps/launcher_android/build.gradle
+    - cp ../apps/launcher_android/3rdparty-licenses.txt ${DST}/assets/libopenmw/
+    - tar -cJf install/bin/launcher-$(date +%Y%m%d).tar.xz ../apps/launcher_android/*
+    - cd ../apps/launcher_android/ && ./gradlew assembleRelease
+    - cp app/build/outputs/apk/mainline/release/*.apk ../../build/install/openmw-android-$(date +%Y%m%d).apk
+    - cd ../../build
     - ccache -s
     - df -h
     - ls | grep -v -e '^extern$' -e '^install$' | xargs -I '{}' rm -rf './{}'
     - cd ..
     - df -h
     - du -sh build/
-    # - du -sh build/install/ # no install dir because it's commented out above
-    - du -sh apt-cache/
+    - du -sh build/install/
     - du -sh ccache/
-    - du -sh build/extern/fetched/
   artifacts:
     paths:
       - build/install/
