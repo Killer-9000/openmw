@@ -36,6 +36,7 @@ namespace MWPhysics
         , mExternalCollisionMode(true)
         , mActive(false)
         , mTaskScheduler(scheduler)
+        , mScriptedVisualOffset(0.0f, 0.0f, 0.0f) // Initialize mScriptedVisualOffset
     {
         // We can not create actor without collisions - he will fall through the ground.
         // In this case we should autogenerate collision box based on mesh shape

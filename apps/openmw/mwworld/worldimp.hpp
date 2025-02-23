@@ -666,6 +666,8 @@ namespace MWWorld
 
         MWRender::RenderingManager* getRenderingManager() override { return mRendering.get(); }
 
+        MWPhysics::PhysicsSystem* getPhysicsSystem() override { return mPhysics.get(); }
+
         MWRender::PostProcessor* getPostProcessor() override;
 
         DateTimeManager* getTimeManager() override { return mTimeManager.get(); }

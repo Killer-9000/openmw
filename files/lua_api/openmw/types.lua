@@ -742,6 +742,17 @@
 -- @extends ActorStats
 -- @field #SkillStats skills
 
+---
+-- Set the visual offset of the actor.
+-- @function [parent=#Actor] setVisualOffset
+-- @param openmw.core#GameObject actor
+-- @param openmw.util#Vector3 offset The visual offset to set. This will not affect actor's collider or collider's position in physical spacer. Will only offset actor's mesh visually in relation to actor's collider.
+
+---
+-- Get the visual offset of the actor armature. Can be called only from a local script.
+-- @function [parent=#Actor] getVisualOffset
+-- @param openmw.core#GameObject actor
+-- @return openmw.util#Vector3 The current visual offset of the actor.
 
 --------------------------------------------------------------------------------
 -- @{#Item} functions (all items that can be placed to an inventory or container)

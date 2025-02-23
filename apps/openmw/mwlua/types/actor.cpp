@@ -13,6 +13,8 @@
 #include "apps/openmw/mwmechanics/actorutil.hpp"
 #include "apps/openmw/mwmechanics/creaturestats.hpp"
 #include "apps/openmw/mwmechanics/drawstate.hpp"
+#include "apps/openmw/mwphysics/actor.hpp"
+#include "apps/openmw/mwphysics/physicssystem.hpp"
 #include "apps/openmw/mwworld/class.hpp"
 #include "apps/openmw/mwworld/inventorystore.hpp"
 #include "apps/openmw/mwworld/worldmodel.hpp"
@@ -307,6 +309,20 @@ namespace MWLua
             = [](const LObject& o) { return MWBase::Environment::get().getWorld()->isOnGround(o.ptr()); };
         actor["isSwimming"]
             = [](const LObject& o) { return MWBase::Environment::get().getWorld()->isSwimming(o.ptr()); };
+        actor["setVisualOffset"] = [](const SelfObject& self, const osg::Vec3f& offset) {
+            const MWWorld::Class& cls = self.ptr().getClass();
+            if (!cls.isActor())
+                throw std::runtime_error("Actor expected");
+            auto physActor = MWBase::Environment::get().getWorld()->getPhysicsSystem()->getActor(self.ptr());
+            physActor->setScriptedVisualOffset(offset);
+        };
+        actor["getVisualOffset"] = [](const SelfObject& self, const osg::Vec3f& offset) {
+            const MWWorld::Class& cls = self.ptr().getClass();
+            if (!cls.isActor())
+                throw std::runtime_error("Actor expected");
+            auto physActor = MWBase::Environment::get().getWorld()->getPhysicsSystem()->getActor(self.ptr());
+            return physActor->getScriptedVisualOffset();
+        };
 
         actor["inventory"] = sol::overload([](const LObject& o) { return Inventory<LObject>{ o }; },
             [](const GObject& o) { return Inventory<GObject>{ o }; });

@@ -746,16 +746,16 @@ namespace MWPhysics
             mActorsPositions.reserve(mActors.size() - 1);
         for (const auto& [ptr, physicActor] : mActors)
         {
-            if (physicActor.get() == player)
-                continue;
-            mActorsPositions.emplace_back(physicActor->getPtr(), physicActor->getSimulationPosition());
+            if (physicActor.get() != player)
+                mActorsPositions.emplace_back(physicActor->getPtr(), physicActor->getSimulationPosition());
+
+            auto visualPos = physicActor->getSimulationPosition();
+
+            // Ofsetting an armature in relation to its collider based on actor's visual offset
+            visualPos += physicActor->getScriptedVisualOffset();
+
+            world->moveObject(physicActor->getPtr(), physicActor->getSimulationPosition(), false, false);
         }
-
-        for (const auto& [ptr, pos] : mActorsPositions)
-            world->moveObject(ptr, pos, false, false);
-
-        if (player != nullptr)
-            world->moveObject(player->getPtr(), player->getSimulationPosition(), false, false);
     }
 
     void PhysicsSystem::updateAnimatedCollisionShape(const MWWorld::Ptr& object)
