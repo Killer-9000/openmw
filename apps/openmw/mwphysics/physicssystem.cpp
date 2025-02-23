@@ -754,7 +754,7 @@ namespace MWPhysics
             // Ofsetting an armature in relation to its collider based on actor's visual offset
             visualPos += physicActor->getScriptedVisualOffset();
 
-            world->moveObject(physicActor->getPtr(), physicActor->getSimulationPosition(), false, false);
+            world->moveObject(physicActor->getPtr(), visualPos, false, false);
         }
     }
 
