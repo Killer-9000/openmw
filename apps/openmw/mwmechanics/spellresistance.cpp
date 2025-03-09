@@ -65,7 +65,7 @@ namespace MWMechanics
             if (magicEffect->mData.mFlags & ESM::MagicEffect::NoMagnitude)
                 x = 100;
             else
-                x = roll / std::min(x, 100.f);
+                x = roll / std::min(x, 100.f) * 100;
         }
 
         x = std::min(x + resistance, 100.f);
