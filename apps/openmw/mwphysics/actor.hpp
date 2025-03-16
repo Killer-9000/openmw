@@ -148,6 +148,9 @@ namespace MWPhysics
 
         DetourNavigator::CollisionShapeType getCollisionShapeType() const { return mCollisionShapeType; }
 
+        void setScriptedVisualOffset(const osg::Vec3f& offset) { mScriptedVisualOffset = offset; };
+        osg::Vec3f getScriptedVisualOffset() const { return mScriptedVisualOffset; };
+
     private:
         MWWorld::Ptr mStandingOnPtr;
         /// Removes then re-adds the collision object to the dynamics world
@@ -194,6 +197,8 @@ namespace MWPhysics
         inline void updateScaleUnsafe();
 
         inline void updateCollisionObjectPositionUnsafe();
+
+        osg::Vec3f mScriptedVisualOffset;
     };
 
 }
