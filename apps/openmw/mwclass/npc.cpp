@@ -620,8 +620,16 @@ namespace MWClass
         float damage = 0.0f;
         if (!success)
         {
-            othercls.onHit(
-                victim, damage, false, weapon, ptr, osg::Vec3f(), false, MWMechanics::DamageSourceType::Melee);
+            MWWorld::DamageData dmgData = {
+                .mDamage = damage,
+                .mAffectsHealth = false,
+                .mAffectsFatigue = false,
+                .mIsSuccessful = false,
+                .mHitPosition = hitPosition,
+            };
+
+            othercls.onHit(victim, weapon, ptr, dmgData, MWMechanics::DamageSourceType::Melee);
+
             MWMechanics::reduceWeaponCondition(damage, false, weapon, ptr);
             MWMechanics::resistNormalWeapon(victim, ptr, weapon, damage);
             return;
@@ -694,18 +702,28 @@ namespace MWClass
 
         MWMechanics::diseaseContact(victim, ptr);
 
-        othercls.onHit(victim, damage, healthdmg, weapon, ptr, hitPosition, true, MWMechanics::DamageSourceType::Melee);
-    }
+        MWWorld::DamageData dmgData = {
+            .mDamage = damage,
+            .mAffectsHealth = healthdmg,
+            .mAffectsFatigue = !healthdmg,
+            .mIsSuccessful = true,
+            .mHitPosition = hitPosition,
+        };
 
-    void Npc::onHit(const MWWorld::Ptr& ptr, float damage, bool ishealth, const MWWorld::Ptr& object,
-        const MWWorld::Ptr& attacker, const osg::Vec3f& hitPosition, bool successful,
+        othercls.onHit(victim, weapon, ptr, dmgData, MWMechanics::DamageSourceType::Melee);
+    }
+    // target = ptr , weapon = object
+    void Npc::onHit(const MWWorld::Ptr& target, const MWWorld::Ptr& weapon, const MWWorld::Ptr& attacker,
+        const MWWorld::DamageData& damageData, const MWWorld::HitConfig& hitConfig,
         const MWMechanics::DamageSourceType sourceType) const
     {
         MWBase::SoundManager* sndMgr = MWBase::Environment::get().getSoundManager();
-        MWMechanics::CreatureStats& stats = getCreatureStats(ptr);
+        MWMechanics::CreatureStats& stats = getCreatureStats(target);
         bool wasDead = stats.isDead();
 
         bool setOnPcHitMe = true;
+
+        auto damage = damageData.mDamage;
 
         // NOTE: 'object' and/or 'attacker' may be empty.
         if (!attacker.isEmpty() && attacker.getClass().isActor() && !stats.getAiSequence().isInCombat(attacker))
@@ -725,41 +743,42 @@ namespace MWClass
             MWMechanics::CreatureStats& statsAttacker = attacker.getClass().getCreatureStats(attacker);
             // First handle the attacked actor
             if ((stats.getHitAttemptActorId() == -1)
-                && (statsAttacker.getAiSequence().isInCombat(ptr) || attacker == MWMechanics::getPlayer()))
+                && (statsAttacker.getAiSequence().isInCombat(target) || attacker == MWMechanics::getPlayer()))
                 stats.setHitAttemptActorId(statsAttacker.getActorId());
 
             // Next handle the attacking actor
             if ((statsAttacker.getHitAttemptActorId() == -1)
-                && (statsAttacker.getAiSequence().isInCombat(ptr) || attacker == MWMechanics::getPlayer()))
+                && (statsAttacker.getAiSequence().isInCombat(target) || attacker == MWMechanics::getPlayer()))
                 statsAttacker.setHitAttemptActorId(stats.getActorId());
         }
 
-        if (!object.isEmpty())
-            stats.setLastHitAttemptObject(object.getCellRef().getRefId());
+        if (!weapon.isEmpty())
+            stats.setLastHitAttemptObject(weapon.getCellRef().getRefId());
 
         if (setOnPcHitMe && !attacker.isEmpty() && attacker == MWMechanics::getPlayer())
         {
-            const ESM::RefId& script = getScript(ptr);
+            const ESM::RefId& script = getScript(target);
             /* Set the OnPCHitMe script variable. The script is responsible for clearing it. */
             if (!script.empty())
-                ptr.getRefData().getLocals().setVarByInt(script, "onpchitme", 1);
+                target.getRefData().getLocals().setVarByInt(script, "onpchitme", 1);
         }
 
-        if (!successful)
+        if (!damageData.mIsSuccessful)
         {
             // Missed
-            if (!attacker.isEmpty() && attacker == MWMechanics::getPlayer())
-                sndMgr->playSound3D(ptr, ESM::RefId::stringRefId("miss"), 1.0f, 1.0f);
+            if (!attacker.isEmpty() && attacker == MWMechanics::getPlayer() && hitConfig.mPlaySFX)
+                sndMgr->playSound3D(target, ESM::RefId::stringRefId("miss"), 1.0f, 1.0f);
+            MWBase::Environment::get().getLuaManager()->actorHit(target, weapon, attacker, damageData, hitConfig);
             return;
         }
 
-        if (!object.isEmpty())
-            stats.setLastHitObject(object.getCellRef().getRefId());
+        if (!weapon.isEmpty())
+            stats.setLastHitObject(weapon.getCellRef().getRefId());
 
         if (damage < 0.001f)
             damage = 0;
 
-        bool godmode = ptr == MWMechanics::getPlayer() && MWBase::Environment::get().getWorld()->getGodModeState();
+        bool godmode = target == MWMechanics::getPlayer() && MWBase::Environment::get().getWorld()->getGodModeState();
 
         if (godmode)
             damage = 0;
@@ -775,7 +794,7 @@ namespace MWClass
             int chance = store.get<ESM::GameSetting>().find("iVoiceHitOdds")->mValue.getInteger();
             auto& prng = MWBase::Environment::get().getWorld()->getPrng();
             if (Misc::Rng::roll0to99(prng) < chance)
-                MWBase::Environment::get().getDialogueManager()->say(ptr, ESM::RefId::stringRefId("hit"));
+                MWBase::Environment::get().getDialogueManager()->say(target, ESM::RefId::stringRefId("hit"));
 
             // Check for knockdown
             float agilityTerm
@@ -783,12 +802,13 @@ namespace MWClass
             float knockdownTerm = stats.getAttribute(ESM::Attribute::Agility).getModified()
                     * gmst.iKnockDownOddsMult->mValue.getInteger() * 0.01f
                 + gmst.iKnockDownOddsBase->mValue.getInteger();
-            if (ishealth && agilityTerm <= damage && knockdownTerm <= Misc::Rng::roll0to99(prng))
+            if (!hitConfig.mAvoidKnockdown && damageData.mAffectsHealth && agilityTerm <= damage
+                && knockdownTerm <= Misc::Rng::roll0to99(prng))
                 stats.setKnockedDown(true);
-            else
+            else if (!hitConfig.mAvoidHitReaction)
                 stats.setHitRecovery(true); // Is this supposed to always occur?
 
-            if (damage > 0 && ishealth)
+            if (damage > 0 && damageData.mAffectsHealth)
             {
                 // Hit percentages:
                 // cuirass = 30%
@@ -808,13 +828,13 @@ namespace MWClass
                 int hitslot = hitslots[Misc::Rng::rollDice(20, prng)];
 
                 float unmitigatedDamage = damage;
-                float x = damage / (damage + getArmorRating(ptr));
+                float x = damage / (damage + getArmorRating(target));
                 damage *= std::max(gmst.fCombatArmorMinMult->mValue.getFloat(), x);
                 int damageDiff = static_cast<int>(unmitigatedDamage - damage);
                 damage = std::max(1.f, damage);
                 damageDiff = std::max(1, damageDiff);
 
-                MWWorld::InventoryStore& inv = getInventoryStore(ptr);
+                MWWorld::InventoryStore& inv = getInventoryStore(target);
                 MWWorld::ContainerStoreIterator armorslot = inv.getSlot(hitslot);
                 MWWorld::Ptr armor = ((armorslot != inv.end()) ? *armorslot : MWWorld::Ptr());
                 bool hasArmor = !armor.isEmpty() && armor.getType() == ESM::Armor::sRecordId;
@@ -836,7 +856,7 @@ namespace MWClass
                 {
                     // Unarmed creature attacks don't affect armor condition unless it was
                     // explicitly requested.
-                    if (!object.isEmpty() || attacker.isEmpty() || attacker.getClass().isNpc()
+                    if (!weapon.isEmpty() || attacker.isEmpty() || attacker.getClass().isNpc()
                         || Settings::game().mUnarmedCreatureAttacksDamageArmor)
                     {
                         int armorhealth = armor.getClass().getItemHealth(armor);
@@ -849,46 +869,48 @@ namespace MWClass
                     }
 
                     ESM::RefId skill = armor.getClass().getEquipmentSkill(armor);
-                    if (ptr == MWMechanics::getPlayer())
+                    if (target == MWMechanics::getPlayer())
                         skillUsageSucceeded(ptr, skill, ESM::Skill::Armor_HitByOpponent);
 
                     if (skill == ESM::Skill::LightArmor)
-                        sndMgr->playSound3D(ptr, ESM::RefId::stringRefId("Light Armor Hit"), 1.0f, 1.0f);
+                        sndMgr->playSound3D(target, ESM::RefId::stringRefId("Light Armor Hit"), 1.0f, 1.0f);
                     else if (skill == ESM::Skill::MediumArmor)
-                        sndMgr->playSound3D(ptr, ESM::RefId::stringRefId("Medium Armor Hit"), 1.0f, 1.0f);
+                        sndMgr->playSound3D(target, ESM::RefId::stringRefId("Medium Armor Hit"), 1.0f, 1.0f);
                     else if (skill == ESM::Skill::HeavyArmor)
-                        sndMgr->playSound3D(ptr, ESM::RefId::stringRefId("Heavy Armor Hit"), 1.0f, 1.0f);
+                        sndMgr->playSound3D(target, ESM::RefId::stringRefId("Heavy Armor Hit"), 1.0f, 1.0f);
                 }
-                else if (ptr == MWMechanics::getPlayer())
+                else if (target == MWMechanics::getPlayer())
                     skillUsageSucceeded(ptr, ESM::Skill::Unarmored, ESM::Skill::Armor_HitByOpponent);
             }
         }
 
-        if (ishealth)
+        if (damageData.mAffectsHealth)
         {
             if (!attacker.isEmpty() && !godmode)
-                damage = scaleDamage(damage, attacker, ptr);
+                damage = scaleDamage(damage, attacker, target);
 
             if (damage > 0.0f)
             {
-                sndMgr->playSound3D(ptr, ESM::RefId::stringRefId("Health Damage"), 1.0f, 1.0f);
-                if (ptr == MWMechanics::getPlayer())
+                if (hitConfig.mPlaySFX)
+                    sndMgr->playSound3D(target, ESM::RefId::stringRefId("Health Damage"), 1.0f, 1.0f);
+                if (target == MWMechanics::getPlayer() && hitConfig.mPlayVFX)
                     MWBase::Environment::get().getWindowManager()->activateHitOverlay();
-                if (!attacker.isEmpty())
-                    MWBase::Environment::get().getWorld()->spawnBloodEffect(ptr, hitPosition);
+                if (!attacker.isEmpty() && hitConfig.mPlayVFX)
+                    MWBase::Environment::get().getWorld()->spawnBloodEffect(target, damageData.mHitPosition);
             }
-            MWMechanics::DynamicStat<float> health(getCreatureStats(ptr).getHealth());
+            MWMechanics::DynamicStat<float> health(getCreatureStats(target).getHealth());
             health.setCurrent(health.getCurrent() - damage);
             stats.setHealth(health);
         }
-        else
+        if (damageData.mAffectsFatigue)
         {
-            MWMechanics::DynamicStat<float> fatigue(getCreatureStats(ptr).getFatigue());
+            // If health was also damaged - damage was scaled using scaleDamage, is that undesirable here?
+            MWMechanics::DynamicStat<float> fatigue(getCreatureStats(target).getFatigue());
             fatigue.setCurrent(fatigue.getCurrent() - damage, true);
             stats.setFatigue(fatigue);
         }
 
-        if (!wasDead && getCreatureStats(ptr).isDead())
+        if (!wasDead && getCreatureStats(target).isDead())
         {
             // NPC was killed
             if (!attacker.isEmpty() && attacker.getClass().isNpc()
@@ -897,8 +919,17 @@ namespace MWClass
                 attacker.getClass().getNpcStats(attacker).addWerewolfKill();
             }
 
-            MWBase::Environment::get().getMechanicsManager()->actorKilled(ptr, attacker);
+            MWBase::Environment::get().getMechanicsManager()->actorKilled(target, attacker);
         }
+
+        // Trigger Lua engine handler
+        //
+        // TO DO: add this to creatures and others.
+        // TO DO: if a lua script will call actor's hit function from this engine handler - an infinite loop of hits may
+        // occure, probably should allow to pass a flag that will disable an event for the lua triggered hit. But at the
+        // same time mods might want to read hit events triggered by other mods, so maybe some way to uniquely identify
+        // a hit should be introduced?
+        MWBase::Environment::get().getLuaManager()->actorHit(target, weapon, attacker, damageData, hitConfig);
     }
 
     std::unique_ptr<MWWorld::Action> Npc::activate(const MWWorld::Ptr& ptr, const MWWorld::Ptr& actor) const

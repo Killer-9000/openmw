@@ -514,6 +514,15 @@ namespace MWLua
         }
     }
 
+    void LuaManager::actorHit(const MWWorld::Ptr& target, const MWWorld::Ptr& weapon, const MWWorld::Ptr& attacker,
+        const MWWorld::DamageData& damageData, const MWWorld::HitConfig& hitConfig)
+    {
+        auto weaponId = !weapon.isEmpty() ? std::optional<ESM::RefNum>(getId(weapon)) : std::nullopt;
+        auto attackerId = !weapon.isEmpty() ? std::optional<ESM::RefNum>(getId(attacker)) : std::nullopt;
+        mEngineEvents.addToQueue(
+            EngineEvents::OnActorHit{ getId(target), weaponId, attackerId, damageData, hitConfig });
+    }
+
     void LuaManager::inputEvent(const InputEvent& event)
     {
         if (!MyGUI::InputManager::getInstance().isModalAny()

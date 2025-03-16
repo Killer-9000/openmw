@@ -80,5 +80,7 @@ namespace MWLua
             return LuaUtil::makeReadOnly(travelDests);
         });
     }
+
+    void addActorHitBindings(const Context& context);
 }
 #endif // MWLUA_ACTOR_H

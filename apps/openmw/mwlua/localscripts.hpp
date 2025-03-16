@@ -7,6 +7,7 @@
 #include <utility>
 
 #include <components/lua/luastate.hpp>
+
 #include <components/lua/scriptscontainer.hpp>
 
 #include "../mwbase/luamanager.hpp"
@@ -71,6 +72,11 @@ namespace MWLua
         bool isActive() const override { return mData.mIsActive; }
         void onConsume(const LObject& consumable) { callEngineHandlers(mOnConsumeHandlers, consumable); }
         void onActivated(const LObject& actor) { callEngineHandlers(mOnActivatedHandlers, actor); }
+        void onActorHit(const LObject& target, sol::optional<const MWLua::LObject> weapon,
+            sol::optional<const MWLua::LObject> attacker, MWWorld::DamageData damageData, MWWorld::HitConfig hitConfig)
+        {
+            callEngineHandlers(mOnActorHit, target, weapon, attacker, damageData, hitConfig);
+        }
         void onTeleported() { callEngineHandlers(mOnTeleportedHandlers); }
         void onAnimationTextKey(std::string_view groupname, std::string_view key)
         {
@@ -98,6 +104,7 @@ namespace MWLua
         EngineHandlerList mOnActiveHandlers{ "onActive" };
         EngineHandlerList mOnInactiveHandlers{ "onInactive" };
         EngineHandlerList mOnConsumeHandlers{ "onConsume" };
+        EngineHandlerList mOnActorHit{ "onActorHit" };
         EngineHandlerList mOnActivatedHandlers{ "onActivated" };
         EngineHandlerList mOnTeleportedHandlers{ "onTeleported" };
         EngineHandlerList mOnAnimationTextKeyHandlers{ "_onAnimationTextKey" };

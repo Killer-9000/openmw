@@ -118,9 +118,9 @@ namespace MWWorld
     {
         throw std::runtime_error("class cannot hit");
     }
-
-    void Class::onHit(const Ptr& ptr, float damage, bool ishealth, const Ptr& object, const Ptr& attacker,
-        const osg::Vec3f& hitPosition, bool successful, const MWMechanics::DamageSourceType sourceType) const
+    
+    void Class::onHit(const Ptr& target, const Ptr& weapon, const Ptr& attacker, const DamageData& damageData,
+        const HitConfig& hitConfig, const MWMechanics::DamageSourceType sourceType) const
     {
         throw std::runtime_error("class cannot be hit");
     }

@@ -58,6 +58,25 @@ namespace MWWorld
     class CellStore;
     class Action;
 
+    struct DamageData
+    {
+        float mDamage;
+        bool mAffectsHealth = true;
+        bool mAffectsFatigue = false;
+        bool mIsSuccessful = true;
+        osg::Vec3f mHitPosition = osg::Vec3f(0, 0, 0);
+        bool mForceMagical = false;
+    };
+
+    struct HitConfig
+    {
+        bool mAvoidHitReaction = false;
+        bool mAvoidKnockdown = false;
+        bool mPlayVFX = true;
+        bool mPlaySFX = true;
+        std::string mId;
+    };
+
     /// \brief Base class for referenceable esm records
     class Class
     {
@@ -144,13 +163,13 @@ namespace MWWorld
         ///               enums. ignored for creature attacks.
         /// (default implementation: throw an exception)
 
-        virtual void onHit(const MWWorld::Ptr& ptr, float damage, bool ishealth, const MWWorld::Ptr& object,
-            const MWWorld::Ptr& attacker, const osg::Vec3f& hitPosition, bool successful,
-            const MWMechanics::DamageSourceType sourceType) const;
+        virtual void onHit(const Ptr& target, const Ptr& weapon, const Ptr& attacker, const DamageData& damageData,
+            const HitConfig& hitConfig = HitConfig(),const MWMechanics::DamageSourceType sourceType) const;
+        /// To do: Update the description
         ///< Alerts \a ptr that it's being hit for \a damage points to health if \a ishealth is
         /// true (else fatigue) by \a object (sword, arrow, etc). \a attacker specifies the
-        /// actor responsible for the attack. \a successful specifies if the hit is
-        /// successful or not. \a sourceType classifies the damage source.
+        /// actor responsible for the attack, and \a successful specifies if the hit is
+        /// successful or not.        
 
         virtual std::unique_ptr<Action> activate(const Ptr& ptr, const Ptr& actor) const;
         ///< Generate action for activation (default implementation: return a null action).
