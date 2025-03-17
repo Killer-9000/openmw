@@ -108,6 +108,15 @@ namespace MWLua
                   }
                   luaManager->addUIMessage(message, mode);
               };
+
+        api["showMessageBox"] = [windowManager] (std::string_view message, sol::optional<sol::table> options) {
+            std::string buttonText = "#{Interface:OK}";
+            if (options)
+            {
+                buttonText = options->get_or<std::string>("buttonText", buttonText);
+            }
+            windowManager->interactiveMessageBox(message, { buttonText });
+        };
         api["CONSOLE_COLOR"] = LuaUtil::makeStrictReadOnly(LuaUtil::tableFromPairs<std::string, Misc::Color>(lua,
             {
                 { "Default", Misc::Color::fromHex(MWBase::WindowManager::sConsoleColor_Default.substr(1)) },
