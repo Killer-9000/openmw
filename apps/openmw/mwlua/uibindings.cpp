@@ -109,7 +109,7 @@ namespace MWLua
                   luaManager->addUIMessage(message, mode);
               };
 
-        api["showMessageBox"] = [windowManager] (std::string_view message, sol::optional<sol::table> options) {
+        api["showMessageBox"] = [windowManager](std::string_view message, sol::optional<sol::table> options) {
             std::string buttonText = "#{Interface:OK}";
             if (options)
             {
