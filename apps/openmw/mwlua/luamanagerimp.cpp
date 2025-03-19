@@ -492,8 +492,7 @@ namespace MWLua
 
     void LuaManager::jailTimeServed(const MWWorld::Ptr& actor, int days)
     {
-        mEngineEvents.addToQueue(
-            EngineEvents::OnJailTimeServed{ getId(actor), days });
+        mEngineEvents.addToQueue(EngineEvents::OnJailTimeServed{ getId(actor), days });
     }
 
     void LuaManager::onHit(const MWWorld::Ptr& attacker, const MWWorld::Ptr& victim, const MWWorld::Ptr& weapon,
