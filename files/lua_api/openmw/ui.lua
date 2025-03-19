@@ -36,19 +36,6 @@
 -- @field Container Automatically wraps around its contents
 
 ---
--- Shows given message as a message box
--- @function [parent=#ui] showInteractiveMessage
--- @param #string msg
--- @param #table options An optional table with additional optional arguments. Can contain:
---
---   * `buttonText` - Changes the text of the button (default: OK (localized))
-
--- @usage local params = {
---    buttonText="Bene"
--- };
--- ui.showInteractiveMessage("Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque quis justo in orci pharetra semper in lobortis tortor. Suspendisse et sapien sapien.", params)
-
----
 -- Shows given message at the bottom of the screen.
 -- @function [parent=#ui] showMessage
 -- @param #string msg
