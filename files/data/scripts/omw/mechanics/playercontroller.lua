@@ -37,30 +37,7 @@ local function processAutomaticDoors()
     end
 end
 
-local jailDays = 0
-local jailReport = nil
-
 local function skillLevelUpHandler(skillid, source, params)
-    if not params.skillIncreaseValue then 
-        return
-    end
-    
-    if source == 'jail' then
-        -- All jail time skill changes are reported one by one, and then collected into 
-        -- a single report after all changes are made.
-        if not jailReport then
-            jailReport = {}
-            jailDays = 0
-        end
-        -- Record the skill change for use by the report in determining if the skill
-        -- increased or decreased
-        jailReport[skillid] = params.skillIncreaseValue + (jailReport[skillid] or 0)
-        
-        -- For now we can know that this will be called exactly once per day in jail.
-        -- Allowing this script to track how many days were spent in jail.
-        jailDays = jailDays + 1
-    end
-    
     local skillStat = NPC.stats.skills[skillid](self)
     if (skillStat.base >= 100 and params.skillIncreaseValue > 0) or 
         (skillStat.base <= 0 and params.skillIncreaseValue < 0) then 
@@ -109,27 +86,44 @@ local function skillLevelUpHandler(skillid, source, params)
     end
 end
 
-local function doJailReport()
+local function jailTimeServed(days)
+    if not days or days <= 0 then
+        return
+    end
+    
+    local oldSkillLevels = {}
+    local skillByNumber = {}
+    for skillid, skillStat in pairs(NPC.stats.skills) do
+        oldSkillLevels[skillid] = skillStat(self).base
+        skillByNumber[#skillByNumber+1] = skillid
+    end
+    
+    math.randomseed(core.getSimulationTime())
+    for day=1,days do
+        local skillid = skillByNumber[math.random(#skillByNumber)]
+        -- skillLevelUp() handles skill-based increase/decrease
+        I.SkillProgression.skillLevelUp(skillid, I.SkillProgression.SKILL_INCREASE_SOURCES.Jail)
+    end
+
     local message = ''
     if days == 1 then
-        message = string.format(core.getGMST('sNotifyMessage42'), jailDays)
+        message = string.format(core.getGMST('sNotifyMessage42'), days)
     else
-        message = string.format(core.getGMST('sNotifyMessage43'), jailDays)
+        message = string.format(core.getGMST('sNotifyMessage43'), days)
     end
-    for skillid, diff in pairs(jailReport) do
-        local skillBase = NPC.stats.skills[skillid](self).base
-        local skillMsg = core.getGMST('sNotifyMessage39')
-        if diff < 0 then
-            skillMsg = core.getGMST('sNotifyMessage44')
+    for skillid, skillStat in pairs(NPC.stats.skills) do
+        local diff = skillStat(self).base - oldSkillLevels[skillid]
+        if diff ~= 0 then
+            local skillMsg = core.getGMST('sNotifyMessage39')
+            if diff < 0 then
+                skillMsg = core.getGMST('sNotifyMessage44')
+            end
+            local skillRecord = Skill.record(skillid)
+            message = message..'\n'..string.format(skillMsg, skillRecord.name, skillStat(self).base)
         end
-        local skillRecord = Skill.record(skillid)
-        message = message..'\n'..string.format(skillMsg, skillRecord.name, skillBase)
     end
     
-    ui.showMessageBox(message)
-    
-    jailReport = nil
-    jailDays = 0
+    I.UI.showInteractiveMessage(message)
 end
 
 local function skillUsedHandler(skillid, params)
@@ -166,6 +160,7 @@ I.SkillProgression.addSkillLevelUpHandler(skillLevelUpHandler)
 return {
     engineHandlers = {
         onUpdate = onUpdate,
+        _onJailTimeServed = jailTimeServed,
     },
 
     eventHandlers = {
