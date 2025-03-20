@@ -1044,6 +1044,9 @@ namespace SceneUtil
 
     void LightManager::addLight(LightSource* lightSource, const osg::Matrixf& worldMat, size_t frameNum)
     {
+        if (lightSource->getRadius() <= 0.f)
+            return;
+
         LightSourceTransform l;
         l.mLightSource = lightSource;
         l.mWorldMatrix = worldMat;
