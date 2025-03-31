@@ -263,15 +263,22 @@ namespace MWLua
                             const sol::object& object, std::string_view model, sol::optional<sol::table> options) {
             if (options)
             {
+                sol::object localOffsetLua = options->get<sol::object>("localOffset");
+                osg::Matrix localOffset = osg::Matrix::identity();
+                if (localOffsetLua.is<LuaUtil::TransformM>())
+                    localOffset = localOffsetLua.as<LuaUtil::TransformM>().mM;
+                else if (localOffsetLua.is<LuaUtil::TransformQ>())
+                    localOffset.setRotate(localOffsetLua.as<LuaUtil::TransformQ>().mQ);
+
                 context.mLuaManager->addAction(
                     [object = ObjectVariant(object), model = std::string(model),
                         effectId = options->get_or<std::string>("vfxId", ""), loop = options->get_or("loop", false),
                         boneName = options->get_or<std::string>("boneName", ""),
                         particleTexture = options->get_or<std::string>("particleTextureOverride", ""),
-                        useAmbientLight = options->get_or("useAmbientLight", true)] {
+                        useAmbientLight = options->get_or("useAmbientLight", true), localOffset = localOffset] {
                         MWRender::Animation* anim = getMutableAnimationOrThrow(ObjectVariant(object));
 
-                        anim->addEffect(model, effectId, loop, boneName, particleTexture, useAmbientLight);
+                        anim->addEffect(model, effectId, loop, boneName, particleTexture, useAmbientLight, localOffset);
                     },
                     "addVfxAction");
             }

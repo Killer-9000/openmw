@@ -1709,7 +1709,7 @@ namespace MWRender
     }
 
     void Animation::addEffect(std::string_view model, std::string_view effectId, bool loop, std::string_view bonename,
-        std::string_view texture, bool useAmbientLight)
+        std::string_view texture, bool useAmbientLight, const osg::Matrix& localOffset)
     {
         if (!mObjectRoot.get())
             return;
@@ -1742,7 +1742,8 @@ namespace MWRender
         }
 
         osg::ref_ptr<SceneUtil::PositionAttitudeTransform> trans = new SceneUtil::PositionAttitudeTransform;
-        if (!mPtr.getClass().isNpc())
+
+        if (!mPtr.getClass().isNpc() && localOffset == osg::Matrix::identity())
         {
             osg::Vec3f bounds(MWBase::Environment::get().getWorld()->getHalfExtents(mPtr) * 2.f);
             float scale = std::max({ bounds.x(), bounds.y(), bounds.z() / 2.f }) / 64.f;
@@ -1757,6 +1758,13 @@ namespace MWRender
                 offset /= 20.f;
             trans->setPosition(osg::Vec3f(0.f, 0.f, offset * scale));
         }
+        if (localOffset != osg::Matrix::identity())
+        {
+            trans->setScale(localOffset.getScale());
+            trans->setAttitude(localOffset.getRotate());
+            trans->setPosition(localOffset.getTrans());
+        }
+
         parentNode->addChild(trans);
 
         osg::ref_ptr<osg::Node> node
