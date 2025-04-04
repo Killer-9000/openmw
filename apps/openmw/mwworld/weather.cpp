@@ -475,7 +475,7 @@ namespace MWWorld
     {
         // This arises from the start date of 16 Last Seed, 427
         // TODO: Find an alternate formula that doesn't rely on this day being fixed.
-        static const int startDay = 16;
+        constexpr int startDay = 16;
 
         // This formula finds the number of missed increments necessary to make the rise hour a 24-day loop.
         // The offset increases on the first day of the loop and is multiplied by the number of completed loops.
@@ -512,7 +512,7 @@ namespace MWWorld
     inline bool MoonModel::isVisible(int gameDay, float gameHour) const
     {
         // Morrowind culls the moon one minute before mFadeOutFinish.
-        static const float oneMinute = 0.0167f;
+        constexpr float oneMinute = 0.0167f;
 
         // The moon isn't visible from mFadeOutFinish to mFadeInStart.
         if ((gameHour >= (mFadeOutFinish - oneMinute)) && (gameHour < mFadeInStart))
@@ -556,7 +556,7 @@ namespace MWWorld
     inline float MoonModel::hourlyAlpha(float gameHour) const
     {
         // Morrowind culls the moon one minute before mFadeOutFinish
-        static const float oneMinute = 0.0167f;
+        constexpr float oneMinute = 0.0167f;
         float adjustedFadeOutFinish = mFadeOutFinish - oneMinute;
 
         // The Fade Out Start / Finish and Fade In Start / Finish describe the hours at which the moon
