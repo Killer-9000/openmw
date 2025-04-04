@@ -251,7 +251,7 @@ namespace MWWorld
     {
     public:
         MoonModel(const std::string& name);
-        MoonModel(const std::string& name, float fadeInStart, float fadeInFinish, float fadeOutStart,
+        MoonModel(float fadeInStart, float fadeInFinish, float fadeOutStart,
             float fadeOutFinish, float axisOffset, float speed, float dailyIncrement, float fadeStartAngle,
             float fadeEndAngle, float moonShadowEarlyFadeAngle);
 
@@ -268,7 +268,6 @@ namespace MWWorld
         float mFadeStartAngle;
         float mFadeEndAngle;
         float mMoonShadowEarlyFadeAngle;
-        std::string mName;
 
         float angle(int gameDay, float gameHour) const;
         float moonPhaseHour(int gameDay) const;

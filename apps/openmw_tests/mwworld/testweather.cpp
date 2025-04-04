@@ -31,7 +31,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 26 + 11.0f + 56.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 26 + 11.0f + 58.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -65,7 +65,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 28 + 23.0f + 59.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 29 + 0.0f + 1.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -99,7 +99,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 31 + 23.0f + 59.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 32 + 0.0f + 1.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -133,7 +133,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 34 + 23.0f + 59.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 35 + 0.0f + 1.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -167,7 +167,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 37 + 23.0f + 59.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 38 + 0.0f + 1.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -201,7 +201,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 41 + 2.0f + 56.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 41 + 2.0f + 58.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -235,7 +235,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 44 + 5.0f + 56.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 44 + 5.0f + 58.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -269,7 +269,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 47 + 8.0f + 56.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 47 + 8.0f + 58.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -305,7 +305,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 26 + 14.0f + 18.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 26 + 14.0f + 20.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -339,7 +339,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 28 + 23.0f + 59.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 29 + 0.0f + 1.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -373,7 +373,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 31 + 23.0f + 59.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 32 + 0.0f + 1.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -407,7 +407,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 34 + 23.0f + 59.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 35 + 0.0f + 1.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -441,7 +441,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 37 + 23.0f + 59.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 38 + 0.0f + 1.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -475,7 +475,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 41 + 3.0f + 30.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 41 + 3.0f + 32.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -509,7 +509,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 44 + 7.0f + 6.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 44 + 7.0f + 8.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -543,7 +543,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 47 + 10.0f + 42.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 47 + 10.0f + 44.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -579,7 +579,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 32 + 3.0f + 15.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 32 + 3.0f + 17.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -613,7 +613,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 31 + 1.0f + 43.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 31 + 1.0f + 45.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -647,7 +647,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 28 + 1.0f + 1.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 28 + 1.0f + 3.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -681,7 +681,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 27 + 2.0f + 3.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 27 + 2.0f + 5.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);
@@ -715,7 +715,7 @@ namespace MWWorld
             timeStampBeforePostLoop += (24.0f * 28 + 1.0f + 12.0f / 60.0f);
             timeStampAfterPostLoop += (24.0f * 28 + 1.0f + 14.0f / 60.0f);
 
-            MWWorld::MoonModel moon = MWWorld::MoonModel("", fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
+            MWWorld::MoonModel moon = MWWorld::MoonModel(fadeInStart, fadeInFinish, fadeOutStart, fadeOutFinish,
                 axisOffset, speed, dailyIncrement, fadeStartAngle, fadeEndAngle, moonShadowEarlyFadeAngle);
 
             MWRender::MoonState beforeState = moon.calculateState(timeStampBefore);

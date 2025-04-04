@@ -352,11 +352,10 @@ namespace MWWorld
         mWeather = 0;
     }
 
-    MoonModel::MoonModel(const std::string& name, float fadeInStart, float fadeInFinish, float fadeOutStart,
+    MoonModel::MoonModel(float fadeInStart, float fadeInFinish, float fadeOutStart,
         float fadeOutFinish, float axisOffset, float speed, float dailyIncrement, float fadeStartAngle,
         float fadeEndAngle, float moonShadowEarlyFadeAngle)
     {
-        mName = name;
         mFadeInStart = fadeInStart;
         mFadeInFinish = fadeInFinish;
         mFadeOutStart = fadeOutStart;
@@ -385,8 +384,6 @@ namespace MWWorld
         , mFadeEndAngle(Fallback::Map::getFloat("Moons_" + name + "_Fade_End_Angle"))
         , mMoonShadowEarlyFadeAngle(Fallback::Map::getFloat("Moons_" + name + "_Moon_Shadow_Early_Fade_Angle"))
     {
-        mName = name;
-
         // Morrowind appears to have a minimum speed to avoid situations where the moon can't
         // complete a full rotation in a single 24-hour period. The reverse-engineered formula is
         // 180 degrees (full hemisphere) / 23 hours / 15 degrees (1 hour travel at speed 1.0).
