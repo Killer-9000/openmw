@@ -423,9 +423,9 @@ namespace MWWorld
             float moonRiseHourYesterday = moonRiseHourToday - mDailyIncrement;
             if (moonRiseHourYesterday < 24.0f)
             {
-                // Morrowind offsets the increment by -1 when the previous day's visible point crosses into the next day.
-                // The offset lasts from this point until the next 24-day loop starts.
-                // To find this point we add mDailyIncrement to the previous visible point and check the result.
+                // Morrowind offsets the increment by -1 when the previous day's visible point crosses into the next
+                // day. The offset lasts from this point until the next 24-day loop starts. To find this point we add
+                // mDailyIncrement to the previous visible point and check the result.
                 float moonShadowEarlyFadeAngle1 = mFadeEndAngle - mMoonShadowEarlyFadeAngle;
                 float timeToVisible = moonShadowEarlyFadeAngle1 / rotation(1.0f);
                 float cycleOffset = (((moonRiseHourToday >= 24.0f) || (moonRiseHourYesterday + timeToVisible > 24.0f))
@@ -491,8 +491,7 @@ namespace MWWorld
             // Note that we don't modulo after adding the latest daily increment because other calculations need to
             // know if doing so would cause the moon rise to be postponed until the next day (which happens when
             // the moon rise hour is >= 24 in Morrowind).
-            return mDailyIncrement
-                + std::fmod((gameDay - 1 + startDay - incrementOffset) * mDailyIncrement, 24.0f);
+            return mDailyIncrement + std::fmod((gameDay - 1 + startDay - incrementOffset) * mDailyIncrement, 24.0f);
         }
         else
         {

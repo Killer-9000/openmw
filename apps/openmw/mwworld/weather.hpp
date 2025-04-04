@@ -251,9 +251,8 @@ namespace MWWorld
     {
     public:
         MoonModel(const std::string& name);
-        MoonModel(const std::string& name, float fadeInStart,
-            float fadeInFinish, float fadeOutStart, float fadeOutFinish,
-            float axisOffset, float speed, float dailyIncrement, float fadeStartAngle,
+        MoonModel(const std::string& name, float fadeInStart, float fadeInFinish, float fadeOutStart,
+            float fadeOutFinish, float axisOffset, float speed, float dailyIncrement, float fadeStartAngle,
             float fadeEndAngle, float moonShadowEarlyFadeAngle);
 
         MWRender::MoonState calculateState(const TimeStamp& gameTime) const;
