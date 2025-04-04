@@ -525,7 +525,7 @@ namespace MWWorld
         else
         {
             // The moon is locked to Full when it never goes invisible.
-            return static_cast<MWRender::MoonState::Phase>(1);
+            return static_cast<MWRender::MoonState::Phase>(0);
         }
     }
 
