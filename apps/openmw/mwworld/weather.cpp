@@ -352,6 +352,27 @@ namespace MWWorld
         mWeather = 0;
     }
 
+    MoonModel::MoonModel(const std::string& name, float fadeInStart, float fadeInFinish, float fadeOutStart,
+        float fadeOutFinish, float axisOffset, float speed, float dailyIncrement, float fadeStartAngle,
+        float fadeEndAngle, float moonShadowEarlyFadeAngle)
+    {
+        mName = name;
+        mFadeInStart = fadeInStart;
+        mFadeInFinish = fadeInFinish;
+        mFadeOutStart = fadeOutStart;
+        mFadeOutFinish = fadeOutFinish;
+        mAxisOffset = axisOffset;
+        mDailyIncrement = dailyIncrement;
+        mFadeStartAngle = fadeStartAngle;
+        mFadeEndAngle = fadeEndAngle;
+        mMoonShadowEarlyFadeAngle = moonShadowEarlyFadeAngle;
+
+        // Morrowind appears to have a minimum speed to avoid situations where the moon can't
+        // complete a full rotation in a single 24-hour period. The reverse-engineered formula is
+        // 180 degrees (full hemisphere) / 23 hours / 15 degrees (1 hour travel at speed 1.0).
+        mSpeed = std::max(speed, (180.0f / 23.0f / 15.0f));
+    }
+
     MoonModel::MoonModel(const std::string& name)
         : mFadeInStart(Fallback::Map::getFloat("Moons_" + name + "_Fade_In_Start"))
         , mFadeInFinish(Fallback::Map::getFloat("Moons_" + name + "_Fade_In_Finish"))
@@ -364,14 +385,17 @@ namespace MWWorld
         , mFadeEndAngle(Fallback::Map::getFloat("Moons_" + name + "_Fade_End_Angle"))
         , mMoonShadowEarlyFadeAngle(Fallback::Map::getFloat("Moons_" + name + "_Moon_Shadow_Early_Fade_Angle"))
     {
-        // Morrowind appears to have a minimum speed in order to avoid situations where the moon couldn't conceivably
-        // complete a rotation in a single 24 hour period. The value of 180/23 was deduced from reverse engineering.
-        mSpeed = std::min(mSpeed, 180.0f / 23.0f);
+        mName = name;
+
+        // Morrowind appears to have a minimum speed to avoid situations where the moon can't
+        // complete a full rotation in a single 24-hour period. The reverse-engineered formula is
+        // 180 degrees (full hemisphere) / 23 hours / 15 degrees (1 hour travel at speed 1.0).
+        mSpeed = std::max(mSpeed, (180.0f / 23.0f / 15.0f));
     }
 
     MWRender::MoonState MoonModel::calculateState(const TimeStamp& gameTime) const
     {
-        float rotationFromHorizon = angle(gameTime);
+        float rotationFromHorizon = angle(gameTime.getDay(), gameTime.getHour());
         MWRender::MoonState state = { rotationFromHorizon,
             mAxisOffset, // Reverse engineered from Morrowind's scene graph rotation matrices.
             phase(gameTime), shadowBlend(rotationFromHorizon),
@@ -380,7 +404,7 @@ namespace MWWorld
         return state;
     }
 
-    inline float MoonModel::angle(const TimeStamp& gameTime) const
+    inline float MoonModel::angle(int gameDay, float gameHour) const
     {
         // Morrowind's moons start travel on one side of the horizon (let's call it H-rise) and travel 180 degrees to
         // the opposite horizon (let's call it H-set). Upon reaching H-set, they reset to H-rise until the next moon
@@ -390,49 +414,92 @@ namespace MWWorld
         // 1. Moon rises and then sets in one day.
         // 2. Moon sets and doesn't rise in one day (occurs when the moon rise hour is >= 24).
         // 3. Moon sets and then rises in one day.
-        float moonRiseHourToday = moonRiseHour(gameTime.getDay());
-        float moonRiseAngleToday = 0;
+        float moonRiseHourToday = moonRiseHour(gameDay);
+        float moonRiseAngleToday = 0.0f;
 
-        if (gameTime.getHour() < moonRiseHourToday)
+        if (gameHour < moonRiseHourToday)
         {
-            float moonRiseHourYesterday = moonRiseHour(gameTime.getDay() - 1);
-            if (moonRiseHourYesterday < 24)
+            // Rise hour increases by mDailyIncrement each day, so yesterday's is easy to calculate
+            float moonRiseHourYesterday = moonRiseHourToday - mDailyIncrement;
+            if (moonRiseHourYesterday < 24.0f)
             {
-                float moonRiseAngleYesterday = rotation(24 - moonRiseHourYesterday);
-                if (moonRiseAngleYesterday < 180)
+                // Morrowind offsets the increment by -1 when the previous day's visible point crosses into the next day.
+                // The offset lasts from this point until the next 24-day loop starts.
+                // To find this point we add mDailyIncrement to the previous visible point and check the result.
+                float moonShadowEarlyFadeAngle1 = mFadeEndAngle - mMoonShadowEarlyFadeAngle;
+                float timeToVisible = moonShadowEarlyFadeAngle1 / rotation(1.0f);
+                float cycleOffset = (((moonRiseHourToday >= 24.0f) || (moonRiseHourYesterday + timeToVisible > 24.0f))
+                        ? mDailyIncrement
+                        : 0.0f);
+
+                float moonRiseAngleYesterday = rotation(24.0f - (moonRiseHourYesterday + cycleOffset));
+                if (moonRiseAngleYesterday < 180.0f)
                 {
                     // The moon rose but did not set yesterday, so accumulate yesterday's angle with how much we've
                     // travelled today.
-                    moonRiseAngleToday = rotation(gameTime.getHour()) + moonRiseAngleYesterday;
+                    moonRiseAngleToday = rotation(gameHour) + moonRiseAngleYesterday;
                 }
             }
         }
         else
         {
-            moonRiseAngleToday = rotation(gameTime.getHour() - moonRiseHourToday);
+            moonRiseAngleToday = rotation(gameHour - moonRiseHourToday);
         }
 
-        if (moonRiseAngleToday >= 180)
+        if (moonRiseAngleToday >= 180.0f)
         {
             // The moon set today, reset the angle to the horizon.
-            moonRiseAngleToday = 0;
+            moonRiseAngleToday = 0.0f;
         }
 
         return moonRiseAngleToday;
     }
 
-    inline float MoonModel::moonRiseHour(unsigned int daysPassed) const
+    inline float MoonModel::moonPhaseHour(int gameDay) const
     {
-        // This arises from the start date of 16 Last Seed, 427
-        // TODO: Find an alternate formula that doesn't rely on this day being fixed.
-        static const unsigned int startDay = 16;
+        // Morrowind delays moon phase changes until one of these is true:
+        //   * The moon is invisible at midnight.
+        //   * The moon reached moonShadowEarlyFadeAngle2 one daily increment ago (therefore invisible).
+        if (!isVisible(gameDay, 0.0f))
+            return 0.0f;
+        else
+        {
+            // Calculate the angle at which the moon becomes transparent and the starting angle.
+            float moonShadowEarlyFadeAngle2 = (180.0f - mFadeEndAngle) + mMoonShadowEarlyFadeAngle;
+            float midnightAngle = angle(gameDay, 0.0f);
 
-        // This odd formula arises from the fact that on 16 Last Seed, 17 increments have occurred, meaning
-        // that upon starting a new game, it must only calculate the moon phase as far back as 1 Last Seed.
-        // Note that we don't modulo after adding the latest daily increment because other calculations need to
-        // know if doing so would cause the moon rise to be postponed until the next day (which happens when
-        // the moon rise hour is >= 24 in Morrowind).
-        return mDailyIncrement + std::fmod((daysPassed - 1 + startDay) * mDailyIncrement, 24.0f);
+            // We can assume that moonShadowEarlyFadeAngle2 > midnightAngle, because the opposite
+            // case would make the moon invisible at midnight, which is checked above.
+            return ((moonShadowEarlyFadeAngle2 - midnightAngle) / rotation(1.0f)) + mDailyIncrement;
+        }
+    }
+
+    inline float MoonModel::moonRiseHour(int gameDay) const
+    {
+        if (mFadeEndAngle > 0.0f && mFadeEndAngle < 180.0f)
+        {
+            // This arises from the start date of 16 Last Seed, 427
+            // TODO: Find an alternate formula that doesn't rely on this day being fixed.
+            static const int startDay = 16;
+
+            // This formula finds the number of missed increments necessary to make the rise hour a 24-day loop.
+            // The offset increases on the first day of the loop and is multiplied by the number of completed loops.
+            float incrementOffset = (24.0f - (24.0f / mDailyIncrement)) * std::floor((gameDay + startDay) / 24.0f);
+
+            // This odd formula arises from the fact that on 16 Last Seed, 17 increments have occurred, meaning
+            // that upon starting a new game, it must only calculate the moon phase as far back as 1 Last Seed.
+            // Note that we don't modulo after adding the latest daily increment because other calculations need to
+            // know if doing so would cause the moon rise to be postponed until the next day (which happens when
+            // the moon rise hour is >= 24 in Morrowind).
+            return mDailyIncrement
+                + std::fmod((gameDay - 1 + startDay - incrementOffset) * mDailyIncrement, 24.0f);
+        }
+        else
+        {
+            // Morrowind uses a fixed rise hour multiplied by daily increment when
+            // the moon is always visible.
+            return std::fmod(17.0f * mDailyIncrement, 24.0f);
+        }
     }
 
     inline float MoonModel::rotation(float hours) const
@@ -447,12 +514,40 @@ namespace MWWorld
     {
         // Morrowind starts with a full moon on 16 Last Seed and then begins to wane 17 Last Seed, working on 3 day
         // phase cycle.
-
-        // If the moon didn't rise yet today, use yesterday's moon phase.
-        if (gameTime.getHour() < moonRiseHour(gameTime.getDay()))
-            return static_cast<MWRender::MoonState::Phase>((gameTime.getDay() / 3) % 8);
+        if (mFadeEndAngle > 0.0f && mFadeEndAngle < 180.0f)
+        {
+            // If the moon didn't rise yet today, use yesterday's moon phase.
+            if (gameTime.getHour() < moonPhaseHour(gameTime.getDay()))
+                return static_cast<MWRender::MoonState::Phase>((gameTime.getDay() / 3) % 8);
+            else
+                return static_cast<MWRender::MoonState::Phase>(((gameTime.getDay() + 1) / 3) % 8);
+        }
         else
-            return static_cast<MWRender::MoonState::Phase>(((gameTime.getDay() + 1) / 3) % 8);
+        {
+            // The moon is locked to Full when it never goes invisible.
+            return static_cast<MWRender::MoonState::Phase>(1);
+        }
+    }
+
+    inline bool MoonModel::isVisible(int gameDay, float gameHour) const
+    {
+        // Morrowind culls the moon one minute before mFadeOutFinish.
+        static const float oneMinute = 0.0167f;
+
+        // The moon isn't visible from mFadeOutFinish to mFadeInStart.
+        if ((gameHour >= (mFadeOutFinish - oneMinute)) && (gameHour < mFadeInStart))
+            return false;
+
+        float moonShadowEarlyFadeAngle1 = mFadeEndAngle - mMoonShadowEarlyFadeAngle;
+        float fadeEndAngle2 = 180.0f - mFadeEndAngle;
+        float moonShadowEarlyFadeAngle2 = fadeEndAngle2 + mMoonShadowEarlyFadeAngle;
+
+        // The moon isn't visible before moonShadowEarlyFadeAngle1 and after moonShadowEarlyFadeAngle2.
+        float currentAngle = angle(gameDay, gameHour);
+        if ((currentAngle <= moonShadowEarlyFadeAngle1) || (currentAngle >= moonShadowEarlyFadeAngle2))
+            return false;
+
+        return true;
     }
 
     inline float MoonModel::shadowBlend(float angle) const
@@ -480,6 +575,10 @@ namespace MWWorld
 
     inline float MoonModel::hourlyAlpha(float gameHour) const
     {
+        // Morrowind culls the moon one minute before mFadeOutFinish
+        static const float oneMinute = 0.0167f;
+        float adjustedFadeOutFinish = mFadeOutFinish - oneMinute;
+
         // The Fade Out Start / Finish and Fade In Start / Finish describe the hours at which the moon
         // appears and disappears.
         // Depending on the current hour, the following values describe how transparent the moon is.
@@ -487,9 +586,9 @@ namespace MWWorld
         // 2. From Fade Out Finish to Fade In Start: 0 (transparent)
         // 3. From Fade In Start to Fade In Finish: 0..1
         // 4. From Fade In Finish to Fade Out Start: 1 (solid)
-        if ((gameHour >= mFadeOutStart) && (gameHour < mFadeOutFinish))
-            return (mFadeOutFinish - gameHour) / (mFadeOutFinish - mFadeOutStart);
-        else if ((gameHour >= mFadeOutFinish) && (gameHour < mFadeInStart))
+        if ((gameHour >= mFadeOutStart) && (gameHour < adjustedFadeOutFinish))
+            return (adjustedFadeOutFinish - gameHour) / (adjustedFadeOutFinish - mFadeOutStart);
+        else if ((gameHour >= adjustedFadeOutFinish) && (gameHour < mFadeInStart))
             return 0.0f;
         else if ((gameHour >= mFadeInStart) && (gameHour < mFadeInFinish))
             return (gameHour - mFadeInStart) / (mFadeInFinish - mFadeInStart);
