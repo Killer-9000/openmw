@@ -476,29 +476,20 @@ namespace MWWorld
 
     inline float MoonModel::moonRiseHour(int gameDay) const
     {
-        if (mFadeEndAngle > 0.0f && mFadeEndAngle < 180.0f)
-        {
-            // This arises from the start date of 16 Last Seed, 427
-            // TODO: Find an alternate formula that doesn't rely on this day being fixed.
-            static const int startDay = 16;
+        // This arises from the start date of 16 Last Seed, 427
+        // TODO: Find an alternate formula that doesn't rely on this day being fixed.
+        static const int startDay = 16;
 
-            // This formula finds the number of missed increments necessary to make the rise hour a 24-day loop.
-            // The offset increases on the first day of the loop and is multiplied by the number of completed loops.
-            float incrementOffset = (24.0f - (24.0f / mDailyIncrement)) * std::floor((gameDay + startDay) / 24.0f);
+        // This formula finds the number of missed increments necessary to make the rise hour a 24-day loop.
+        // The offset increases on the first day of the loop and is multiplied by the number of completed loops.
+        float incrementOffset = (24.0f - (24.0f / mDailyIncrement)) * std::floor((gameDay + startDay) / 24.0f);
 
-            // This odd formula arises from the fact that on 16 Last Seed, 17 increments have occurred, meaning
-            // that upon starting a new game, it must only calculate the moon phase as far back as 1 Last Seed.
-            // Note that we don't modulo after adding the latest daily increment because other calculations need to
-            // know if doing so would cause the moon rise to be postponed until the next day (which happens when
-            // the moon rise hour is >= 24 in Morrowind).
-            return mDailyIncrement + std::fmod((gameDay - 1 + startDay - incrementOffset) * mDailyIncrement, 24.0f);
-        }
-        else
-        {
-            // Morrowind uses a fixed rise hour multiplied by daily increment when
-            // the moon is always visible.
-            return std::fmod(17.0f * mDailyIncrement, 24.0f);
-        }
+        // This odd formula arises from the fact that on 16 Last Seed, 17 increments have occurred, meaning
+        // that upon starting a new game, it must only calculate the moon phase as far back as 1 Last Seed.
+        // Note that we don't modulo after adding the latest daily increment because other calculations need to
+        // know if doing so would cause the moon rise to be postponed until the next day (which happens when
+        // the moon rise hour is >= 24 in Morrowind).
+        return mDailyIncrement + std::fmod((gameDay - 1 + startDay - incrementOffset) * mDailyIncrement, 24.0f);
     }
 
     inline float MoonModel::rotation(float hours) const
@@ -513,19 +504,12 @@ namespace MWWorld
     {
         // Morrowind starts with a full moon on 16 Last Seed and then begins to wane 17 Last Seed, working on 3 day
         // phase cycle.
-        if (mFadeEndAngle > 0.0f && mFadeEndAngle < 180.0f)
-        {
-            // If the moon didn't rise yet today, use yesterday's moon phase.
-            if (gameTime.getHour() < moonPhaseHour(gameTime.getDay()))
-                return static_cast<MWRender::MoonState::Phase>((gameTime.getDay() / 3) % 8);
-            else
-                return static_cast<MWRender::MoonState::Phase>(((gameTime.getDay() + 1) / 3) % 8);
-        }
+
+        // If the moon didn't rise yet today, use yesterday's moon phase.
+        if (gameTime.getHour() < moonPhaseHour(gameTime.getDay()))
+            return static_cast<MWRender::MoonState::Phase>((gameTime.getDay() / 3) % 8);
         else
-        {
-            // The moon is locked to Full when it never goes invisible.
-            return static_cast<MWRender::MoonState::Phase>(0);
-        }
+            return static_cast<MWRender::MoonState::Phase>(((gameTime.getDay() + 1) / 3) % 8);
     }
 
     inline bool MoonModel::isVisible(int gameDay, float gameHour) const
