@@ -102,6 +102,8 @@ namespace ContentSelectorModel
         QString mToolTip;
         bool mBuiltIn = false;
         bool mFromAnotherConfigFile = false;
+        mutable bool mHasGameExtension = false;
+        mutable bool mUpdateHasGameExtension = false;
     };
 }
 
