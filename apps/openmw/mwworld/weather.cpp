@@ -352,9 +352,9 @@ namespace MWWorld
         mWeather = 0;
     }
 
-    MoonModel::MoonModel(float fadeInStart, float fadeInFinish, float fadeOutStart,
-        float fadeOutFinish, float axisOffset, float speed, float dailyIncrement, float fadeStartAngle,
-        float fadeEndAngle, float moonShadowEarlyFadeAngle)
+    MoonModel::MoonModel(float fadeInStart, float fadeInFinish, float fadeOutStart, float fadeOutFinish,
+        float axisOffset, float speed, float dailyIncrement, float fadeStartAngle, float fadeEndAngle,
+        float moonShadowEarlyFadeAngle)
     {
         mFadeInStart = fadeInStart;
         mFadeInFinish = fadeInFinish;
