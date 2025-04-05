@@ -511,23 +511,15 @@ namespace MWWorld
 
     inline bool MoonModel::isVisible(int gameDay, float gameHour) const
     {
-        // Morrowind culls the moon one minute before mFadeOutFinish.
+        // The moon is invisible from one minute before mFadeOutFinish to mFadeInStart.
         constexpr float oneMinute = 0.0167f;
-
-        // The moon isn't visible from mFadeOutFinish to mFadeInStart.
-        if ((gameHour >= (mFadeOutFinish - oneMinute)) && (gameHour < mFadeInStart))
+        if (gameHour >= mFadeOutFinish - oneMinute && gameHour < mFadeInStart)
             return false;
 
-        float moonShadowEarlyFadeAngle1 = mFadeEndAngle - mMoonShadowEarlyFadeAngle;
-        float fadeEndAngle2 = 180.0f - mFadeEndAngle;
-        float moonShadowEarlyFadeAngle2 = fadeEndAngle2 + mMoonShadowEarlyFadeAngle;
-
-        // The moon isn't visible before moonShadowEarlyFadeAngle1 and after moonShadowEarlyFadeAngle2.
-        float currentAngle = angle(gameDay, gameHour);
-        if ((currentAngle <= moonShadowEarlyFadeAngle1) || (currentAngle >= moonShadowEarlyFadeAngle2))
-            return false;
-
-        return true;
+        // The moon is visible between moonShadowEarlyFadeAngle1 and the same distance from the end of the sky.
+        const float moonShadowEarlyFadeAngle1 = mFadeEndAngle - mMoonShadowEarlyFadeAngle;
+        const float currentAngle = angle(gameDay, gameHour);
+        return currentAngle > moonShadowEarlyFadeAngle1 && currentAngle < 180.f - moonShadowEarlyFadeAngle1;
     }
 
     inline float MoonModel::shadowBlend(float angle) const
