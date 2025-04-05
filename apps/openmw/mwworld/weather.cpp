@@ -467,7 +467,7 @@ namespace MWWorld
 
             // We can assume that moonShadowEarlyFadeAngle2 > midnightAngle, because the opposite
             // case would make the moon invisible at midnight, which is checked above.
-            return ((moonShadowEarlyFadeAngle2 - midnightAngle) / rotation(1.0f)) + mDailyIncrement;
+            return ((moonShadowEarlyFadeAngle2 - midnightAngle) / rotation(1.0f)) + std::max(mDailyIncrement, 0.0f);
         }
     }
 
