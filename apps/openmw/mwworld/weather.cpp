@@ -514,15 +514,8 @@ namespace MWWorld
 
     inline bool MoonModel::isVisible(int gameDay, float gameHour) const
     {
-        // The moon is invisible from one minute before mFadeOutFinish to mFadeInStart.
-        constexpr float oneMinute = 0.0167f;
-        if (gameHour >= mFadeOutFinish - oneMinute && gameHour < mFadeInStart)
-            return false;
-
-        // The moon is visible between moonShadowEarlyFadeAngle1 and the same distance from the end of the sky.
-        const float moonShadowEarlyFadeAngle1 = mFadeEndAngle - mMoonShadowEarlyFadeAngle;
-        const float currentAngle = angle(gameDay, gameHour);
-        return currentAngle > moonShadowEarlyFadeAngle1 && currentAngle < 180.f - moonShadowEarlyFadeAngle1;
+        // Moons are "visible" when their alpha value is non-zero.
+        return hourlyAlpha(gameHour) > 0.f && earlyMoonShadowAlpha(angle(gameDay, gameHour)) > 0.f;
     }
 
     inline float MoonModel::shadowBlend(float angle) const
