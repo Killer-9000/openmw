@@ -473,15 +473,16 @@ namespace MWWorld
 
     inline float MoonModel::moonRiseHour(int gameDay) const
     {
+        if (mDailyIncrement == 0.0f)
+            return 0.0f;
+
         // This arises from the start date of 16 Last Seed, 427
         // TODO: Find an alternate formula that doesn't rely on this day being fixed.
         constexpr int startDay = 16;
 
         // This formula finds the number of missed increments necessary to make the rise hour a 24-day loop.
         // The offset increases on the first day of the loop and is multiplied by the number of completed loops.
-        float incrementOffset = (mDailyIncrement == 0.0f)
-            ? 0.0f
-            : (24.0f - std::abs(24.0f / mDailyIncrement)) * std::floor((gameDay + startDay) / 24.0f);
+        float incrementOffset = (24.0f - std::abs(24.0f / mDailyIncrement)) * std::floor((gameDay + startDay) / 24.0f);
 
         // This odd formula arises from the fact that on 16 Last Seed, 17 increments have occurred, meaning
         // that upon starting a new game, it must only calculate the moon phase as far back as 1 Last Seed.
