@@ -370,6 +370,10 @@ namespace MWWorld
         // complete a full rotation in a single 24-hour period. The reverse-engineered formula is
         // 180 degrees (full hemisphere) / 23 hours / 15 degrees (1 hour travel at speed 1.0).
         mSpeed = std::max(speed, (180.0f / 23.0f / 15.0f));
+
+        // Morrowind appears to reduce mDailyIncrement with modulo 24.0f to avoid situations where
+        // the moon would increment more than an entire rotation in a single day.
+        mDailyIncrement = std::fmod(mDailyIncrement, 24.0f);
     }
 
     MoonModel::MoonModel(const std::string& name)
@@ -388,6 +392,10 @@ namespace MWWorld
         // complete a full rotation in a single 24-hour period. The reverse-engineered formula is
         // 180 degrees (full hemisphere) / 23 hours / 15 degrees (1 hour travel at speed 1.0).
         mSpeed = std::max(mSpeed, (180.0f / 23.0f / 15.0f));
+
+        // Morrowind appears to reduce mDailyIncrement with modulo 24.0f to avoid situations where
+        // the moon would increment more than an entire rotation in a single day.
+        mDailyIncrement = std::fmod(mDailyIncrement, 24.0f);
     }
 
     MWRender::MoonState MoonModel::calculateState(const TimeStamp& gameTime) const
@@ -425,9 +433,7 @@ namespace MWWorld
                 // mDailyIncrement to the previous visible point and check the result.
                 float moonShadowEarlyFadeAngle1 = mFadeEndAngle - mMoonShadowEarlyFadeAngle;
                 float timeToVisible = moonShadowEarlyFadeAngle1 / rotation(1.0f);
-                float cycleOffset = (((moonRiseHourToday >= 24.0f) || (moonRiseHourYesterday + timeToVisible > 24.0f))
-                        ? mDailyIncrement
-                        : 0.0f);
+                float cycleOffset = moonRiseHourYesterday + timeToVisible > 24.0f ? mDailyIncrement : 0.0f;
 
                 float moonRiseAngleYesterday = rotation(24.0f - (moonRiseHourYesterday + cycleOffset));
                 if (moonRiseAngleYesterday < 180.0f)
