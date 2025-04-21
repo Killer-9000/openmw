@@ -86,9 +86,9 @@ namespace
             addToStore(itemPtr, count, store);
     }
 
-    int removeFromStore(const MWWorld::Ptr& itemPtr, int count, MWWorld::ContainerStore& store, bool equipReplacement = false, bool resolve = true)
+    int removeFromStore(const ESM::RefId itemId, int count, MWWorld::ContainerStore& store, bool equipReplacement = false, bool resolve = true)
     {
-        int numRemoved = store.remove(itemPtr, count, equipReplacement, resolve);
+        int numRemoved = store.remove(itemId, count, equipReplacement, resolve);
         updateItemViews();
 
         return numRemoved;
