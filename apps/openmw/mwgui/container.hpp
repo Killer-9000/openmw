@@ -32,6 +32,7 @@ namespace MWGui
 
         void onFrame(float dt) override { checkReferenceAvailable(); }
 
+        void updateItemView();
         void resetReference() override;
 
         void onDeleteCustomData(const MWWorld::Ptr& ptr) override;

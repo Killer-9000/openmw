@@ -179,6 +179,7 @@ namespace MWGui
         bool isAllowed(GuiWindow wnd) const override;
 
         /// \todo investigate, if we really need to expose every single lousy UI element to the outside world
+        MWGui::ContainerWindow* getContainerWindow() override;
         MWGui::InventoryWindow* getInventoryWindow() override;
         MWGui::CountDialog* getCountDialog() override;
         MWGui::ConfirmationDialog* getConfirmationDialog() override;
