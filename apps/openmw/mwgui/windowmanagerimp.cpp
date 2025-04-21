@@ -1472,6 +1472,10 @@ namespace MWGui
         mConsole->executeFile(path);
     }
 
+    MWGui::ContainerWindow* WindowManager::getContainerWindow()
+    {
+        return mContainerWindow;
+    }
     MWGui::InventoryWindow* WindowManager::getInventoryWindow()
     {
         return mInventoryWindow;

@@ -162,6 +162,11 @@ namespace MWGui
         setTitle(container.getClass().getName(container));
     }
 
+    void ContainerWindow::updateItemView()
+    {
+        mItemView->update();
+    }
+
     void ContainerWindow::resetReference()
     {
         ReferenceInterface::resetReference();
