@@ -281,9 +281,7 @@ namespace MWScript
                             auto& store = container.getClass().getContainerStore(container);
                             // Note that unlike AddItem, RemoveItem only removes from unresolved containers
                             if (!store.isResolved())
-                            {
                                 removeFromStore(item, count, store, false, false);
-                            }
                         }
                     }
                     return;
