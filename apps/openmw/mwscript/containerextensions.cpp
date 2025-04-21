@@ -39,6 +39,12 @@
 
 namespace
 {
+    void updateItemViews()
+    {
+        MWBase::Environment::get().getWindowManager()->getContainerWindow()->updateItemView();
+        MWBase::Environment::get().getWindowManager()->getInventoryWindow()->updateItemView();
+    }
+
     void addToStore(const MWWorld::Ptr& itemPtr, int count, MWWorld::ContainerStore& store, bool resolve = true)
     {
         if (itemPtr.getClass().getScript(itemPtr).empty())
@@ -51,6 +57,7 @@ namespace
             for (int i = 0; i < count; i++)
                 store.add(itemPtr, 1, true, resolve);
         }
+        updateItemViews();
     }
 
     void addRandomToStore(const MWWorld::Ptr& itemPtr, int count, MWWorld::ContainerStore& store, bool topLevel = true)
@@ -79,10 +86,12 @@ namespace
             addToStore(itemPtr, count, store);
     }
 
-    void updateItemViews()
+    int removeFromStore(const MWWorld::Ptr& itemPtr, int count, MWWorld::ContainerStore& store, bool equipReplacement = false, bool resolve = true)
     {
-        MWBase::Environment::get().getWindowManager()->getContainerWindow()->updateItemView();
-        MWBase::Environment::get().getWindowManager()->getInventoryWindow()->updateItemView();
+        int numRemoved = store.remove(itemPtr, count, equipReplacement, resolve);
+        updateItemViews();
+
+        return numRemoved;
     }
 }
 
@@ -161,7 +170,6 @@ namespace MWScript
                             else
                             {
                                 addToStore(itemPtr, count, store, store.isResolved());
-                                updateItemViews()
                             }
                         }
                     }
@@ -173,7 +181,6 @@ namespace MWScript
                 else
                 {
                     addToStore(itemPtr, count, store);
-                    updateItemViews()
                 }
 
                 // Spawn a messagebox (only for items added to player's inventory and if player is talking to someone)
@@ -279,8 +286,7 @@ namespace MWScript
                             // Note that unlike AddItem, RemoveItem only removes from unresolved containers
                             if (!store.isResolved())
                             {
-                                store.remove(item, count, false, false);
-                                updateItemViews()
+                                removeFromStore(item, count, store, false, false);
                             }
                         }
                     }
@@ -298,8 +304,7 @@ namespace MWScript
                     }
                 }
 
-                int numRemoved = store.remove(item, count);
-                updateItemViews()
+                int numRemoved = removeFromStore(item, count, store);
 
                 // Spawn a messagebox (only for items removed from player's inventory)
                 if ((numRemoved > 0) && (ptr == MWMechanics::getPlayer()))
