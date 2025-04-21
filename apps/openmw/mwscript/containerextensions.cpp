@@ -168,9 +168,7 @@ namespace MWScript
                                 }
                             }
                             else
-                            {
                                 addToStore(itemPtr, count, store, store.isResolved());
-                            }
                         }
                     }
                     return;
@@ -179,9 +177,7 @@ namespace MWScript
                 if (isLevelledList)
                     addRandomToStore(itemPtr, count, store);
                 else
-                {
                     addToStore(itemPtr, count, store);
-                }
 
                 // Spawn a messagebox (only for items added to player's inventory and if player is talking to someone)
                 if (ptr == MWBase::Environment::get().getWorld()->getPlayerPtr())
