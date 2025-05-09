@@ -264,10 +264,13 @@ namespace MWGui
             //   * we're not switching to an enchanted item
             //   * the new item has a different name
             //   * the new item has a different charge
-            const Spell& nextSpell = mSpellView->getModel()->getItem(selected);
-            if (currentSpell.mType != Spell::Type_EnchantedItem || nextSpell.mType != Spell::Type_EnchantedItem
-                || nextSpell.mName != currentSpell.mName || nextSpell.mCostColumn != currentSpell.mCostColumn)
+            if (currentSpell.mType != Spell::Type_EnchantedItem)
+                break;
+            else
             {
+                const Spell& nextSpell = mSpellView->getModel()->getItem(selected);
+                if (nextSpell.mType != Spell::Type_EnchantedItem || nextSpell.mName != currentSpell.mName
+                    || nextSpell.mCostColumn != currentSpell.mCostColumn)
                 break;
             }
         }
