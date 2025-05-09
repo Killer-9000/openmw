@@ -242,21 +242,47 @@ namespace MWGui
             return;
 
         mSpellView->setModel(new SpellModel(MWMechanics::getPlayer()));
+        int itemCount = mSpellView->getModel()->getItemCount();
+        if (itemCount == 0)
+            return;
 
         SpellModel::ModelIndex selected = mSpellView->getModel()->getSelectedIndex();
         if (selected < 0)
             selected = 0;
 
-        selected += next ? 1 : -1;
-        int itemcount = mSpellView->getModel()->getItemCount();
-        if (itemcount == 0)
-            return;
-        selected = (selected + itemcount) % itemcount;
+        int currentSelected = selected;
+        const Spell& currentSpell = mSpellView->getModel()->getItem(currentSelected);
 
-        const Spell& spell = mSpellView->getModel()->getItem(selected);
-        if (spell.mType == Spell::Type_EnchantedItem)
-            onEnchantedItemSelected(spell.mItem, spell.mActive);
-        else
-            onSpellSelected(spell.mId);
+        // Search for a valid selection in the correct direction
+        for (int i = 0; i < itemCount; i++)
+        {
+            selected += next ? 1 : -1;
+            selected = (selected + itemCount) % itemCount;
+
+            // We can keep this selection if:
+            //   * we're not switching off of an enchanted item
+            //   * we're not switching to an enchanted item
+            //   * the new item has a different name
+            //   * the new item has a different charge
+            const Spell& nextSpell = mSpellView->getModel()->getItem(selected);
+            if (currentSpell.mType != Spell::Type_EnchantedItem
+                || nextSpell.mType != Spell::Type_EnchantedItem
+                || nextSpell.mName != currentSpell.mName
+                || nextSpell.mCostColumn != currentSpell.mCostColumn)
+            {
+                break;
+            }
+        }
+
+        // Only trigger the selection event if the selection is actually changing.
+        // The itemCount check earlier ensures we have at least one spell to select.
+        if (MWBase::Environment::get().getWindowManager()->getSelectedSpell().empty() || (selected != currentSelected))
+        {
+            const Spell& selectedSpell = mSpellView->getModel()->getItem(selected);
+            if (selectedSpell.mType == Spell::Type_EnchantedItem)
+                onEnchantedItemSelected(selectedSpell.mItem, selectedSpell.mActive);
+            else
+                onSpellSelected(selectedSpell.mId);
+        }
     }
 }
