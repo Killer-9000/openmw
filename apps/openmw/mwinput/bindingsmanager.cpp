@@ -22,7 +22,8 @@ namespace MWInput
     static const int sFakeDeviceId = 1; // As we only support one controller at a time, use a fake deviceID so we don't
                                         // lose bindings when switching controllers
 
-    void clearAllKeyBindings(ICS::InputControlSystem* inputBinder, ICS::Control* control, ICS::Control::ControlChangingDirection direction)
+    void clearAllKeyBindings(
+        ICS::InputControlSystem* inputBinder, ICS::Control* control, ICS::Control::ControlChangingDirection direction)
     {
         // right now we don't really need multiple bindings for the same action, so remove all others first
         if (inputBinder->getKeyBinding(control, direction) != SDL_SCANCODE_UNKNOWN)
@@ -34,14 +35,14 @@ namespace MWInput
             inputBinder->removeMouseWheelBinding(inputBinder->getMouseWheelBinding(control, direction));
     }
 
-    void clearAllControllerBindings(ICS::InputControlSystem* inputBinder, ICS::Control* control, ICS::Control::ControlChangingDirection direction)
+    void clearAllControllerBindings(
+        ICS::InputControlSystem* inputBinder, ICS::Control* control, ICS::Control::ControlChangingDirection direction)
     {
         // right now we don't really need multiple bindings for the same action, so remove all others first
         if (inputBinder->getJoystickAxisBinding(control, sFakeDeviceId, direction) != SDL_SCANCODE_UNKNOWN)
             inputBinder->removeJoystickAxisBinding(
                 sFakeDeviceId, inputBinder->getJoystickAxisBinding(control, sFakeDeviceId, direction));
-        if (inputBinder->getJoystickButtonBinding(control, sFakeDeviceId, direction)
-            != ICS_MAX_DEVICE_BUTTONS)
+        if (inputBinder->getJoystickButtonBinding(control, sFakeDeviceId, direction) != ICS_MAX_DEVICE_BUTTONS)
             inputBinder->removeJoystickButtonBinding(
                 sFakeDeviceId, inputBinder->getJoystickButtonBinding(control, sFakeDeviceId, direction));
     }
@@ -571,19 +572,18 @@ namespace MWInput
             return "#{Interface:None}";
     }
 
-    std::string BindingsManager::getActionControllerBindingName(int action, ICS::Control::ControlChangingDirection direction)
+    std::string BindingsManager::getActionControllerBindingName(
+        int action, ICS::Control::ControlChangingDirection direction)
     {
         if (mInputBinder->getChannel(action)->getControlsCount() == 0)
             return "#{Interface:None}";
 
         ICS::Control* c = mInputBinder->getChannel(action)->getAttachedControls().front().control;
 
-        if (mInputBinder->getJoystickAxisBinding(c, sFakeDeviceId, direction)
-            != ICS::InputControlSystem::UNASSIGNED)
+        if (mInputBinder->getJoystickAxisBinding(c, sFakeDeviceId, direction) != ICS::InputControlSystem::UNASSIGNED)
             return SDLUtil::sdlControllerAxisToString(
                 mInputBinder->getJoystickAxisBinding(c, sFakeDeviceId, direction));
-        else if (mInputBinder->getJoystickButtonBinding(c, sFakeDeviceId, direction)
-            != ICS_MAX_DEVICE_BUTTONS)
+        else if (mInputBinder->getJoystickButtonBinding(c, sFakeDeviceId, direction) != ICS_MAX_DEVICE_BUTTONS)
             return SDLUtil::sdlControllerButtonToString(
                 mInputBinder->getJoystickButtonBinding(c, sFakeDeviceId, direction));
         else
@@ -613,7 +613,8 @@ namespace MWInput
         return actions;
     }
 
-    void BindingsManager::enableDetectingBindingMode(int action, bool keyboard, ICS::Control::ControlChangingDirection direction)
+    void BindingsManager::enableDetectingBindingMode(
+        int action, bool keyboard, ICS::Control::ControlChangingDirection direction)
     {
         mListener->setDetectingKeyboard(keyboard);
         ICS::Control* c = mInputBinder->getChannel(action)->getAttachedControls().front().control;

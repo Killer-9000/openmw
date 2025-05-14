@@ -149,12 +149,14 @@ namespace MWInput
         return mBindingsManager->getActionDescription(action);
     }
 
-    std::string InputManager::getActionKeyBindingName(int action, ICS::Control::ControlChangingDirection direction) const
+    std::string InputManager::getActionKeyBindingName(
+        int action, ICS::Control::ControlChangingDirection direction) const
     {
         return mBindingsManager->getActionKeyBindingName(action, direction);
     }
 
-    std::string InputManager::getActionControllerBindingName(int action, ICS::Control::ControlChangingDirection direction) const
+    std::string InputManager::getActionControllerBindingName(
+        int action, ICS::Control::ControlChangingDirection direction) const
     {
         return mBindingsManager->getActionControllerBindingName(action, direction);
     }
@@ -199,7 +201,8 @@ namespace MWInput
         return mBindingsManager->getActionControllerSorting();
     }
 
-    void InputManager::enableDetectingBindingMode(int action, bool keyboard, ICS::Control::ControlChangingDirection direction)
+    void InputManager::enableDetectingBindingMode(
+        int action, bool keyboard, ICS::Control::ControlChangingDirection direction)
     {
         mBindingsManager->enableDetectingBindingMode(action, keyboard, direction);
     }

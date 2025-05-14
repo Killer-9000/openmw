@@ -829,14 +829,15 @@ namespace MWGui
                 bindingTwo = inputManager->getActionControllerBindingName(action, ICS::Control::DECREASE);
 
             Gui::SharedStateButton* leftText = mControlsBox->createWidget<Gui::SharedStateButton>(
-                "SandTextButtonDisabled", MyGUI::IntCoord(), MyGUI::Align::Default);
+                "SandTextButton", MyGUI::IntCoord(), MyGUI::Align::Default);
             leftText->setCaptionWithReplacing(desc);
 
             Gui::SharedStateButton* centerText = mControlsBox->createWidget<Gui::SharedStateButton>(
                 "SandTextButton", MyGUI::IntCoord(), MyGUI::Align::Default);
             centerText->setCaptionWithReplacing(bindingOne);
             centerText->setTextAlign(MyGUI::Align::Right);
-            std::tuple<int, ICS::Control::ControlChangingDirection> userDataOne = std::make_tuple(action, ICS::Control::INCREASE);
+            std::tuple<int, ICS::Control::ControlChangingDirection> userDataOne
+                = std::make_tuple(action, ICS::Control::INCREASE);
             centerText->setUserData(userDataOne); // save the action id and direction for callbacks
             centerText->eventMouseButtonClick += MyGUI::newDelegate(this, &SettingsWindow::onRebindAction);
             centerText->eventMouseWheel += MyGUI::newDelegate(this, &SettingsWindow::onInputTabMouseWheel);
@@ -845,7 +846,8 @@ namespace MWGui
                 "SandTextButton", MyGUI::IntCoord(), MyGUI::Align::Default);
             rightText->setCaptionWithReplacing(bindingTwo);
             rightText->setTextAlign(MyGUI::Align::Right);
-            std::tuple<int, ICS::Control::ControlChangingDirection> userDataTwo = std::make_tuple(action, ICS::Control::DECREASE);
+            std::tuple<int, ICS::Control::ControlChangingDirection> userDataTwo
+                = std::make_tuple(action, ICS::Control::DECREASE);
             rightText->setUserData(userDataTwo); // save the action id and direction for callbacks
             rightText->eventMouseButtonClick += MyGUI::newDelegate(this, &SettingsWindow::onRebindAction);
             rightText->eventMouseWheel += MyGUI::newDelegate(this, &SettingsWindow::onInputTabMouseWheel);
@@ -1068,7 +1070,8 @@ namespace MWGui
 
     void SettingsWindow::onRebindAction(MyGUI::Widget* _sender)
     {
-        std::tuple<int, ICS::Control::ControlChangingDirection> userData = *_sender->getUserData<std::tuple<int, ICS::Control::ControlChangingDirection>>();
+        std::tuple<int, ICS::Control::ControlChangingDirection> userData
+            = *_sender->getUserData<std::tuple<int, ICS::Control::ControlChangingDirection>>();
         int actionId = std::get<0>(userData);
         ICS::Control::ControlChangingDirection direction = std::get<1>(userData);
 
