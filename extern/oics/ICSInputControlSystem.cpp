@@ -559,7 +559,7 @@ namespace ICS
 			if(getMouseWheelBinding(*o, Control::DECREASE) != MouseWheelClick::UNASSIGNED)
 			{
 				TiXmlElement binder( "MouseWheelBinder" );
-				MouseWheelClick click = getMouseWheelBinding(*o, Control::INCREASE);
+                MouseWheelClick click = getMouseWheelBinding(*o, Control::DECREASE);
 				bool skip = false;
 				switch (click) {
 					case MouseWheelClick::UP: {

@@ -228,10 +228,20 @@ namespace MWInput
             = mInputBinder->getMouseButtonBinding(mInputBinder->getControl(action), ICS::Control::INCREASE);
         if (mouseBinding != ICS_MAX_DEVICE_BUTTONS)
             return true;
-        int buttonBinding = mInputBinder->getJoystickButtonBinding(
-            mInputBinder->getControl(action), sFakeDeviceId, ICS::Control::INCREASE);
-        if (joystick && (buttonBinding == 0 || buttonBinding == 1))
+        mouseBinding = mInputBinder->getMouseButtonBinding(mInputBinder->getControl(action), ICS::Control::DECREASE);
+        if (mouseBinding != ICS_MAX_DEVICE_BUTTONS)
             return true;
+        if (joystick)
+        {
+            int buttonBinding = mInputBinder->getJoystickButtonBinding(
+                mInputBinder->getControl(action), sFakeDeviceId, ICS::Control::INCREASE);
+            if (buttonBinding == 0 || buttonBinding == 1)
+                return true;
+            buttonBinding = mInputBinder->getJoystickButtonBinding(
+                mInputBinder->getControl(action), sFakeDeviceId, ICS::Control::DECREASE);
+            if (buttonBinding == 0 || buttonBinding == 1)
+                return true;
+        }
         return false;
     }
 
@@ -323,7 +333,7 @@ namespace MWInput
             bool controlExists = mInputBinder->getChannel(i)->getControlsCount() != 0;
             if (!controlExists)
             {
-                control = new ICS::Control(std::to_string(i), false, true, 0, ICS::ICS_MAX, ICS::ICS_MAX);
+                control = new ICS::Control(std::to_string(i), true, true, 0, ICS::ICS_MAX, ICS::ICS_MAX);
                 mInputBinder->addControl(control);
                 control->attachChannel(mInputBinder->getChannel(i), ICS::Channel::DIRECT);
             }
@@ -334,8 +344,13 @@ namespace MWInput
 
             if (!controlExists || force
                 || (mInputBinder->getKeyBinding(control, ICS::Control::INCREASE) == SDL_SCANCODE_UNKNOWN
+                        && mInputBinder->getKeyBinding(control, ICS::Control::DECREASE) == SDL_SCANCODE_UNKNOWN
                     && mInputBinder->getMouseButtonBinding(control, ICS::Control::INCREASE) == ICS_MAX_DEVICE_BUTTONS
+                        && mInputBinder->getMouseButtonBinding(control, ICS::Control::DECREASE)
+                            == ICS_MAX_DEVICE_BUTTONS
                     && mInputBinder->getMouseWheelBinding(control, ICS::Control::INCREASE)
+                        == ICS::InputControlSystem::MouseWheelClick::UNASSIGNED
+                    && mInputBinder->getMouseWheelBinding(control, ICS::Control::DECREASE)
                         == ICS::InputControlSystem::MouseWheelClick::UNASSIGNED))
             {
                 clearAllKeyBindings(mInputBinder.get(), control, ICS::Control::INCREASE);
@@ -414,7 +429,7 @@ namespace MWInput
                     initial = 0.0f;
                 else
                     initial = 0.5f;
-                control = new ICS::Control(std::to_string(i), false, true, initial, ICS::ICS_MAX, ICS::ICS_MAX);
+                control = new ICS::Control(std::to_string(i), true, true, initial, ICS::ICS_MAX, ICS::ICS_MAX);
                 mInputBinder->addControl(control);
                 control->attachChannel(mInputBinder->getChannel(i), ICS::Channel::DIRECT);
             }
@@ -426,7 +441,11 @@ namespace MWInput
             if (!controlExists || force
                 || (mInputBinder->getJoystickAxisBinding(control, sFakeDeviceId, ICS::Control::INCREASE)
                         == ICS::InputControlSystem::UNASSIGNED
+                    && mInputBinder->getJoystickAxisBinding(control, sFakeDeviceId, ICS::Control::DECREASE)
+                        == ICS::InputControlSystem::UNASSIGNED
                     && mInputBinder->getJoystickButtonBinding(control, sFakeDeviceId, ICS::Control::INCREASE)
+                           == ICS_MAX_DEVICE_BUTTONS
+                    && mInputBinder->getJoystickButtonBinding(control, sFakeDeviceId, ICS::Control::DECREASE)
                         == ICS_MAX_DEVICE_BUTTONS))
             {
                 clearAllControllerBindings(mInputBinder.get(), control, ICS::Control::INCREASE);
