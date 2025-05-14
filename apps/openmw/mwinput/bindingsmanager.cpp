@@ -344,10 +344,9 @@ namespace MWInput
 
             if (!controlExists || force
                 || (mInputBinder->getKeyBinding(control, ICS::Control::INCREASE) == SDL_SCANCODE_UNKNOWN
-                        && mInputBinder->getKeyBinding(control, ICS::Control::DECREASE) == SDL_SCANCODE_UNKNOWN
+                    && mInputBinder->getKeyBinding(control, ICS::Control::DECREASE) == SDL_SCANCODE_UNKNOWN
                     && mInputBinder->getMouseButtonBinding(control, ICS::Control::INCREASE) == ICS_MAX_DEVICE_BUTTONS
-                        && mInputBinder->getMouseButtonBinding(control, ICS::Control::DECREASE)
-                            == ICS_MAX_DEVICE_BUTTONS
+                    && mInputBinder->getMouseButtonBinding(control, ICS::Control::DECREASE) == ICS_MAX_DEVICE_BUTTONS
                     && mInputBinder->getMouseWheelBinding(control, ICS::Control::INCREASE)
                         == ICS::InputControlSystem::MouseWheelClick::UNASSIGNED
                     && mInputBinder->getMouseWheelBinding(control, ICS::Control::DECREASE)
@@ -444,7 +443,7 @@ namespace MWInput
                     && mInputBinder->getJoystickAxisBinding(control, sFakeDeviceId, ICS::Control::DECREASE)
                         == ICS::InputControlSystem::UNASSIGNED
                     && mInputBinder->getJoystickButtonBinding(control, sFakeDeviceId, ICS::Control::INCREASE)
-                           == ICS_MAX_DEVICE_BUTTONS
+                        == ICS_MAX_DEVICE_BUTTONS
                     && mInputBinder->getJoystickButtonBinding(control, sFakeDeviceId, ICS::Control::DECREASE)
                         == ICS_MAX_DEVICE_BUTTONS))
             {
