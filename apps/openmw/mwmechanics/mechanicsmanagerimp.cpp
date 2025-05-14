@@ -1257,9 +1257,9 @@ namespace MWMechanics
         }
         else if (type == OT_Theft)
         {
-            disp = dispVictim = store.find("fDispStealing")->mValue.getFloat() * arg;
             bounty = static_cast<int>(arg * store.find("fCrimeStealing")->mValue.getFloat());
             bounty = std::max(1, bounty); // Minimum bounty of 1, in case items with zero value are stolen
+            disp = dispVictim = store.find("fDispStealing")->mValue.getFloat() * arg;
         }
 
         // Make surrounding actors within alarm distance respond to the crime
