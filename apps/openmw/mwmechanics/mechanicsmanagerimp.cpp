@@ -1233,7 +1233,7 @@ namespace MWMechanics
 
         // Bounty and disposition penalty for each type of crime
         int bounty;
-        float disp = 0.f, dispVictim = 0.f;
+        float disp, dispVictim;
         if (type == OT_Trespassing || type == OT_SleepingInOwnedBed)
         {
             bounty = store.find("iCrimeTresspass")->mValue.getInteger();
@@ -1260,6 +1260,11 @@ namespace MWMechanics
             bounty = static_cast<int>(arg * store.find("fCrimeStealing")->mValue.getFloat());
             bounty = std::max(1, bounty); // Minimum bounty of 1, in case items with zero value are stolen
             disp = dispVictim = store.find("fDispStealing")->mValue.getFloat() * arg;
+        }
+        else
+        {
+            bounty = arg;
+            disp = dispVictim = 0.f;
         }
 
         // Make surrounding actors within alarm distance respond to the crime
