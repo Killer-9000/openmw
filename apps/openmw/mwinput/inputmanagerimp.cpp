@@ -149,14 +149,14 @@ namespace MWInput
         return mBindingsManager->getActionDescription(action);
     }
 
-    std::string InputManager::getActionKeyBindingName(int action) const
+    std::string InputManager::getActionKeyBindingName(int action, ICS::Control::ControlChangingDirection direction) const
     {
-        return mBindingsManager->getActionKeyBindingName(action);
+        return mBindingsManager->getActionKeyBindingName(action, direction);
     }
 
-    std::string InputManager::getActionControllerBindingName(int action) const
+    std::string InputManager::getActionControllerBindingName(int action, ICS::Control::ControlChangingDirection direction) const
     {
-        return mBindingsManager->getActionControllerBindingName(action);
+        return mBindingsManager->getActionControllerBindingName(action, direction);
     }
 
     bool InputManager::actionIsActive(int action) const
@@ -199,9 +199,9 @@ namespace MWInput
         return mBindingsManager->getActionControllerSorting();
     }
 
-    void InputManager::enableDetectingBindingMode(int action, bool keyboard)
+    void InputManager::enableDetectingBindingMode(int action, bool keyboard, ICS::Control::ControlChangingDirection direction)
     {
-        mBindingsManager->enableDetectingBindingMode(action, keyboard);
+        mBindingsManager->enableDetectingBindingMode(action, keyboard, direction);
     }
 
     int InputManager::countSavedGameRecords() const

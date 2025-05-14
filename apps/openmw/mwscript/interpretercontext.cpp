@@ -261,10 +261,23 @@ namespace MWScript
 
             if (desc == targetAction)
             {
+                // Prioritize primary bindings, but return secondary bindings if the primary doesn't exist
                 if (input->joystickLastUsed())
-                    return input->getActionControllerBindingName(action);
+                {
+                    std::string binding = input->getActionControllerBindingName(action, ICS::Control::INCREASE);
+                    if (binding == "#{Interface:None}")
+                        return input->getActionControllerBindingName(action, ICS::Control::DECREASE);
+                    else
+                        return binding;
+                }
                 else
-                    return input->getActionKeyBindingName(action);
+                {
+                    std::string binding = input->getActionKeyBindingName(action, ICS::Control::INCREASE);
+                    if (binding == "#{Interface:None}")
+                        return input->getActionKeyBindingName(action, ICS::Control::DECREASE);
+                    else
+                        return binding;
+                }
             }
         }
 

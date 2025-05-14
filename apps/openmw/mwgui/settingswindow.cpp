@@ -816,21 +816,37 @@ namespace MWGui
             if (desc.empty())
                 continue;
 
-            std::string binding;
+            std::string bindingOne;
             if (mKeyboardMode)
-                binding = inputManager->getActionKeyBindingName(action);
+                bindingOne = inputManager->getActionKeyBindingName(action, ICS::Control::INCREASE);
             else
-                binding = inputManager->getActionControllerBindingName(action);
+                bindingOne = inputManager->getActionControllerBindingName(action, ICS::Control::INCREASE);
+
+            std::string bindingTwo;
+            if (mKeyboardMode)
+                bindingTwo = inputManager->getActionKeyBindingName(action, ICS::Control::DECREASE);
+            else
+                bindingTwo = inputManager->getActionControllerBindingName(action, ICS::Control::DECREASE);
 
             Gui::SharedStateButton* leftText = mControlsBox->createWidget<Gui::SharedStateButton>(
-                "SandTextButton", MyGUI::IntCoord(), MyGUI::Align::Default);
+                "SandTextButtonDisabled", MyGUI::IntCoord(), MyGUI::Align::Default);
             leftText->setCaptionWithReplacing(desc);
+
+            Gui::SharedStateButton* centerText = mControlsBox->createWidget<Gui::SharedStateButton>(
+                "SandTextButton", MyGUI::IntCoord(), MyGUI::Align::Default);
+            centerText->setCaptionWithReplacing(bindingOne);
+            centerText->setTextAlign(MyGUI::Align::Right);
+            std::tuple<int, ICS::Control::ControlChangingDirection> userDataOne = std::make_tuple(action, ICS::Control::INCREASE);
+            centerText->setUserData(userDataOne); // save the action id and direction for callbacks
+            centerText->eventMouseButtonClick += MyGUI::newDelegate(this, &SettingsWindow::onRebindAction);
+            centerText->eventMouseWheel += MyGUI::newDelegate(this, &SettingsWindow::onInputTabMouseWheel);
 
             Gui::SharedStateButton* rightText = mControlsBox->createWidget<Gui::SharedStateButton>(
                 "SandTextButton", MyGUI::IntCoord(), MyGUI::Align::Default);
-            rightText->setCaptionWithReplacing(binding);
+            rightText->setCaptionWithReplacing(bindingTwo);
             rightText->setTextAlign(MyGUI::Align::Right);
-            rightText->setUserData(action); // save the action id for callbacks
+            std::tuple<int, ICS::Control::ControlChangingDirection> userDataTwo = std::make_tuple(action, ICS::Control::DECREASE);
+            rightText->setUserData(userDataTwo); // save the action id and direction for callbacks
             rightText->eventMouseButtonClick += MyGUI::newDelegate(this, &SettingsWindow::onRebindAction);
             rightText->eventMouseWheel += MyGUI::newDelegate(this, &SettingsWindow::onInputTabMouseWheel);
 
@@ -927,15 +943,24 @@ namespace MWGui
 
     void SettingsWindow::layoutControlsBox()
     {
+        constexpr int noWidgetsInRow = 3;
+        constexpr int spacing = 4;
+
         const int h = Settings::gui().mFontSize + 2;
-        const int w = mControlsBox->getWidth() - 28;
-        const int noWidgetsInRow = 2;
-        const int totalH = mControlsBox->getChildCount() / noWidgetsInRow * h;
+        const int totalW = mControlsBox->getWidth() - 28;
+        const int w = (totalW - spacing * (noWidgetsInRow - 1)) / noWidgetsInRow;
+
+        const int totalH = (mControlsBox->getChildCount() + noWidgetsInRow - 1) / noWidgetsInRow * h;
 
         for (size_t i = 0; i < mControlsBox->getChildCount(); i++)
         {
+            int row = i / noWidgetsInRow;
+            int col = i % noWidgetsInRow;
+            int x = col * (w + spacing);
+            int y = row * h;
+
             MyGUI::Widget* widget = mControlsBox->getChildAt(i);
-            widget->setCoord(0, i / noWidgetsInRow * h, w, h);
+            widget->setCoord(x, y, w, h);
         }
 
         // Canvas size must be expressed with VScroll disabled, otherwise MyGUI would expand the scroll area when the
@@ -1043,14 +1068,16 @@ namespace MWGui
 
     void SettingsWindow::onRebindAction(MyGUI::Widget* _sender)
     {
-        int actionId = *_sender->getUserData<int>();
+        std::tuple<int, ICS::Control::ControlChangingDirection> userData = *_sender->getUserData<std::tuple<int, ICS::Control::ControlChangingDirection>>();
+        int actionId = std::get<0>(userData);
+        ICS::Control::ControlChangingDirection direction = std::get<1>(userData);
 
         _sender->castType<MyGUI::Button>()->setCaptionWithReplacing("#{Interface:None}");
 
         MWBase::Environment::get().getWindowManager()->staticMessageBox("#{OMWEngine:RebindAction}");
         MWBase::Environment::get().getWindowManager()->disallowMouse();
 
-        MWBase::Environment::get().getInputManager()->enableDetectingBindingMode(actionId, mKeyboardMode);
+        MWBase::Environment::get().getInputManager()->enableDetectingBindingMode(actionId, mKeyboardMode, direction);
     }
 
     void SettingsWindow::onInputTabMouseWheel(MyGUI::Widget* _sender, int _rel)
