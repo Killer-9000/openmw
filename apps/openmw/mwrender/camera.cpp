@@ -318,7 +318,7 @@ namespace MWRender
     {
         if (!mLockYaw || force)
         {
-            double normalizedAngle = Misc::normalizeAngle(angle);
+            float normalizedAngle = Misc::normalizeAngle(angle);
             if (std::isnan(normalizedAngle))
                 throw std::runtime_error("Camera yaw cannot be set to NaN");
             mYaw = normalizedAngle;
