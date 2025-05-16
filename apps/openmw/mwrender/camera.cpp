@@ -315,9 +315,7 @@ namespace MWRender
     void Camera::setYaw(float angle, bool force)
     {
         if (!mLockYaw || force)
-        {
             mYaw = Misc::normalizeAngle(angle);
-        }
         if (force)
             mLockYaw = true;
     }
