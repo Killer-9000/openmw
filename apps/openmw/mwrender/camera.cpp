@@ -20,8 +20,6 @@
 
 #include "npcanimation.hpp"
 
-#include <cmath>
-
 namespace
 {
 
@@ -318,10 +316,7 @@ namespace MWRender
     {
         if (!mLockYaw || force)
         {
-            float normalizedAngle = Misc::normalizeAngle(angle);
-            if (std::isnan(normalizedAngle))
-                throw std::runtime_error("Camera yaw cannot be set to NaN");
-            mYaw = normalizedAngle;
+            mYaw = Misc::normalizeAngle(angle);
         }
         if (force)
             mLockYaw = true;
