@@ -13,12 +13,17 @@
 
 namespace MWLua
 {
-    const bool isValid(float input)
+    struct CameraFloat
     {
-        if (!std::isfinite(input))
-            return false;
-        return true;
-    }
+        float mValue;
+        CameraFloat(float v)
+        {
+            if (!std::isfinite(v))
+                throw std::runtime_error("Camera value must be a valid number");
+            mValue = v;
+        }
+        operator float() const { return mValue; }
+    };
 
     using CameraMode = MWRender::Camera::Mode;
 
@@ -58,37 +63,31 @@ namespace MWLua
 
         api["setStaticPosition"] = [camera](const osg::Vec3f& pos) { camera->setStaticPosition(pos); };
         api["setPitch"] = [camera](float v) {
-            if (!isValid(v))
-                throw std::runtime_error("Camera pitch must be a valid number");
+            v = CameraFloat(v);
             camera->setPitch(-v, true);
             if (camera->getMode() == CameraMode::ThirdPerson)
                 camera->calculateDeferredRotation();
         };
         api["setYaw"] = [camera](float v) {
-            if (!isValid(v))
-                throw std::runtime_error("Camera yaw must be a valid number");
+            v = CameraFloat(v);
             camera->setYaw(-v, true);
             if (camera->getMode() == CameraMode::ThirdPerson)
                 camera->calculateDeferredRotation();
         };
         api["setRoll"] = [camera](float v) {
-            if (!isValid(v))
-                throw std::runtime_error("Camera roll must be a valid number");
+            v = CameraFloat(v);
             camera->setRoll(-v);
         };
         api["setExtraPitch"] = [camera](float v) {
-            if (!isValid(v))
-                throw std::runtime_error("Camera pitch must be a valid number");
+            v = CameraFloat(v);
             camera->setExtraPitch(-v);
         };
         api["setExtraYaw"] = [camera](float v) {
-            if (!isValid(v))
-                throw std::runtime_error("Camera yaw must be a valid number");
+            v = CameraFloat(v);
             camera->setExtraYaw(-v);
         };
         api["setExtraRoll"] = [camera](float v) {
-            if (!isValid(v))
-                throw std::runtime_error("Camera roll must be a valid number");
+            v = CameraFloat(v);
             camera->setExtraRoll(-v);
         };
         api["getExtraPitch"] = [camera]() { return -camera->getExtraPitch(); };
@@ -114,16 +113,14 @@ namespace MWLua
         api["getFieldOfView"]
             = [renderingManager]() { return osg::DegreesToRadians(renderingManager->getFieldOfView()); };
         api["setFieldOfView"] = [renderingManager](float v) {
-            if (!isValid(v))
-                throw std::runtime_error("Camera field of view must be a valid number");
+            v = CameraFloat(v);
             renderingManager->setFieldOfView(osg::RadiansToDegrees(v));
         };
 
         api["getBaseViewDistance"] = [] { return Settings::camera().mViewingDistance.get(); };
         api["getViewDistance"] = [renderingManager]() { return renderingManager->getViewDistance(); };
         api["setViewDistance"] = [renderingManager](float d) {
-            if (!isValid(d))
-                throw std::runtime_error("Camera view distance must be a valid number");
+            d = CameraFloat(d);
             renderingManager->setViewDistance(d, true);
         };
 
