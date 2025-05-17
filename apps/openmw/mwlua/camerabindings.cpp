@@ -10,8 +10,6 @@
 #include "../mwrender/camera.hpp"
 #include "../mwrender/renderingmanager.hpp"
 
-#include <cmath>
-
 namespace MWLua
 {
     using CameraMode = MWRender::Camera::Mode;
@@ -64,8 +62,7 @@ namespace MWLua
         api["setRoll"] = [camera](const Misc::FiniteFloat v) { camera->setRoll(-v); };
         api["setExtraPitch"] = [camera](const Misc::FiniteFloat v) { camera->setExtraPitch(-v); };
         api["setExtraYaw"] = [camera](const Misc::FiniteFloat v) { camera->setExtraYaw(-v); };
-        api["setExtraRoll"] = [camera](const Misc::FiniteFloat v) { camera->setExtraRoll(-v);
-        };
+        api["setExtraRoll"] = [camera](const Misc::FiniteFloat v) { camera->setExtraRoll(-v); };
         api["getExtraPitch"] = [camera]() { return -camera->getExtraPitch(); };
         api["getExtraYaw"] = [camera]() { return -camera->getExtraYaw(); };
         api["getExtraRoll"] = [camera]() { return -camera->getExtraRoll(); };
@@ -94,9 +91,8 @@ namespace MWLua
 
         api["getBaseViewDistance"] = [] { return Settings::camera().mViewingDistance.get(); };
         api["getViewDistance"] = [renderingManager]() { return renderingManager->getViewDistance(); };
-        api["setViewDistance"] = [renderingManager](const Misc::FiniteFloat d) {
-            renderingManager->setViewDistance(d, true);
-        };
+        api["setViewDistance"]
+            = [renderingManager](const Misc::FiniteFloat d) { renderingManager->setViewDistance(d, true); };
 
         api["getViewTransform"] = [camera]() { return LuaUtil::TransformM{ camera->getViewMatrix() }; };
 
