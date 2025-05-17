@@ -12,6 +12,7 @@
 
 namespace MWLua
 {
+
     using CameraMode = MWRender::Camera::Mode;
 
     sol::table initCameraPackage(sol::state_view lua)
