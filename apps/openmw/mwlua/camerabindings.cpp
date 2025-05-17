@@ -2,6 +2,7 @@
 
 #include <components/lua/luastate.hpp>
 #include <components/lua/utilpackage.hpp>
+#include <components/misc/finitenumbers.hpp>
 #include <components/settings/values.hpp>
 
 #include "../mwbase/environment.hpp"
@@ -13,18 +14,6 @@
 
 namespace MWLua
 {
-    struct CameraFloat
-    {
-        float mValue;
-        CameraFloat(float v)
-        {
-            if (!std::isfinite(v))
-                throw std::runtime_error("Camera value must be a valid number");
-            mValue = v;
-        }
-        operator float() const { return mValue; }
-    };
-
     using CameraMode = MWRender::Camera::Mode;
 
     sol::table initCameraPackage(sol::state_view lua)
@@ -62,33 +51,20 @@ namespace MWLua
         api["getRoll"] = [camera]() { return -camera->getRoll(); };
 
         api["setStaticPosition"] = [camera](const osg::Vec3f& pos) { camera->setStaticPosition(pos); };
-        api["setPitch"] = [camera](float v) {
-            v = CameraFloat(v);
+        api["setPitch"] = [camera](const Misc::FiniteFloat v) {
             camera->setPitch(-v, true);
             if (camera->getMode() == CameraMode::ThirdPerson)
                 camera->calculateDeferredRotation();
         };
-        api["setYaw"] = [camera](float v) {
-            v = CameraFloat(v);
+        api["setYaw"] = [camera](const Misc::FiniteFloat v) {
             camera->setYaw(-v, true);
             if (camera->getMode() == CameraMode::ThirdPerson)
                 camera->calculateDeferredRotation();
         };
-        api["setRoll"] = [camera](float v) {
-            v = CameraFloat(v);
-            camera->setRoll(-v);
-        };
-        api["setExtraPitch"] = [camera](float v) {
-            v = CameraFloat(v);
-            camera->setExtraPitch(-v);
-        };
-        api["setExtraYaw"] = [camera](float v) {
-            v = CameraFloat(v);
-            camera->setExtraYaw(-v);
-        };
-        api["setExtraRoll"] = [camera](float v) {
-            v = CameraFloat(v);
-            camera->setExtraRoll(-v);
+        api["setRoll"] = [camera](const Misc::FiniteFloat v) { camera->setRoll(-v); };
+        api["setExtraPitch"] = [camera](const Misc::FiniteFloat v) { camera->setExtraPitch(-v); };
+        api["setExtraYaw"] = [camera](const Misc::FiniteFloat v) { camera->setExtraYaw(-v); };
+        api["setExtraRoll"] = [camera](const Misc::FiniteFloat v) { camera->setExtraRoll(-v);
         };
         api["getExtraPitch"] = [camera]() { return -camera->getExtraPitch(); };
         api["getExtraYaw"] = [camera]() { return -camera->getExtraYaw(); };
@@ -112,15 +88,13 @@ namespace MWLua
         api["getBaseFieldOfView"] = [] { return osg::DegreesToRadians(Settings::camera().mFieldOfView); };
         api["getFieldOfView"]
             = [renderingManager]() { return osg::DegreesToRadians(renderingManager->getFieldOfView()); };
-        api["setFieldOfView"] = [renderingManager](float v) {
-            v = CameraFloat(v);
+        api["setFieldOfView"] = [renderingManager](const Misc::FiniteFloat v) {
             renderingManager->setFieldOfView(osg::RadiansToDegrees(v));
         };
 
         api["getBaseViewDistance"] = [] { return Settings::camera().mViewingDistance.get(); };
         api["getViewDistance"] = [renderingManager]() { return renderingManager->getViewDistance(); };
-        api["setViewDistance"] = [renderingManager](float d) {
-            d = CameraFloat(d);
+        api["setViewDistance"] = [renderingManager](const Misc::FiniteFloat d) {
             renderingManager->setViewDistance(d, true);
         };
 

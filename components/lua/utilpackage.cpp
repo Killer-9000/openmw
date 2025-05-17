@@ -7,6 +7,7 @@
 #include <sstream>
 
 #include <components/misc/color.hpp>
+#include <components/misc/finitenumbers.hpp>
 #include <components/misc/mathutil.hpp>
 
 #include "luastate.hpp"
@@ -201,6 +202,9 @@ namespace LuaUtil
         util["vector4"] = [](float x, float y, float z, float w) { return Vec4(x, y, z, w); };
         sol::usertype<Vec4> vec4Type = lua.new_usertype<Vec4>("Vec4");
         addVectorMethods<Vec4>(vec4Type);
+
+        // Lua bindings for finite numbers
+        util["finiteFloat"] = [](float x) { return Misc::FiniteFloat(x); };
 
         // Lua bindings for Box
         util["box"] = sol::overload([](const Vec3& center, const Vec3& halfSize) { return Box(center, halfSize); },

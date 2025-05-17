@@ -66,7 +66,7 @@ local noHeadBobbing = {}
 local noZoom = {}
 
 local function init()
-    camera.setFieldOfView(camera.getBaseFieldOfView())
+    camera.setFieldOfView(util.finiteFloat(camera.getBaseFieldOfView()))
     if camera.getMode() == MODE.FirstPerson then
         primaryMode = MODE.FirstPerson
     else
@@ -120,7 +120,7 @@ local function updateVanity(dt)
         if not vanityAllowed or idleTimer == 0 then
             camera.setMode(primaryMode)
         else
-            camera.setYaw(camera.getYaw() + math.rad(3) * dt)
+            camera.setYaw(util.finiteFloat(camera.getYaw() + math.rad(3) * dt))
         end
     end
 end
@@ -182,9 +182,9 @@ local function updateCrosshair()
 end
 
 local function onUpdate(dt)
-    camera.setExtraPitch(0)
-    camera.setExtraYaw(0)
-    camera.setExtraRoll(0)
+    camera.setExtraPitch(util.finiteFloat(0))
+    camera.setExtraYaw(util.finiteFloat(0))
+    camera.setExtraRoll(util.finiteFloat(0))
     camera.setFirstPersonOffset(util.vector3(0, 0, 0))
     updateSmoothedSpeed(dt)
     pov_auto_switch.onUpdate(dt)
