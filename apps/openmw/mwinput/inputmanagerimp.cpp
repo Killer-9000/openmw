@@ -89,6 +89,15 @@ namespace MWInput
         }
     }
 
+    void InputManager::updateInteractiveBoxInputs(float dt, bool disableEvents)
+    {
+        mInputWrapper->setMouseVisible(MWBase::Environment::get().getWindowManager()->getCursorVisible());
+        mInputWrapper->capture(disableEvents);
+
+        mMouseManager->updateCursorMode();
+        mControllerManager->update(dt);
+    }
+
     void InputManager::setDragDrop(bool dragDrop)
     {
         mBindingsManager->setDragDrop(dragDrop);

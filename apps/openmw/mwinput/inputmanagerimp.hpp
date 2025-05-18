@@ -59,6 +59,7 @@ namespace MWInput
         void clear() override;
 
         void update(float dt, bool disableControls, bool disableEvents = false) override;
+        void updateInteractiveBoxInputs(float dt, bool disableEvents = false) override;
 
         void changeInputMode(bool guiMode) override;
 
