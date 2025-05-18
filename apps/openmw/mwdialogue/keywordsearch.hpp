@@ -66,6 +66,21 @@ namespace MWDialogue
             return false;
         }
 
+        static bool isPotentialWordSeparator(const unsigned char utf8Byte)
+        {
+            if (utf8Byte >= 0 && utf8Byte <= 127)
+            {
+                // Returns true if the byte is ASCII but not alphabetic,
+                // false if char is a-z or A-Z
+                return !std::isalpha(utf8Byte);
+            }
+            else
+            {
+                // any preceeding non-ASCII byte will permit keyword matches
+                return true;
+            }
+        }
+
         static bool sortMatches(const Match& left, const Match& right) { return left.mBeg < right.mBeg; }
 
         void highlightKeywords(Point beg, Point end, std::vector<Match>& out) const
@@ -73,6 +88,14 @@ namespace MWDialogue
             std::vector<Match> matches;
             for (Point i = beg; i != end; ++i)
             {
+                if (i != beg)
+                {
+                    Point prev = i;
+                    --prev;
+                    if (!isPotentialWordSeparator(*prev))
+                        continue;
+                }
+
                 // check first character
                 typename Entry::childen_t::const_iterator candidate
                     = mRoot.mChildren.find(Misc::StringUtils::toLower(*i));
