@@ -68,7 +68,7 @@ namespace MWDialogue
 
         static bool isPotentialWordSeparator(const unsigned char utf8Byte)
         {
-            if (utf8Byte >= 0 && utf8Byte <= 127)
+            if (utf8Byte <= 127)
             {
                 // Returns true if the byte is ASCII but not alphabetic,
                 // false if char is a-z or A-Z
