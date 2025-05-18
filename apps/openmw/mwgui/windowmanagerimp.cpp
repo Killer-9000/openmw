@@ -767,7 +767,7 @@ namespace MWGui
 
                 mKeyboardNavigation->onFrame();
                 mMessageBoxManager->onFrame(dt);
-                MWBase::Environment::get().getInputManager()->update(dt, true, false);
+                MWBase::Environment::get().getInputManager()->update(dt, false, false);
 
                 if (!mWindowVisible)
                     std::this_thread::sleep_for(std::chrono::milliseconds(5));
