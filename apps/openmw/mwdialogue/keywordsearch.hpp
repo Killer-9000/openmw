@@ -66,20 +66,8 @@ namespace MWDialogue
             return false;
         }
 
-        static bool isPotentialWordSeparator(const unsigned char utf8Byte)
-        {
-            if (utf8Byte <= 127)
-            {
-                // Returns true if the byte is ASCII but not alphabetic,
-                // false if char is a-z or A-Z
-                return !std::isalpha(utf8Byte);
-            }
-            else
-            {
-                // any preceeding non-ASCII byte will permit keyword matches
-                return true;
-            }
-        }
+        // Returns true if byte is non-ASCII, or non-alphabetic
+        static bool isPotentialWordSeparator(const unsigned char utf8Byte) { return !std::isalpha(utf8Byte); }
 
         static bool sortMatches(const Match& left, const Match& right) { return left.mBeg < right.mBeg; }
 
@@ -109,7 +97,6 @@ namespace MWDialogue
 
                 // some keywords might be longer variations of other keywords, so we definitely need a list of
                 // candidates the first element in the pair is length of the match, i.e. depth from the first character
-                // on
                 std::vector<typename std::pair<std::ptrdiff_t, typename Entry::childen_t::const_iterator>> candidates;
 
                 while ((j + 1) != end)
