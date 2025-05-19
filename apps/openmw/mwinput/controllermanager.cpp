@@ -179,30 +179,34 @@ namespace MWInput
             MWBase::Environment::get().getLuaManager()->inputEvent(
                 { MWBase::LuaManager::InputEvent::ControllerReleased, arg.button });
         }
-
-        bool isGuiMode = MWBase::Environment::get().getWindowManager()->isGuiMode();
-        if (!Settings::input().mEnableController
-            || (MWBase::Environment::get().getInputManager()->controlsDisabled()) && !isGuiMode)
+        else
             return;
 
-        mJoystickLastUsed = true;
+        bool controlsDisabled = MWBase::Environment::get().getInputManager()->controlsDisabled();
+        bool isGuiMode = MWBase::Environment::get().getWindowManager()->isGuiMode();
+
+        if (!controlsDisabled)
+            mJoystickLastUsed = true;
+
         if (isGuiMode)
         {
-            if (mGamepadGuiCursorEnabled)
+            // Temporary mouse binding until keyboard controls are available.
+            // We'll pretend that A is left click.
+            if (mGamepadGuiCursorEnabled && arg.button == SDL_CONTROLLER_BUTTON_A)
             {
-                // Temporary mouse binding until keyboard controls are available:
-                if (arg.button == SDL_CONTROLLER_BUTTON_A) // We'll pretend that A is left click.
-                {
-                    bool mousePressSuccess = mMouseManager->injectMouseButtonRelease(SDL_BUTTON_LEFT);
-                    if (mBindingsManager->isDetectingBindingState()) // If the player just triggered binding, don't let
-                                                                     // button release bind.
-                        return;
+                bool mousePressSuccess = mMouseManager->injectMouseButtonRelease(SDL_BUTTON_LEFT);
+                if (mBindingsManager->isDetectingBindingState()) // If the player just triggered binding, don't let
+                                                                 // button release bind.
+                    return;
 
-                    mBindingsManager->setPlayerControlsEnabled(!mousePressSuccess);
-                }
+                mBindingsManager->setPlayerControlsEnabled(!mousePressSuccess);
             }
         }
-        else
+
+        if (controlsDisabled)
+            return;
+
+        if (!isGuiMode)
             mBindingsManager->setPlayerControlsEnabled(true);
 
         // esc, to leave initial movie screen
@@ -214,22 +218,26 @@ namespace MWInput
 
     void ControllerManager::axisMoved(int deviceID, const SDL_ControllerAxisEvent& arg)
     {
-        if (!Settings::input().mEnableController
-            || (MWBase::Environment::get().getInputManager()->controlsDisabled()
-                && !MWBase::Environment::get().getWindowManager()->isGuiMode()))
+        if (!Settings::input().mEnableController)
             return;
 
-        mJoystickLastUsed = true;
-        if (MWBase::Environment::get().getWindowManager()->isGuiMode())
+        if (!MWBase::Environment::get().getInputManager()->controlsDisabled())
         {
-            gamepadToGuiControl(arg);
+            mJoystickLastUsed = true;
+            if (MWBase::Environment::get().getWindowManager()->isGuiMode())
+            {
+                gamepadToGuiControl(arg);
+            }
+            else if (mBindingsManager->actionIsActive(A_TogglePOV)
+                && (arg.axis == SDL_CONTROLLER_AXIS_TRIGGERRIGHT || arg.axis == SDL_CONTROLLER_AXIS_TRIGGERLEFT))
+            {
+                // Preview Mode Gamepad Zooming; do not propagate to mBindingsManager
+                return;
+            }
         }
-        else if (mBindingsManager->actionIsActive(A_TogglePOV)
-            && (arg.axis == SDL_CONTROLLER_AXIS_TRIGGERRIGHT || arg.axis == SDL_CONTROLLER_AXIS_TRIGGERLEFT))
-        {
-            // Preview Mode Gamepad Zooming; do not propagate to mBindingsManager
+        else if (!MWBase::Environment::get().getWindowManager()->isGuiMode())
             return;
-        }
+
         mBindingsManager->controllerAxisMoved(deviceID, arg);
     }
 
