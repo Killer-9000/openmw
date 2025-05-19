@@ -23,6 +23,8 @@ namespace MWInput
         virtual ~ControllerManager() = default;
 
         void update(float dt);
+        void handleGamepadCursorMovement(float dt);
+        void handleJoystickMovement(float dt);
 
         void buttonPressed(int deviceID, const SDL_ControllerButtonEvent& arg) override;
         void buttonReleased(int deviceID, const SDL_ControllerButtonEvent& arg) override;
