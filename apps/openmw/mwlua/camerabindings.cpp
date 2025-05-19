@@ -10,30 +10,10 @@
 #include "../mwrender/camera.hpp"
 #include "../mwrender/renderingmanager.hpp"
 
-using FiniteFloat = Misc::FiniteFloat;
-
-namespace sol
-{
-    template <typename Handler>
-    bool sol_lua_check(
-        sol::types<FiniteFloat>, lua_State* L, int index, Handler&& handler, sol::stack::record& tracking)
-    {
-        bool success = sol::stack::check<float>(L, lua_absindex(L, index), handler);
-        tracking.use(1);
-        return success;
-    }
-
-    static FiniteFloat sol_lua_get(sol::types<FiniteFloat>, lua_State* L, int index, sol::stack::record& tracking)
-    {
-        float val = sol::stack::get<float>(L, lua_absindex(L, index));
-        tracking.use(1);
-        return FiniteFloat(val);
-    }
-}
-
 namespace MWLua
 {
     using CameraMode = MWRender::Camera::Mode;
+    using FiniteFloat = Misc::FiniteFloat;
 
     sol::table initCameraPackage(sol::state_view lua)
     {
