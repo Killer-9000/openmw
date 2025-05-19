@@ -84,7 +84,27 @@ namespace MWInput
     {
         if (mGuiCursorEnabled && !(mJoystickLastUsed && !mGamepadGuiCursorEnabled))
         {
-            handleGamepadCursorMovement(dt);
+            float xAxis = mBindingsManager->getActionValue(A_MoveLeftRight) * 2.0f - 1.0f;
+            float yAxis = mBindingsManager->getActionValue(A_MoveForwardBackward) * 2.0f - 1.0f;
+            float zAxis = mBindingsManager->getActionValue(A_LookUpDown) * 2.0f - 1.0f;
+
+            xAxis *= (1.5f - mBindingsManager->getActionValue(A_Use));
+            yAxis *= (1.5f - mBindingsManager->getActionValue(A_Use));
+
+            // We keep track of our own mouse position, so that moving the mouse while in
+            // game mode does not move the position of the GUI cursor
+            float uiScale = MWBase::Environment::get().getWindowManager()->getScalingFactor();
+            const float gamepadCursorSpeed = Settings::input().mGamepadCursorSpeed;
+            const float xMove = xAxis * dt * 1500.0f / uiScale * gamepadCursorSpeed;
+            const float yMove = yAxis * dt * 1500.0f / uiScale * gamepadCursorSpeed;
+
+            float mouseWheelMove = -zAxis * dt * 1500.0f;
+            if (xMove != 0 || yMove != 0 || mouseWheelMove != 0)
+            {
+                mMouseManager->injectMouseMove(xMove, yMove, mouseWheelMove);
+                mMouseManager->warpMouse();
+                MWBase::Environment::get().getWindowManager()->setCursorActive(true);
+            }
         }
 
         if (!MWBase::Environment::get().getWindowManager()->isGuiMode()
@@ -92,43 +112,13 @@ namespace MWInput
             && MWBase::Environment::get().getInputManager()->getControlSwitch("playercontrols")
             && !MWBase::Environment::get().getInputManager()->controlsDisabled())
         {
-            handleJoystickMovement(dt);
-        }
-    }
-
-    void ControllerManager::handleGamepadCursorMovement(float dt)
-    {
-        float xAxis = mBindingsManager->getActionValue(A_MoveLeftRight) * 2.0f - 1.0f;
-        float yAxis = mBindingsManager->getActionValue(A_MoveForwardBackward) * 2.0f - 1.0f;
-        float zAxis = mBindingsManager->getActionValue(A_LookUpDown) * 2.0f - 1.0f;
-
-        xAxis *= (1.5f - mBindingsManager->getActionValue(A_Use));
-        yAxis *= (1.5f - mBindingsManager->getActionValue(A_Use));
-
-        // We keep track of our own mouse position, so that moving the mouse while in
-        // game mode does not move the position of the GUI cursor
-        float uiScale = MWBase::Environment::get().getWindowManager()->getScalingFactor();
-        const float gamepadCursorSpeed = Settings::input().mGamepadCursorSpeed;
-        const float xMove = xAxis * dt * 1500.0f / uiScale * gamepadCursorSpeed;
-        const float yMove = yAxis * dt * 1500.0f / uiScale * gamepadCursorSpeed;
-
-        float mouseWheelMove = -zAxis * dt * 1500.0f;
-        if (xMove != 0 || yMove != 0 || mouseWheelMove != 0)
-        {
-            mMouseManager->injectMouseMove(xMove, yMove, mouseWheelMove);
-            mMouseManager->warpMouse();
-            MWBase::Environment::get().getWindowManager()->setCursorActive(true);
-        }
-    }
-
-    void ControllerManager::handleJoystickMovement(float dt)
-    {
-        float xAxis = mBindingsManager->getActionValue(A_MoveLeftRight);
-        float yAxis = mBindingsManager->getActionValue(A_MoveForwardBackward);
-        if (xAxis != 0.5 || yAxis != 0.5)
-        {
-            mJoystickLastUsed = true;
-            MWBase::Environment::get().getInputManager()->resetIdleTime();
+            float xAxis = mBindingsManager->getActionValue(A_MoveLeftRight);
+            float yAxis = mBindingsManager->getActionValue(A_MoveForwardBackward);
+            if (xAxis != 0.5 || yAxis != 0.5)
+            {
+                mJoystickLastUsed = true;
+                MWBase::Environment::get().getInputManager()->resetIdleTime();
+            }
         }
     }
 

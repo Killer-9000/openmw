@@ -758,7 +758,6 @@ namespace MWGui
         {
             Misc::FrameRateLimiter frameRateLimiter
                 = Misc::makeFrameRateLimiter(MWBase::Environment::get().getFrameRateLimit());
-            MWBase::InputManager* input = MWBase::Environment::get().getInputManager();
             while (mMessageBoxManager->readPressedButton(false) == -1
                 && !MWBase::Environment::get().getStateManager()->hasQuitRequest())
             {
@@ -768,7 +767,7 @@ namespace MWGui
 
                 mKeyboardNavigation->onFrame();
                 mMessageBoxManager->onFrame(dt);
-                input->update(dt, true, false);
+                MWBase::Environment::get().getInputManager()->update(dt, true, false);
 
                 if (!mWindowVisible)
                     std::this_thread::sleep_for(std::chrono::milliseconds(5));
