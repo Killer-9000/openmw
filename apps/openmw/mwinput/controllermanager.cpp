@@ -109,7 +109,8 @@ namespace MWInput
 
         if (!MWBase::Environment::get().getWindowManager()->isGuiMode()
             && MWBase::Environment::get().getStateManager()->getState() == MWBase::StateManager::State_Running
-            && MWBase::Environment::get().getInputManager()->getControlSwitch("playercontrols"))
+            && MWBase::Environment::get().getInputManager()->getControlSwitch("playercontrols")
+            && !MWBase::Environment::get().getInputManager()->controlsDisabled())
         {
             float xAxis = mBindingsManager->getActionValue(A_MoveLeftRight);
             float yAxis = mBindingsManager->getActionValue(A_MoveForwardBackward);
