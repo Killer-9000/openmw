@@ -179,11 +179,13 @@ namespace MWInput
                 { MWBase::LuaManager::InputEvent::ControllerReleased, arg.button });
         }
 
-        if (!Settings::input().mEnableController || MWBase::Environment::get().getInputManager()->controlsDisabled())
+        bool isGuiMode = MWBase::Environment::get().getWindowManager()->isGuiMode();
+        if (!Settings::input().mEnableController
+            || (MWBase::Environment::get().getInputManager()->controlsDisabled()) && !isGuiMode)
             return;
 
         mJoystickLastUsed = true;
-        if (MWBase::Environment::get().getWindowManager()->isGuiMode())
+        if (isGuiMode)
         {
             if (mGamepadGuiCursorEnabled)
             {
@@ -211,7 +213,9 @@ namespace MWInput
 
     void ControllerManager::axisMoved(int deviceID, const SDL_ControllerAxisEvent& arg)
     {
-        if (!Settings::input().mEnableController || MWBase::Environment::get().getInputManager()->controlsDisabled())
+        if (!Settings::input().mEnableController
+            || (MWBase::Environment::get().getInputManager()->controlsDisabled())
+                && !MWBase::Environment::get().getWindowManager()->isGuiMode())
             return;
 
         mJoystickLastUsed = true;

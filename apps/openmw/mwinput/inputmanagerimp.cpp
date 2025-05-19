@@ -65,6 +65,7 @@ namespace MWInput
         if (disableControls)
         {
             mMouseManager->updateCursorMode();
+            mControllerManager->update(dt);
             return;
         }
 
@@ -87,15 +88,6 @@ namespace MWInput
                     dt, controllerAvailable ? mControllerManager->getGyroValues() : mSensorManager->getGyroValues());
             }
         }
-    }
-
-    void InputManager::updateInteractiveBoxInputs(float dt, bool disableEvents)
-    {
-        mInputWrapper->setMouseVisible(MWBase::Environment::get().getWindowManager()->getCursorVisible());
-        mInputWrapper->capture(disableEvents);
-
-        mMouseManager->updateCursorMode();
-        mControllerManager->update(dt);
     }
 
     void InputManager::setDragDrop(bool dragDrop)

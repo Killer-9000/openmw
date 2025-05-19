@@ -768,7 +768,7 @@ namespace MWGui
 
                 mKeyboardNavigation->onFrame();
                 mMessageBoxManager->onFrame(dt);
-                input->updateInteractiveBoxInputs(dt, false);
+                input->update(dt, true, false);
 
                 if (!mWindowVisible)
                     std::this_thread::sleep_for(std::chrono::milliseconds(5));

@@ -39,7 +39,6 @@ namespace MWBase
         virtual ~InputManager() {}
 
         virtual void update(float dt, bool disableControls, bool disableEvents = false) = 0;
-        virtual void updateInteractiveBoxInputs(float dt, bool disableEvents = false) = 0;
 
         virtual void changeInputMode(bool guiMode) = 0;
 
