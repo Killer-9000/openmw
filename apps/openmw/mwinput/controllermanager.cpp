@@ -96,7 +96,6 @@ namespace MWInput
         }
     }
 
-    
     void ControllerManager::handleGamepadCursorMovement(float dt)
     {
         float xAxis = mBindingsManager->getActionValue(A_MoveLeftRight) * 2.0f - 1.0f;
@@ -122,7 +121,6 @@ namespace MWInput
         }
     }
 
-    
     void ControllerManager::handleJoystickMovement(float dt)
     {
         float xAxis = mBindingsManager->getActionValue(A_MoveLeftRight);
