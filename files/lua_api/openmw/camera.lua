@@ -65,7 +65,7 @@
 ---
 -- Force the pitch angle to the given value (radians); player input on this axis is ignored in this frame.
 -- @function [parent=#camera] setPitch
--- @param openmw.util#FiniteFloat value
+-- @param #number value
 
 ---
 -- Camera yaw angle (radians) without taking extraYaw into account.
@@ -76,7 +76,7 @@
 ---
 -- Force the yaw angle to the given value (radians); player input on this axis is ignored in this frame.
 -- @function [parent=#camera] setYaw
--- @param openmw.util#FiniteFloat value
+-- @param #number value
 
 ---
 -- Get camera roll angle (radians).
@@ -86,7 +86,7 @@
 ---
 -- Set camera roll angle (radians).
 -- @function [parent=#camera] setRoll
--- @param openmw.util#FiniteFloat value
+-- @param #number value
 
 ---
 -- Additional summand for the pitch angle that is not affected by player input.
@@ -99,7 +99,7 @@
 -- Setting extra pitch doesn't block player input.
 -- Full pitch is `getPitch()+getExtraPitch()`.
 -- @function [parent=#camera] setExtraPitch
--- @param openmw.util#FiniteFloat value
+-- @param #number value
 
 ---
 -- Additional summand for the yaw angle that is not affected by player input.
@@ -112,7 +112,7 @@
 -- Setting extra pitch doesn't block player input.
 -- Full yaw is `getYaw()+getExtraYaw()`.
 -- @function [parent=#camera] setExtraYaw
--- @param openmw.util#FiniteFloat value
+-- @param #number value
 
 ---
 -- Additional summand for the roll angle that is not affected by player input.
@@ -124,7 +124,7 @@
 -- Additional summand for the roll angle; useful for camera shaking effects.
 -- Full yaw is `getRoll()+getExtraRoll()`.
 -- @function [parent=#camera] setExtraRoll
--- @param openmw.util#FiniteFloat value
+-- @param #number value
 
 ---
 -- Set camera position; can be used only if camera is in Static mode.
@@ -199,7 +199,7 @@
 
 --- Set field of view
 -- @function [parent=#camera] setFieldOfView
--- @param openmw.util#FiniteFloat fov Field of view vertical angle in radians
+-- @param #number fov Field of view vertical angle in radians
 
 --- Return base view distance.
 -- @function [parent=#camera] getBaseViewDistance
@@ -212,7 +212,7 @@
 --- Set view distance.
 --- Takes effect on the next frame.
 -- @function [parent=#camera] setViewDistance
--- @param openmw.util#FiniteFloat distance View distance in game units
+-- @param #number distance View distance in game units
 
 --- Get world to local transform for the camera.
 -- @function [parent=#camera] getViewTransform
