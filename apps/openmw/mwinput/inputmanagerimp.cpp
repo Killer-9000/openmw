@@ -65,6 +65,8 @@ namespace MWInput
         if (disableControls)
         {
             mMouseManager->updateCursorMode();
+
+            // The controller manager needs to update the gamepad cursor while controls are disabled
             mControllerManager->update(dt);
             return;
         }
