@@ -106,9 +106,8 @@ namespace MWLua
         api["getBaseFieldOfView"] = [] { return osg::DegreesToRadians(Settings::camera().mFieldOfView); };
         api["getFieldOfView"]
             = [renderingManager]() { return osg::DegreesToRadians(renderingManager->getFieldOfView()); };
-        api["setFieldOfView"] = [renderingManager](const FiniteFloat v) {
-            renderingManager->setFieldOfView(osg::RadiansToDegrees(v));
-        };
+        api["setFieldOfView"]
+            = [renderingManager](const FiniteFloat v) { renderingManager->setFieldOfView(osg::RadiansToDegrees(v)); };
 
         api["getBaseViewDistance"] = [] { return Settings::camera().mViewingDistance.get(); };
         api["getViewDistance"] = [renderingManager]() { return renderingManager->getViewDistance(); };
