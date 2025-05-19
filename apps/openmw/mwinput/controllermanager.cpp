@@ -225,8 +225,8 @@ namespace MWInput
     void ControllerManager::axisMoved(int deviceID, const SDL_ControllerAxisEvent& arg)
     {
         if (!Settings::input().mEnableController
-            || (MWBase::Environment::get().getInputManager()->controlsDisabled())
-                && !MWBase::Environment::get().getWindowManager()->isGuiMode())
+            || (MWBase::Environment::get().getInputManager()->controlsDisabled()
+                && !MWBase::Environment::get().getWindowManager()->isGuiMode()))
             return;
 
         mJoystickLastUsed = true;
