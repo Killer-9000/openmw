@@ -99,22 +99,6 @@ TEST_F(KeywordSearchTest, keyword_test_non_alpha_non_whitespace_word_begin)
     EXPECT_EQ(std::string(matches[0].mBeg, matches[0].mEnd), "Report to Caius Cosades");
 }
 
-TEST_F(KeywordSearchTest, keyword_test_russian_non_ascii_before)
-{
-    // Make sure that the search works well even if the separator is not whitespace with Russian chars
-    MWDialogue::KeywordSearch<int> search;
-    search.seed("Доложить Каю Косадесу", 0);
-
-    std::string text
-        = "Что? Да. Я Кай Косадес. То есть как это, вам велели «Доложить Каю Косадесу»? О чем вы говорите?";
-
-    std::vector<MWDialogue::KeywordSearch<int>::Match> matches;
-    search.highlightKeywords(text.begin(), text.end(), matches);
-
-    EXPECT_EQ(matches.size(), 1);
-    EXPECT_EQ(std::string(matches[0].mBeg, matches[0].mEnd), "Доложить Каю Косадесу");
-}
-
 TEST_F(KeywordSearchTest, keyword_test_russian_ascii_before)
 {
     // Make sure that the search works well even if the separator is not whitespace with Russian chars
@@ -133,7 +117,8 @@ TEST_F(KeywordSearchTest, keyword_test_russian_ascii_before)
 
 TEST_F(KeywordSearchTest, keyword_test_substrings_without_word_separators)
 {
-    // Make sure that the search does not highlight substrings within words i.e. "Force" does not contain "orc"
+    // Make sure that the search does not highlight substrings within words
+    // i.e. "Force" does not contain "orc"
     // and "bring" does not contain "ring"
     MWDialogue::KeywordSearch<int> search;
     search.seed("orc", 0);
@@ -150,24 +135,24 @@ TEST_F(KeywordSearchTest, keyword_test_substrings_without_word_separators)
 TEST_F(KeywordSearchTest, keyword_test_initial_substrings_match)
 {
     // Make sure that the search highlights prefix substrings
-    // e.g. "Orcs" should match "orc"
+    // "Orcs" should match "orc"
+    // "ring" is not matched because "-" is not a word separator
     MWDialogue::KeywordSearch<int> search;
     search.seed("orc", 0);
     search.seed("ring", 0);
 
-    std::string text = "Bring the Orcs some gold-Rings.";
+    std::string text = "Bring the Orcs some gold-rings.";
 
     std::vector<MWDialogue::KeywordSearch<int>::Match> matches;
     search.highlightKeywords(text.begin(), text.end(), matches);
 
-    EXPECT_EQ(matches.size(), 2);
+    EXPECT_EQ(matches.size(), 1);
     EXPECT_EQ(std::string(matches[0].mBeg, matches[0].mEnd), "Orc");
-    EXPECT_EQ(std::string(matches[1].mBeg, matches[1].mEnd), "Ring");
 }
 
 TEST_F(KeywordSearchTest, keyword_test_french_substrings)
 {
-    // Non-ASCII case substring matching on French
+    // Substrings within words should not match
     MWDialogue::KeywordSearch<int> search;
     search.seed("ages", 0);
     search.seed("orc", 0);
@@ -177,8 +162,5 @@ TEST_F(KeywordSearchTest, keyword_test_french_substrings)
     std::vector<MWDialogue::KeywordSearch<int>::Match> matches;
     search.highlightKeywords(text.begin(), text.end(), matches);
 
-    EXPECT_EQ(matches.size(), 1);
-    // Not ideal, but what we get when limited to parsing UTF-8 strings
-    // byte-by-byte:
-    EXPECT_EQ(std::string(matches[0].mBeg, matches[0].mEnd), "ages");
+    EXPECT_EQ(matches.size(), 0);
 }

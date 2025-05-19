@@ -3,6 +3,7 @@
 
 #include <algorithm> // std::reverse
 #include <cctype>
+#include <cstring>
 #include <map>
 #include <stdexcept>
 #include <vector>
@@ -66,8 +67,7 @@ namespace MWDialogue
             return false;
         }
 
-        // Returns true if byte is non-ASCII, or non-alphabetic
-        static bool isPotentialWordSeparator(const unsigned char utf8Byte) { return !std::isalpha(utf8Byte); }
+        static bool isWordSeparator(char c) { return std::strchr("\n\r \t'\"", c) != nullptr; }
 
         static bool sortMatches(const Match& left, const Match& right) { return left.mBeg < right.mBeg; }
 
@@ -80,7 +80,7 @@ namespace MWDialogue
                 {
                     Point prev = i;
                     --prev;
-                    if (!isPotentialWordSeparator(*prev))
+                    if (!isWordSeparator(*prev))
                         continue;
                 }
 
