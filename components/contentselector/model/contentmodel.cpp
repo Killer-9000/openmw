@@ -634,7 +634,7 @@ void ContentSelectorModel::ContentModel::sortFiles()
 
     // Dependency sort
     std::vector<std::vector<const EsmFile*>> gameFileCache(mFiles.size());
-    for (int i = 0; i < mFiles.size(); ++i)
+    for (index_t i = 0; i < mFiles.length(); ++i)
     {
         const QStringList& gameFiles = mFiles.at(i)->gameFiles();
         gameFileCache[i].reserve(gameFiles.size());
