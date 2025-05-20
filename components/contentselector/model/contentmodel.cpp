@@ -628,7 +628,25 @@ void ContentSelectorModel::ContentModel::sortFiles()
     const bool sortExpansions = tribunalFile != nullptr && bloodmoonFile != nullptr;
 
     // Dependency sort
+
+    QHash<QString, const EsmFile*> nameMap;
+    nameMap.reserve(mFiles.size());
+    for (const EsmFile* file : mFiles)
+        nameMap.insert(file->fileName().toLower(), file);
+
+    std::vector<std::vector<const EsmFile*>> gameFileCache(mFiles.size());
+    for (int i = 0; i < mFiles.size(); ++i)
+    {
+        for (const QString& gameFile : mFiles.at(i)->gameFiles())
+        {
+            auto it = nameMap.find(gameFile.toLower());
+            if (it != nameMap.end())
+                gameFileCache[i].push_back(*it);
+        }
+    }
+
     std::unordered_set<const EsmFile*> moved;
+
     for (int i = mFiles.size() - 1; i > firstModifiable;)
     {
         const auto file = mFiles.at(i);
@@ -638,10 +656,10 @@ void ContentSelectorModel::ContentModel::sortFiles()
             for (int j = firstModifiable; j < i; ++j)
             {
                 const EsmFile* addonFile = mFiles.at(j);
-                const QStringList& gameFiles = addonFile->gameFiles();
+                const std::vector<const EsmFile*>& gameFiles = gameFileCache[j];
                 // All addon files are implicitly dependent on the game file
                 // so that they don't accidentally become the game file
-                if (gameFiles.contains(file->fileName(), Qt::CaseInsensitive) || file == mGameFile
+                if (std::find(gameFiles.begin(), gameFiles.end(), file) != gameFiles.end() || file == mGameFile
                     || (sortExpansions && file == tribunalFile && addonFile == bloodmoonFile))
                 {
                     index = j;
