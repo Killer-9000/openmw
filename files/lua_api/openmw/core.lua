@@ -200,6 +200,17 @@
 -- object:activateBy(self)
 
 ---
+-- Lock the object.
+-- @function [parent=#GameObject] lock
+-- @param self
+-- @param #number lockLevel The level of the lock
+
+---
+-- Unlock the object.
+-- @function [parent=#GameObject] unlock
+-- @param self
+
+---
 -- Add new local script to the object.
 -- Can be called only from a global script. Script should be specified in a content
 -- file (omwgame/omwaddon/omwscripts) with a CUSTOM flag. Scripts can not be attached to Statics.
