@@ -354,6 +354,8 @@ namespace MWLua
                 if (objPtr.getRefData().activate())
                     MWBase::Environment::get().getLuaManager()->objectActivated(objPtr, actorPtr);
             };
+            objectT["lock"] = [](const ObjectT& object, int lockLevel) { object.ptr().getCellRef().lock(lockLevel); };
+            objectT["unlock"] = [](const ObjectT& object) { object.ptr().getCellRef().unlock(); };
 
             auto isEnabled = [](const ObjectT& o) { return o.ptr().getRefData().isEnabled(); };
             auto setEnabled = [context](const GObject& object, bool enable) {
