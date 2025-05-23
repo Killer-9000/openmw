@@ -266,13 +266,11 @@ namespace MWGui
             //   * the new item has a different charge
             if (currentSpell.mType != Spell::Type_EnchantedItem)
                 break;
-            else
-            {
-                const Spell& nextSpell = mSpellView->getModel()->getItem(selected);
-                if (nextSpell.mType != Spell::Type_EnchantedItem || nextSpell.mName != currentSpell.mName
-                    || nextSpell.mCostColumn != currentSpell.mCostColumn)
-                    break;
-            }
+
+            const Spell& nextSpell = mSpellView->getModel()->getItem(selected);
+            if (nextSpell.mType != Spell::Type_EnchantedItem || nextSpell.mName != currentSpell.mName
+                || nextSpell.mCostColumn != currentSpell.mCostColumn)
+                break;
         }
 
         // Only trigger the selection event if the selection is actually changing.
