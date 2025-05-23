@@ -247,35 +247,38 @@ namespace MWGui
             return;
 
         SpellModel::ModelIndex selected = mSpellView->getModel()->getSelectedIndex();
-        if (selected < 0)
-            selected = 0;
-
         int currentSelected = selected;
-        const Spell& currentSpell = mSpellView->getModel()->getItem(currentSelected);
 
-        // Search for a valid selection in the correct direction
-        for (int i = 0; i < itemCount; i++)
+        // If we have a selected index, search for a valid selection in the target direction
+        if (selected >= 0)
         {
-            selected += next ? 1 : -1;
-            selected = (selected + itemCount) % itemCount;
+            const Spell& currentSpell = mSpellView->getModel()->getItem(currentSelected);
+            for (int i = 0; i < itemCount; i++)
+            {
+                selected += next ? 1 : -1;
+                selected = (selected + itemCount) % itemCount;
 
-            // We can keep this selection if:
-            //   * we're not switching off of an enchanted item
-            //   * we're not switching to an enchanted item
-            //   * the new item has a different name
-            //   * the new item has a different charge
-            if (currentSpell.mType != Spell::Type_EnchantedItem)
-                break;
+                // We can keep this selection if:
+                //   * we're not switching off of an enchanted item
+                //   * we're not switching to an enchanted item
+                //   * the new item has a different name
+                //   * the new item has a different charge
+                if (currentSpell.mType != Spell::Type_EnchantedItem)
+                    break;
 
-            const Spell& nextSpell = mSpellView->getModel()->getItem(selected);
-            if (nextSpell.mType != Spell::Type_EnchantedItem || nextSpell.mName != currentSpell.mName
-                || nextSpell.mCostColumn != currentSpell.mCostColumn)
-                break;
+                const Spell& nextSpell = mSpellView->getModel()->getItem(selected);
+                if (nextSpell.mType != Spell::Type_EnchantedItem || nextSpell.mName != currentSpell.mName
+                    || nextSpell.mCostColumn != currentSpell.mCostColumn)
+                    break;
+            }
         }
+        // Otherwise, the first selection is always index 0
+        else
+            selected = 0;
 
         // Only trigger the selection event if the selection is actually changing.
         // The itemCount check earlier ensures we have at least one spell to select.
-        if (MWBase::Environment::get().getWindowManager()->getSelectedSpell().empty() || (selected != currentSelected))
+        if (selected != currentSelected)
         {
             const Spell& selectedSpell = mSpellView->getModel()->getItem(selected);
             if (selectedSpell.mType == Spell::Type_EnchantedItem)
