@@ -168,7 +168,8 @@ namespace LuaUtil
         template <typename T, typename... Args>
         std::optional<T> callInterface(std::string_view interfaceName, std::string_view identifier, const Args&... args)
         {
-            auto I = mPublicInterfaces.get<sol::optional<sol::table>>(interfaceName);
+            LoadedData& data = ensureLoaded();
+            auto I = data.mPublicInterfaces.get<sol::optional<sol::table>>(interfaceName);
             if (I)
             {
                 auto o = I->get_or<sol::object>(identifier, sol::nil);

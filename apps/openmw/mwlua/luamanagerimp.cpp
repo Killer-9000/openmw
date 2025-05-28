@@ -5,8 +5,6 @@
 #include <MyGUI_InputManager.h>
 #include <osg/Stats>
 
-#include "sol/state_view.hpp"
-
 #include <components/debug/debuglog.hpp>
 
 #include <components/esm/luascripts.hpp>
@@ -497,41 +495,43 @@ namespace MWLua
         const MWWorld::Ptr& ammo, int attackType, float attackStrength, float damage, bool isHealth,
         const osg::Vec3f& hitPos, bool successful, MWMechanics::DamageSourceType sourceType)
     {
-        sol::table damageTable = mLua.newTable();
-        if (isHealth)
-            damageTable["health"] = damage;
-        else
-            damageTable["fatigue"] = damage;
+        mLua.protectedCall([&](LuaUtil::LuaView& view) {
+            sol::table damageTable = view.newTable();
+            if (isHealth)
+                damageTable["health"] = damage;
+            else
+                damageTable["fatigue"] = damage;
 
-        sol::table data = mLua.newTable();
-        if (!attacker.isEmpty())
-            data["attacker"] = LObject(attacker);
-        if (!weapon.isEmpty())
-            data["weapon"] = LObject(weapon);
-        if (!ammo.isEmpty())
-            data["ammo"] = LObject(weapon);
-        data["type"] = attackType;
-        data["strength"] = attackStrength;
-        data["damage"] = damageTable;
-        data["hitPos"] = hitPos;
-        data["successful"] = successful;
-        switch (sourceType)
-        {
-            case MWMechanics::DamageSourceType::Unspecified:
-                data["sourceType"] = "unspecified";
-                break;
-            case MWMechanics::DamageSourceType::Melee:
-                data["sourceType"] = "melee";
-                break;
-            case MWMechanics::DamageSourceType::Ranged:
-                data["sourceType"] = "ranged";
-                break;
-            case MWMechanics::DamageSourceType::Magical:
-                data["sourceType"] = "magic";
-                break;
-        }
+            sol::table data = view.newTable();
+            if (!attacker.isEmpty())
+                data["attacker"] = LObject(attacker);
+            if (!weapon.isEmpty())
+                data["weapon"] = LObject(weapon);
+            if (!ammo.isEmpty())
+                data["ammo"] = LObject(weapon);
+            data["type"] = attackType;
+            data["strength"] = attackStrength;
+            data["damage"] = damageTable;
+            data["hitPos"] = hitPos;
+            data["successful"] = successful;
+            switch (sourceType)
+            {
+                case MWMechanics::DamageSourceType::Unspecified:
+                    data["sourceType"] = "unspecified";
+                    break;
+                case MWMechanics::DamageSourceType::Melee:
+                    data["sourceType"] = "melee";
+                    break;
+                case MWMechanics::DamageSourceType::Ranged:
+                    data["sourceType"] = "ranged";
+                    break;
+                case MWMechanics::DamageSourceType::Magical:
+                    data["sourceType"] = "magic";
+                    break;
+            }
 
-        sendLocalEvent(victim, "Hit", data);
+            sendLocalEvent(victim, "Hit", data);
+        });
     }
 
     void LuaManager::objectAddedToScene(const MWWorld::Ptr& ptr)
