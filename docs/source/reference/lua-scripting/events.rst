@@ -132,24 +132,6 @@ Example:
         core:sendGlobalEvent('ModifyItemCondition', {actor = self, item = item, amount: -1})
     end
 
-Item events
------------
-
-**ModifyItemCondition**
-
-Any script can send ``ModifyItemCondition`` events to global to adjust the condition of an item.
-
-Example:
-
-.. code-block:: Lua
-
-    local item = Actor.getEquipment(actor, Actor.EQUIPMENT_SLOT.CarriedLeft)
-    if item then
-        -- Reduce condition by 1
-        -- Note that actor should be included, if applicable, to allow forcibly unequipping items whose condition is reduced to 0
-        core:sendGlobalEvent('ModifyItemCondition', {actor = self, item = item, amount: -1})
-    end
-
 UI events
 ---------
 
