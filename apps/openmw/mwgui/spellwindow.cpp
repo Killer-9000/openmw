@@ -246,14 +246,16 @@ namespace MWGui
         if (itemCount == 0)
             return;
 
-        SpellModel::ModelIndex nextIndex = mSpellView->getModel()->getSelectedIndex();
-        SpellModel::ModelIndex currentIndex = nextIndex;
+        SpellModel::ModelIndex nextIndex;
+        SpellModel::ModelIndex currentIndex = mSpellView->getModel()->getSelectedIndex();
 
         // If we have a selected index, search for a valid selection in the target direction
-        if (nextIndex >= 0)
+        if (currentIndex >= 0)
         {
             MWWorld::ContainerStore store;
             const Spell& currentSpell = mSpellView->getModel()->getItem(currentIndex);
+
+            nextIndex = currentIndex;
             for (int i = 0; i < itemCount; i++)
             {
                 nextIndex += next ? 1 : -1;
