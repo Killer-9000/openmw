@@ -252,6 +252,7 @@ namespace MWGui
         // If we have a selected index, search for a valid selection in the target direction
         if (nextIndex >= 0)
         {
+            MWWorld::ContainerStore store;
             const Spell& currentSpell = mSpellView->getModel()->getItem(currentIndex);
             for (int i = 0; i < itemCount; i++)
             {
@@ -261,14 +262,12 @@ namespace MWGui
                 // We can keep this selection if:
                 //   * we're not switching off of an enchanted item
                 //   * we're not switching to an enchanted item
-                //   * the new item has a different name
-                //   * the new item has a different charge
+                //   * the next item wouldn't stack with the current item
                 if (currentSpell.mType != Spell::Type_EnchantedItem)
                     break;
 
                 const Spell& nextSpell = mSpellView->getModel()->getItem(nextIndex);
-                if (nextSpell.mType != Spell::Type_EnchantedItem || nextSpell.mName != currentSpell.mName
-                    || nextSpell.mCostColumn != currentSpell.mCostColumn)
+                if (nextSpell.mType != Spell::Type_EnchantedItem || !store.stacks(currentSpell.mItem, nextSpell.mItem))
                     break;
             }
         }
