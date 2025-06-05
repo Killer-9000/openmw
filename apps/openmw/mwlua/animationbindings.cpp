@@ -132,7 +132,7 @@ namespace MWLua
                 { "RightArm", BoneGroup::BoneGroup_RightArm },
             }));
 
-        api["hasAnimation"] = [](const LObject& object) -> bool {
+        api["hasAnimation"] = [](const Object& object) -> bool {
             return MWBase::Environment::get().getWorld()->getAnimation(object.ptr()) != nullptr;
         };
 
@@ -144,22 +144,22 @@ namespace MWLua
             mechanics->skipAnimation(ptr);
         };
 
-        api["getTextKeyTime"] = [](const LObject& object, std::string_view key) -> sol::optional<float> {
+        api["getTextKeyTime"] = [](const Object& object, std::string_view key) -> sol::optional<float> {
             float time = getConstAnimationOrThrow(object)->getTextKeyTime(key);
             if (time >= 0.f)
                 return time;
             return sol::nullopt;
         };
-        api["isPlaying"] = [](const LObject& object, std::string_view groupname) {
+        api["isPlaying"] = [](const Object& object, std::string_view groupname) {
             return getConstAnimationOrThrow(object)->isPlaying(groupname);
         };
-        api["getCurrentTime"] = [](const LObject& object, std::string_view groupname) -> sol::optional<float> {
+        api["getCurrentTime"] = [](const Object& object, std::string_view groupname) -> sol::optional<float> {
             float time = getConstAnimationOrThrow(object)->getCurrentTime(groupname);
             if (time >= 0.f)
                 return time;
             return sol::nullopt;
         };
-        api["isLoopingAnimation"] = [](const LObject& object, std::string_view groupname) {
+        api["isLoopingAnimation"] = [](const Object& object, std::string_view groupname) {
             return getConstAnimationOrThrow(object)->isLoopingAnimation(groupname);
         };
         api["cancel"] = [](const SelfObject& object, std::string_view groupname) {
@@ -169,19 +169,19 @@ namespace MWLua
             return getMutableAnimationOrThrow(object)->setLoopingEnabled(groupname, enabled);
         };
         // MWRender::Animation::getInfo can also return the current speed multiplier, but this is never used.
-        api["getCompletion"] = [](const LObject& object, std::string_view groupname) -> sol::optional<float> {
+        api["getCompletion"] = [](const Object& object, std::string_view groupname) -> sol::optional<float> {
             float completion = 0.f;
             if (getConstAnimationOrThrow(object)->getInfo(groupname, &completion))
                 return completion;
             return sol::nullopt;
         };
-        api["getLoopCount"] = [](const LObject& object, std::string groupname) -> sol::optional<size_t> {
+        api["getLoopCount"] = [](const Object& object, std::string groupname) -> sol::optional<size_t> {
             size_t loops = 0;
             if (getConstAnimationOrThrow(object)->getInfo(groupname, nullptr, nullptr, &loops))
                 return loops;
             return sol::nullopt;
         };
-        api["getSpeed"] = [](const LObject& object, std::string groupname) -> sol::optional<float> {
+        api["getSpeed"] = [](const Object& object, std::string groupname) -> sol::optional<float> {
             float speed = 0.f;
             if (getConstAnimationOrThrow(object)->getInfo(groupname, nullptr, &speed, nullptr))
                 return speed;
@@ -190,7 +190,7 @@ namespace MWLua
         api["setSpeed"] = [](const SelfObject& object, std::string groupname, const FiniteFloat speed) {
             getMutableAnimationOrThrow(object)->adjustSpeedMult(groupname, speed);
         };
-        api["getActiveGroup"] = [](const LObject& object, MWRender::BoneGroup boneGroup) -> std::string_view {
+        api["getActiveGroup"] = [](const Object& object, MWRender::BoneGroup boneGroup) -> std::string_view {
             if (boneGroup < 0 || boneGroup >= BoneGroup::Num_BoneGroups)
                 throw std::runtime_error("Invalid bonegroup: " + std::to_string(boneGroup));
             return getConstAnimationOrThrow(object)->getActiveGroup(boneGroup);
@@ -238,13 +238,13 @@ namespace MWLua
                 forceLoop || animation->isLoopingAnimation(lowerGroup));
         };
 
-        api["hasGroup"] = [](const LObject& object, std::string_view groupname) -> bool {
+        api["hasGroup"] = [](const Object& object, std::string_view groupname) -> bool {
             const MWRender::Animation* anim = getConstAnimationOrThrow(object);
             return anim->hasAnimation(groupname);
         };
 
         // Note: This checks the nodemap, and does not read the scene graph itself, and so should be thread safe.
-        api["hasBone"] = [](const LObject& object, std::string_view bonename) -> bool {
+        api["hasBone"] = [](const Object& object, std::string_view bonename) -> bool {
             const MWRender::Animation* anim = getConstAnimationOrThrow(object);
             return anim->getNode(bonename) != nullptr;
         };
