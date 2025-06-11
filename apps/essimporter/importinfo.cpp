@@ -1,5 +1,7 @@
 #include "importinfo.hpp"
 
+#include <iostream>
+
 #include <components/esm3/esmreader.hpp>
 
 namespace ESSImport
