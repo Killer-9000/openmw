@@ -79,7 +79,7 @@ namespace ESM
                     isDeleted = true;
                     break;
                 default:
-                    esm.cacheSubName();
+                    esm.setCacheSubName(true);
                     isLoaded = true;
                     break;
             }

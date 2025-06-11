@@ -1118,7 +1118,7 @@ namespace MWWorld
 
         while (reader.isNextSub("MVRF"))
         {
-            reader.cacheSubName();
+            reader.setCacheSubName(true);
             ESM::RefNum refnum = reader.getFormId(true, "MVRF");
             ESM::RefId movedToId = reader.getCellId();
             if (!reader.applyContentFileMapping(refnum))

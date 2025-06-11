@@ -257,8 +257,8 @@ namespace ESM
 
         bool peekNextSub(NAME name);
 
-        // Store the current subrecord name for the next call of getSubName()
-        void cacheSubName() { mCtx.subCached = true; }
+        // Set or unset the cache of current subrecord name for the next call of getSubName()
+        void setCacheSubName(bool cached) { mCtx.subCached = cached; }
 
         // Read subrecord name. This gets called a LOT, so I've optimized it
         // slightly.
