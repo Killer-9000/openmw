@@ -22,7 +22,7 @@ namespace ESSImport
                           << std::endl;
                 shownFormatWarning = true;
             }
-            esm.setCacheSubName(false);
+            esm.getSubName();
             esm.skipHSub();
 
             mInfo = ESM::RefId();

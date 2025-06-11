@@ -114,7 +114,7 @@ namespace ESM
                     isDeleted = true;
                     break;
                 default:
-                    esm.setCacheSubName(true);
+                    esm.cacheSubName();
                     isLoaded = true;
                     break;
             }
@@ -171,7 +171,7 @@ namespace ESM
                     esm.getHT(mRefNumCounter);
                     break;
                 default:
-                    esm.setCacheSubName(true);
+                    esm.cacheSubName();
                     isLoaded = true;
                     break;
             }
