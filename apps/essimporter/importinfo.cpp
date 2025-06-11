@@ -15,15 +15,8 @@ namespace ESSImport
             // XNAM is probably the number of the topic response within the topic record's linked list.
             // Resolving this value will likely require loading Morrowind.esm.
 
-            static bool formatWarningDisplayed = [&] {
-                std::cout << "Warning: Old save format (re-save in a newer version for better compatibility)"
-                          << std::endl;
-                return true;
-            }();
-
             esm.getSubName();
             esm.skipHSub();
-
             mInfo = ESM::RefId();
         }
         else
