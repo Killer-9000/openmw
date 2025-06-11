@@ -260,7 +260,7 @@ namespace ESSImport
         void write(ESM::ESMWriter& esm) override
         {
             esm.startRecord(ESM::REC_ASPL);
-            esm.writeHNString("ID__", mSelectedSpell);
+            esm.writeHNRefId("ID__", ESM::RefId::stringRefId(mSelectedSpell));
             esm.endRecord(ESM::REC_ASPL);
         }
 
