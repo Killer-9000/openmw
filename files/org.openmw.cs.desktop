@@ -8,4 +8,4 @@ TryExec=openmw-cs
 Exec=openmw-cs
 Categories=Game;RolePlaying;
 Keywords=Morrowind;Construction Set;Creation Kit Editor;Set;Kit;
-StartupWMClass=openmw-cs.x86_64
+StartupWMClass=openmw-cs

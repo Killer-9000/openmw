@@ -8,4 +8,4 @@ TryExec=openmw-launcher
 Exec=openmw-launcher
 Icon=openmw
 Categories=Game;RolePlaying;
-StartupWMClass=openmw-cs.x86_64
+StartupWMClass=openmw-launcher
