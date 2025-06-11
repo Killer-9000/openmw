@@ -376,7 +376,7 @@ namespace ESSImport
             esm.startRecord(ESM::REC_DCOU);
             for (auto it = mKillCounter.begin(); it != mKillCounter.end(); ++it)
             {
-                esm.writeHNString("ID__", it->first);
+                esm.writeHNRefId("ID__", ESM::RefId::stringRefId(it->first));
                 esm.writeHNT("COUN", it->second);
             }
             esm.endRecord(ESM::REC_DCOU);
