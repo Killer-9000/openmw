@@ -16,7 +16,7 @@ namespace ESSImport
             static bool shownFormatWarning = false;
             if (!shownFormatWarning)
             {
-                std::cout << "Warning: old save format (Re-save in a newer version for better compatibility)"
+                std::cout << "Warning: Old save format (re-save in a newer version for better compatibility)"
                           << std::endl;
                 shownFormatWarning = true;
             }
