@@ -1,4 +1,5 @@
-#!/bin/sh -ex
+#!/usr/bin/env bash
+set -ex
 
 export HOMEBREW_NO_EMOJI=1
 export HOMEBREW_NO_INSTALL_CLEANUP=1

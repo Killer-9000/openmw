@@ -24,7 +24,7 @@ fi
 
 command -v unixPathAsWindows >/dev/null 2>&1 || function unixPathAsWindows {
     if command -v cygpath >/dev/null 2>&1; then
-        cygpath -w $1
+        cygpath -w "$1"
     else
         echo "$1" | sed "s,^/\([^/]\)/,\\1:/," | sed "s,/,\\\\,g"
     fi
@@ -33,6 +33,7 @@ command -v unixPathAsWindows >/dev/null 2>&1 || function unixPathAsWindows {
 
 # capture CMD environment in a shell with MSVC activated
 cmd //c "$(unixPathAsWindows "$(dirname "${BASH_SOURCE[0]}")")\ActivateMSVC.bat" "&&" "bash" "-c" "declare -px > declared_env.sh"
+# shellcheck disable=SC1091
 source ./declared_env.sh
 rm declared_env.sh
 
