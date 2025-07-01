@@ -35,7 +35,9 @@ namespace MWSound
         struct
         {
             bool SOFT_source_spatialize : 1;
-        } AL = { false };
+            bool SOFT_direct_channels_remix : 1;
+            bool SOFT_UHJ : 1;
+        } AL = { false, false, false };
 
         typedef std::deque<ALuint> IDDq;
         IDDq mFreeSources;

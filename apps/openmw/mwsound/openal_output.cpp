@@ -15,6 +15,7 @@
 #include <components/misc/constants.hpp>
 #include <components/misc/resourcehelpers.hpp>
 #include <components/misc/thread.hpp>
+#include <components/settings/values.hpp>
 #include <components/vfs/manager.hpp>
 
 #include "loudness.hpp"
@@ -831,6 +832,8 @@ namespace MWSound
         }
 
         AL.SOFT_source_spatialize = alIsExtensionPresent("AL_SOFT_source_spatialize");
+        AL.SOFT_direct_channels_remix = alIsExtensionPresent("AL_SOFT_direct_channels_remix");
+        AL.SOFT_UHJ = alIsExtensionPresent("AL_SOFT_UHJ");
 
         ALCuint maxtotal;
         ALCint maxmono = 0, maxstereo = 0;
@@ -1116,6 +1119,23 @@ namespace MWSound
         if (AL.SOFT_source_spatialize)
             alSourcei(source, AL_SOURCE_SPATIALIZE_SOFT, AL_FALSE);
 
+        if (AL.SOFT_direct_channels_remix && AL.SOFT_UHJ)
+        {
+            if (Settings::sound().mStereoMix.get() == Settings::StereoMix::Direct)
+            {
+                alSourcei(source, AL_DIRECT_CHANNELS_SOFT, AL_REMIX_UNMATCHED_SOFT);
+            }
+            else if (Settings::sound().mStereoMix.get() == Settings::StereoMix::SuperStereo)
+            {
+                alSourcef(source, AL_SUPER_STEREO_WIDTH_SOFT, Settings::sound().mSuperStereoWidth.get());
+                alSourcei(source, AL_STEREO_MODE_SOFT, AL_SUPER_STEREO_SOFT);
+            }
+            else
+            {
+                alSourcei(source, AL_DIRECT_CHANNELS_SOFT, AL_FALSE);
+            }
+        };
+
         if (useenv)
         {
             if (mWaterFilter)
@@ -1153,6 +1173,12 @@ namespace MWSound
         alSourcei(source, AL_LOOPING, loop ? AL_TRUE : AL_FALSE);
         if (AL.SOFT_source_spatialize)
             alSourcei(source, AL_SOURCE_SPATIALIZE_SOFT, AL_TRUE);
+
+        if (AL.SOFT_direct_channels_remix && AL.SOFT_UHJ)
+        {
+            alSourcei(source, AL_STEREO_MODE_SOFT, AL_NORMAL_SOFT);
+            alSourcei(source, AL_DIRECT_CHANNELS_SOFT, AL_FALSE);
+        };
 
         if ((pos - mListenerPos).length2() > maxdist * maxdist)
             gain = 0.0f;

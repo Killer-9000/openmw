@@ -119,6 +119,7 @@ namespace Settings
         static void set(std::string_view setting, std::string_view category, const MyGUI::Colour& value);
         static void set(std::string_view setting, std::string_view category, SceneUtil::LightingMethod value);
         static void set(std::string_view setting, std::string_view category, HrtfMode value);
+        static void set(std::string_view setting, std::string_view category, StereoMix value);
         static void set(std::string_view setting, std::string_view category, WindowMode value);
         static void set(std::string_view setting, std::string_view category, SDLUtil::VSyncMode value);
 
@@ -245,6 +246,17 @@ namespace Settings
         if (value > 0)
             return HrtfMode::Enable;
         return HrtfMode::Disable;
+    }
+
+    template <>
+    inline StereoMix Manager::getImpl<StereoMix>(std::string_view setting, std::string_view category)
+    {
+        const int value = getInt(setting, category);
+        if (value < 0)
+            return StereoMix::Direct;
+        if (value > 0)
+            return StereoMix::SuperStereo;
+        return StereoMix::PanningVirtualization;
     }
 
     template <>

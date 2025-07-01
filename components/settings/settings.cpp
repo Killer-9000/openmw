@@ -119,6 +119,23 @@ namespace Settings
             Log(Debug::Warning) << "Invalid HRTF mode value: " << static_cast<int>(value) << ", fallback to auto (-1)";
             return -1;
         }
+
+        int toInt(StereoMix value)
+        {
+            switch (value)
+            {
+                case StereoMix::Direct:
+                    return -1;
+                case StereoMix::PanningVirtualization:
+                    return 0;
+                case StereoMix::SuperStereo:
+                    return 1;
+            }
+
+            Log(Debug::Warning) << "Invalid StereoMix value: " << static_cast<int>(value)
+                                << ", fallback to direct (-1)";
+            return -1;
+        }
     }
 
     CategorySettingValueMap Manager::mDefaultSettings = CategorySettingValueMap();
@@ -499,6 +516,11 @@ namespace Settings
     }
 
     void Manager::set(std::string_view setting, std::string_view category, HrtfMode value)
+    {
+        setInt(setting, category, toInt(value));
+    }
+
+    void Manager::set(std::string_view setting, std::string_view category, StereoMix value)
     {
         setInt(setting, category, toInt(value));
     }
