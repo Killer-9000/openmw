@@ -20,7 +20,8 @@ namespace MWLua
             : LocalScripts(lua, obj)
             , mInputProcessor(this)
         {
-            registerEngineHandlers({ &mConsoleCommandHandlers, &mOnFrameHandlers, &mQuestUpdate, &mUiModeChanged });
+            registerEngineHandlers(
+                { &mConsoleCommandHandlers, &mOnFrameHandlers, &mQuestUpdate, &mUiModeChanged, &mOnInfoGetText });
         }
 
         void processInputEvent(const MWBase::LuaManager::InputEvent& event)
@@ -47,6 +48,11 @@ namespace MWLua
                 callEngineHandlers(mUiModeChanged, byLuaAction, LObject(arg));
         }
 
+        void onInfoGetText(ObjectId arg, const std::string_view infoId)
+        {
+            callEngineHandlers(mOnInfoGetText, LObject(arg), infoId);
+        }
+
     private:
         friend class MWLua::InputProcessor<PlayerScripts>;
         InputProcessor<PlayerScripts> mInputProcessor;
@@ -54,6 +60,7 @@ namespace MWLua
         EngineHandlerList mOnFrameHandlers{ "onFrame" };
         EngineHandlerList mQuestUpdate{ "onQuestUpdate" };
         EngineHandlerList mUiModeChanged{ "_onUiModeChanged" };
+        EngineHandlerList mOnInfoGetText{ "onInfoGetText" };
     };
 
 }

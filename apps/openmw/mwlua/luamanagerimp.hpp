@@ -80,6 +80,7 @@ namespace MWLua
         {
             mEngineEvents.addToQueue(EngineEvents::OnConsume{ getId(actor), getId(consumable) });
         }
+        void onInfoGetText(const MWWorld::Ptr& actor, const ESM::RefId& infoId) override;
         void objectActivated(const MWWorld::Ptr& object, const MWWorld::Ptr& actor) override
         {
             mEngineEvents.addToQueue(EngineEvents::OnActivate{ getId(actor), getId(object) });

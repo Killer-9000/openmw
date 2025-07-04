@@ -413,6 +413,16 @@ namespace MWLua
             playerScripts->uiModeChanged(argId, false);
     }
 
+    void LuaManager::onInfoGetText(const MWWorld::Ptr& actor, const ESM::RefId& infoId)
+    {
+        if (mPlayer.isEmpty() || actor.isEmpty())
+            return;
+
+        PlayerScripts* playerScripts = dynamic_cast<PlayerScripts*>(mPlayer.getRefData().getLuaScripts());
+        if (playerScripts)
+            playerScripts->onInfoGetText(getId(actor), infoId.serializeText());
+    }
+
     void LuaManager::actorDied(const MWWorld::Ptr& actor)
     {
         if (actor.isEmpty())
