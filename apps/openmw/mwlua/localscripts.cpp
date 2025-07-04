@@ -143,6 +143,14 @@ namespace MWLua
             else
                 return ai.isFleeing();
         };
+        selfAPI["_setForceRun"] = [](SelfObject& self, bool state) {
+            const MWWorld::Ptr& ptr = self.ptr();
+            ptr.getClass().getCreatureStats(ptr).setMovementFlag(MWMechanics::CreatureStats::Flag_ForceRun, state);
+        };
+        selfAPI["_getForceRun"] = [](SelfObject& self) {
+            const MWWorld::Ptr& ptr = self.ptr();
+            return ptr.getClass().getCreatureStats(ptr).getMovementFlag(MWMechanics::CreatureStats::Flag_ForceRun);
+        };
         selfAPI["_getActiveAiPackage"] = [](SelfObject& self) -> sol::optional<std::shared_ptr<AiPackage>> {
             const MWWorld::Ptr& ptr = self.ptr();
             MWMechanics::AiSequence& ai = ptr.getClass().getCreatureStats(ptr).getAiSequence();
