@@ -433,6 +433,10 @@
 -- @field #SkillIncreasesForSpecializationStats skillIncreasesForSpecialization The NPC's attribute contributions towards the next level up. Values affect the graphic used on the level up screen.
 
 ---
+-- @type ReputationStat
+-- @field #number current The actor's current Reputation. Must be a number in the range of 0-255.
+
+---
 -- @type DynamicStat
 -- @field #number base
 -- @field #number current
@@ -735,6 +739,7 @@
 -- @param openmw.core#GameObject actor
 -- @return #LevelStat
 
+
 --- The actor's stats.
 -- @field [parent=#Actor] #ActorStats stats
 
@@ -742,6 +747,9 @@
 -- @type NpcStats
 -- @extends ActorStats
 -- @field #SkillStats skills
+-- @field #ReputationStat reputation
+
+
 
 
 --------------------------------------------------------------------------------
