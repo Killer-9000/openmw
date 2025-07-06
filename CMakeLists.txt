@@ -142,8 +142,16 @@ else()
 endif()
 option(OSG_STATIC "Link static build of OpenSceneGraph into the binaries" ${_osg_static_default})
 
+# variable to easily check if vcpkg is being used
+if(CMAKE_TOOLCHAIN_FILE MATCHES ".*[vV][cC][pP][kK][gG].*")
+    set(USING_VCPKG TRUE)
+else()
+    set(USING_VCPKG FALSE)
+endif()
+
 option(OPENMW_USE_SYSTEM_MYGUI "Use system provided mygui library" ON)
-if(OPENMW_USE_SYSTEM_MYGUI)
+# on windows the "system provided" mygui from vcpkg is static
+if(OPENMW_USE_SYSTEM_MYGUI AND NOT USING_VCPKG)
     set(_mygui_static_default OFF)
 else()
     set(_mygui_static_default ON)
