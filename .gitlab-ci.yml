@@ -537,6 +537,8 @@ Ubuntu_GCC_integration_tests_asan:
 
 macOS14_Xcode15_amd64:
   extends: .MacOS
+  rules:
+    - if: $CI_PROJECT_ID == "7107382" && $CI_PIPELINE_SOURCE == "schedule"
   image: macos-14-xcode-15
   tags:
     - saas-macos-medium-m1
