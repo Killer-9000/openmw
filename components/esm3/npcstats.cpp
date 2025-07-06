@@ -11,6 +11,7 @@ namespace ESM
         , mRank(-1)
         , mReputation(0)
     {
+        int x = 12.0;
     }
 
     void NpcStats::load(ESMReader& esm)
