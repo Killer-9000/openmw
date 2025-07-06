@@ -10,10 +10,21 @@ stages:
 
 workflow:
   rules:
+    - changes:
+        - docs/**/*
+        - files/data/**/*
+        - files/data-mw/**/*
+        - files/lua_api/**/*
+        - manual/**/*
+        - '*.md'
+        - LICENSE
+      when: never
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: always
     - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
       when: never
     - if: $CI_COMMIT_BRANCH
+      when: always
 
 # https://blog.nimbleways.com/let-s-make-faster-gitlab-ci-cd-pipelines/
 variables:
