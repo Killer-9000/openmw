@@ -166,4 +166,22 @@ namespace CSVRender
     {
         return mAlteredHeight[static_cast<unsigned int>(col * ESM::Land::LAND_SIZE + row)];
     }
+
+    const ESM4::Land* TerrainStorage::getEsm4Land(ESM::ExteriorCellLocation cellLocation) const
+    {
+        assert(false && "ESM4 land not supported by CS");
+        return nullptr;
+    }
+
+    const ESM4::LandTexture* TerrainStorage::getEsm4LandTexture(ESM::RefId ltexId) const
+    {
+        assert(false && "ESM4 land not supported by CS");
+        return nullptr;
+    }
+
+    const ESM4::TextureSet* TerrainStorage::getEsm4TextureSet(ESM::RefId txstId) const
+    {
+        assert(false && "ESM4 land not supported by CS");
+        return nullptr;
+    }
 }
