@@ -128,10 +128,9 @@ namespace CSVRender
         mMarkerNodes.insert(sceneNodes.begin(), sceneNodes.end());
 
         osg::ref_ptr<osg::Node> rotateMarkers = mMarkerNodes["rotateMarkers"];
-        osg::StateSet* rotateState = rotateMarkers->getStateSet();
         osg::ClipPlane* clip = new osg::ClipPlane(0);
         rotateMarkers->setCullCallback(new ToCamera(clip));
-        rotateState->setAttributeAndModes(clip, osg::StateAttribute::ON);
+        rotateMarkers->getStateSet()->setAttributeAndModes(clip, osg::StateAttribute::ON);
     }
 
     void ObjectMarker::toggleVisibility()
