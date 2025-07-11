@@ -28,7 +28,7 @@ namespace
 
         void apply(osg::Geometry& node) override
         {
-            osg::StateSet* state = node.getOrCreateStateSet();
+            osg::StateSet* state = node.getStateSet();
             if (state->getAttribute(osg::StateAttribute::MATERIAL))
                 mMap.emplace(node.getName(), &node);
 
@@ -114,7 +114,7 @@ namespace CSVRender
 
         for (const auto& [name, node] : mMarkerNodes)
         {
-            osg::StateSet* state = node->getOrCreateStateSet();
+            osg::StateSet* state = node->getStateSet();
             osg::Material* mat = static_cast<osg::Material*>(state->getAttribute(osg::StateAttribute::MATERIAL));
             osg::Vec4f emis = mat->getEmission(osg::Material::FRONT_AND_BACK);
             mat->setEmission(osg::Material::FRONT_AND_BACK, emis / 4);
@@ -128,10 +128,10 @@ namespace CSVRender
         mMarkerNodes.insert(sceneNodes.begin(), sceneNodes.end());
 
         osg::ref_ptr<osg::Node> rotateMarkers = mMarkerNodes["rotateMarkers"];
-        osg::StateSet* rotateState = rotateMarkers->getOrCreateStateSet();
+        osg::StateSet* rotateState = rotateMarkers->getStateSet();
         osg::ClipPlane* clip = new osg::ClipPlane(0);
         rotateMarkers->setCullCallback(new ToCamera(clip));
-        rotateState->setAttributeAndModes(clip, osg::StateAttribute::OFF | osg::StateAttribute::OVERRIDE);
+        rotateState->setAttributeAndModes(clip, osg::StateAttribute::ON);
     }
 
     void ObjectMarker::toggleVisibility()
@@ -152,13 +152,6 @@ namespace CSVRender
             return;
         mSubMode = subMode;
         updateSelectionMarker();
-
-        osg::StateSet* rotateState = mMarkerNodes["rotateMarkers"]->getOrCreateStateSet();
-        osg::ClipPlane* clip = static_cast<osg::ClipPlane*>(rotateState->getAttribute(osg::StateAttribute::CLIPPLANE));
-        osg::StateAttribute::Values useClip
-            = mSubMode == Object::Mode_Rotate ? osg::StateAttribute::ON : osg::StateAttribute::OFF;
-
-        rotateState->setAttributeAndModes(clip, useClip | osg::StateAttribute::OVERRIDE);
     }
 
     bool ObjectMarker::hitBehindMarker(const osg::Vec3d& hitPos, osg::ref_ptr<osg::Camera> camera)
@@ -320,7 +313,7 @@ namespace CSVRender
         for (const auto& materialNodeName : targetMaterials)
         {
             osg::ref_ptr<osg::Node> matNode = mMarkerNodes[materialNodeName];
-            osg::StateSet* state = matNode->getOrCreateStateSet();
+            osg::StateSet* state = matNode->getStateSet();
             osg::StateAttribute* matAttr = state->getAttribute(osg::StateAttribute::MATERIAL);
 
             osg::Material* mat = static_cast<osg::Material*>(matAttr);
