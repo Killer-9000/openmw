@@ -57,7 +57,7 @@ namespace
         osg::ref_ptr<osg::ClipPlane> mClipPlane;
     };
 
-    static constexpr std::array<std::string_view, 9> sNodesToHighlight = {
+    static constexpr std::array sNodesToHighlight = (std::to_array<std::string_view>({
         "X_Axis",
         "Y_Axis",
         "Z_Axis",
@@ -67,7 +67,7 @@ namespace
         "X_Axis_Scale",
         "Y_Axis_Scale",
         "Z_Axis_Scale",
-    };
+    }));
 
     constexpr bool isNodeHighlightable(std::string_view nodeName)
     {
