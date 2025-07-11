@@ -7229,7 +7229,7 @@ osg::Group {
           }
           StateSet TRUE {
             osg::StateSet {
-              UniqueID 6 
+              UniqueID 211 
             }
           }
           Children 3 {
