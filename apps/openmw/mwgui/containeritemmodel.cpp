@@ -235,7 +235,7 @@ namespace MWGui
         // check that we don't exceed container capacity
         float weight = item.getClass().getWeight(item) * count;
         if (target.getClass().getCapacity(target)
-            < std::nextafter(target.getClass().getEncumbrance(target) + weight, -std::numeric_limits<float>::max()))
+            < std::nextafterf(target.getClass().getEncumbrance(target) + weight, -std::numeric_limits<float>::max()))
         {
             MWBase::Environment::get().getWindowManager()->messageBox("#{sContentsMessage3}");
             return false;
