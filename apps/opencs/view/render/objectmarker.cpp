@@ -106,7 +106,9 @@ namespace CSVRender
 
         mResourceSystem->getSceneManager()->loadSelectionMarker(mBaseNode, markerData.data(), markerData.size());
 
-        setupCommonMarkerState(mBaseNode);
+        osg::ref_ptr<osg::StateSet> baseNodeState = mBaseNode->getOrCreateStateSet();
+        baseNodeState->setMode(GL_DEPTH_TEST, osg::StateAttribute::OFF | osg::StateAttribute::OVERRIDE);
+        baseNodeState->setRenderBinDetails(1000, "RenderBin");
 
         FindMaterialVisitor matMapper(mMarkerNodes);
 
@@ -218,13 +220,6 @@ namespace CSVRender
         osg::ref_ptr<osg::Group> widgetRoot = mMarkerNodes["unitArrows"]->asGroup();
         for (std::size_t index = widgetRoot->getNumChildren(); index > 0;)
             widgetRoot->getChild(--index)->setNodeMask(Mask_Hidden);
-    }
-
-    void ObjectMarker::setupCommonMarkerState(osg::ref_ptr<osg::Node> node) const
-    {
-        osg::ref_ptr<osg::StateSet> state = node->getOrCreateStateSet();
-        state->setMode(GL_DEPTH_TEST, osg::StateAttribute::OFF | osg::StateAttribute::OVERRIDE);
-        state->setRenderBinDetails(1000, "RenderBin");
     }
 
     void ObjectMarker::addToSelectionHistory(const std::string& refId, bool update)
