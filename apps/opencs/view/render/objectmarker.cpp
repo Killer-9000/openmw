@@ -152,6 +152,7 @@ namespace CSVRender
         if (subMode == mSubMode)
             return;
         mSubMode = subMode;
+        resetMarkerHighlight();
         updateSelectionMarker();
     }
 
