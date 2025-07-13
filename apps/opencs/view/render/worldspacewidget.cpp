@@ -3,7 +3,6 @@
 #include <algorithm>
 #include <set>
 
-#include <QApplication>
 #include <QDragEnterEvent>
 #include <QDragMoveEvent>
 #include <QDropEvent>
