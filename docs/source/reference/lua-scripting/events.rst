@@ -77,9 +77,9 @@ Forces the actor to lose all active invisibility effects.
 
 **Unequip**
 
-Any script can send ``Unequip`` events with the argument ``item`` to any actor, to make that actor unequip an item.
+Any script can send ``Unequip`` events with the argument ``item`` or ``slot`` to any actor, to make that actor unequip an item.
 
-Example:
+The following two examples are equivalent, except the ``item`` variant is guaranteed to only unequip the specified item and won't unequip a different item if the actor's equipment changed during the same frame:
 
 .. code-block:: Lua
 
@@ -87,6 +87,10 @@ Example:
     if item then
         actor:sendEvent('Unequip', {item = item})
     end
+
+.. code-block:: Lua
+
+    actor:sendEvent('Unequip', {slot = Actor.EQUIPMENT_SLOT.CarriedLeft})
 
 Combat events
 -------------

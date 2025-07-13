@@ -60,7 +60,9 @@ local armorSlots = {
 }
 
 local function getArmorWeightClass(item)
-    if not item or not Armor.objectIsInstance(item) then return 'unarmored' end
+    if not item or not Armor.objectIsInstance(item) then
+        return 'unarmored'
+    end
     local record = Armor.record(item)
     local weightGmst = armorTypeGmst[record.type]
     local epsilon = 0.0005
@@ -73,14 +75,23 @@ local function getArmorWeightClass(item)
     end
 end
 
-local function getEffectiveArmorRating(actor, item)
+local function getSkillAdjustedArmorRating(actor, item)
     local record = Armor.record(item)
     local skillid = I.Combat.getArmorWeightClass(item)
     local skill = getSkill(actor, skillid)
-    if record.weight == 0 then return record.baseArmor end
-    local rating = record.baseArmor * skill / core.getGMST('iBaseArmorSkill')
-    local normalizedItemHealth = types.Item.itemData(item).condition / record.health
-    return normalizedItemHealth * rating
+    if record.weight == 0 then
+        return record.baseArmor
+    end
+    return record.baseArmor * skill / core.getGMST('iBaseArmorSkill')
+end
+
+local function getEffectiveArmorRating(actor, item)
+    local record = Armor.record(item)
+    local rating = getSkillAdjustedArmorRating(actor, item)
+    if record.health and record.health ~= 0 then
+        rating = rating * (types.Item.itemData(item).condition / record.health)
+    end
+    return rating
 end
 
 local function getArmorRating()
@@ -183,6 +194,8 @@ local function applyArmor(attack)
                 core.sound.playSound3d('Medium Armor Hit', self)
             elseif weightClass == 'heavyarmor' then
                 core.sound.playSound3d('Heavy Armor Hit', self)
+            else
+                core.sound.playSound3d('Hand To Hand Hit', self)
             end
         end
     end
@@ -238,7 +251,6 @@ local function spawnBloodEffect(position)
             particleTextureOverride = bloodTexture
         },
     })
-    core.sound.playSound3d('Health Damage', self)
 end
 
 local function onHit(data)
@@ -340,23 +352,26 @@ return {
         applyArmor = applyArmor,
 
         --- Computes this character's armor rating.
-        -- Note that while overriding this function will allow you to change the effective
-        -- armor rating of the Actor, it will not display as changed in-game (pending UI dehardcoding).
+        -- Note that this interface function is read by the engine when computing the values to display in tooltips in the UI.
         -- @function [parent=#Combat] getArmorRating
         -- @return #number
         getArmorRating = getArmorRating,
 
         --- Computes this character's armor rating.
-        -- Note that while overriding this function will allow you to change the effective
-        -- armor weight class any piece of armor, it will not display as changed in-game (pending UI dehardcoding).
+        -- You can override this to return any skill you wish (including non-armor skills, if you so wish).
+        -- Note that this interface function is read by the engine when computing the values to display in tooltips in the UI.
         -- @function [parent=#Combat] getArmorWeightClass
         -- @param openmw.core#GameObject item The item
-        -- @return #string One of the armor skill identifiers, or unarmored if the item was nil or not an instace of @{openmw.types#Armor}
+        -- @return #string The armor skill identifier, or unarmored if the item was nil or not an instace of @{openmw.types#Armor}
         getArmorWeightClass = getArmorWeightClass,
 
-        --- Computes the effective armor rating of a single piece of @{openmw.types#Armor}
-        -- Note that while overriding this function will allow you to change the effective
-        -- armor rating of the item, it will not display as changed in-game (pending UI dehardcoding).
+        --- Computes the armor rating of a single piece of @{openmw.types#Armor}, adjusted for skill
+        -- Note that this interface function is read by the engine when computing the values to display in tooltips in the UI.
+        -- @function [parent=#Combat] getEffectiveArmorRating
+        -- @return #number
+        getSkillAdjustedArmorRating = getSkillAdjustedArmorRating,
+
+        --- Computes the effective armor rating of a single piece of @{openmw.types#Armor}, adjusted for skill and item condition
         -- @function [parent=#Combat] getEffectiveArmorRating
         -- @return #number
         getEffectiveArmorRating = getEffectiveArmorRating,

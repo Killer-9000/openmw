@@ -514,7 +514,7 @@ namespace MWWorld
         return -1;
     }
 
-    float Class::getEffectiveArmorRating(const ConstPtr& armor, const Ptr& actor) const
+    float Class::getSkillAdjustedArmorRating(const ConstPtr& armor, const Ptr& actor) const
     {
         throw std::runtime_error("class does not support armor ratings");
     }
