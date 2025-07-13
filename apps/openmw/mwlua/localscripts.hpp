@@ -88,18 +88,6 @@ namespace MWLua
         {
             callEngineHandlers(mOnSkillLevelUp, skillId, source);
         }
-        void hit(const LObject& victim, float strength, int type, const osg::Vec3f& hitPos, bool success)
-        {
-            mLua.protectedCall([&](LuaUtil::LuaView& view) {
-                sol::table options = view.newTable();
-                options["victim"] = victim;
-                options["strength"] = strength;
-                options["attackType"] = type;
-                options["hitPos"] = hitPos;
-                options["success"] = success;
-                callEngineHandlers(mHit, options);
-            });
-        }
 
         void applyStatsCache();
 
