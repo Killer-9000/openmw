@@ -9,5 +9,5 @@ unarmedCreatureAttacksDamageArmorDescription: |
 
 redistributeShieldHitsWhenNotWearingShield: "Redistribute shield hits when not wearing a shield"
 redistributeShieldHitsWhenNotWearingShieldDescription: |
-    Equivalent to "Shield hit location fix" from MCP. Redistributes hits to the shield armor slot to left pauldron or cuirass when not wearing a shield.
+    Equivalent to "Shield hit location fix" from Morrowind Code Patch. Redistributes hits to the shield armor slot to left pauldron or cuirass when not wearing a shield.
     
