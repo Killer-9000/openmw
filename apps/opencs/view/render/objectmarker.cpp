@@ -57,22 +57,14 @@ namespace
         osg::ref_ptr<osg::ClipPlane> mClipPlane;
     };
 
-    static constexpr std::array sNodesToHighlight = (std::to_array<std::string_view>({
-        "X_Axis",
-        "Y_Axis",
-        "Z_Axis",
-        "X_Axis_Rot",
-        "Y_Axis_Rot",
-        "Z_Axis_Rot",
-        "X_Axis_Scale",
-        "Y_Axis_Scale",
-        "Z_Axis_Scale",
-    }));
-
-    constexpr bool isNodeHighlightable(std::string_view nodeName)
-    {
-        return std::find(sNodesToHighlight.begin(), sNodesToHighlight.end(), nodeName) != sNodesToHighlight.end();
-    }
+    auto addTagToActiveMarkerNodes = [](CSVRender::NodeMap& mMarkerNodes, CSVRender::Object* object,
+                                         std::initializer_list<std::string> suffixes) {
+        for (const auto& markerSuffix : suffixes)
+        {
+            for (char axis = 'X'; axis <= 'Z'; ++axis)
+                mMarkerNodes[axis + markerSuffix]->setUserData(new CSVRender::ObjectMarkerTag(object, axis - 'X'));
+        }
+    };
 }
 
 namespace CSVRender
@@ -186,29 +178,25 @@ namespace CSVRender
             throw std::runtime_error("Failed to add marker to object");
 
         std::string parentMarkerNode;
-        std::string markerSuffix;
 
         switch (mSubMode)
         {
             case (Object::Mode_Rotate):
                 parentMarkerNode = "rotateMarkers";
-                markerSuffix = "_Axis_Rot";
+                addTagToActiveMarkerNodes(mMarkerNodes, object, { "_Axis_Rot" });
                 break;
             case (Object::Mode_Scale):
                 parentMarkerNode = "scaleMarkers";
-                markerSuffix = "_Axis_Scale";
+                addTagToActiveMarkerNodes(mMarkerNodes, object, { "_Axis_Scale", "_Wall_Scale" });
                 break;
             case (Object::Mode_Move):
             default:
                 parentMarkerNode = "moveMarkers";
-                markerSuffix = "_Axis";
+                addTagToActiveMarkerNodes(mMarkerNodes, object, { "_Axis", "_Wall" });
                 break;
         }
 
         mMarkerNodes[parentMarkerNode]->asGroup()->setNodeMask(Mask_Reference);
-
-        for (char axis = 'X'; axis <= 'Z'; ++axis)
-            mMarkerNodes[axis + markerSuffix]->setUserData(new ObjectMarkerTag(object, axis - 'X'));
 
         return true;
     }
@@ -279,9 +267,6 @@ namespace CSVRender
             return;
 
         resetMarkerHighlight();
-
-        if (!isNodeHighlightable(hitNode))
-            return;
 
         std::string colorName;
 
