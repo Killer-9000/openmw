@@ -118,8 +118,10 @@ namespace MWClass
         auto player = MWMechanics::getPlayer();
         auto scripts = player.getRefData().getLuaScripts();
         // In this interface call, both objects are effectively const, so stripping Const from the ConstPtr is fine.
-        MWWorld::Ptr mutablePtr(const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
-        auto weightClassObj = scripts->callInterface<std::string>("Combat", "getArmorWeightClass", MWLua::LObject(mutablePtr));
+        MWWorld::Ptr mutablePtr(
+                    const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
+        auto weightClassObj
+                = scripts->callInterface<std::string>("Combat", "getArmorWeightClass", MWLua::LObject(mutablePtr));
         return ESM::RefId::deserializeText(weightClassObj.value_or("unarmored"));
     }
 
@@ -192,8 +194,8 @@ namespace MWClass
                 typeText = "#{sMedium}";
             else if (armorType == ESM::Skill::HeavyArmor)
                 typeText = "#{sHeavy}";
-                // For other skills, just subtitute the skill name
-                // Normally you would never see this case, but modding allows getEquipmentSkill() to return any skill.
+            // For other skills, just subtitute the skill name
+            // Normally you would never see this case, but modding allows getEquipmentSkill() to return any skill.
             else
                 typeText = "#{sSkill" + armorType.toString() + "}";
         }
@@ -254,8 +256,12 @@ namespace MWClass
     {
         auto scripts = actor.getRefData().getLuaScripts();
         // In this interface call, both objects are effectively const, so stripping Const from the ConstPtr is fine.
-        MWWorld::Ptr mutablePtr(const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
-        return scripts->callInterface<float>("Combat", "getSkillAdjustedArmorRating", MWLua::LObject(actor), MWLua::LObject(mutablePtr)).value_or(0);
+        MWWorld::Ptr mutablePtr(
+                    const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
+        return scripts
+                ->callInterface<float>(
+                    "Combat", "getSkillAdjustedArmorRating", MWLua::LObject(actor), MWLua::LObject(mutablePtr))
+                .value_or(0);
     }
 
     std::pair<int, std::string_view> Armor::canBeEquipped(const MWWorld::ConstPtr& ptr, const MWWorld::Ptr& npc) const
