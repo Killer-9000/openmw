@@ -117,12 +117,71 @@ namespace MWClass
         // lua scripts and the Combat interface.
         auto player = MWMechanics::getPlayer();
         auto scripts = player.getRefData().getLuaScripts();
-        // In this interface call, both objects are effectively const, so stripping Const from the ConstPtr is fine.
-        MWWorld::Ptr mutablePtr(
-                    const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
-        auto weightClassObj
+        if (scripts)
+        {
+            // In this interface call, both objects are effectively const, so stripping Const from the ConstPtr is fine.
+            MWWorld::Ptr mutablePtr(
+                        const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
+            auto weightClassObj
                 = scripts->callInterface<std::string>("Combat", "getArmorWeightClass", MWLua::LObject(mutablePtr));
-        return ESM::RefId::deserializeText(weightClassObj.value_or("unarmored"));
+            return ESM::RefId::deserializeText(weightClassObj.value_or("unarmored"));
+        }
+
+        // Fallback to the old engine implementation when actors don't have their scripts attached yet.
+
+        const MWWorld::LiveCellRef<ESM::Armor>* ref = ptr.get<ESM::Armor>();
+
+        std::string_view typeGmst;
+
+        switch (ref->mBase->mData.mType)
+        {
+            case ESM::Armor::Helmet:
+                typeGmst = "iHelmWeight";
+                break;
+            case ESM::Armor::Cuirass:
+                typeGmst = "iCuirassWeight";
+                break;
+            case ESM::Armor::LPauldron:
+            case ESM::Armor::RPauldron:
+                typeGmst = "iPauldronWeight";
+                break;
+            case ESM::Armor::Greaves:
+                typeGmst = "iGreavesWeight";
+                break;
+            case ESM::Armor::Boots:
+                typeGmst = "iBootsWeight";
+                break;
+            case ESM::Armor::LGauntlet:
+            case ESM::Armor::RGauntlet:
+                typeGmst = "iGauntletWeight";
+                break;
+            case ESM::Armor::Shield:
+                typeGmst = "iShieldWeight";
+                break;
+            case ESM::Armor::LBracer:
+            case ESM::Armor::RBracer:
+                typeGmst = "iGauntletWeight";
+                break;
+        }
+
+        if (typeGmst.empty())
+            return {};
+
+        const MWWorld::Store<ESM::GameSetting>& gmst
+            = MWBase::Environment::get().getESMStore()->get<ESM::GameSetting>();
+
+        float iWeight = floor(gmst.find(typeGmst)->mValue.getFloat());
+
+        float epsilon = 0.0005f;
+
+        if (ref->mBase->mData.mWeight <= iWeight * gmst.find("fLightMaxMod")->mValue.getFloat() + epsilon)
+            return ESM::Skill::LightArmor;
+
+        if (ref->mBase->mData.mWeight <= iWeight * gmst.find("fMedMaxMod")->mValue.getFloat() + epsilon)
+            return ESM::Skill::MediumArmor;
+
+        else
+            return ESM::Skill::HeavyArmor;
     }
 
     int Armor::getValue(const MWWorld::ConstPtr& ptr) const
@@ -255,13 +314,35 @@ namespace MWClass
     float Armor::getSkillAdjustedArmorRating(const MWWorld::ConstPtr& ptr, const MWWorld::Ptr& actor) const
     {
         auto scripts = actor.getRefData().getLuaScripts();
-        // In this interface call, both objects are effectively const, so stripping Const from the ConstPtr is fine.
-        MWWorld::Ptr mutablePtr(
-                    const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
-        return scripts
+        if (scripts)
+        {
+            // In this interface call, both objects are effectively const, so stripping Const from the ConstPtr is fine.
+            MWWorld::Ptr mutablePtr(
+                        const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
+            return scripts
                 ->callInterface<float>(
                     "Combat", "getSkillAdjustedArmorRating", MWLua::LObject(actor), MWLua::LObject(mutablePtr))
                 .value_or(0);
+        }
+
+        // Fallback to the old engine implementation when actors don't have their scripts attached yet.
+
+        const MWWorld::LiveCellRef<ESM::Armor>* ref = ptr.get<ESM::Armor>();
+
+        const ESM::RefId armorSkillType = getEquipmentSkill(ptr);
+        float armorSkill = actor.getClass().getSkill(actor, armorSkillType);
+
+        int iBaseArmorSkill = MWBase::Environment::get()
+                                  .getESMStore()
+                                  ->get<ESM::GameSetting>()
+                                  .find("iBaseArmorSkill")
+                                  ->mValue.getInteger();
+
+        if (ref->mBase->mData.mWeight == 0)
+            return ref->mBase->mData.mArmor;
+        else
+            return ref->mBase->mData.mArmor * armorSkill / static_cast<float>(iBaseArmorSkill);
+
     }
 
     std::pair<int, std::string_view> Armor::canBeEquipped(const MWWorld::ConstPtr& ptr, const MWWorld::Ptr& npc) const
