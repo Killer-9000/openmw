@@ -364,15 +364,12 @@ namespace MWClass
             stats.setAttacked(true);
 
             // No retaliation for totally static creatures (they have no movement or attacks anyway)
-            if (isMobile(ptr))
-            {
-                bool complain = sourceType == MWMechanics::DamageSourceType::Melee;
-                bool supportFriendlyFire = sourceType != MWMechanics::DamageSourceType::Ranged;
-                if (supportFriendlyFire && MWMechanics::friendlyHit(attacker, ptr, complain))
-                    setOnPcHitMe = false;
-                else
-                    setOnPcHitMe = MWBase::Environment::get().getMechanicsManager()->actorAttacked(ptr, attacker);
-            }
+            bool complain = sourceType == MWMechanics::DamageSourceType::Melee;
+            bool supportFriendlyFire = sourceType != MWMechanics::DamageSourceType::Ranged;
+            if (supportFriendlyFire && MWMechanics::friendlyHit(attacker, ptr, complain))
+                setOnPcHitMe = false;
+            else
+                setOnPcHitMe = MWBase::Environment::get().getMechanicsManager()->actorAttacked(ptr, attacker);
         }
 
         // Attacker and target store each other as hitattemptactor if they have no one stored yet
@@ -596,7 +593,18 @@ namespace MWClass
 
     float Creature::getArmorRating(const MWWorld::Ptr& ptr) const
     {
-        return ptr.getRefData().getLuaScripts()->callInterface<float>("Combat", "getArmorRating").value_or(0);
+        auto scripts = ptr.getRefData().getLuaScripts();
+        if (scripts)
+        {
+            auto res = ptr.getRefData().getLuaScripts()->callInterface<float>("Combat", "getArmorRating");
+            if (res)
+                return res.value();
+        }
+
+        // Fallback to the old engine implementation when actors don't have their scripts attached yet.
+
+        // Equipment armor rating is deliberately ignored.
+        return getCreatureStats(ptr).getMagicEffects().getOrDefault(ESM::MagicEffect::Shield).getMagnitude();
     }
 
     float Creature::getCapacity(const MWWorld::Ptr& ptr) const

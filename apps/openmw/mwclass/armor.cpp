@@ -113,7 +113,7 @@ namespace MWClass
 
     ESM::RefId Armor::getEquipmentSkill(const MWWorld::ConstPtr& ptr) const
     {
-        // We don't actually need an actor as such. We just need an object that is guaranteed to have
+        // We don't actually need an actor as such. We just need an object that has
         // lua scripts and the Combat interface.
         auto player = MWMechanics::getPlayer();
         auto scripts = player.getRefData().getLuaScripts();
@@ -124,7 +124,8 @@ namespace MWClass
                         const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
             auto weightClassObj
                 = scripts->callInterface<std::string>("Combat", "getArmorWeightClass", MWLua::LObject(mutablePtr));
-            return ESM::RefId::deserializeText(weightClassObj.value_or("unarmored"));
+            if (weightClassObj)
+                return ESM::RefId::deserializeText(weightClassObj.value());
         }
 
         // Fallback to the old engine implementation when actors don't have their scripts attached yet.
@@ -319,10 +320,10 @@ namespace MWClass
             // In this interface call, both objects are effectively const, so stripping Const from the ConstPtr is fine.
             MWWorld::Ptr mutablePtr(
                         const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
-            return scripts
-                ->callInterface<float>(
-                    "Combat", "getSkillAdjustedArmorRating", MWLua::LObject(actor), MWLua::LObject(mutablePtr))
-                .value_or(0);
+            auto res = scripts->callInterface<float>(
+                        "Combat", "getSkillAdjustedArmorRating", MWLua::LObject(actor), MWLua::LObject(mutablePtr));
+            if (res)
+                return res.value();
         }
 
         // Fallback to the old engine implementation when actors don't have their scripts attached yet.
@@ -342,7 +343,6 @@ namespace MWClass
             return ref->mBase->mData.mArmor;
         else
             return ref->mBase->mData.mArmor * armorSkill / static_cast<float>(iBaseArmorSkill);
-
     }
 
     std::pair<int, std::string_view> Armor::canBeEquipped(const MWWorld::ConstPtr& ptr, const MWWorld::Ptr& npc) const
