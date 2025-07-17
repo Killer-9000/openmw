@@ -76,6 +76,39 @@ Calls the corresponding function in openw.core on the target. Will use core.soun
 
 Forces the actor to lose all active invisibility effects.
 
+**SpellcastFailed**
+
+Called when the actor failed to cast a spell. Contains failure message, sound, and information about the spell that failed.
+
+.. code-block:: Lua
+
+    local function onSpellcastFailed(data)
+        if isPlayer and data.message then
+            ui.showMessage(data.message)
+        end
+        if data.sound then
+            core.sound.playSound3d(data.sound, self)
+        end
+    end
+
+**SpellcastComplete**
+
+Called when the actor has finished casting a spell, whether it failed or not. Contains information about the spellcast and whether it failed or not.
+Is used by the built-in scripts to handle skill progression when a spell is successfully cast.
+
+.. code-block:: Lua
+
+    local function onSpellcastComplete(data)
+        if I.SkillProgression and not data.failed then
+            local spellcast = data.spellcast
+            local spellid = spellcast.id
+            -- ...
+        end
+    end
+
+**ApplyMagicEffects**
+
+Used by built-in scripts to apply effects on Lockables and other actors during spellcasting.
 
 UI events
 ---------
@@ -168,3 +201,20 @@ Unlock a container or door
 .. code-block:: Lua
 
     core.sendGlobalEvent('Unlock', {taret = selected})
+
+**ModifyItemCharge**
+
+Modify a specified amount of enchantment charge of an item
+
+.. code-block:: Lua
+
+    -- Reduce charge by 10
+    core.sendGlobalEvent('ModifyItemCharge', {item = foobar, amount = -10})
+
+**ExplodeSpell**
+
+Used by built-in scripts to explode spell area effects
+
+**LaunchProjectile**
+
+Used by built-in scripts to launch a projectile.

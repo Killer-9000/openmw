@@ -22,6 +22,11 @@
 -- @param openmw.core#GameObject actor
 -- @return #number
 
+-- Normalized version of ${Actor#getEncumbrance}, where 0 is an empty inventory and 1 is fully encumbered
+-- @function [parent=#Actor] getNormalizedEncumbrance
+-- @param openmw.core#GameObject actor
+-- @return #number
+
 ---
 -- Check if the given actor is dead (health reached 0, so death process started).
 -- @function [parent=#Actor] isDead

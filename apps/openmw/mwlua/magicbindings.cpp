@@ -9,6 +9,7 @@
 #include <components/esm3/loadingr.hpp>
 #include <components/esm3/loadmgef.hpp>
 #include <components/esm3/loadspel.hpp>
+#include <components/esm3/loadstat.hpp>
 #include <components/esm3/loadweap.hpp>
 #include <components/lua/luastate.hpp>
 #include <components/lua/util.hpp>
@@ -25,6 +26,7 @@
 #include "../mwmechanics/creaturestats.hpp"
 #include "../mwmechanics/magiceffects.hpp"
 #include "../mwmechanics/spellutil.hpp"
+#include "../mwrender/animation.hpp"
 #include "../mwworld/class.hpp"
 #include "../mwworld/esmstore.hpp"
 #include "../mwworld/inventorystore.hpp"
@@ -420,6 +422,7 @@ namespace MWLua
         });
         magicEffectT["school"] = sol::readonly_property(
             [](const ESM::MagicEffect& rec) -> std::string { return rec.mData.mSchool.serializeText(); });
+        magicEffectT["speed"] = sol::readonly_property([](const ESM::MagicEffect& rec) { return rec.mData.mSpeed; });
         magicEffectT["baseCost"]
             = sol::readonly_property([](const ESM::MagicEffect& rec) -> float { return rec.mData.mBaseCost; });
         magicEffectT["color"] = sol::readonly_property([](const ESM::MagicEffect& rec) -> Misc::Color {
@@ -617,18 +620,17 @@ namespace MWLua
     }
 
     static std::pair<std::string_view, std::vector<ESM::IndexedENAMstruct>> getNameAndMagicEffects(
-        const MWWorld::Ptr& actor, ESM::RefId id, const sol::table& effects, bool quiet)
+        const MWWorld::Ptr& actor, ESM::RefId id, const sol::table& effectsFilter, bool quiet)
     {
         std::vector<int32_t> effectIndexes;
 
-        for (const auto& entry : effects)
+        for (const auto& entry : effectsFilter)
         {
             if (entry.second.is<int32_t>())
                 effectIndexes.push_back(entry.second.as<int32_t>());
-            else if (entry.second.is<ESM::IndexedENAMstruct>())
-                throw std::runtime_error("Error: Adding effects as enam structs is not implemented, use indexes.");
             else
-                throw std::runtime_error("Unexpected entry in 'effects' table while trying to add to active effects");
+                throw std::runtime_error(
+                    "Unexpected entry in 'effectsFilter' table while trying to add to active effects");
         }
 
         const MWWorld::ESMStore& esmStore = *MWBase::Environment::get().getESMStore();

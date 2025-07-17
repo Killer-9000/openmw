@@ -3075,10 +3075,9 @@ namespace MWWorld
         mProjectileManager->launchProjectile(actor, projectile, worldPos, orient, bow, speed, attackStrength);
     }
 
-    void World::launchMagicBolt(
-        const ESM::RefId& spellId, const MWWorld::Ptr& caster, const osg::Vec3f& fallbackDirection, ESM::RefNum item)
+    void World::launchLuaProjectile(const MWWorld::LuaProjectileSpecification& spec)
     {
-        mProjectileManager->launchMagicBolt(spellId, caster, fallbackDirection, item);
+        mProjectileManager->launchLuaProjectile(spec);
     }
 
     void World::updateProjectilesCasters()
@@ -3641,6 +3640,11 @@ namespace MWWorld
             return mPhysics->getRenderingHalfExtents(object);
         else
             return mPhysics->getHalfExtents(object);
+    }
+
+    osg::Vec3f World::getCollisionObjectPosition(const Ptr& ptr) const
+    {
+        return mPhysics->getCollisionObjectPosition(ptr);
     }
 
     std::filesystem::path World::exportSceneGraph(const Ptr& ptr)

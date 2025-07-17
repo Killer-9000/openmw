@@ -15,8 +15,6 @@
 
 #include "../mwmechanics/character.hpp"
 
-#include "../mwworld/esmstore.hpp"
-
 #include "context.hpp"
 #include "luamanagerimp.hpp"
 #include "objectvariant.hpp"
@@ -249,6 +247,17 @@ namespace MWLua
             return anim->getNode(bonename) != nullptr;
         };
 
+        api["addGlow"] = [context](const SelfObject& object, const sol::table& options) {
+            Misc::Color color = options.get<Misc::Color>("color");
+            float duration = options.get<float>("duration");
+            context.mLuaManager->addAction(
+                [object = Object(object), color = osg::Vec4f(color.r(), color.g(), color.b(), color.a()),
+                    duration = duration] {
+                    MWRender::Animation* anim = getMutableAnimationOrThrow(object);
+                    anim->addSpellCastGlow(color, duration);
+                },
+                "addGlowAction");
+        };
         api["addVfx"] = [context](const SelfObject& object, std::string_view model, sol::optional<sol::table> options) {
             if (options)
             {
@@ -291,6 +300,18 @@ namespace MWLua
                     anim->removeEffects();
                 },
                 "removeVfxAction");
+        };
+
+        api["getBoneTransform"]
+            = [](const LObject& object, std::string_view nodeName) -> std::tuple<osg::Vec3f, LuaUtil::TransformQ> {
+            const MWRender::Animation* anim = getConstAnimationOrThrow(object);
+            auto* node = anim->getNode(nodeName);
+            if (!node)
+                throw std::runtime_error("No such node: " + std::string(nodeName));
+
+            osg::NodePathList nodepaths = node->getParentalNodePaths();
+            auto matrix = osg::computeLocalToWorld(nodepaths[0]);
+            return std::make_tuple(matrix.getTrans(), LuaUtil::TransformQ{ matrix.getRotate() });
         };
 
         return LuaUtil::makeReadOnly(api);

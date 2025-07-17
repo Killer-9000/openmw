@@ -329,11 +329,26 @@ namespace MWLua
                 osg::BoundingBox bb = renderingManager->getCullSafeBoundingBox(o.ptr());
                 return LuaUtil::Box{ bb.center(), bb._max - bb.center() };
             };
+            objectT["getCollisionBoundingBox"] = [](const ObjectT& o) {
+                auto ptr = o.ptr();
+                auto world = MWBase::Environment::get().getWorld();
+                if (!ptr.getClass().isActor())
+                {
+                    auto bb = world->getRenderingManager()->getCullSafeBoundingBox(ptr);
+                    return LuaUtil::Box{ bb.center(), bb._max - bb.center() };
+                }
+                auto center = world->getCollisionObjectPosition(o.ptr());
+                auto halfExtents = world->getHalfExtents(o.ptr());
+                return LuaUtil::Box{ center, halfExtents };
+            };
 
             objectT["type"]
                 = sol::readonly_property([types = getTypeToPackageTable(context.sol())](const ObjectT& o) mutable {
                       return types[getLiveCellRefType(o.ptr().mRef)];
                   });
+
+            objectT["hasTooltip"] = sol::readonly_property(
+                [](const ObjectT& o) -> bool { return o.ptr().getClass().hasToolTip(o.ptr()); });
 
             objectT["count"] = sol::readonly_property([](const ObjectT& o) { return o.ptr().getCellRef().getCount(); });
             objectT[sol::meta_function::equal_to] = [](const ObjectT& a, const ObjectT& b) { return a.id() == b.id(); };

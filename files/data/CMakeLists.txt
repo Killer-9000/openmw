@@ -48,6 +48,7 @@ set(BUILTIN_DATA_FILES
     l10n/OMWControls/fr.yaml
     l10n/OMWControls/ru.yaml
     l10n/OMWControls/sv.yaml
+    l10n/OMWSpellcasting/en.yaml
 
     # L10n for OpenMW menus and non-game-specific messages
     l10n/OMWEngine/de.yaml
@@ -93,8 +94,11 @@ set(BUILTIN_DATA_FILES
     scripts/omw/console/menu.lua
     scripts/omw/mechanics/actorcontroller.lua
     scripts/omw/mechanics/animationcontroller.lua
+    scripts/omw/mechanics/common.lua
+    scripts/omw/mechanics/creaturecontroller.lua
     scripts/omw/mechanics/globalcontroller.lua
     scripts/omw/mechanics/playercontroller.lua
+    scripts/omw/mechanics/projectiles.lua
     scripts/omw/settings/menu.lua
     scripts/omw/music/actor.lua
     scripts/omw/music/helpers.lua
@@ -104,6 +108,11 @@ set(BUILTIN_DATA_FILES
     scripts/omw/settings/global.lua
     scripts/omw/settings/common.lua
     scripts/omw/settings/renderers.lua
+    scripts/omw/spellcasting/common.lua
+    scripts/omw/spellcasting/global.lua
+    scripts/omw/spellcasting/local.lua
+    scripts/omw/spellcasting/lockable.lua
+    scripts/omw/spellcasting/settings.lua
     scripts/omw/mwui/constants.lua
     scripts/omw/mwui/borders.lua
     scripts/omw/mwui/filters.lua

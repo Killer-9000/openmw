@@ -8,7 +8,6 @@ namespace ESM
 
     void BaseProjectileState::save(ESMWriter& esm) const
     {
-        esm.writeHNRefId("ID__", mId);
         esm.writeHNT("VEC3", mPosition);
         esm.writeHNT("QUAT", mOrientation);
         esm.writeHNT("ACTO", mActorId);
@@ -16,7 +15,6 @@ namespace ESM
 
     void BaseProjectileState::load(ESMReader& esm)
     {
-        mId = esm.getHNRefId("ID__");
         esm.getHNT("VEC3", mPosition.mValues);
         esm.getHNT("QUAT", mOrientation.mValues);
         esm.getHNT(mActorId, "ACTO");
@@ -24,6 +22,8 @@ namespace ESM
 
     void MagicBoltState::save(ESMWriter& esm) const
     {
+        // For compatibility, this ID must be written first
+        esm.writeHNRefId("ID__", mProjectileId);
         BaseProjectileState::save(esm);
 
         esm.writeHNRefId("SPEL", mSpellId);
@@ -34,6 +34,8 @@ namespace ESM
 
     void MagicBoltState::load(ESMReader& esm)
     {
+        // For compatibility, this ID must be read first
+        mProjectileId = esm.getHNRefId("ID__");
         BaseProjectileState::load(esm);
 
         mSpellId = esm.getHNRefId("SPEL");
@@ -46,6 +48,8 @@ namespace ESM
 
     void ProjectileState::save(ESMWriter& esm) const
     {
+        // For compatibility, this ID must be written first
+        esm.writeHNRefId("ID__", mProjectileId);
         BaseProjectileState::save(esm);
 
         esm.writeHNRefId("BOW_", mBowId);
@@ -55,6 +59,8 @@ namespace ESM
 
     void ProjectileState::load(ESMReader& esm)
     {
+        // For compatibility, this ID must be read first
+        mProjectileId = esm.getHNRefId("ID__");
         BaseProjectileState::load(esm);
 
         mBowId = esm.getHNRefId("BOW_");
@@ -64,4 +70,64 @@ namespace ESM
         esm.getHNOT(mAttackStrength, "STR_");
     }
 
+    void LuaProjectileState::save(ESMWriter& esm) const
+    {
+        BaseProjectileState::save(esm);
+
+        esm.writeHNRefId("PID_", mId);
+        esm.writeHNString("MODL", mModel);
+        esm.writeHNT("VEL_", mVelocity);
+        for (const auto& snd : mSoundIds)
+            esm.writeHNRefId("SND_", snd);
+        esm.writeHNT("REM_", mRemoveOnCasterDeath);
+
+        auto writeOpt = [&esm]<typename T>(ESM::NAME name, const std::optional<T>& option) mutable {
+            if (option)
+                esm.writeHNT(name, option.value());
+        };
+
+        writeOpt("RADI", mRadius);
+        writeOpt("SPD_", mSpeed);
+        writeOpt("GRAV", mGravityMultiplier);
+        writeOpt("RSPD", mRotateSpeed);
+        writeOpt("AXIS", mRotateAxis);
+        writeOpt("LGHT", mLightDiffuseColor);
+        writeOpt("GLOW", mGlowColor);
+        if (mTexture)
+            esm.writeHNCString("TXTR", mTexture.value());
+    }
+
+    void LuaProjectileState::load(ESMReader& esm)
+    {
+        BaseProjectileState::load(esm);
+
+        mId = esm.getHNRefId("PID_");
+        mModel = esm.getHNString("MODL");
+        esm.getHNT("VEL_", mVelocity.mValues);
+        while (esm.peekNextSub("SND_"))
+            mSoundIds.insert(esm.getHNRefId("SND_"));
+        esm.getHNT("REM_", mRemoveOnCasterDeath);
+
+        auto readOpt = [&esm]<typename T>(ESM::NAME name, std::optional<T>& option) mutable {
+            T temp;
+            if (esm.getHNOT(name, temp))
+                option = temp;
+        };
+        auto readOptv = [&esm]<typename T>(ESM::NAME name, std::optional<T>& option) mutable {
+            T temp;
+            if (esm.getHNOT(name, temp._v))
+                option = temp;
+        };
+
+        readOpt("RADI", mRadius);
+        readOpt("SPD_", mSpeed);
+        readOpt("GRAV", mGravityMultiplier);
+        readOpt("RSPD", mRotateSpeed);
+        readOptv("AXIS", mRotateAxis);
+        readOptv("LGHT", mLightDiffuseColor);
+        readOptv("GLOW", mGlowColor);
+        auto txtr = esm.getHNOString("TXTR");
+        if (txtr.length() > 0)
+            mTexture = std::move(txtr);
+    }
 }

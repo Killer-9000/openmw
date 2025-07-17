@@ -1,8 +1,27 @@
+local async = require('openmw.async')
 local types = require('openmw.types')
+local Actor = types.Actor
+local Player = types.Player
 local Lockable = types.Lockable
 local Item = require('openmw.types').Item
+local I = require('openmw.interfaces')
+local util = require('openmw.util')
 local world = require('openmw.world')
 local core = require('openmw.core')
+local common = require('scripts.omw.mechanics.common')
+
+local function onModifyItemCharge(data)
+    local amount = data.amount
+    local item = data.item
+    if item and amount and amount ~= 0 then
+        local charge = I.SpellCasting.getItemCharge(item)
+        if amount < 0 and charge + amount < 0 then
+            amount = -charge
+            print('Warning: Tried to consume more charge than available to the item')
+        end
+        Item.setEnchantmentCharge(item, charge + amount)
+    end
+end
 
 local function onConsumeItem(data)
     local item = data.item
@@ -11,7 +30,7 @@ local function onConsumeItem(data)
         print('Warning: tried to consume '..tostring(amount)..' '..tostring(item)..'s, but there were only '..tostring(item.count))
         amount = item.count
     end
-    item:remove(amount)
+    item:remove(data.amount)
 end
 
 local function onPlaySound3d(data)
@@ -24,6 +43,7 @@ end
 
 return {
     eventHandlers = {
+        ModifyItemCharge = onModifyItemCharge,
         SpawnVfx = function(data)
             world.vfx.spawn(data.model, data.position, data.options)
         end,
