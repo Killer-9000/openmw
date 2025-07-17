@@ -111,21 +111,19 @@ namespace MWClass
         return std::make_pair(slots_, false);
     }
 
-    ESM::RefId Armor::getEquipmentSkill(const MWWorld::ConstPtr& ptr) const
+    ESM::RefId Armor::getEquipmentSkill(const MWWorld::ConstPtr& ptr, bool useLuaInterfaceIfAvailable) const
     {
         // We don't actually need an actor as such. We just need an object that has
         // lua scripts and the Combat interface.
-        auto player = MWMechanics::getPlayer();
-        auto scripts = player.getRefData().getLuaScripts();
-        if (scripts)
+        if (useLuaInterfaceIfAvailable)
         {
             // In this interface call, both objects are effectively const, so stripping Const from the ConstPtr is fine.
             MWWorld::Ptr mutablePtr(
                         const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
-            auto weightClassObj
-                = scripts->callInterface<std::string>("Combat", "getArmorWeightClass", MWLua::LObject(mutablePtr));
-            if (weightClassObj)
-                return ESM::RefId::deserializeText(weightClassObj.value());
+            auto res
+                = MWLua::LocalScripts::callPlayerInterface<std::string>("Combat", "getArmorSkill", MWLua::LObject(mutablePtr));
+            if (res)
+                return ESM::RefId::deserializeText(res.value());
         }
 
         // Fallback to the old engine implementation when actors don't have their scripts attached yet.
@@ -194,7 +192,7 @@ namespace MWClass
 
     const ESM::RefId& Armor::getUpSoundId(const MWWorld::ConstPtr& ptr) const
     {
-        const ESM::RefId es = getEquipmentSkill(ptr);
+        const ESM::RefId es = getEquipmentSkill(ptr, false);
         static const ESM::RefId lightUp = ESM::RefId::stringRefId("Item Armor Light Up");
         static const ESM::RefId mediumUp = ESM::RefId::stringRefId("Item Armor Medium Up");
         static const ESM::RefId heavyUp = ESM::RefId::stringRefId("Item Armor Heavy Up");
@@ -209,7 +207,7 @@ namespace MWClass
 
     const ESM::RefId& Armor::getDownSoundId(const MWWorld::ConstPtr& ptr) const
     {
-        const ESM::RefId es = getEquipmentSkill(ptr);
+        const ESM::RefId es = getEquipmentSkill(ptr, false);
         static const ESM::RefId lightDown = ESM::RefId::stringRefId("Item Armor Light Down");
         static const ESM::RefId mediumDown = ESM::RefId::stringRefId("Item Armor Medium Down");
         static const ESM::RefId heavyDown = ESM::RefId::stringRefId("Item Armor Heavy Down");
@@ -247,7 +245,7 @@ namespace MWClass
         }
         else
         {
-            const ESM::RefId armorType = getEquipmentSkill(ptr);
+            const ESM::RefId armorType = getEquipmentSkill(ptr, true);
             if (armorType == ESM::Skill::LightArmor)
                 typeText = "#{sLight}";
             else if (armorType == ESM::Skill::MediumArmor)
@@ -261,7 +259,7 @@ namespace MWClass
         }
 
         text += "\n#{sArmorRating}: "
-            + MWGui::ToolTips::toString(static_cast<int>(getSkillAdjustedArmorRating(ptr, MWMechanics::getPlayer())));
+            + MWGui::ToolTips::toString(static_cast<int>(getSkillAdjustedArmorRating(ptr, MWMechanics::getPlayer(), true)));
 
         int remainingHealth = getItemHealth(ptr);
         text += "\n#{sCondition}: " + MWGui::ToolTips::toString(remainingHealth) + "/"
@@ -312,16 +310,16 @@ namespace MWClass
         return record->mId;
     }
 
-    float Armor::getSkillAdjustedArmorRating(const MWWorld::ConstPtr& ptr, const MWWorld::Ptr& actor) const
+    float Armor::getSkillAdjustedArmorRating(
+            const MWWorld::ConstPtr& ptr, const MWWorld::Ptr& actor, bool useLuaInterfaceIfAvailable) const
     {
-        auto scripts = actor.getRefData().getLuaScripts();
-        if (scripts)
+        if (useLuaInterfaceIfAvailable && actor == MWMechanics::getPlayer())
         {
             // In this interface call, both objects are effectively const, so stripping Const from the ConstPtr is fine.
             MWWorld::Ptr mutablePtr(
                         const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
-            auto res = scripts->callInterface<float>(
-                        "Combat", "getSkillAdjustedArmorRating", MWLua::LObject(actor), MWLua::LObject(mutablePtr));
+            auto res = MWLua::LocalScripts::callPlayerInterface<float>(
+                        "Combat", "getSkillAdjustedArmorRating", MWLua::LObject(mutablePtr), MWLua::LObject(actor));
             if (res)
                 return res.value();
         }
@@ -330,7 +328,7 @@ namespace MWClass
 
         const MWWorld::LiveCellRef<ESM::Armor>* ref = ptr.get<ESM::Armor>();
 
-        const ESM::RefId armorSkillType = getEquipmentSkill(ptr);
+        const ESM::RefId armorSkillType = getEquipmentSkill(ptr, useLuaInterfaceIfAvailable);
         float armorSkill = actor.getClass().getSkill(actor, armorSkillType);
 
         int iBaseArmorSkill = MWBase::Environment::get()

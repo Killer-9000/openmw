@@ -164,6 +164,7 @@ namespace LuaUtil
 
         virtual bool isActive() const { return false; }
 
+    protected:
         // Call a function on an interface.
         template <typename T, typename... Args>
         std::optional<T> callInterface(std::string_view interfaceName, std::string_view identifier, const Args&... args)
@@ -187,7 +188,6 @@ namespace LuaUtil
             return res;
         }
 
-    protected:
         struct Handler
         {
             int mScriptId;

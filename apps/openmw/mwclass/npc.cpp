@@ -1062,12 +1062,11 @@ namespace MWClass
         MWBase::Environment::get().getLuaManager()->skillUse(ptr, skill, usageType, extraFactor);
     }
 
-    float Npc::getArmorRating(const MWWorld::Ptr& ptr) const
+    float Npc::getArmorRating(const MWWorld::Ptr& ptr, bool useLuaInterfaceIfAvailable) const
     {
-        auto scripts = ptr.getRefData().getLuaScripts();
-        if (scripts)
+        if (useLuaInterfaceIfAvailable && ptr == MWMechanics::getPlayer())
         {
-            auto res = ptr.getRefData().getLuaScripts()->callInterface<float>("Combat", "getArmorRating");
+            auto res = MWLua::LocalScripts::callPlayerInterface<float>("Combat", "getArmorRating");
             if (res)
                 return res.value();
         }

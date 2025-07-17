@@ -363,7 +363,6 @@ namespace MWClass
         {
             stats.setAttacked(true);
 
-            // No retaliation for totally static creatures (they have no movement or attacks anyway)
             bool complain = sourceType == MWMechanics::DamageSourceType::Melee;
             bool supportFriendlyFire = sourceType != MWMechanics::DamageSourceType::Ranged;
             if (supportFriendlyFire && MWMechanics::friendlyHit(attacker, ptr, complain))
@@ -591,18 +590,8 @@ namespace MWClass
         return info;
     }
 
-    float Creature::getArmorRating(const MWWorld::Ptr& ptr) const
+    float Creature::getArmorRating(const MWWorld::Ptr& ptr, bool useLuaInterfaceIfAvailable) const
     {
-        auto scripts = ptr.getRefData().getLuaScripts();
-        if (scripts)
-        {
-            auto res = ptr.getRefData().getLuaScripts()->callInterface<float>("Combat", "getArmorRating");
-            if (res)
-                return res.value();
-        }
-
-        // Fallback to the old engine implementation when actors don't have their scripts attached yet.
-
         // Equipment armor rating is deliberately ignored.
         return getCreatureStats(ptr).getMagicEffects().getOrDefault(ESM::MagicEffect::Shield).getMagnitude();
     }
