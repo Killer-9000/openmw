@@ -120,8 +120,8 @@ namespace MWClass
             // In this interface call, both objects are effectively const, so stripping Const from the ConstPtr is fine.
             MWWorld::Ptr mutablePtr(
                         const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
-            auto res
-                = MWLua::LocalScripts::callPlayerInterface<std::string>("Combat", "getArmorSkill", MWLua::LObject(mutablePtr));
+            auto res = MWLua::LocalScripts::callPlayerInterface<std::string>(
+                        "Combat", "getArmorSkill", MWLua::LObject(mutablePtr));
             if (res)
                 return ESM::RefId::deserializeText(res.value());
         }
@@ -259,7 +259,8 @@ namespace MWClass
         }
 
         text += "\n#{sArmorRating}: "
-            + MWGui::ToolTips::toString(static_cast<int>(getSkillAdjustedArmorRating(ptr, MWMechanics::getPlayer(), true)));
+            + MWGui::ToolTips::toString(
+                    static_cast<int>(getSkillAdjustedArmorRating(ptr, MWMechanics::getPlayer(), true)));
 
         int remainingHealth = getItemHealth(ptr);
         text += "\n#{sCondition}: " + MWGui::ToolTips::toString(remainingHealth) + "/"
