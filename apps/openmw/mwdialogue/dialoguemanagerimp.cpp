@@ -448,13 +448,8 @@ namespace MWDialogue
         {
             updateOriginalDisposition();
             MWMechanics::NpcStats& npcStats = mActor.getClass().getNpcStats(mActor);
-            // Clamp permanent disposition change so that final disposition doesn't go below 0 (could happen with
-            // intimidate)
-            npcStats.setBaseDisposition(0);
-            int zero = MWBase::Environment::get().getMechanicsManager()->getDerivedDisposition(mActor, false);
-            int disposition = std::clamp(mOriginalDisposition + mPermanentDispositionChange, -zero, 100 - zero);
-
-            npcStats.setBaseDisposition(disposition);
+            // Clamp new permanent disposition to avoid going negative (can be caused by intimidate)
+            npcStats.setBaseDisposition(std::clamp(mOriginalDisposition + mPermanentDispositionChange, 0, 100));
         }
         mPermanentDispositionChange = 0;
         mOriginalDisposition = 0;
