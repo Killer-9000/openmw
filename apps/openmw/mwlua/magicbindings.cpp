@@ -204,7 +204,7 @@ namespace MWLua
         }
     }
 
-    static sol::table effectParamsListToTable(sol::state_view& lua, const std::vector<ESM::IndexedENAMstruct>& effects)
+    static sol::table effectParamsListToTable(lua_State* lua, const std::vector<ESM::IndexedENAMstruct>& effects)
     {
         sol::table res(lua, sol::create);
         for (size_t i = 0; i < effects.size(); ++i)
@@ -313,8 +313,9 @@ namespace MWLua
             [](const ESM::Spell& rec) -> bool { return !!(rec.mData.mFlags & ESM::Spell::F_PCStart); });
         spellT["autocalcFlag"] = sol::readonly_property(
             [](const ESM::Spell& rec) -> bool { return !!(rec.mData.mFlags & ESM::Spell::F_Autocalc); });
-        spellT["effects"] = sol::readonly_property(
-            [&lua](const ESM::Spell& rec) -> sol::table { return effectParamsListToTable(lua, rec.mEffects.mList); });
+        spellT["effects"] = sol::readonly_property([lua = lua.lua_state()](const ESM::Spell& rec) -> sol::table {
+            return effectParamsListToTable(lua, rec.mEffects.mList);
+        });
 
         // Enchantment record
         auto enchantT = lua.new_usertype<ESM::Enchantment>("ESM3_Enchantment");
@@ -328,9 +329,10 @@ namespace MWLua
         enchantT["cost"] = sol::readonly_property([](const ESM::Enchantment& rec) -> int { return rec.mData.mCost; });
         enchantT["charge"]
             = sol::readonly_property([](const ESM::Enchantment& rec) -> int { return rec.mData.mCharge; });
-        enchantT["effects"] = sol::readonly_property([&lua](const ESM::Enchantment& rec) -> sol::table {
-            return effectParamsListToTable(lua, rec.mEffects.mList);
-        });
+        enchantT["effects"]
+            = sol::readonly_property([lua = lua.lua_state()](const ESM::Enchantment& rec) -> sol::table {
+                  return effectParamsListToTable(lua, rec.mEffects.mList);
+              });
 
         // Effect params
         auto effectParamsT = lua.new_usertype<ESM::IndexedENAMstruct>("ESM3_EffectParams");
@@ -522,42 +524,45 @@ namespace MWLua
         activeSpellT["id"] = sol::readonly_property([](const ActiveSpell& activeSpell) -> std::string {
             return activeSpell.mParams.getSourceSpellId().serializeText();
         });
-        activeSpellT["item"] = sol::readonly_property([&lua](const ActiveSpell& activeSpell) -> sol::object {
-            auto item = activeSpell.mParams.getItem();
-            if (!item.isSet())
-                return sol::nil;
-            auto itemPtr = MWBase::Environment::get().getWorldModel()->getPtr(item);
-            if (itemPtr.isEmpty())
-                return sol::nil;
-            if (activeSpell.mActor.isGObject())
-                return sol::make_object(lua, GObject(itemPtr));
-            else
-                return sol::make_object(lua, LObject(itemPtr));
-        });
-        activeSpellT["caster"] = sol::readonly_property([&lua](const ActiveSpell& activeSpell) -> sol::object {
-            auto caster
-                = MWBase::Environment::get().getWorld()->searchPtrViaActorId(activeSpell.mParams.getCasterActorId());
-            if (caster.isEmpty())
-                return sol::nil;
-            else
-            {
-                if (activeSpell.mActor.isGObject())
-                    return sol::make_object(lua, GObject(getId(caster)));
-                else
-                    return sol::make_object(lua, LObject(getId(caster)));
-            }
-        });
-        activeSpellT["effects"] = sol::readonly_property([&lua](const ActiveSpell& activeSpell) -> sol::table {
-            sol::table res(lua, sol::create);
-            size_t tableIndex = 0;
-            for (const ESM::ActiveEffect& effect : activeSpell.mParams.getEffects())
-            {
-                if (!(effect.mFlags & ESM::ActiveEffect::Flag_Applied))
-                    continue;
-                res[++tableIndex] = effect; // ESM::ActiveEffect (effect params)
-            }
-            return res;
-        });
+        activeSpellT["item"]
+            = sol::readonly_property([lua = lua.lua_state()](const ActiveSpell& activeSpell) -> sol::object {
+                  auto item = activeSpell.mParams.getItem();
+                  if (!item.isSet())
+                      return sol::nil;
+                  auto itemPtr = MWBase::Environment::get().getWorldModel()->getPtr(item);
+                  if (itemPtr.isEmpty())
+                      return sol::nil;
+                  if (activeSpell.mActor.isGObject())
+                      return sol::make_object(lua, GObject(itemPtr));
+                  else
+                      return sol::make_object(lua, LObject(itemPtr));
+              });
+        activeSpellT["caster"]
+            = sol::readonly_property([lua = lua.lua_state()](const ActiveSpell& activeSpell) -> sol::object {
+                  auto caster = MWBase::Environment::get().getWorld()->searchPtrViaActorId(
+                      activeSpell.mParams.getCasterActorId());
+                  if (caster.isEmpty())
+                      return sol::nil;
+                  else
+                  {
+                      if (activeSpell.mActor.isGObject())
+                          return sol::make_object(lua, GObject(getId(caster)));
+                      else
+                          return sol::make_object(lua, LObject(getId(caster)));
+                  }
+              });
+        activeSpellT["effects"]
+            = sol::readonly_property([lua = lua.lua_state()](const ActiveSpell& activeSpell) -> sol::table {
+                  sol::table res(lua, sol::create);
+                  size_t tableIndex = 0;
+                  for (const ESM::ActiveEffect& effect : activeSpell.mParams.getEffects())
+                  {
+                      if (!(effect.mFlags & ESM::ActiveEffect::Flag_Applied))
+                          continue;
+                      res[++tableIndex] = effect; // ESM::ActiveEffect (effect params)
+                  }
+                  return res;
+              });
         activeSpellT["fromEquipment"] = sol::readonly_property([](const ActiveSpell& activeSpell) -> bool {
             return activeSpell.mParams.hasFlag(ESM::ActiveSpells::Flag_Equipment);
         });
@@ -739,8 +744,19 @@ namespace MWLua
                 const MWWorld::Ptr& ptr = obj.ptr();
                 auto& stats = ptr.getClass().getCreatureStats(ptr);
 
+                // We need to deselect any enchant items before we can select a spell otherwise the item will be
+                // reselected
+                const auto resetEnchantItem = [&]() {
+                    if (ptr.getClass().hasInventoryStore(ptr))
+                    {
+                        MWWorld::InventoryStore& inventory = ptr.getClass().getInventoryStore(ptr);
+                        inventory.setSelectedEnchantItem(inventory.end());
+                    }
+                };
+
                 if (spellId.empty())
                 {
+                    resetEnchantItem();
                     if (ptr == MWBase::Environment::get().getWorld()->getPlayerPtr())
                         MWBase::Environment::get().getWindowManager()->unsetSelectedSpell();
                     else
@@ -750,6 +766,7 @@ namespace MWLua
                 if (!stats.getSpells().hasSpell(spellId))
                     throw std::runtime_error("Actor doesn't know spell " + spellId.toDebugString());
 
+                resetEnchantItem();
                 if (ptr == MWBase::Environment::get().getWorld()->getPlayerPtr())
                 {
                     int chance = MWMechanics::getSpellSuccessChance(spellId, ptr);
@@ -813,10 +830,10 @@ namespace MWLua
         spellsT["add"] = [context](const ActorSpells& spells, const sol::object& spellOrId) {
             if (spells.mActor.isLObject())
                 throw std::runtime_error("Local scripts can modify only spells of the actor they are attached to.");
-            context.mLuaManager->addAction([obj = spells.mActor.object(), id = toSpellId(spellOrId)]() {
+            context.mLuaManager->addAction([obj = spells.mActor.object(), spell = toSpell(spellOrId)]() {
                 const MWWorld::Ptr& ptr = obj.ptr();
                 if (ptr.getClass().isActor())
-                    ptr.getClass().getCreatureStats(ptr).getSpells().add(id);
+                    ptr.getClass().getCreatureStats(ptr).getSpells().add(spell, false);
             });
         };
 
@@ -824,10 +841,10 @@ namespace MWLua
         spellsT["remove"] = [context](const ActorSpells& spells, const sol::object& spellOrId) {
             if (spells.mActor.isLObject())
                 throw std::runtime_error("Local scripts can modify only spells of the actor they are attached to.");
-            context.mLuaManager->addAction([obj = spells.mActor.object(), id = toSpellId(spellOrId)]() {
+            context.mLuaManager->addAction([obj = spells.mActor.object(), spell = toSpell(spellOrId)]() {
                 const MWWorld::Ptr& ptr = obj.ptr();
                 if (ptr.getClass().isActor())
-                    ptr.getClass().getCreatureStats(ptr).getSpells().remove(id);
+                    ptr.getClass().getCreatureStats(ptr).getSpells().remove(spell, false);
             });
         };
 
@@ -1044,7 +1061,7 @@ namespace MWLua
         };
 
         // types.Actor.activeEffects(o):removeEffect(id, ?arg)
-        activeEffectsT["remove"] = [getEffectKey](const ActorActiveEffects& effects, std::string_view idStr,
+        activeEffectsT["remove"] = [getEffectKey, context](const ActorActiveEffects& effects, std::string_view idStr,
                                        sol::optional<std::string_view> argStr) {
             if (!effects.isActor())
                 return;
@@ -1054,12 +1071,14 @@ namespace MWLua
 
             MWMechanics::EffectKey key = getEffectKey(idStr, argStr);
 
-            // Note that, although this is member method of ActorActiveEffects and we are removing an effect (not a
-            // spell), we still need to use the active spells store to purge this effect from active spells.
-            const auto& ptr = effects.mActor.ptr();
+            context.mLuaManager->addAction([key, effects]() {
+                // Note that, although this is member method of ActorActiveEffects and we are removing an effect (not a
+                // spell), we still need to use the active spells store to purge this effect from active spells.
+                const auto& ptr = effects.mActor.ptr();
 
-            auto& activeSpells = ptr.getClass().getCreatureStats(ptr).getActiveSpells();
-            activeSpells.purgeEffect(ptr, key.mId, key.mArg);
+                auto& activeSpells = ptr.getClass().getCreatureStats(ptr).getActiveSpells();
+                activeSpells.purgeEffect(ptr, key.mId, key.mArg);
+            });
         };
 
         // types.Actor.activeEffects(o):set(value, id, ?arg)

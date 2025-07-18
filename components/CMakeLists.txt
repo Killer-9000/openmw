@@ -59,8 +59,9 @@ list(APPEND COMPONENT_FILES "${OpenMW_BINARY_DIR}/${OSG_PLUGIN_CHECKER_CPP_FILE}
 
 add_component_dir (lua
     luastate scriptscontainer asyncpackage utilpackage serialization configuration l10n storage utf8
-    shapes/box inputactions yamlloader
+    shapes/box inputactions yamlloader scripttracker luastateptr
     )
+copy_resource_file("lua/util.lua" "${OPENMW_RESOURCES_ROOT}" "resources/lua_libs/util.lua")
 
 add_component_dir (l10n
     messagebundles manager
@@ -111,7 +112,7 @@ add_component_dir (bgsm
     )
 
 add_component_dir (bsa
-    bsa_file compressedbsafile ba2gnrlfile ba2dx10file ba2file memorystream
+    bsafile compressedbsafile ba2gnrlfile ba2dx10file ba2file memorystream
     )
 
 add_component_dir (bullethelpers
@@ -128,7 +129,7 @@ add_component_dir (vfs
 
 add_component_dir (resource
     scenemanager keyframemanager imagemanager animblendrulesmanager bulletshapemanager bulletshape niffilemanager objectcache multiobjectcache resourcesystem
-    resourcemanager stats animation foreachbulletobject errormarker cachestats bgsmfilemanager
+    resourcemanager stats animation foreachbulletobject errormarker selectionmarker cachestats bgsmfilemanager
     )
 
 add_component_dir (shader
@@ -155,9 +156,9 @@ add_component_dir (nifbullet
     bulletnifloader
     )
 
-add_component_dir (to_utf8
-    tables_gen
-    to_utf8
+add_component_dir (toutf8
+    tablesgen
+    toutf8
     )
 
 add_component_dir(esm attr common defs esmcommon records util luascripts format refid esmbridge esmterrain
@@ -173,7 +174,7 @@ add_component_dir(esm attr common defs esmcommon records util luascripts format 
     exteriorcelllocation
     )
 
-add_component_dir(fx pass technique lexer lexer_types parse_constants widgets stateupdater)
+add_component_dir(fx pass technique lexer lexertypes parseconstants widgets stateupdater)
 
 add_component_dir(std140 ubo)
 
@@ -362,7 +363,7 @@ add_component_dir (fontloader
 
 add_component_dir (sdlutil
     events
-    gl4es_init
+    gl4esinit
     imagetosurface
     sdlcursormanager
     sdlgraphicswindow
@@ -390,10 +391,10 @@ copy_resource_file("lua_ui/content.lua" "${OPENMW_RESOURCES_ROOT}" "resources/lu
 
 if(WIN32)
     add_component_dir (crashcatcher
-        windows_crashcatcher
-        windows_crashmonitor
-        windows_crashshm
+        windowscrashcatcher
         windowscrashdumppathhelpers
+        windowscrashmonitor
+        windowscrashshm
     )
 elseif(NOT ANDROID)
     add_component_dir (crashcatcher
@@ -500,15 +501,15 @@ add_component_dir(platform
 
 if (WIN32)
     add_component_dir(platform
-        file.win32
+        filewin32
         )
 elseif (UNIX)
     add_component_dir(platform
-        file.posix
+        fileposix
         )
 else ()
     add_component_dir(platform
-        file.stdio
+        filestdio
         )
 endif()
 
@@ -516,9 +517,6 @@ add_component_dir(testing
     expecterror
     util
 )
-
-set (ESM_UI ${CMAKE_CURRENT_SOURCE_DIR}/contentselector/contentselector.ui
-    )
 
 if (USE_QT)
     add_component_qt_dir (contentselector
@@ -554,7 +552,10 @@ if (USE_QT)
         application
         )
 
-    QT_WRAP_UI(ESM_UI_HDR ${ESM_UI})
+    add_component_qt_dir (vfs
+        qtconversion
+        )
+
 endif()
 
 include_directories(${BULLET_INCLUDE_DIRS} ${CMAKE_CURRENT_BINARY_DIR})
@@ -615,7 +616,7 @@ endif()
 target_link_libraries(components ${BULLET_LIBRARIES})
 
 if (USE_QT)
-    add_library(components_qt STATIC ${COMPONENT_QT_FILES} ${ESM_UI_HDR})
+    add_library(components_qt STATIC ${COMPONENT_QT_FILES})
     target_link_libraries(components_qt components Qt::Widgets Qt::Core)
 
     if (BUILD_LAUNCHER OR BUILD_WIZARD)
@@ -688,6 +689,8 @@ endif(OSG_STATIC)
 
 if(USE_QT)
     set_property(TARGET components_qt PROPERTY AUTOMOC ON)
+    set_property(TARGET components_qt PROPERTY AUTOUIC ON)
+    set_property(TARGET components_qt PROPERTY AUTOUIC_SEARCH_PATHS contentselector)
 endif(USE_QT)
 
 if (MSVC AND PRECOMPILE_HEADERS_WITH_MSVC)

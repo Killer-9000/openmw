@@ -94,6 +94,8 @@ namespace VFS::Path
 
         constexpr std::string_view value() const noexcept { return mValue; }
 
+        constexpr bool empty() const noexcept { return mValue.empty(); }
+
         friend constexpr bool operator==(const NormalizedView& lhs, const NormalizedView& rhs) = default;
 
         friend constexpr bool operator==(const NormalizedView& lhs, const auto& rhs) { return lhs.mValue == rhs; }
@@ -123,6 +125,27 @@ namespace VFS::Path
         friend std::ostream& operator<<(std::ostream& stream, const NormalizedView& value)
         {
             return stream << value.mValue;
+        }
+
+        NormalizedView parent() const
+        {
+            NormalizedView p;
+            const std::size_t pos = mValue.find_last_of(separator);
+            if (pos != std::string_view::npos)
+                p.mValue = mValue.substr(0, pos);
+            return p;
+        }
+
+        std::string_view stem() const
+        {
+            std::string_view stem = mValue;
+            std::size_t pos = stem.find_last_of(separator);
+            if (pos != std::string_view::npos)
+                stem = stem.substr(pos + 1);
+            pos = stem.find_first_of(extensionSeparator);
+            if (pos != std::string_view::npos)
+                stem = stem.substr(0, pos);
+            return stem;
         }
 
     private:
@@ -166,6 +189,8 @@ namespace VFS::Path
 
         std::string_view view() const { return mValue; }
 
+        bool empty() const { return mValue.empty(); }
+
         operator std::string_view() const { return mValue; }
 
         operator const std::string&() const { return mValue; }
@@ -182,6 +207,8 @@ namespace VFS::Path
             normalizeFilenameInPlace(mValue.begin() + pos, mValue.end());
             return true;
         }
+
+        void clear() { mValue.clear(); }
 
         Normalized& operator=(NormalizedView value)
         {
@@ -253,6 +280,16 @@ namespace VFS::Path
             return stream << value.mValue;
         }
 
+        NormalizedView parent() const
+        {
+            return NormalizedView(*this).parent();
+        }
+
+        std::string_view stem() const
+        {
+            return NormalizedView(*this).stem();
+        }
+
     private:
         std::string mValue;
     };
@@ -284,6 +321,17 @@ namespace VFS::Path
             return std::hash<std::string_view>{}(s.value());
         }
     };
+
+    // A special function to be removed once conversion to VFS::Path::Normalized* is complete
+    template <class T>
+    Normalized toNormalized(T&& value)
+    {
+        return Normalized(std::forward<T>(value));
+    }
+
+    Normalized toNormalized(NormalizedView value) = delete;
+
+    Normalized toNormalized(Normalized value) = delete;
 }
 
 #endif

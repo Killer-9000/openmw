@@ -254,7 +254,26 @@ namespace MWScript
         public:
             void execute(Interpreter::Runtime& runtime) override
             {
-                MWWorld::Ptr ptr = R()(runtime);
+                MWWorld::Ptr ptr;
+                if (!R::implicit)
+                {
+                    ESM::RefId name = ESM::RefId::stringRefId(runtime.getStringLiteral(runtime[0].mInteger));
+                    runtime.pop();
+
+                    ptr = MWBase::Environment::get().getWorld()->searchPtr(name, false);
+                    // We don't normally want to let this go, but some mods insist on trying this
+                    if (ptr.isEmpty())
+                    {
+                        const std::string error = "Failed to find an instance of object " + name.toDebugString();
+                        runtime.getContext().report(error);
+                        Log(Debug::Error) << error;
+                        return;
+                    }
+                }
+                else
+                {
+                    ptr = R()(runtime);
+                }
                 MWBase::Environment::get().getWorld()->disable(ptr);
             }
         };
@@ -865,8 +884,8 @@ namespace MWScript
                     return;
                 }
 
-                const MWMechanics::CreatureStats& stats = ptr.getClass().getCreatureStats(ptr);
-                runtime.push(stats.getActiveSpells().isSpellActive(id));
+                const auto& activeSpells = ptr.getClass().getCreatureStats(ptr).getActiveSpells();
+                runtime.push(activeSpells.isSpellActive(id) || activeSpells.isEnchantmentActive(id));
             }
         };
 
@@ -1127,9 +1146,18 @@ namespace MWScript
         {
             void printLocalVars(Interpreter::Runtime& runtime, const MWWorld::Ptr& ptr)
             {
-                std::stringstream str;
+                std::ostringstream str;
 
                 const ESM::RefId& script = ptr.getClass().getScript(ptr);
+
+                auto printVariables = [&str](const auto& names, const auto& values, std::string_view type) {
+                    size_t size = std::min(names.size(), values.size());
+                    for (size_t i = 0; i < size; ++i)
+                    {
+                        str << "\n  " << names[i] << " = " << values[i] << " (" << type << ")";
+                    }
+                };
+
                 if (script.empty())
                     str << ptr.getCellRef().getRefId() << " does not have a script.";
                 else
@@ -1140,27 +1168,9 @@ namespace MWScript
                     const Compiler::Locals& complocals
                         = MWBase::Environment::get().getScriptManager()->getLocals(script);
 
-                    const std::vector<std::string>* names = &complocals.get('s');
-                    for (size_t i = 0; i < names->size(); ++i)
-                    {
-                        if (i >= locals.mShorts.size())
-                            break;
-                        str << std::endl << "  " << (*names)[i] << " = " << locals.mShorts[i] << " (short)";
-                    }
-                    names = &complocals.get('l');
-                    for (size_t i = 0; i < names->size(); ++i)
-                    {
-                        if (i >= locals.mLongs.size())
-                            break;
-                        str << std::endl << "  " << (*names)[i] << " = " << locals.mLongs[i] << " (long)";
-                    }
-                    names = &complocals.get('f');
-                    for (size_t i = 0; i < names->size(); ++i)
-                    {
-                        if (i >= locals.mFloats.size())
-                            break;
-                        str << std::endl << "  " << (*names)[i] << " = " << locals.mFloats[i] << " (float)";
-                    }
+                    printVariables(complocals.get('s'), locals.mShorts, "short");
+                    printVariables(complocals.get('l'), locals.mLongs, "long");
+                    printVariables(complocals.get('f'), locals.mFloats, "float");
                 }
 
                 runtime.getContext().report(str.str());
@@ -1168,36 +1178,78 @@ namespace MWScript
 
             void printGlobalVars(Interpreter::Runtime& runtime)
             {
-                std::stringstream str;
-                str << "Global variables:";
+                std::ostringstream str;
+                str << "Global Variables:";
 
                 MWBase::World* world = MWBase::Environment::get().getWorld();
-                std::vector<std::string> names = runtime.getContext().getGlobals();
-                for (size_t i = 0; i < names.size(); ++i)
-                {
-                    char type = world->getGlobalVariableType(names[i]);
-                    str << std::endl << " " << names[i] << " = ";
+                auto& context = runtime.getContext();
+                std::vector<std::string> names = context.getGlobals();
 
+                std::sort(names.begin(), names.end(), ::Misc::StringUtils::ciLess);
+
+                auto printVariable = [&str, &context](const std::string& name, char type) {
+                    str << "\n " << name << " = ";
                     switch (type)
                     {
                         case 's':
-
-                            str << runtime.getContext().getGlobalShort(names[i]) << " (short)";
+                            str << context.getGlobalShort(name) << " (short)";
                             break;
-
                         case 'l':
-
-                            str << runtime.getContext().getGlobalLong(names[i]) << " (long)";
+                            str << context.getGlobalLong(name) << " (long)";
                             break;
-
                         case 'f':
-
-                            str << runtime.getContext().getGlobalFloat(names[i]) << " (float)";
+                            str << context.getGlobalFloat(name) << " (float)";
                             break;
-
                         default:
-
                             str << "<unknown type>";
+                    }
+                };
+
+                for (const auto& name : names)
+                    printVariable(name, world->getGlobalVariableType(name));
+
+                context.report(str.str());
+            }
+
+            void printGlobalScriptsVars(Interpreter::Runtime& runtime)
+            {
+                std::ostringstream str;
+                str << "\nGlobal Scripts:";
+
+                const auto& scripts = MWBase::Environment::get().getScriptManager()->getGlobalScripts().getScripts();
+
+                // sort for user convenience
+                std::map<ESM::RefId, std::shared_ptr<GlobalScriptDesc>> globalScripts(scripts.begin(), scripts.end());
+
+                auto printVariables
+                    = [&str](std::string_view scptName, const auto& names, const auto& values, std::string_view type) {
+                          size_t size = std::min(names.size(), values.size());
+                          for (size_t i = 0; i < size; ++i)
+                          {
+                              str << "\n " << scptName << "->" << names[i] << " = " << values[i] << " (" << type << ")";
+                          }
+                      };
+
+                for (const auto& [refId, script] : globalScripts)
+                {
+                    // Skip dormant global scripts
+                    if (!script->mRunning)
+                        continue;
+
+                    std::string_view scptName = refId.getRefIdString();
+
+                    const Compiler::Locals& complocals
+                        = MWBase::Environment::get().getScriptManager()->getLocals(refId);
+                    const Locals& locals
+                        = MWBase::Environment::get().getScriptManager()->getGlobalScripts().getLocals(refId);
+
+                    if (locals.isEmpty())
+                        str << "\n No variables in script " << scptName;
+                    else
+                    {
+                        printVariables(scptName, complocals.get('s'), locals.mShorts, "short");
+                        printVariables(scptName, complocals.get('l'), locals.mLongs, "long");
+                        printVariables(scptName, complocals.get('f'), locals.mFloats, "float");
                     }
                 }
 
@@ -1214,6 +1266,7 @@ namespace MWScript
                 {
                     // No reference, no problem.
                     printGlobalVars(runtime);
+                    printGlobalScriptsVars(runtime);
                 }
             }
         };
@@ -1437,9 +1490,9 @@ namespace MWScript
                     osg::Vec3f pos(ptr.getRefData().getPosition().asVec3());
                     msg << "Coordinates: " << pos.x() << " " << pos.y() << " " << pos.z() << std::endl;
                     auto vfs = MWBase::Environment::get().getResourceSystem()->getVFS();
-                    std::string model
+                    const VFS::Path::Normalized model
                         = ::Misc::ResourceHelpers::correctActorModelPath(ptr.getClass().getCorrectedModel(ptr), vfs);
-                    msg << "Model: " << model << std::endl;
+                    msg << "Model: " << model.value() << std::endl;
                     if (!model.empty())
                     {
                         const std::string archive = vfs->getArchive(model);
@@ -1714,7 +1767,7 @@ namespace MWScript
                 for (const T& record : store.get<T>())
                 {
                     MWWorld::ManualRef ref(store, record.mId);
-                    std::string model = ref.getPtr().getClass().getCorrectedModel(ref.getPtr());
+                    VFS::Path::Normalized model(ref.getPtr().getClass().getCorrectedModel(ref.getPtr()));
                     if (!model.empty())
                     {
                         sceneManager->getTemplate(model);

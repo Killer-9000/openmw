@@ -1,6 +1,6 @@
-#########################
-OMWFX Language Reference
-#########################
+##############
+OMWFX Language
+##############
 
 Overview
 ########
@@ -81,7 +81,7 @@ Builtin Uniforms
 +-------------+------------------------------+--------------------------------------------------+
 | vec2        | ``omw.rcpResolution``        | Reciprocal of the render target resolution       |
 +-------------+------------------------------+--------------------------------------------------+
-| vec2        | ``omw.fogNear``              | The units at which the fog begins to render      |
+| float       | ``omw.fogNear``              | The units at which the fog begins to render      |
 +-------------+------------------------------+--------------------------------------------------+
 | float       | ``omw.fogFar``               | The units at which the fog ends                  |
 +-------------+------------------------------+--------------------------------------------------+
@@ -106,6 +106,8 @@ Builtin Uniforms
 | float       | ``omw.simulationTime``       | The time in milliseconds since simulation began  |
 +-------------+------------------------------+--------------------------------------------------+
 | float       | ``omw.deltaSimulationTime``  | The change in `omw.simulationTime`               |
++-------------+------------------------------+--------------------------------------------------+
+| int         | ``omw.frameNumber``          | The current frame number                         |
 +-------------+------------------------------+--------------------------------------------------+
 | float       | ``omw.windSpeed``            | The current wind speed                           |
 +-------------+------------------------------+--------------------------------------------------+

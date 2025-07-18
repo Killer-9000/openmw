@@ -1,5 +1,6 @@
 ---
--- `openmw.types` defines functions for specific types of game objects.
+-- Defines functions for specific types of game objects.
+-- @context global|menu|local|player
 -- @module types
 -- @usage local types = require('openmw.types')
 
@@ -12,6 +13,12 @@
 ---
 -- Get the total weight of everything the actor is carrying, plus modifications from magic effects.
 -- @function [parent=#Actor] getEncumbrance
+-- @param openmw.core#GameObject actor
+-- @return #number
+
+---
+-- Get the total weight that the actor can carry.
+-- @function [parent=#Actor] getCapacity
 -- @param openmw.core#GameObject actor
 -- @return #number
 
@@ -802,8 +809,8 @@
 -- A read-only list of all @{#CreatureRecord}s in the world database, may be indexed by recordId.
 -- Implements [iterables#List](iterables.html#List) of #CreatureRecord.
 -- @field [parent=#Creature] #list<#CreatureRecord> records
--- @usage local record = types.NPC.classes['example_recordid']
--- @usage local record = types.NPC.classes[1]
+-- @usage local creature = types.Creature.records['creature id']  -- get by id
+-- @usage local creature = types.Creature.records[1]  -- get by index
 
 ---
 -- Whether the object is a creature.
@@ -870,8 +877,8 @@
 -- A read-only list of all @{#NpcRecord}s in the world database, may be indexed by recordId.
 -- Implements [iterables#List](iterables.html#List) of #NpcRecord.
 -- @field [parent=#NPC] #map<#NpcRecord> records
--- @usage local record = types.NPC.classes['example_recordid']
--- @usage local record = types.NPC.classes[1]
+-- @usage local npc = types.NPC.records['npc id']  -- get by id
+-- @usage local npc = types.NPC.records[1]  -- get by index
 
 ---
 -- Whether the object is an NPC or a Player.
@@ -1035,12 +1042,6 @@
 -- @param openmw.core#GameObject player The player that you want to modify the disposition for.
 -- @param #number value Base disposition modification value
 
----
--- Get the total weight that the actor can carry.
--- @function [parent=#NPC] getCapacity
--- @param openmw.core#GameObject actor
--- @return #number
-
 --- @{#Classes}: Class Data
 -- @field [parent=#NPC] #Classes classes
 
@@ -1048,8 +1049,8 @@
 -- A read-only list of all @{#ClassRecord}s in the world database, may be indexed by recordId.
 -- Implements [iterables#List](iterables.html#List) of #ClassRecord.
 -- @field [parent=#Classes] #list<#ClassRecord> records
--- @usage local record = types.NPC.classes['example_recordid']
--- @usage local record = types.NPC.classes[1]
+-- @usage local class = types.NPC.classes.records['class id']  -- get by id
+-- @usage local class = types.NPC.classes.records[1]  -- get by index
 
 ---
 -- Returns a read-only @{#ClassRecord}
@@ -1088,8 +1089,8 @@
 -- A read-only list of all @{#RaceRecord}s in the world database.
 -- Implements [iterables#List](iterables.html#List) of #RaceRecord.
 -- @field [parent=#Races] #list<#RaceRecord> records
--- @usage local record = types.NPC.classes['example_recordid']
--- @usage local record = types.NPC.classes[1]
+-- @usage local race = types.NPC.races.records['race id']  -- get by id
+-- @usage local race = types.NPC.races.records[1]  -- get by index
 
 ---
 -- Returns a read-only @{#RaceRecord}
@@ -1123,7 +1124,7 @@
 -- @field #string id The record ID of the NPC
 -- @field #string name
 -- @field #string race
--- @field #string class Name of the NPC's class (e. g. Acrobat)
+-- @field #string class ID of the NPC's class (e.g. acrobat)
 -- @field #string model Path to the model associated with this NPC, used for animations.
 -- @field #string mwscript MWScript on this NPC (can be nil)
 -- @field #string hair Path to the hair body part model
@@ -1168,6 +1169,19 @@
 -- @function [parent=#Player] setCrimeLevel
 -- @param openmw.core#GameObject player
 -- @param #number crimeLevel The requested crime level
+
+---
+-- @type OFFENSE_TYPE
+-- @field #number Theft
+-- @field #number Assault
+-- @field #number Murder
+-- @field #number Trespassing
+-- @field #number SleepingInOwnedBed
+-- @field #number Pickpocket
+
+---
+-- Available @{#OFFENSE_TYPE} values. Used in `I.Crimes.commitCrime`.
+-- @field [parent=#Player] #OFFENSE_TYPE OFFENSE_TYPE
 
 ---
 -- Whether the character generation for this player is finished.
@@ -1262,8 +1276,8 @@
 -- A read-only list of all @{#BirthSignRecord}s in the world database.
 -- Implements [iterables#List](iterables.html#List) of #BirthSignRecord.
 -- @field [parent=#BirthSigns] #list<#BirthSignRecord> records
--- @usage local record = types.NPC.classes['example_recordid']
--- @usage local record = types.NPC.classes[1]
+-- @usage local birthSign = types.Player.birthSigns.records['birthsign id']  -- get by id
+-- @usage local birthSign = types.Player.birthSigns.records[1]  -- get by index
 
 ---
 -- Returns a read-only @{#BirthSignRecord}
@@ -1660,7 +1674,7 @@
 -- @field #number value
 -- @field #number duration
 -- @field #number radius
--- @field #number color
+-- @field openmw.util#Color color
 -- @field #boolean isCarriable True if the light can be carried by actors and appears up in their inventory.
 -- @field #boolean isDynamic If true, the light will apply to actors and other moving objects
 -- @field #boolean isFire True if the light acts like a fire.
@@ -2436,5 +2450,7 @@
 -- @field #string id Record id
 -- @field #string name Human-readable name
 -- @field #string model VFS path to the model
+-- @field #string openSound FormId of the door opening sound
+-- @field #string closeSound FormId of the door closing sound
 
 return nil

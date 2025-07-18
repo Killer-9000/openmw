@@ -68,7 +68,7 @@ namespace MWLua
             Log(Debug::Verbose) << "Read a large data chunk (" << size << " bytes) from '" << file.mFileName << "'.";
         }
 
-        sol::object readFile(sol::this_state lua, FileHandle& file)
+        sol::object readFile(lua_State* lua, FileHandle& file)
         {
             std::ostringstream os;
             if (file.mFilePtr && file.mFilePtr->peek() != EOF)
@@ -79,7 +79,7 @@ namespace MWLua
             return sol::make_object<std::string>(lua, std::move(result));
         }
 
-        sol::object readLineFromFile(sol::this_state lua, FileHandle& file)
+        sol::object readLineFromFile(lua_State* lua, FileHandle& file)
         {
             std::string result;
             if (file.mFilePtr && std::getline(*file.mFilePtr, result))
@@ -91,7 +91,7 @@ namespace MWLua
             return sol::nil;
         }
 
-        sol::object readNumberFromFile(sol::this_state lua, Files::IStreamPtr& file)
+        sol::object readNumberFromFile(lua_State* lua, Files::IStreamPtr& file)
         {
             double number = 0;
             if (file && *file >> number)
@@ -100,7 +100,7 @@ namespace MWLua
             return sol::nil;
         }
 
-        sol::object readCharactersFromFile(sol::this_state lua, FileHandle& file, size_t count)
+        sol::object readCharactersFromFile(lua_State* lua, FileHandle& file, size_t count)
         {
             if (count <= 0 && file.mFilePtr->peek() != EOF)
                 return sol::make_object<std::string>(lua, std::string());
@@ -144,7 +144,11 @@ namespace MWLua
                     values.push_back(sol::make_object<std::string>(lua, msg));
                 }
                 else
-                    values.push_back(sol::make_object<std::streampos>(lua, self.mFilePtr->tellg()));
+                {
+                    // tellg returns std::streampos which is not required to be a numeric type. It is required to be
+                    // convertible to std::streamoff which is a number
+                    values.push_back(sol::make_object<std::streamoff>(lua, self.mFilePtr->tellg()));
+                }
             }
             catch (std::exception& e)
             {
@@ -185,14 +189,17 @@ namespace MWLua
 
                 return seek(lua, self, std::ios_base::cur, off);
             });
-        handle["lines"] = [](sol::this_state lua, FileHandle& self) {
-            return sol::as_function([&lua, &self]() mutable {
-                validateFile(self);
-                return readLineFromFile(lua, self);
+        handle["lines"] = [](sol::this_main_state lua, sol::main_object self) {
+            if (!self.is<FileHandle*>())
+                throw std::runtime_error("self should be a file handle");
+            return sol::as_function([lua, self]() -> sol::object {
+                FileHandle* handle = self.as<FileHandle*>();
+                validateFile(*handle);
+                return readLineFromFile(lua, *handle);
             });
         };
 
-        api["lines"] = [vfs](sol::this_state lua, std::string_view fileName) {
+        api["lines"] = [vfs](sol::this_main_state lua, std::string_view fileName) {
             auto normalizedName = VFS::Path::normalizeFilename(fileName);
             return sol::as_function(
                 [lua, file = FileHandle(vfs->getNormalized(normalizedName), normalizedName)]() mutable {
@@ -205,7 +212,7 @@ namespace MWLua
                 });
         };
 
-        handle["close"] = [](lua_State* L, FileHandle& self) {
+        handle["close"] = [](sol::this_state lua, FileHandle& self) {
             sol::variadic_results values;
             try
             {
@@ -214,16 +221,16 @@ namespace MWLua
                 {
                     auto msg = "Can not close file '" + self.mFileName + "': file handle is still opened.";
                     values.push_back(sol::nil);
-                    values.push_back(sol::make_object<std::string>(L, msg));
+                    values.push_back(sol::make_object<std::string>(lua, msg));
                 }
                 else
-                    values.push_back(sol::make_object<bool>(L, true));
+                    values.push_back(sol::make_object<bool>(lua, true));
             }
             catch (std::exception& e)
             {
                 auto msg = "Can not close file '" + self.mFileName + "': " + std::string(e.what());
                 values.push_back(sol::nil);
-                values.push_back(sol::make_object<std::string>(L, msg));
+                values.push_back(sol::make_object<std::string>(lua, msg));
             }
 
             return values;

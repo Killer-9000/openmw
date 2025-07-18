@@ -37,6 +37,7 @@
 #include <components/files/conversion.hpp>
 #include <components/misc/helpviewer.hpp>
 #include <components/misc/scalableicon.hpp>
+#include <components/misc/strings/format.hpp>
 #include <components/misc/timeconvert.hpp>
 #include <components/version/version.hpp>
 
@@ -1112,14 +1113,8 @@ void CSVDoc::View::updateWidth(bool isGrowLimit, int minSubViewWidth)
     QRect rect;
     if (isGrowLimit)
     {
-        // Widget position can be negative, we should clamp it.
-        QPoint position = pos();
-        if (position.x() <= 0)
-            position.setX(0);
-        if (position.y() <= 0)
-            position.setY(0);
-
-        rect = QApplication::screenAt(position)->geometry();
+        QScreen* screen = getWidgetScreen(pos());
+        rect = screen->geometry();
     }
     else
         rect = desktopRect();
@@ -1164,4 +1159,35 @@ void CSVDoc::View::onRequestFocus(const std::string& id)
     {
         addSubView(CSMWorld::UniversalId(CSMWorld::UniversalId::Type_Reference, id));
     }
+}
+
+QScreen* CSVDoc::View::getWidgetScreen(const QPoint& position)
+{
+    QScreen* screen = QApplication::screenAt(position);
+    if (screen)
+        return screen;
+
+    const QList<QScreen*> screens = QApplication::screens();
+    if (screens.isEmpty())
+        throw std::runtime_error("No screens available");
+
+    int closestDistance = std::numeric_limits<int>::max();
+    for (QScreen* candidate : screens)
+    {
+        const QRect geometry = candidate->geometry();
+        const int dx = position.x() - std::clamp(position.x(), geometry.left(), geometry.right());
+        const int dy = position.y() - std::clamp(position.y(), geometry.top(), geometry.bottom());
+        const int distance = dx * dx + dy * dy;
+
+        if (distance < closestDistance)
+        {
+            closestDistance = distance;
+            screen = candidate;
+        }
+    }
+
+    if (screen == nullptr)
+        screen = screens.first();
+
+    return screen;
 }
