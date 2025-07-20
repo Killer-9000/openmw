@@ -119,9 +119,9 @@ namespace MWClass
         {
             // In this interface call, both objects are effectively const, so stripping Const from the ConstPtr is fine.
             MWWorld::Ptr mutablePtr(
-                        const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
+                const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
             auto res = MWLua::LocalScripts::callPlayerInterface<std::string>(
-                        "Combat", "getArmorSkill", MWLua::LObject(mutablePtr));
+                "Combat", "getArmorSkill", MWLua::LObject(mutablePtr));
             if (res)
                 return ESM::RefId::deserializeText(res.value());
         }
@@ -260,7 +260,7 @@ namespace MWClass
 
         text += "\n#{sArmorRating}: "
             + MWGui::ToolTips::toString(
-                    static_cast<int>(getSkillAdjustedArmorRating(ptr, MWMechanics::getPlayer(), true)));
+                static_cast<int>(getSkillAdjustedArmorRating(ptr, MWMechanics::getPlayer(), true)));
 
         int remainingHealth = getItemHealth(ptr);
         text += "\n#{sCondition}: " + MWGui::ToolTips::toString(remainingHealth) + "/"
@@ -312,15 +312,15 @@ namespace MWClass
     }
 
     float Armor::getSkillAdjustedArmorRating(
-            const MWWorld::ConstPtr& ptr, const MWWorld::Ptr& actor, bool useLuaInterfaceIfAvailable) const
+        const MWWorld::ConstPtr& ptr, const MWWorld::Ptr& actor, bool useLuaInterfaceIfAvailable) const
     {
         if (useLuaInterfaceIfAvailable && actor == MWMechanics::getPlayer())
         {
             // In this interface call, both objects are effectively const, so stripping Const from the ConstPtr is fine.
             MWWorld::Ptr mutablePtr(
-                        const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
+                const_cast<MWWorld::LiveCellRefBase*>(ptr.mRef), const_cast<MWWorld::CellStore*>(ptr.mCell));
             auto res = MWLua::LocalScripts::callPlayerInterface<float>(
-                        "Combat", "getSkillAdjustedArmorRating", MWLua::LObject(mutablePtr), MWLua::LObject(actor));
+                "Combat", "getSkillAdjustedArmorRating", MWLua::LObject(mutablePtr), MWLua::LObject(actor));
             if (res)
                 return res.value();
         }

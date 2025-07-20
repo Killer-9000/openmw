@@ -515,7 +515,7 @@ namespace MWWorld
     }
 
     float Class::getSkillAdjustedArmorRating(
-            const ConstPtr& armor, const Ptr& actor, bool useLuaInterfaceIfAvailable) const
+        const ConstPtr& armor, const Ptr& actor, bool useLuaInterfaceIfAvailable) const
     {
         throw std::runtime_error("class does not support armor ratings");
     }

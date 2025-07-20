@@ -379,7 +379,7 @@ namespace MWWorld
 
         /// Get the effective armor rating, factoring in the actor's skills, for the given armor.
         virtual float getSkillAdjustedArmorRating(
-                const MWWorld::ConstPtr& armor, const MWWorld::Ptr& actor, bool useLuaInterfaceIfAvailable = false) const;
+            const MWWorld::ConstPtr& armor, const MWWorld::Ptr& actor, bool useLuaInterfaceIfAvailable = false) const;
 
         virtual osg::Vec4f getEnchantmentColor(const MWWorld::ConstPtr& item) const;
 

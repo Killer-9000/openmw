@@ -95,7 +95,7 @@ namespace MWLua
         // Calls a lua interface on the player's scripts. This call is only meant for use in updating UI elements.
         template <typename T, typename... Args>
         static std::optional<T> callPlayerInterface(
-                std::string_view interfaceName, std::string_view identifier, const Args&... args)
+            std::string_view interfaceName, std::string_view identifier, const Args&... args)
         {
             auto player = MWMechanics::getPlayer();
             auto scripts = player.getRefData().getLuaScripts();
