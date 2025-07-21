@@ -36,6 +36,7 @@ openmw_add_executable(openmw-essimporter
 target_link_libraries(openmw-essimporter
     Boost::program_options
     components
+    openmw-lib
 )
 
 if (BUILD_WITH_CODE_COVERAGE)
