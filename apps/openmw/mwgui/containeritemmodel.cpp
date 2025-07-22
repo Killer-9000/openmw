@@ -232,13 +232,18 @@ namespace MWGui
             return false;
         }
 
-        // Check that we don't exceed container capacity.
-        // We increase the capacity by one increment so the expected total weight can
-        // fit in the container with floating-point imprecision. We also allow 0 weight
-        // items to be placed in 0 capacity containers; a deviation from Morrowind.exe
+        // Check for container without capacity
+        float capacity = target.getClass().getCapacity(target);
+        if (capacity <= 0.0f)
+        {
+            MWBase::Environment::get().getWindowManager()->messageBox("#{sContentsMessage3}");
+            return false;
+        }
+
+        // Check the container capacity plus one increment so the expected total weight can
+        // fit in the container with floating-point imprecision
         float newEncumbrance = target.getClass().getEncumbrance(target) + (item.getClass().getWeight(item) * count);
-        float capacity = std::nextafterf(target.getClass().getCapacity(target), std::numeric_limits<float>::max());
-        if (capacity < newEncumbrance)
+        if (std::nextafterf(capacity, std::numeric_limits<float>::max()) < newEncumbrance)
         {
             MWBase::Environment::get().getWindowManager()->messageBox("#{sContentsMessage3}");
             return false;
