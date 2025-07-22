@@ -6,6 +6,8 @@
 #include <utility>
 #include <vector>
 
+#include <components/misc/mathutil.hpp>
+
 #include "exception.hpp"
 #include "niffile.hpp"
 #include "nifstream.hpp"
@@ -28,7 +30,7 @@ namespace Nif
     {
         T mValue;
         T mInTan; // Only for Quadratic interpolation, and never for QuaternionKeyList
-        T mOutTan; // Only for Quadratic interpolation, and never for QuaternionKeyList
+        T mOutTan; // For quaternions these are generated
     };
 
     template <typename T>
@@ -107,6 +109,7 @@ namespace Nif
                     readQuadratic(*nif, key);
                     mKeys.emplace_back(time, key);
                 }
+                generateQuadraticTangents(mKeys);
             }
             else if (mInterpolationType == InterpolationType_TCB)
             {
@@ -156,6 +159,30 @@ namespace Nif
         static void readQuadratic(NIFStream& nif, KeyT<osg::Quat>& key) { readValue(nif, key); }
 
         template <typename U>
+        static void generateQuadraticTangents(std::vector<std::pair<float, KeyT<U>>>& keys)
+        {
+            // These are predefined for all types except quaternions
+        }
+
+        static void generateQuadraticTangents(std::vector<std::pair<float, KeyT<osg::Quat>>>& keys)
+        {
+            if (keys.size() <= 1)
+                return;
+
+            for (std::size_t i = 0; i < keys.size(); ++i)
+            {
+                KeyT<osg::Quat>& curr = keys[i].second;
+                const std::size_t prevIndex = i == 0 ? 0 : i - 1;
+                const std::size_t nextIndex = i == keys.size() - 1 ? i : i + 1;
+                const osg::Quat inv = curr.mValue.inverse();
+                const osg::Quat& prev = keys[prevIndex].second.mValue;
+                const osg::Quat& next = keys[nextIndex].second.mValue;
+                const osg::Quat len = Misc::quatlog(inv * prev) + Misc::quatlog(inv * next);
+                curr.mInTan = curr.mOutTan = curr.mValue * Misc::quatexp(len * -0.25f);
+            }
+        }
+
+        template <typename U>
         static void generateTCBTangents(std::vector<TCBKey<U>>& keys)
         {
             if (keys.size() <= 1)
@@ -176,8 +203,8 @@ namespace Nif
                 const float w = (1.f - curr.mTension) * (1.f - curr.mContinuity) * (1.f - curr.mBias);
                 const U prevDelta = prev != nullptr ? curr.mValue - prev->mValue : next->mValue - curr.mValue;
                 const U nextDelta = next != nullptr ? next->mValue - curr.mValue : curr.mValue - prev->mValue;
-                curr.mInTan = (prevDelta * x + nextDelta * y) * prevLen / (prevLen + nextLen);
-                curr.mOutTan = (prevDelta * z + nextDelta * w) * nextLen / (prevLen + nextLen);
+                curr.mInTan = (prevDelta * x + nextDelta * y) * (prevLen / (prevLen + nextLen));
+                curr.mOutTan = (prevDelta * z + nextDelta * w) * (nextLen / (prevLen + nextLen));
             }
         }
 
@@ -188,7 +215,32 @@ namespace Nif
 
         static void generateTCBTangents(std::vector<TCBKey<osg::Quat>>& keys)
         {
-            // TODO: implement TCB interpolation for quaternions
+            if (keys.size() <= 1)
+                return;
+
+            for (std::size_t i = 0; i < keys.size(); ++i)
+            {
+                TCBKey<osg::Quat>& curr = keys[i];
+                const TCBKey<osg::Quat>* prev = (i == 0) ? nullptr : &keys[i - 1];
+                const TCBKey<osg::Quat>* next = (i == keys.size() - 1) ? nullptr : &keys[i + 1];
+                const float prevLen = prev != nullptr && next != nullptr ? curr.mTime - prev->mTime : 1.f;
+                const float nextLen = prev != nullptr && next != nullptr ? next->mTime - curr.mTime : 1.f;
+                if (prevLen + nextLen == 0.f)
+                    continue;
+                const float x = (1.f - curr.mTension) * (1.f - curr.mContinuity) * (1.f + curr.mBias);
+                const float y = (1.f - curr.mTension) * (1.f + curr.mContinuity) * (1.f - curr.mBias);
+                const float z = (1.f - curr.mTension) * (1.f + curr.mContinuity) * (1.f + curr.mBias);
+                const float w = (1.f - curr.mTension) * (1.f - curr.mContinuity) * (1.f - curr.mBias);
+                const osg::Quat inv = curr.mValue.inverse();
+                const osg::Quat prevDelta = prev != nullptr ? Misc::quatlog(prev->mValue.inverse() * curr.mValue)
+                                                            : Misc::quatlog(inv * next->mValue);
+                const osg::Quat nextDelta = next != nullptr ? Misc::quatlog(inv * next->mValue)
+                                                            : Misc::quatlog(prev->mValue.inverse() * curr.mValue);
+                const osg::Quat t1 = (prevDelta * x + nextDelta * y) * (nextLen / (prevLen + nextLen));
+                const osg::Quat t2 = (prevDelta * z + nextDelta * w) * (prevLen / (prevLen + nextLen));
+                curr.mInTan = curr.mValue * Misc::quatexp((prevDelta - t1) * 0.5f);
+                curr.mOutTan = curr.mValue * Misc::quatexp((t2 - nextDelta) * 0.5f);
+            }
         }
     };
 
