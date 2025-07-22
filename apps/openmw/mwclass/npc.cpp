@@ -758,10 +758,38 @@ namespace MWClass
         if (ptr == MWMechanics::getPlayer() && MWBase::Environment::get().getWorld()->getGodModeState())
             return;
 
-        auto healthDamage = damages.find("health");
-        bool hasHealthDamage = healthDamage != damages.end();
+        bool hasDamage = false;
+        bool hasHealthDamage = false;
+        float healthDamage = 0.f;
+        for (auto& [stat, damage] : damages)
+        {
+            if (damage < 0.001f)
+                continue;
+            hasDamage = true;
 
-        if (!damages.empty() && !attacker.isEmpty())
+            if (stat == "health")
+            {
+                hasHealthDamage = true;
+                healthDamage = damage;
+                MWMechanics::DynamicStat<float> health(getCreatureStats(ptr).getHealth());
+                health.setCurrent(health.getCurrent() - damage);
+                stats.setHealth(health);
+            }
+            else if (stat == "fatigue")
+            {
+                MWMechanics::DynamicStat<float> fatigue(getCreatureStats(ptr).getFatigue());
+                fatigue.setCurrent(fatigue.getCurrent() - damage, true);
+                stats.setFatigue(fatigue);
+            }
+            else if (stat == "magicka")
+            {
+                MWMechanics::DynamicStat<float> magicka(getCreatureStats(ptr).getMagicka());
+                magicka.setCurrent(magicka.getCurrent() - damage);
+                stats.setMagicka(magicka);
+            }
+        }
+
+        if (hasDamage && !attacker.isEmpty())
         {
             // 'ptr' is losing health. Play a 'hit' voiced dialog entry if not already saying
             // something, alert the character controller, scripts, etc.
@@ -780,38 +808,16 @@ namespace MWClass
             float knockdownTerm = stats.getAttribute(ESM::Attribute::Agility).getModified()
                     * gmst.iKnockDownOddsMult->mValue.getInteger() * 0.01f
                 + gmst.iKnockDownOddsBase->mValue.getInteger();
-            if (hasHealthDamage && agilityTerm <= healthDamage->second && knockdownTerm <= Misc::Rng::roll0to99(prng))
+            if (hasHealthDamage && agilityTerm <= healthDamage && knockdownTerm <= Misc::Rng::roll0to99(prng))
                 stats.setKnockedDown(true);
             else
                 stats.setHitRecovery(true); // Is this supposed to always occur?
         }
 
-        if (hasHealthDamage && healthDamage->second > 0.0f)
+        if (hasHealthDamage && healthDamage > 0.0f)
         {
             if (ptr == MWMechanics::getPlayer())
                 MWBase::Environment::get().getWindowManager()->activateHitOverlay();
-        }
-
-        for (auto& [stat, damage] : damages)
-        {
-            if (stat == "health")
-            {
-                MWMechanics::DynamicStat<float> health(getCreatureStats(ptr).getHealth());
-                health.setCurrent(health.getCurrent() - damage);
-                stats.setHealth(health);
-            }
-            else if (stat == "fatigue")
-            {
-                MWMechanics::DynamicStat<float> fatigue(getCreatureStats(ptr).getFatigue());
-                fatigue.setCurrent(fatigue.getCurrent() - damage);
-                stats.setFatigue(fatigue);
-            }
-            else if (stat == "magicka")
-            {
-                MWMechanics::DynamicStat<float> magicka(getCreatureStats(ptr).getMagicka());
-                magicka.setCurrent(magicka.getCurrent() - damage);
-                stats.setMagicka(magicka);
-            }
         }
 
         if (!wasDead && getCreatureStats(ptr).isDead())

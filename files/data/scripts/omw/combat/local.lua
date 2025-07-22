@@ -171,11 +171,23 @@ local function pickRandomArmorForHit()
     return Actor.getEquipment(self, slot)
 end
 
+local function getDamage(attack, what)
+    if attack.damage then
+        return attack.damage[what] or 0
+    end
+end
+
+local function setDamage(attack, what, damage)
+    attack.damage = attack.damage or {}
+    attack.damage[what] = damage
+end
+
 local function applyArmor(attack)
-    if attack.damage and attack.damage.health then
-        local oldDamage = attack.damage.health
-        attack.damage.health = adjustDamageForArmor(attack.damage.health)
-        local diff = attack.damage.health - oldDamage
+    local healthDamage = getDamage(attack, 'health')
+    if healthDamage > 0 then
+        local healthDamageAdjusted = adjustDamageForArmor(healthDamage)
+        setDamage(attack, 'health', healthDamageAdjusted)
+        local diff = healthDamageAdjusted - healthDamage
         local item = pickRandomArmorForHit()
         local skillid = I.Combat.getArmorSkill(item)
         if I.SkillProgression then
@@ -200,8 +212,8 @@ local function applyArmor(attack)
     end
 end
 
-local function adjustDamageForDifficulty(damage, attacker)
-    local attackerIsPlayer = Player.objectIsInstance(attacker)
+local function adjustDamageForDifficulty(attack)
+    local attackerIsPlayer = attack.attacker and Player.objectIsInstance(attack.attacker)
     -- If both characters are NPCs or both characters are players then
     -- difficulty settings do not apply
     if attackerIsPlayer == isPlayer then return end
@@ -226,7 +238,7 @@ local function adjustDamageForDifficulty(damage, attacker)
         end
     end
 
-    return damage * (1 + x)
+    setDamage(attack, 'health', getDamage(attack, 'health') * (1 + x))
 end
 
 local function spawnBloodEffect(position)
@@ -260,10 +272,8 @@ local function onHit(data)
     end
     if data.successful and not godMode() then
         I.Combat.applyArmor(data)
-        if data.damage.health then
-            data.damage.health = I.Combat.adjustDamageForDifficulty(data.damage.health, data.attacker)
-        end
-        if data.damage and data.damage.health then
+        I.Combat.adjustDamageForDifficulty(data)
+        if getDamage(data, 'health') > 0 then
             core.sound.playSound3d('Health Damage', self)
             if data.hitPos then
                 spawnBloodEffect(data.hitPos)
@@ -338,9 +348,7 @@ return {
         -- and adjusts damage accordingly. Has no effect if both this actor and the
         -- attacker are NPCs, or if both are Players.
         -- @function [parent=#Combat] adjustDamageForDifficulty
-        -- @param #number Damage The numeric damage to adjust
-        -- @param openmw.core#GameObject Attacker The attacking entity
-        -- @return #number Damage adjusted for difficulty
+        -- @param #Attack attack The attack to adjust
         adjustDamageForDifficulty = adjustDamageForDifficulty,
 
         --- Applies this character's armor to the attack. Adjusts damage, reduces item
