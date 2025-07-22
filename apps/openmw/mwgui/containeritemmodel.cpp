@@ -224,7 +224,7 @@ namespace MWGui
         if (target.getType() != ESM::Container::sRecordId)
             return true;
 
-        // check container organic flag
+        // Check container organic flag
         MWWorld::LiveCellRef<ESM::Container>* ref = target.get<ESM::Container>();
         if (ref->mBase->mFlags & ESM::Container::Organic)
         {
@@ -232,10 +232,14 @@ namespace MWGui
             return false;
         }
 
-        // check that we don't exceed container capacity
-        float weight = item.getClass().getWeight(item) * count;
-        if (target.getClass().getCapacity(target)
-            < std::nextafterf(target.getClass().getEncumbrance(target) + weight, -std::numeric_limits<float>::max()))
+        // Check that we don't exceed container capacity.
+        // We increase the capacity by one increment so the expected total weight can
+        // fit in the container with floating-point imprecision. Vanilla Morrowind is
+        // inexplicable here - it rejects stacks arbitrarily when the limit is reached
+        // until the container is reopened.
+        float newEncumbrance = target.getClass().getEncumbrance(target) + (item.getClass().getWeight(item) * count);
+        float capacity = std::nextafterf(target.getClass().getCapacity(target), std::numeric_limits<float>::max());
+        if (capacity < newEncumbrance)
         {
             MWBase::Environment::get().getWindowManager()->messageBox("#{sContentsMessage3}");
             return false;
