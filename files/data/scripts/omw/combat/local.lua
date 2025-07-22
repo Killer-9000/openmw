@@ -242,6 +242,10 @@ local function adjustDamageForDifficulty(attack)
 end
 
 local function spawnBloodEffect(position)
+    if isPlayer and not settings:get('spawnBloodEffectsOnPlayer') then
+        return
+    end
+
     local bloodEffectModel = string.format('Blood_Model_%d', math.random(0, 2)) -- randIntUniformClosed(0, 2)
 
     -- TODO: implement a Misc::correctMeshPath equivalent instead?

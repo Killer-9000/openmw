@@ -34,6 +34,7 @@ return {
             settings = {
                 boolSetting('unarmedCreatureAttacksDamageArmor', false),
                 boolSetting('redistributeShieldHitsWhenNotWearingShield', false),
+                boolSetting('spawnBloodEffectsOnPlayer', false),
             },
         })
     end,
