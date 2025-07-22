@@ -234,9 +234,8 @@ namespace MWGui
 
         // Check that we don't exceed container capacity.
         // We increase the capacity by one increment so the expected total weight can
-        // fit in the container with floating-point imprecision. Vanilla Morrowind is
-        // inexplicable here - it rejects stacks arbitrarily when the limit is reached
-        // until the container is reopened.
+        // fit in the container with floating-point imprecision. We also allow 0 weight
+        // items to be placed in 0 capacity containers; a deviation from Morrowind.exe
         float newEncumbrance = target.getClass().getEncumbrance(target) + (item.getClass().getWeight(item) * count);
         float capacity = std::nextafterf(target.getClass().getCapacity(target), std::numeric_limits<float>::max());
         if (capacity < newEncumbrance)
