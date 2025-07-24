@@ -263,7 +263,8 @@ local function spawnBloodEffect(position)
         position = position,
         options = {
             mwMagicVfx = false,
-            particleTextureOverride = bloodTexture
+            particleTextureOverride = bloodTexture,
+            useAmbientLight = false,
         },
     })
 end
@@ -299,7 +300,7 @@ end
 
 ---
 -- @type AttackInfo
--- @field [parent=#AttackInfo] #table damage A table mapping stat name (health,fatigue, or magicka) to number. For example, {health = 50, faitgue = 10} will cause 50 damage to health and 10 to fatigue (before adjusting for armor and difficulty). This field is is ignored for failed attacks.
+-- @field [parent=#AttackInfo] #table damage A table mapping stat name (health, fatigue, or magicka) to number. For example, {health = 50, fatigue = 10} will cause 50 damage to health and 10 to fatigue (before adjusting for armor and difficulty). This field is ignored for failed attacks.
 -- @field [parent=#AttackInfo] #number strength A number between 0 and 1 representing the attack strength. This field is ignored for failed attacks.
 -- @field [parent=#AttackInfo] #boolean successful Whether the attack was successful or not.
 -- @field [parent=#AttackInfo] #AttackSourceType sourceType What class of attack this is.
