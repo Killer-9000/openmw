@@ -128,12 +128,10 @@ local function getArmorRating(actor)
         +  magicShield
 end
 
-local function adjustDamageForArmor(damage)
-    local armor = I.Combat.getArmorRating()
+local function adjustDamageForArmor(damage, actor)
+    local armor = I.Combat.getArmorRating(actor)
     local x = damage / (damage + armor)
-    damage = damage * math.max(x, core.getGMST('fCombatArmorMinMult'))
-    damage = math.max(1, damage)
-    return damage
+    return damage * math.max(x, core.getGMST('fCombatArmorMinMult'))
 end
 
 local function pickRandomArmorForHit()
@@ -185,7 +183,7 @@ end
 local function applyArmor(attack)
     local healthDamage = getDamage(attack, 'health')
     if healthDamage > 0 then
-        local healthDamageAdjusted = adjustDamageForArmor(healthDamage)
+        local healthDamageAdjusted = I.Combat.adjustDamageForArmor(healthDamage)
         setDamage(attack, 'health', healthDamageAdjusted)
         local diff = healthDamageAdjusted - healthDamage
         local item = pickRandomArmorForHit()
@@ -212,17 +210,19 @@ local function applyArmor(attack)
     end
 end
 
-local function adjustDamageForDifficulty(attack)
+local function adjustDamageForDifficulty(attack, defendant)
     local attackerIsPlayer = attack.attacker and Player.objectIsInstance(attack.attacker)
+    -- The interface guarantees defendant is never nil
+    local defendantIsPlayer = Player.objectIsInstance(defendant)
     -- If both characters are NPCs or both characters are players then
     -- difficulty settings do not apply
-    if attackerIsPlayer == isPlayer then return end
+    if attackerIsPlayer == defendantIsPlayer then return end
 
     local fDifficultyMult = core.getGMST('fDifficultyMult')
     local difficultyTerm = core.getGameDifficulty() * 0.01
     local x = 0
 
-    if isPlayer then
+    if defendantIsPlayer then
         -- Defending actor is a player
         if difficultyTerm > 0 then
             x = difficultyTerm * fDifficultyMult
@@ -341,20 +341,22 @@ return {
             onHitHandlers[#onHitHandlers + 1] = handler
         end,
 
-        --- Calculates this character's armor rating and adjusts damage accordingly.
+        --- Calculates the character's armor rating and adjusts damage accordingly.
         -- Note that this function only adjusts the number, use #Combat.applyArmor
         -- to include other side effects.
         -- @function [parent=#Combat] adjustDamageForArmor
         -- @param #number Damage The numeric damage to adjust
+        -- @param openmw.core#GameObject actor (Optional) The actor to calculate the armor rating for. Defaults to self.
         -- @return #number Damage adjusted for armor
-        adjustDamageForArmor = adjustDamageForArmor,
+        adjustDamageForArmor = function(damage, actor) return adjustDamageForArmor(damage, actor or self) end,
 
         --- Calculates a difficulty multiplier based on current difficulty settings
         -- and adjusts damage accordingly. Has no effect if both this actor and the
         -- attacker are NPCs, or if both are Players.
         -- @function [parent=#Combat] adjustDamageForDifficulty
         -- @param #Attack attack The attack to adjust
-        adjustDamageForDifficulty = adjustDamageForDifficulty,
+        -- @param openmw.core#GameObject defendant (Optional) The defendant to make difficult adjustment for. Defaults to self.
+        adjustDamageForDifficulty = function(attack, defendant) return adjustDamageForDifficulty(attack, defendant or self) end,
 
         --- Applies this character's armor to the attack. Adjusts damage, reduces item
         -- condition accordingly, progresses armor skill, and plays the armor appropriate
