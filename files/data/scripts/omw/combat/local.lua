@@ -184,8 +184,8 @@ local function applyArmor(attack)
     local healthDamage = getDamage(attack, 'health')
     if healthDamage > 0 then
         local healthDamageAdjusted = I.Combat.adjustDamageForArmor(healthDamage)
-        setDamage(attack, 'health', healthDamageAdjusted)
-        local diff = healthDamageAdjusted - healthDamage
+        local diff = math.floor(healthDamageAdjusted - healthDamage)
+        setDamage(attack, 'health', math.max(healthDamageAdjusted, 1))
         local item = I.Combat.pickRandomArmor()
         local skillid = I.Combat.getArmorSkill(item)
         if I.SkillProgression then
