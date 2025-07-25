@@ -134,12 +134,12 @@ local function adjustDamageForArmor(damage, actor)
     return damage * math.max(x, core.getGMST('fCombatArmorMinMult'))
 end
 
-local function pickRandomArmorForHit()
+local function pickRandomArmor(actor)
     local slot = nil
     local roll = math.random(0, 99) -- randIntUniform(0, 100)
     if roll >= 90 then
         slot = Actor.EQUIPMENT_SLOT.CarriedLeft
-        local item = Actor.getEquipment(self, slot)
+        local item = Actor.getEquipment(actor, slot)
         local haveShield = item and Armor.objectIsInstance(item)
         if settings:get('redistributeShieldHitsWhenNotWearingShield') and not haveShield then
             if roll >= 95 then
@@ -166,7 +166,7 @@ local function pickRandomArmorForHit()
         slot = Actor.EQUIPMENT_SLOT.Cuirass
     end
 
-    return Actor.getEquipment(self, slot)
+    return Actor.getEquipment(actor, slot)
 end
 
 local function getDamage(attack, what)
@@ -186,7 +186,7 @@ local function applyArmor(attack)
         local healthDamageAdjusted = I.Combat.adjustDamageForArmor(healthDamage)
         setDamage(attack, 'health', healthDamageAdjusted)
         local diff = healthDamageAdjusted - healthDamage
-        local item = pickRandomArmorForHit()
+        local item = I.Combat.pickRandomArmor()
         local skillid = I.Combat.getArmorSkill(item)
         if I.SkillProgression then
             I.SkillProgression.skillUsed(skillid, {useType = I.SkillProgression.SKILL_USE_TYPES.Armor_HitByOpponent})
@@ -407,6 +407,13 @@ return {
         -- @function [parent=#Combat] onHit
         -- @param #AttackInfo attackInfo
         onHit = onHit,
+
+        --- Picks a random armor slot and returns the item equipped in that slot.
+        -- Used to pick which armor to damage / skill to increase when hit during combat.
+        -- @function [parent=#Combat] pickRandomArmor
+        -- @param openmw.core#GameObject actor (Optional) The actor to pick armor from, defaults to self
+        -- @return openmw.core#GameObject The armor equipped in the chosen slot. nil if nothing was equipped in that slot.
+        pickRandomArmor = function(actor) return pickRandomArmor(actor or self) end,
 
         --- @{#AttackSourceType}
         -- @field [parent=#Combat] #AttackSourceType ATTACK_SOURCE_TYPES Available attack source types
