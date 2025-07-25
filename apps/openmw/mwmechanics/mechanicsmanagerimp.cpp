@@ -1730,10 +1730,8 @@ namespace MWMechanics
             // if guard starts combat with player, guards pursuing player should do the same
             if (ptr.getClass().isClass(ptr, "Guard"))
             {
-                stats.setHitAttemptActorId(
-                    target.getClass()
-                        .getCreatureStats(target)
-                        .getActorId()); // Stops guard from ending combat if player is unreachable
+                const ESM::RefNum playerNum = target.getCellRef().getRefNum();
+                stats.setHitAttemptActor(playerNum); // Stops guard from ending combat if player is unreachable
                 for (const Actor& actor : mActors)
                 {
                     if (actor.isInvalid())
@@ -1749,10 +1747,8 @@ namespace MWMechanics
                             actor.getPtr()
                                 .getClass()
                                 .getCreatureStats(actor.getPtr())
-                                .setHitAttemptActorId(
-                                    target.getClass()
-                                        .getCreatureStats(target)
-                                        .getActorId()); // Stops guard from ending combat if player is unreachable
+                                .setHitAttemptActor(
+                                    playerNum); // Stops guard from ending combat if player is unreachable
                         }
                     }
                 }
@@ -2041,9 +2037,9 @@ namespace MWMechanics
         skill.setModifier(acrobatics->mWerewolfValue - skill.getModified());
     }
 
-    void MechanicsManager::cleanupSummonedCreature(const MWWorld::Ptr& caster, int creatureActorId)
+    void MechanicsManager::cleanupSummonedCreature(ESM::RefNum creature)
     {
-        mActors.cleanupSummonedCreature(caster.getClass().getCreatureStats(caster), creatureActorId);
+        mActors.cleanupSummonedCreature(creature);
     }
 
     void MechanicsManager::reportStats(unsigned int frameNumber, osg::Stats& stats) const
