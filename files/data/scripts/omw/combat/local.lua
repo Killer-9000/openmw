@@ -367,7 +367,7 @@ return {
 
         --- Computes this character's armor rating.
         -- Note that this interface function is read by the engine to update the UI.
-        -- This function can still be overriden same as any other interface, but must not call any functions or interfaces that modify anything.
+        -- This function can still be overridden same as any other interface, but must not call any functions or interfaces that modify anything.
         -- @function [parent=#Combat] getArmorRating
         -- @param openmw.core#GameObject actor (Optional) The actor to calculate the armor rating for. Defaults to self.
         -- @return #number
@@ -376,7 +376,7 @@ return {
         --- Computes this character's armor rating.
         -- You can override this to return any skill you wish (including non-armor skills, if you so wish).
         -- Note that this interface function is read by the engine to update the UI.
-        -- This function can still be overriden same as any other interface, but must not call any functions or interfaces that modify anything.
+        -- This function can still be overridden same as any other interface, but must not call any functions or interfaces that modify anything.
         -- @function [parent=#Combat] getArmorSkill
         -- @param openmw.core#GameObject item The item
         -- @return #string The armor skill identifier, or unarmored if the item was nil or not an instace of @{openmw.types#Armor}
@@ -384,7 +384,7 @@ return {
 
         --- Computes the armor rating of a single piece of @{openmw.types#Armor}, adjusted for skill
         -- Note that this interface function is read by the engine to update the UI.
-        -- This function can still be overriden same as any other interface, but must not call any functions or interfaces that modify anything.
+        -- This function can still be overridden same as any other interface, but must not call any functions or interfaces that modify anything.
         -- @function [parent=#Combat] getSkillAdjustedArmorRating
         -- @param openmw.core#GameObject item The item
         -- @param openmw.core#GameObject actor (Optional) The actor, defaults to self
