@@ -20,6 +20,9 @@
    * - :doc:`core </reference/lua-scripting/openmw_core>`
      - |bdg-ctx-all|
      - Functions that are common for both global and local scripts
+   * - :doc:`clipboard </reference/lua-scripting/openmw_clipboard>`
+     - |bdg-ctx-local| |bdg-ctx-menu|
+     - Read and write access to the systems clipboard
    * - :doc:`debug </reference/lua-scripting/openmw_debug>`
      - |bdg-ctx-player|
      - Collection of debug utils.

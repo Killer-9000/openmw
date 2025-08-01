@@ -12,6 +12,7 @@ Packages
     async <openmw_async>
     camera <openmw_camera>
     core <openmw_core>
+    clipboard <openmw_clipboard>
     debug <openmw_debug>
     input <openmw_input>
     markup <openmw_markup>

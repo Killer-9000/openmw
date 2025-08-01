@@ -45,6 +45,7 @@ local env = {
     menu = require('openmw.menu'),
     util = require('openmw.util'),
     core = require('openmw.core'),
+    clipboard = require('openmw.clipboard'),
     storage = require('openmw.storage'),
     vfs = require('openmw.vfs'),
     markup = require('openmw.markup'),
