@@ -149,9 +149,6 @@ local function onUpdate(dt)
         onCellChange()
     end
     processAutomaticDoors()
-    if jailReport then
-        doJailReport()
-    end
 end
 
 I.SkillProgression.addSkillUsedHandler(skillUsedHandler)
