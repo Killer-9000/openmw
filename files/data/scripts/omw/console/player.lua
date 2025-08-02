@@ -70,6 +70,7 @@ local env = {
     util = require('openmw.util'),
     storage = require('openmw.storage'),
     core = require('openmw.core'),
+    clipboard = require('openmw.clipboard'),
     types = require('openmw.types'),
     vfs = require('openmw.vfs'),
     markup = require('openmw.markup'),
