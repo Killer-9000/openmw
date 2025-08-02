@@ -1,7 +1,7 @@
 #include "clipboardbindings.hpp"
 
-#include <SDL.h>
 #include <SDL_clipboard.h>
+#include <SDL_error.h>
 
 #include <components/debug/debuglog.hpp>
 
@@ -17,15 +17,10 @@ namespace MWLua
         api["get"] = []() {
             std::string text;
 
-            if (char* raw = SDL_GetClipboardText())
-            {
-                text = raw;
-                SDL_free(raw);
-            }
-            else
-            {
-                Log(Debug::Error) << "Failed to get clipboard content: " << SDL_GetError();
-            }
+            char* raw = SDL_GetClipboardText();
+            text = raw;
+
+            SDL_free(raw);
 
             return text;
         };
