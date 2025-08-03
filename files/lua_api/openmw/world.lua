@@ -144,6 +144,7 @@
 -- Return an object by RefNum/FormId.
 -- @function [parent=#world] getClosestMarker
 -- @param openmw.core#GameObject object Object we need to find the closest marker to
+-- @param #string markerId ID of the marker you are looking for. (Example, prisonmarker, divinemarker, almsivimarker)
 -- @return openmw.core#GameObject
 -- @usage local obj = world.getClosestMarker(player)
 
