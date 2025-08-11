@@ -2,12 +2,12 @@
 
 #if defined(__linux__) || defined(__FreeBSD__) || defined(__FreeBSD_kernel__) || defined(__OpenBSD__)
 
+#include <components/misc/strings/lower.hpp>
 #include <cstring>
 #include <fstream>
 #include <pwd.h>
 #include <unistd.h>
 #include <vector> // Include for std::vector
-#include <components/misc/strings/lower.hpp>
 
 namespace
 {
@@ -48,7 +48,7 @@ namespace Files
 {
 
     LinuxPath::LinuxPath(const std::string& application_name)
-    : mName(application_name)
+        : mName(application_name)
     {
     }
 
@@ -78,7 +78,7 @@ namespace Files
         auto localPath = std::filesystem::current_path() / "";
 
         static const std::filesystem::path statusPaths[]
-        = { "/proc/self/exe", "/proc/self/file", "/proc/curproc/exe", "/proc/curproc/file" };
+            = { "/proc/self/exe", "/proc/self/file", "/proc/curproc/exe", "/proc/curproc/file" };
 
         for (const auto& path : statusPaths)
         {
@@ -104,10 +104,9 @@ namespace Files
     std::filesystem::path LinuxPath::getInstallPath() const
     {
         // 1. Checks steam paths, added both to be sure
-        std::vector<std::filesystem::path> steamPaths = {
-            getUserHome() / ".steam" / "steam" / "steamapps" / "common" / "Morrowind",
-            getUserHome() / ".local" / "share" / "Steam" / "steamapps" / "common" / "Morrowind"
-        };
+        std::vector<std::filesystem::path> steamPaths
+            = { getUserHome() / ".steam" / "steam" / "steamapps" / "common" / "Morrowind",
+                  getUserHome() / ".local" / "share" / "Steam" / "steamapps" / "common" / "Morrowind" };
 
         for (const auto& path : steamPaths)
         {
