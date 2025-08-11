@@ -6,7 +6,7 @@
 #include <fstream>
 #include <pwd.h>
 #include <unistd.h>
-
+#include <vector> // Include for std::vector
 #include <components/misc/strings/lower.hpp>
 
 namespace
