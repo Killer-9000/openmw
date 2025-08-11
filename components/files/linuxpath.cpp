@@ -2,12 +2,12 @@
 
 #if defined(__linux__) || defined(__FreeBSD__) || defined(__FreeBSD_kernel__) || defined(__OpenBSD__)
 
+#include <components/misc/strings/lower.hpp>
 #include <cstring>
 #include <fstream>
 #include <pwd.h>
 #include <unistd.h>
-
-#include <components/misc/strings/lower.hpp>
+#include <vector> // Include for std::vector
 
 namespace
 {
@@ -100,10 +100,21 @@ namespace Files
         return globalDataPath / mName;
     }
 
+    // Modified path
     std::filesystem::path LinuxPath::getInstallPath() const
     {
-        std::filesystem::path installPath;
+        // 1. Checks steam paths, added both to be sure
+        std::vector<std::filesystem::path> steamPaths
+            = { getUserHome() / ".steam" / "steam" / "steamapps" / "common" / "Morrowind",
+                  getUserHome() / ".local" / "share" / "Steam" / "steamapps" / "common" / "Morrowind" };
 
+        for (const auto& path : steamPaths)
+        {
+            if (std::filesystem::exists(path) && std::filesystem::is_directory(path))
+                return path;
+        }
+
+        // 2. Orginal file search
         std::filesystem::path homePath = getUserHome();
 
         if (!homePath.empty())
@@ -131,20 +142,14 @@ namespace Files
                     }
                     else if (isRegEntry)
                     {
-                        if (line[0] == '"') // empty line means new registry key
+                        size_t pos = line.find("InstallPath");
+                        if (pos != std::string::npos)
                         {
-                            std::string key = line.substr(1, line.find('"', 1) - 1);
-                            if (strcasecmp(key.c_str(), "Installed Path") == 0)
+                            size_t firstQuote = line.find('"', pos);
+                            size_t secondQuote = line.find('"', firstQuote + 1);
+                            if (firstQuote != std::string::npos && secondQuote != std::string::npos)
                             {
-                                std::string::size_type valuePos = line.find('=') + 2;
-                                mwpath = line.substr(valuePos, line.rfind('"') - valuePos);
-
-                                std::string::size_type pos = mwpath.find("\\");
-                                while (pos != std::string::npos)
-                                {
-                                    mwpath.replace(pos, 2, "/");
-                                    pos = mwpath.find("\\", pos + 1);
-                                }
+                                mwpath = line.substr(firstQuote + 1, secondQuote - firstQuote - 1);
                                 break;
                             }
                         }
@@ -153,22 +158,19 @@ namespace Files
 
                 if (!mwpath.empty())
                 {
-                    // Change drive letter to lowercase, so we could use
                     // ~/.wine/dosdevices symlinks
                     mwpath[0] = Misc::StringUtils::toLower(mwpath[0]);
-                    installPath /= homePath;
-                    installPath /= ".wine/dosdevices/";
-                    installPath /= mwpath;
-
-                    if (!std::filesystem::is_directory(installPath))
+                    std::filesystem::path installPath = homePath / ".wine/dosdevices" / mwpath;
+                    if (std::filesystem::is_directory(installPath))
                     {
-                        installPath.clear();
+                        return installPath;
                     }
                 }
             }
         }
 
-        return installPath;
+        // If nothing found, return empty path
+        return {};
     }
 
 } /* namespace Files */
