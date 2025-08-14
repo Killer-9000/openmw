@@ -545,8 +545,17 @@ namespace MWRender
         sceneRoot->addChild(source);
 
         sceneRoot->getOrCreateStateSet()->setMode(GL_CULL_FACE, osg::StateAttribute::ON);
-        sceneRoot->getOrCreateStateSet()->setMode(GL_LIGHTING, osg::StateAttribute::ON);
-        sceneRoot->getOrCreateStateSet()->setMode(GL_NORMALIZE, osg::StateAttribute::ON);
+        // Avoid redundant fixed-function states when using the shader pipeline.
+        if (!forceShaders && lightingMethod == SceneUtil::LightingMethod::FFP)
+        {
+            sceneRoot->getOrCreateStateSet()->setMode(GL_LIGHTING, osg::StateAttribute::ON);
+            sceneRoot->getOrCreateStateSet()->setMode(GL_NORMALIZE, osg::StateAttribute::ON);
+        }
+        else
+        {
+            sceneRoot->getOrCreateStateSet()->setMode(GL_LIGHTING, osg::StateAttribute::OFF);
+            sceneRoot->getOrCreateStateSet()->setMode(GL_NORMALIZE, osg::StateAttribute::OFF);
+        }
         osg::ref_ptr<osg::Material> defaultMat(new osg::Material);
         defaultMat->setColorMode(osg::Material::OFF);
         defaultMat->setAmbient(osg::Material::FRONT_AND_BACK, osg::Vec4f(1, 1, 1, 1));
@@ -558,6 +567,9 @@ namespace MWRender
         sceneRoot->getOrCreateStateSet()->addUniform(new osg::Uniform("distortionStrength", 0.f));
 
         resourceSystem->getSceneManager()->setUpNormalsRTForStateSet(sceneRoot->getOrCreateStateSet(), true);
+        // Dithering is a legacy fallback for low bit-depth color buffers and usually unnecessary
+        // with modern sRGB/FP pipelines; disable to save a tiny bit of fragment work.
+        mRootNode->getOrCreateStateSet()->setMode(GL_DITHER, osg::StateAttribute::OFF);
 
         mFog = std::make_unique<FogManager>();
 
