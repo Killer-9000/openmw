@@ -126,21 +126,6 @@ Water Settings
       * - 2
         - same as 1, but with a greater number of raindrops
 
-.. omw-setting::
-   :title: small feature culling pixel size
-   :type: float32
-   :range: > 0
-   :default: 20.0
-
-   Controls the cutoff in pixels for small feature culling - see the 'Camera' section for more details,
-   however this setting in the 'Water' section applies specifically to objects rendered in water reflection
-   and refraction textures.
-
-   The setting 'rtt size' interacts with this setting
-   because it controls how large a pixel on the water texture (technically called a texel) is in pixels on the screen.
-
-   This setting will have no effect if the shader setting is false,
-   or the 'small feature culling' (in the 'Camera' section) is disabled.
 
 .. omw-setting::
    :title: refraction scale

@@ -14,6 +14,7 @@
 #include <osg/UserDataContainer>
 
 #include <osgUtil/LineSegmentIntersector>
+#include <osgUtil/RenderBin>
 
 #include <osgViewer/Viewer>
 
@@ -509,6 +510,12 @@ namespace MWRender
         rootNode->addCullCallback(mPerViewUniformStateUpdater);
 
         mPostProcessor = new PostProcessor(*this, viewer, mRootNode, resourceSystem->getVFS());
+
+        // Override the default opaque bin prototype to sort front-to-back.
+        osg::ref_ptr<osgUtil::RenderBin> opaqueBin
+            = new osgUtil::RenderBin(osgUtil::RenderBin::SORT_FRONT_TO_BACK);
+        osgUtil::RenderBin::addRenderBinPrototype("RenderBin", opaqueBin.get());
+
         resourceSystem->getSceneManager()->setOpaqueDepthTex(
             mPostProcessor->getTexture(PostProcessor::Tex_OpaqueDepth, 0),
             mPostProcessor->getTexture(PostProcessor::Tex_OpaqueDepth, 1));
@@ -565,15 +572,8 @@ namespace MWRender
 
         source->setStateSetModes(*mRootNode->getOrCreateStateSet(), osg::StateAttribute::ON);
 
-        osg::Camera::CullingMode cullingMode = osg::Camera::DEFAULT_CULLING | osg::Camera::FAR_PLANE_CULLING;
-
-        if (!Settings::camera().mSmallFeatureCulling)
-            cullingMode &= ~(osg::CullStack::SMALL_FEATURE_CULLING);
-        else
-        {
-            mViewer->getCamera()->setSmallFeatureCullingPixelSize(Settings::camera().mSmallFeatureCullingPixelSize);
-            cullingMode |= osg::CullStack::SMALL_FEATURE_CULLING;
-        }
+        osg::Camera::CullingMode cullingMode
+            = (osg::Camera::DEFAULT_CULLING | osg::Camera::FAR_PLANE_CULLING) & ~osg::CullStack::SMALL_FEATURE_CULLING;
 
         mViewer->getCamera()->setComputeNearFarMode(osg::Camera::DO_NOT_COMPUTE_NEAR_FAR);
         mViewer->getCamera()->setCullingMode(cullingMode);
