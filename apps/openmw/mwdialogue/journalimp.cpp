@@ -162,6 +162,11 @@ namespace MWDialogue
         return mJournal.end();
     }
 
+    std::size_t Journal::size() const
+    {
+        return mJournal.size();
+    }
+
     Journal::TQuestIter Journal::questBegin() const
     {
         return mQuests.begin();
@@ -180,6 +185,16 @@ namespace MWDialogue
     Journal::TTopicIter Journal::topicEnd() const
     {
         return mTopics.end();
+    }
+
+    std::size_t Journal::numTopics() const
+    {
+        return mTopics.size();
+    }
+
+    Journal::TTopicIter Journal::findTopic(const ESM::RefId& topicId) const
+    {
+        return mTopics.find(topicId);
     }
 
     int Journal::countSavedGameRecords() const

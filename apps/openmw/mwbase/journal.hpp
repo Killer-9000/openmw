@@ -79,7 +79,7 @@ namespace MWBase
         virtual TEntryIter end() const = 0;
         ///< Iterator pointing past the end of the main journal.
 
-        virtual const TEntryContainer& getEntries() const = 0;
+        virtual std::size_t size() const = 0;
 
         virtual TQuestIter questBegin() const = 0;
         ///< Iterator pointing to the first quest (sorted by topic ID)
@@ -95,7 +95,9 @@ namespace MWBase
         virtual TTopicIter topicEnd() const = 0;
         ///< Iterator pointing past the last topic.
 
-        virtual const TTopicContainer& getTopics() const = 0;
+        virtual std::size_t numTopics() const = 0;
+
+        virtual TTopicIter findTopic(const ESM::RefId& topicId) const = 0;
 
         virtual int countSavedGameRecords() const = 0;
 

@@ -55,7 +55,7 @@ namespace MWDialogue
         TEntryIter end() const override;
         ///< Iterator pointing past the end of the main journal.
 
-        const TEntryContainer& getEntries() const override { return mJournal; }
+        std::size_t size() const override;
 
         TQuestIter questBegin() const override;
         ///< Iterator pointing to the first quest (sorted by topic ID)
@@ -71,7 +71,9 @@ namespace MWDialogue
         TTopicIter topicEnd() const override;
         ///< Iterator pointing past the last topic.
 
-        const TTopicContainer& getTopics() const override { return mTopics; }
+        std::size_t numTopics() const override;
+
+        TTopicIter findTopic(const ESM::RefId& topicId) const override;
 
         int countSavedGameRecords() const override;
 

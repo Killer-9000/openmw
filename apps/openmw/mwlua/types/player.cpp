@@ -104,7 +104,7 @@ namespace
 
     const MWDialogue::Topic& getTopicDataOrThrow(const ESM::RefId& topicId, const MWBase::Journal* journal)
     {
-        const auto it = journal->getTopics().find(topicId);
+        const auto it = journal->findTopic(topicId);
         if (it == journal->topicEnd())
             throw std::runtime_error("Topic " + topicId.toDebugString() + " could not be found in the journal");
         return it->second;
@@ -129,10 +129,8 @@ namespace MWLua
     {
         auto journalBindingsClass = lua.new_usertype<MWBase::Journal>("MWDialogue_Journal");
         journalBindingsClass[sol::meta_function::to_string] = [](const MWBase::Journal& store) {
-            const size_t numberOfTopics = store.getTopics().size();
-            const size_t numberOfJournalEntries = store.getEntries().size();
-            return "{MWDialogue_Journal: " + std::to_string(numberOfTopics) + " topic entries, "
-                + std::to_string(numberOfJournalEntries) + " journal entries}";
+            return "{MWDialogue_Journal: " + std::to_string(store.numTopics()) + " topic entries, "
+                + std::to_string(store.size()) + " journal entries}";
         };
         journalBindingsClass["topics"]
             = sol::readonly_property([](const MWBase::Journal& store) { return MWLua::Topics{}; });
@@ -144,19 +142,18 @@ namespace MWLua
     {
         auto topicsBindingsClass = lua.new_usertype<MWLua::Topics>("MWDialogue_Journal_Topics");
         topicsBindingsClass[sol::meta_function::to_string] = [journal](const MWLua::Topics& topicEntriesStore) {
-            const size_t numberOfTopics = journal->getTopics().size();
-            return "{MWDialogue_Journal_Topics: " + std::to_string(numberOfTopics) + " topics}";
+            return "{MWDialogue_Journal_Topics: " + std::to_string(journal->numTopics()) + " topics}";
         };
         topicsBindingsClass[sol::meta_function::index]
             = [journal](
                   const MWLua::Topics& topicEntriesStore, std::string_view givenTopicId) -> const MWDialogue::Topic* {
-            const auto it = journal->getTopics().find(ESM::RefId::deserializeText(givenTopicId));
+            const auto it = journal->findTopic(ESM::RefId::deserializeText(givenTopicId));
             if (it == journal->topicEnd())
                 return nullptr;
             return &it->second;
         };
         topicsBindingsClass[sol::meta_function::length]
-            = [journal](const MWLua::Topics&) -> size_t { return journal->getTopics().size(); };
+            = [journal](const MWLua::Topics&) -> size_t { return journal->numTopics(); };
         topicsBindingsClass[sol::meta_function::pairs] = [journal](const MWLua::Topics&) {
             MWBase::Journal::TTopicIter iterator = journal->topicBegin();
             return sol::as_function(
@@ -228,17 +225,17 @@ namespace MWLua
     {
         auto journalEntriesBindingsClass = lua.new_usertype<MWLua::JournalEntries>("MWDialogue_Journal_WrittenEntries");
         journalEntriesBindingsClass[sol::meta_function::to_string] = [journal](const MWLua::JournalEntries&) {
-            const size_t numberOfEntries = journal->getEntries().size();
-            return "{MWDialogue_Journal_WrittenEntries: " + std::to_string(numberOfEntries) + " journal text entries}";
+            return "{MWDialogue_Journal_WrittenEntries: " + std::to_string(journal->size()) + " journal text entries}";
         };
         journalEntriesBindingsClass[sol::meta_function::length]
-            = [journal](const MWLua::JournalEntries&) { return journal->getEntries().size(); };
+            = [journal](const MWLua::JournalEntries&) { return journal->size(); };
         journalEntriesBindingsClass[sol::meta_function::index]
             = [journal](const MWLua::JournalEntries&, size_t index) -> const MWDialogue::StampedJournalEntry* {
-            if (index == 0 || index > journal->getEntries().size())
+            if (index == 0 || index > journal->size())
                 return nullptr;
             index = LuaUtil::fromLuaIndex(index);
-            return &journal->getEntries()[index];
+            const auto iter = std::next(journal->begin(), index);
+            return &(*iter);
         };
         journalEntriesBindingsClass[sol::meta_function::ipairs] = lua["ipairsForArray"].template get<sol::function>();
         journalEntriesBindingsClass[sol::meta_function::pairs] = lua["ipairsForArray"].template get<sol::function>();
