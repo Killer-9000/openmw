@@ -46,6 +46,11 @@ namespace Settings
         SettingValue<bool> mTerrainShadows{ mIndex, "Shadows", "terrain shadows" };
         SettingValue<bool> mObjectShadows{ mIndex, "Shadows", "object shadows" };
         SettingValue<bool> mEnableIndoorShadows{ mIndex, "Shadows", "enable indoor shadows" };
+        SettingValue<bool> mParallelShadowCulling{ mIndex, "Shadows", "parallel shadow culling" };
+        // Experimental: attempt to traverse per-cascade RTT cameras in parallel. This is riskier than
+        // the prepass/culling prep parallelization above and may be unstable on some systems.
+        // Keep disabled by default.
+        SettingValue<bool> mParallelShadowTraversal{ mIndex, "Shadows", "parallel shadow traversal" };
     };
 }
 
