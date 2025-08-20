@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+#include <extern/oics/ICSInputControlSystem.h>
+
 #include <components/sdlutil/events.hpp>
 
 namespace MWInput
@@ -21,12 +23,12 @@ namespace MWInput
         virtual ~BindingsManager();
 
         std::string_view getActionDescription(int action);
-        std::string getActionKeyBindingName(int action);
-        std::string getActionControllerBindingName(int action);
+        std::string getActionKeyBindingName(int action, ICS::Control::ControlChangingDirection direction);
+        std::string getActionControllerBindingName(int action, ICS::Control::ControlChangingDirection direction);
         const std::initializer_list<int>& getActionKeySorting();
         const std::initializer_list<int>& getActionControllerSorting();
 
-        void enableDetectingBindingMode(int action, bool keyboard);
+        void enableDetectingBindingMode(int action, bool keyboard, ICS::Control::ControlChangingDirection direction);
         bool isDetectingBindingState() const;
 
         void loadKeyDefaults(bool force = false);
@@ -61,7 +63,7 @@ namespace MWInput
         void controllerButtonReleased(int deviceID, const SDL_ControllerButtonEvent& arg);
         void controllerAxisMoved(int deviceID, const SDL_ControllerAxisEvent& arg);
 
-        SDL_Scancode getKeyBinding(int actionId);
+        SDL_Scancode getKeyBinding(int actionId, ICS::Control::ControlChangingDirection direction);
 
         void actionValueChanged(int action, float currentValue, float previousValue);
 

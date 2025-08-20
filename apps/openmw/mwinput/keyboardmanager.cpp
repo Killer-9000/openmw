@@ -35,7 +35,8 @@ namespace MWInput
         // This assumes that SDL_TextInput events always come *after* the key event
         // (which is somewhat reasonable, and hopefully true for all SDL platforms)
         auto kc = SDLUtil::sdlKeyToMyGUI(arg.keysym.sym);
-        if (mBindingsManager->getKeyBinding(A_Console) == arg.keysym.scancode
+        if ((mBindingsManager->getKeyBinding(A_Console, ICS::Control::INCREASE) == arg.keysym.scancode
+                || mBindingsManager->getKeyBinding(A_Console, ICS::Control::DECREASE) == arg.keysym.scancode)
             && MWBase::Environment::get().getWindowManager()->isConsoleMode())
             SDL_StopTextInput();
 

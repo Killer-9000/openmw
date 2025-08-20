@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 
+#include <extern/oics/ICSInputControlSystem.h>
+
 #include <SDL_gamecontroller.h>
 #include <cstdint>
 
@@ -57,8 +59,10 @@ namespace MWBase
         virtual bool getControlSwitch(std::string_view sw) = 0;
 
         virtual std::string_view getActionDescription(int action) const = 0;
-        virtual std::string getActionKeyBindingName(int action) const = 0;
-        virtual std::string getActionControllerBindingName(int action) const = 0;
+        virtual std::string getActionKeyBindingName(
+            int action, ICS::Control::ControlChangingDirection direction) const = 0;
+        virtual std::string getActionControllerBindingName(
+            int action, ICS::Control::ControlChangingDirection direction) const = 0;
         virtual bool actionIsActive(int action) const = 0;
 
         virtual float getActionValue(int action) const = 0; // returns value in range [0, 1]
@@ -75,7 +79,9 @@ namespace MWBase
         virtual int getNumActions() = 0;
         /// If keyboard is true, only pay attention to keyboard events. If false, only pay attention to controller
         /// events (excluding esc)
-        virtual void enableDetectingBindingMode(int action, bool keyboard) = 0;
+        virtual void enableDetectingBindingMode(
+            int action, bool keyboard, ICS::Control::ControlChangingDirection direction)
+            = 0;
         virtual void resetToDefaultKeyBindings() = 0;
         virtual void resetToDefaultControllerBindings() = 0;
 
