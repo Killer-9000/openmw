@@ -38,7 +38,7 @@ namespace
 
     Misc::Color color(const osg::Vec4f& color)
     {
-        return Misc::Color(color.r(), color.g(), color.b(), color.a());
+        return Misc::Color::fromVec(color);
     }
 
     template <class Cell>
@@ -92,95 +92,180 @@ namespace MWLua
             = [](const MWWorld::Weather& w) -> std::string { return "Weather[" + w.mName + "]"; };
         weatherT["name"]
             = sol::readonly_property([](const MWWorld::Weather& w) -> std::string_view { return w.mName; });
-        weatherT["windSpeed"] = sol::readonly_property([](const MWWorld::Weather& w) { return w.mWindSpeed; });
-        weatherT["cloudSpeed"] = sol::readonly_property([](const MWWorld::Weather& w) { return w.mCloudSpeed; });
-        weatherT["cloudTexture"] = sol::readonly_property([vfs](const MWWorld::Weather& w) {
-            return Misc::ResourceHelpers::correctTexturePath(w.mCloudTexture, vfs);
-        });
-        weatherT["cloudsMaximumPercent"]
-            = sol::readonly_property([](const MWWorld::Weather& w) { return w.mCloudsMaximumPercent; });
-        weatherT["isStorm"] = sol::readonly_property([](const MWWorld::Weather& w) { return w.mIsStorm; });
-        weatherT["stormDirection"]
-            = sol::readonly_property([](const MWWorld::Weather& w) { return w.mStormDirection; });
-        weatherT["glareView"] = sol::readonly_property([](const MWWorld::Weather& w) { return w.mGlareView; });
-        weatherT["rainSpeed"] = sol::readonly_property([](const MWWorld::Weather& w) { return w.mRainSpeed; });
-        weatherT["rainEntranceSpeed"]
-            = sol::readonly_property([](const MWWorld::Weather& w) { return w.mRainEntranceSpeed; });
-        weatherT["rainEffect"] = sol::readonly_property([](const MWWorld::Weather& w) -> sol::optional<std::string> {
-            if (w.mRainEffect.empty())
-                return sol::nullopt;
-            return w.mRainEffect;
-        });
-        weatherT["rainMaxRaindrops"]
-            = sol::readonly_property([](const MWWorld::Weather& w) { return w.mRainMaxRaindrops; });
-        weatherT["rainDiameter"] = sol::readonly_property([](const MWWorld::Weather& w) { return w.mRainDiameter; });
-        weatherT["rainThreshold"] = sol::readonly_property([](const MWWorld::Weather& w) { return w.mRainThreshold; });
-        weatherT["rainMaxHeight"] = sol::readonly_property([](const MWWorld::Weather& w) { return w.mRainMaxHeight; });
-        weatherT["rainMinHeight"] = sol::readonly_property([](const MWWorld::Weather& w) { return w.mRainMinHeight; });
-        weatherT["rainLoopSoundID"]
-            = sol::readonly_property([](const MWWorld::Weather& w) { return w.mRainLoopSoundID.serializeText(); });
+        weatherT["scriptId"] = sol::readonly_property([](const MWWorld::Weather& w) { return w.mScriptId; });
+        weatherT["recordId"] = sol::readonly_property([](const MWWorld::Weather& w) { return w.mId.serializeText(); });
         weatherT["thunderSoundID"] = sol::readonly_property([lua](const MWWorld::Weather& w) {
             sol::table result(lua, sol::create);
             for (const auto& soundId : w.mThunderSoundID)
                 result.add(soundId.serializeText());
             return result;
         });
+
+        weatherT["windSpeed"] = sol::property([](const MWWorld::Weather& w) { return w.mWindSpeed; },
+            [](MWWorld::Weather& w, float windSpeed) { w.mWindSpeed = windSpeed; });
+        weatherT["cloudSpeed"] = sol::property([](const MWWorld::Weather& w) { return w.mCloudSpeed; },
+            [](MWWorld::Weather& w, float cloudSpeed) { w.mCloudSpeed = cloudSpeed; });
+        weatherT["cloudTexture"] = sol::property(
+            [vfs](
+                const MWWorld::Weather& w) { return Misc::ResourceHelpers::correctTexturePath(w.mCloudTexture, vfs); },
+            [](MWWorld::Weather& w, std::string_view cloudTexture) { w.mCloudTexture = cloudTexture; });
+        weatherT["cloudsMaximumPercent"] = sol::property(
+            [](const MWWorld::Weather& w) { return w.mCloudsMaximumPercent; },
+            [](MWWorld::Weather& w, float cloudsMaximumPercent) { w.mCloudsMaximumPercent = cloudsMaximumPercent; });
+        weatherT["isStorm"] = sol::property([](const MWWorld::Weather& w) { return w.mIsStorm; },
+            [](MWWorld::Weather& w, bool isStorm) { w.mIsStorm = isStorm; });
+        weatherT["stormDirection"] = sol::property([](const MWWorld::Weather& w) { return w.mStormDirection; },
+            [](MWWorld::Weather& w, const osg::Vec3f& stormDirection) { w.mStormDirection = stormDirection; });
+        weatherT["glareView"] = sol::property([](const MWWorld::Weather& w) { return w.mGlareView; },
+            [](MWWorld::Weather& w, float glareView) { w.mGlareView = glareView; });
+        weatherT["rainSpeed"] = sol::property([](const MWWorld::Weather& w) { return w.mRainSpeed; },
+            [](MWWorld::Weather& w, float rainSpeed) { w.mRainSpeed = rainSpeed; });
+        weatherT["rainEntranceSpeed"] = sol::property([](const MWWorld::Weather& w) { return w.mRainEntranceSpeed; },
+            [](MWWorld::Weather& w, float rainEntranceSpeed) { w.mRainEntranceSpeed = rainEntranceSpeed; });
+        weatherT["rainEffect"] = sol::property(
+            [](const MWWorld::Weather& w) -> sol::optional<std::string> {
+                if (w.mRainEffect.empty())
+                    return sol::nullopt;
+                return w.mRainEffect;
+            },
+            [](MWWorld::Weather& w, std::string_view rainEffect) { w.mRainEffect = rainEffect; });
+        weatherT["rainMaxRaindrops"] = sol::property([](const MWWorld::Weather& w) { return w.mRainMaxRaindrops; },
+            [](MWWorld::Weather& w, float rainMaxRaindrops) { w.mRainMaxRaindrops = rainMaxRaindrops; });
+        weatherT["rainDiameter"] = sol::property([](const MWWorld::Weather& w) { return w.mRainDiameter; },
+            [](MWWorld::Weather& w, float rainDiameter) { w.mRainDiameter = rainDiameter; });
+        weatherT["rainThreshold"] = sol::property([](const MWWorld::Weather& w) { return w.mRainThreshold; },
+            [](MWWorld::Weather& w, float rainThreshold) { w.mRainThreshold = rainThreshold; });
+        weatherT["rainMaxHeight"] = sol::property([](const MWWorld::Weather& w) { return w.mRainMaxHeight; },
+            [](MWWorld::Weather& w, float rainMaxHeight) { w.mRainMaxHeight = rainMaxHeight; });
+        weatherT["rainMinHeight"] = sol::property([](const MWWorld::Weather& w) { return w.mRainMinHeight; },
+            [](MWWorld::Weather& w, float rainMinHeight) { w.mRainMinHeight = rainMinHeight; });
+        weatherT["rainLoopSoundID"]
+            = sol::property([](const MWWorld::Weather& w) { return w.mRainLoopSoundID.serializeText(); },
+                [](MWWorld::Weather& w, std::string_view rainLoopSoundID) {
+                    w.mRainLoopSoundID = ESM::RefId::stringRefId(rainLoopSoundID);
+                });
         weatherT["sunDiscSunsetColor"]
-            = sol::readonly_property([](const MWWorld::Weather& w) { return color(w.mSunDiscSunsetColor); });
+            = sol::property([](const MWWorld::Weather& w) { return color(w.mSunDiscSunsetColor); },
+                [](MWWorld::Weather& w, const Misc::Color& sunDiscSunetColor) {
+                    w.mSunDiscSunsetColor = sunDiscSunetColor.toVec();
+                });
         weatherT["ambientLoopSoundID"]
-            = sol::readonly_property([](const MWWorld::Weather& w) { return w.mAmbientLoopSoundID.serializeText(); });
-        weatherT["ambientColor"] = sol::readonly_property([lua](const MWWorld::Weather& w) {
-            sol::table result(lua, sol::create);
-            result["sunrise"] = color(w.mAmbientColor.getSunriseValue());
-            result["day"] = color(w.mAmbientColor.getDayValue());
-            result["sunset"] = color(w.mAmbientColor.getSunsetValue());
-            result["night"] = color(w.mAmbientColor.getNightValue());
-            return result;
-        });
-        weatherT["fogColor"] = sol::readonly_property([lua](const MWWorld::Weather& w) {
-            sol::table result(lua, sol::create);
-            result["sunrise"] = color(w.mFogColor.getSunriseValue());
-            result["day"] = color(w.mFogColor.getDayValue());
-            result["sunset"] = color(w.mFogColor.getSunsetValue());
-            result["night"] = color(w.mFogColor.getNightValue());
-            return result;
-        });
-        weatherT["skyColor"] = sol::readonly_property([lua](const MWWorld::Weather& w) {
-            sol::table result(lua, sol::create);
-            result["sunrise"] = color(w.mSkyColor.getSunriseValue());
-            result["day"] = color(w.mSkyColor.getDayValue());
-            result["sunset"] = color(w.mSkyColor.getSunsetValue());
-            result["night"] = color(w.mSkyColor.getNightValue());
-            return result;
-        });
-        weatherT["sunColor"] = sol::readonly_property([lua](const MWWorld::Weather& w) {
-            sol::table result(lua, sol::create);
-            result["sunrise"] = color(w.mSunColor.getSunriseValue());
-            result["day"] = color(w.mSunColor.getDayValue());
-            result["sunset"] = color(w.mSunColor.getSunsetValue());
-            result["night"] = color(w.mSunColor.getNightValue());
-            return result;
-        });
-        weatherT["landFogDepth"] = sol::readonly_property([lua](const MWWorld::Weather& w) {
-            sol::table result(lua, sol::create);
-            result["sunrise"] = w.mLandFogDepth.getSunriseValue();
-            result["day"] = w.mLandFogDepth.getDayValue();
-            result["sunset"] = w.mLandFogDepth.getSunsetValue();
-            result["night"] = w.mLandFogDepth.getNightValue();
-            return result;
-        });
-        weatherT["particleEffect"]
-            = sol::readonly_property([](const MWWorld::Weather& w) -> sol::optional<std::string> {
-                  if (w.mParticleEffect.empty())
-                      return sol::nullopt;
-                  return w.mParticleEffect;
-              });
-        weatherT["distantLandFogFactor"]
-            = sol::readonly_property([](const MWWorld::Weather& w) { return w.mDL.FogFactor; });
-        weatherT["distantLandFogOffset"]
-            = sol::readonly_property([](const MWWorld::Weather& w) { return w.mDL.FogOffset; });
-        weatherT["scriptId"] = sol::readonly_property([](const MWWorld::Weather& w) { return w.mScriptId; });
-        weatherT["recordId"] = sol::readonly_property([](const MWWorld::Weather& w) { return w.mId.serializeText(); });
+            = sol::property([](const MWWorld::Weather& w) { return w.mAmbientLoopSoundID.serializeText(); },
+                [](MWWorld::Weather& w, std::string_view ambientLoopSoundId) {
+                    w.mAmbientLoopSoundID = ESM::RefId::stringRefId(ambientLoopSoundId);
+                });
+        weatherT["ambientColor"] = sol::property(
+            [lua](const MWWorld::Weather& w) {
+                sol::table result(lua, sol::create);
+                result["sunrise"] = color(w.mAmbientColor.getSunriseValue());
+                result["day"] = color(w.mAmbientColor.getDayValue());
+                result["sunset"] = color(w.mAmbientColor.getSunsetValue());
+                result["night"] = color(w.mAmbientColor.getNightValue());
+                return result;
+            },
+            [](MWWorld::Weather& w, const sol::table& values) {
+                const Misc::Color sunrise = values.get<Misc::Color>("sunrise");
+                const Misc::Color day = values.get<Misc::Color>("day");
+                const Misc::Color sunset = values.get<Misc::Color>("sunset");
+                const Misc::Color night = values.get<Misc::Color>("night");
+
+                w.mAmbientColor.setSunriseValue(sunrise.toVec());
+                w.mAmbientColor.setDayValue(day.toVec());
+                w.mAmbientColor.setSunsetValue(sunset.toVec());
+                w.mAmbientColor.setNightValue(night.toVec());
+            });
+        weatherT["fogColor"] = sol::property(
+            [lua](const MWWorld::Weather& w) {
+                sol::table result(lua, sol::create);
+                result["sunrise"] = color(w.mFogColor.getSunriseValue());
+                result["day"] = color(w.mFogColor.getDayValue());
+                result["sunset"] = color(w.mFogColor.getSunsetValue());
+                result["night"] = color(w.mFogColor.getNightValue());
+                return result;
+            },
+            [](MWWorld::Weather& w, const sol::table& values) {
+                const Misc::Color sunrise = values.get<Misc::Color>("sunrise");
+                const Misc::Color day = values.get<Misc::Color>("day");
+                const Misc::Color sunset = values.get<Misc::Color>("sunset");
+                const Misc::Color night = values.get<Misc::Color>("night");
+
+                w.mFogColor.setSunriseValue(sunrise.toVec());
+                w.mFogColor.setDayValue(day.toVec());
+                w.mFogColor.setSunsetValue(sunset.toVec());
+                w.mFogColor.setNightValue(night.toVec());
+            });
+        weatherT["skyColor"] = sol::property(
+            [lua](const MWWorld::Weather& w) {
+                sol::table result(lua, sol::create);
+                result["sunrise"] = color(w.mSkyColor.getSunriseValue());
+                result["day"] = color(w.mSkyColor.getDayValue());
+                result["sunset"] = color(w.mSkyColor.getSunsetValue());
+                result["night"] = color(w.mSkyColor.getNightValue());
+                return result;
+            },
+            [](MWWorld::Weather& w, const sol::table& values) {
+                const Misc::Color sunrise = values.get<Misc::Color>("sunrise");
+                const Misc::Color day = values.get<Misc::Color>("day");
+                const Misc::Color sunset = values.get<Misc::Color>("sunset");
+                const Misc::Color night = values.get<Misc::Color>("night");
+
+                w.mSkyColor.setSunriseValue(sunrise.toVec());
+                w.mSkyColor.setDayValue(day.toVec());
+                w.mSkyColor.setSunsetValue(sunset.toVec());
+                w.mSkyColor.setNightValue(night.toVec());
+            });
+
+        weatherT["sunColor"] = sol::property(
+            [lua](const MWWorld::Weather& w) {
+                sol::table result(lua, sol::create);
+                result["sunrise"] = color(w.mSunColor.getSunriseValue());
+                result["day"] = color(w.mSunColor.getDayValue());
+                result["sunset"] = color(w.mSunColor.getSunsetValue());
+                result["night"] = color(w.mSunColor.getNightValue());
+                return result;
+            },
+            [](MWWorld::Weather& w, const sol::table& values) {
+                const Misc::Color sunrise = values.get<Misc::Color>("sunrise");
+                const Misc::Color day = values.get<Misc::Color>("day");
+                const Misc::Color sunset = values.get<Misc::Color>("sunset");
+                const Misc::Color night = values.get<Misc::Color>("night");
+
+                w.mSunColor.setSunriseValue(sunrise.toVec());
+                w.mSunColor.setDayValue(day.toVec());
+                w.mSunColor.setSunsetValue(sunset.toVec());
+                w.mSunColor.setNightValue(night.toVec());
+            });
+        weatherT["landFogDepth"] = sol::property(
+            [lua](const MWWorld::Weather& w) {
+                sol::table result(lua, sol::create);
+                result["sunrise"] = w.mLandFogDepth.getSunriseValue();
+                result["day"] = w.mLandFogDepth.getDayValue();
+                result["sunset"] = w.mLandFogDepth.getSunsetValue();
+                result["night"] = w.mLandFogDepth.getNightValue();
+                return result;
+            },
+            [](MWWorld::Weather& w, const sol::table& values) {
+                const float sunrise = values.get<float>("sunrise");
+                const float day = values.get<float>("day");
+                const float sunset = values.get<float>("sunset");
+                const float night = values.get<float>("night");
+
+                w.mLandFogDepth.setSunriseValue(sunrise);
+                w.mLandFogDepth.setDayValue(day);
+                w.mLandFogDepth.setSunsetValue(sunset);
+                w.mLandFogDepth.setNightValue(night);
+            });
+        weatherT["particleEffect"] = sol::property(
+            [](const MWWorld::Weather& w) -> sol::optional<std::string> {
+                if (w.mParticleEffect.empty())
+                    return sol::nullopt;
+                return w.mParticleEffect;
+            },
+            [](MWWorld::Weather& w, std::string_view particleEffect) { w.mParticleEffect = particleEffect; });
+        weatherT["distantLandFogFactor"] = sol::property([](const MWWorld::Weather& w) { return w.mDL.FogFactor; },
+            [](MWWorld::Weather& w, float fogFactor) { w.mDL.FogFactor = fogFactor; });
+        weatherT["distantLandFogOffset"] = sol::property([](const MWWorld::Weather& w) { return w.mDL.FogOffset; },
+            [](MWWorld::Weather& w, float fogOffset) { w.mDL.FogOffset = fogOffset; });
 
         api["changeWeather"] = [](std::string_view regionId, const MWWorld::Weather& weather) {
             ESM::RefId region = ESM::RefId::deserializeText(regionId);
