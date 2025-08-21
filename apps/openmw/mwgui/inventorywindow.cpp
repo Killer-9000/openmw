@@ -605,6 +605,8 @@ namespace MWGui
 
     void InventoryWindow::useItem(const MWWorld::Ptr& ptr, bool force)
     {
+        bool isFromDragAndDrop = mDragAndDrop->mIsOnDragAndDrop && mDragAndDrop->mItem.mBase == ptr;
+
         const ESM::RefId& script = ptr.getClass().getScript(ptr);
         if (!script.empty())
         {
@@ -619,22 +621,20 @@ namespace MWGui
 
         MWWorld::Ptr player = MWMechanics::getPlayer();
         auto type = ptr.getType();
-        bool isWeaponOrArmor = type == ESM::Weapon::sRecordId || type == ESM::Armor::sRecordId;
-        bool isBroken = ptr.getClass().hasItemHealth(ptr) && ptr.getCellRef().getCharge() == 0;
+        auto [canEquipRes, canEquipMsg] = ptr.getClass().canBeEquipped(ptr, mPtr);
+        bool canEquip = canEquipRes != 0 || force;
 
-        // In vanilla, broken armor or weapons cannot be equipped
-        // tools with 0 charges is equippable
-        if (isBroken && isWeaponOrArmor)
+        if (!canEquip)
         {
-            MWBase::Environment::get().getWindowManager()->messageBox("#{sInventoryMessage1}");
+            if (isFromDragAndDrop)
+                mDragAndDrop->drop(mTradeModel, mItemView); // also plays down sound
+
+            MWBase::Environment::get().getWindowManager()->messageBox(canEquipMsg);
             return;
         }
 
-        bool canEquip = ptr.getClass().canBeEquipped(ptr, mPtr).first != 0;
-        bool shouldSetOnPcEquip = canEquip || force;
-
         // If the item has a script, set OnPCEquip or PCSkipEquip to 1
-        if (!script.empty() && shouldSetOnPcEquip)
+        if (!script.empty())
         {
             // Ingredients, books and repair hammers must not have OnPCEquip set to 1 here
             bool isBook = type == ESM::Book::sRecordId;
@@ -649,7 +649,6 @@ namespace MWGui
 
         MWWorld::InventoryStore& invStore = mPtr.getClass().getInventoryStore(mPtr);
         auto [eqSlots, canStack] = ptr.getClass().getEquipmentSlots(ptr);
-        bool isFromDragAndDrop = mDragAndDrop->mItem.mBase == ptr;
         int useCount = isFromDragAndDrop ? mDragAndDrop->mDraggedCount : ptr.getCellRef().getCount();
 
         if (!eqSlots.empty())
@@ -659,14 +658,14 @@ namespace MWGui
                 useCount += it->getCellRef().getCount();
         }
 
-        action->execute(player, !canEquip);
+        action->execute(player);
 
         // Partial equipping
         int excess = ptr.getCellRef().getCount() - useCount;
         if (excess > 0 && canStack)
             invStore.unequipItemQuantity(ptr, excess);
 
-        if (mDragAndDrop->mIsOnDragAndDrop && isFromDragAndDrop)
+        if (isFromDragAndDrop)
         {
             // Feature: Don't finish draganddrop if potion or ingredient was used
             if (type == ESM::Potion::sRecordId || type == ESM::Ingredient::sRecordId)
@@ -688,14 +687,6 @@ namespace MWGui
         if (mDragAndDrop->mIsOnDragAndDrop)
         {
             MWWorld::Ptr ptr = mDragAndDrop->mItem.mBase;
-
-            auto [canEquipRes, canEquipMsg] = ptr.getClass().canBeEquipped(ptr, mPtr);
-            if (canEquipRes == 0) // cannot equip
-            {
-                mDragAndDrop->drop(mTradeModel, mItemView); // also plays down sound
-                MWBase::Environment::get().getWindowManager()->messageBox(canEquipMsg);
-                return;
-            }
 
             if (mDragAndDrop->mSourceModel != mTradeModel)
             {
