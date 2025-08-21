@@ -10,6 +10,138 @@
 #include <components/misc/resourcehelpers.hpp>
 #include <components/resource/resourcesystem.hpp>
 
+namespace
+{
+    ESM::Creature tableToCreature(const sol::table& rec)
+    {
+        ESM::Creature crea;
+
+        // Start from template if provided
+        if (rec["template"] != sol::nil)
+            crea = LuaUtil::cast<ESM::Creature>(rec["template"]);
+        else
+            crea.blank();
+
+        crea.mId = {};
+
+        // Basic fields
+        if (rec["name"] != sol::nil)
+            crea.mName = rec["name"];
+        if (rec["model"] != sol::nil)
+            crea.mModel = Misc::ResourceHelpers::meshPathForESM3(rec["model"].get<std::string_view>());
+        if (rec["mwscript"] != sol::nil)
+            crea.mScript = ESM::RefId::deserializeText(rec["mwscript"].get<std::string_view>());
+        if (rec["baseCreature"] != sol::nil)
+            crea.mOriginal = ESM::RefId::deserializeText(rec["baseCreature"].get<std::string_view>());
+
+        if (rec["soulValue"] != sol::nil)
+            crea.mData.mSoul = rec["soulValue"].get<int>();
+        if (rec["type"] != sol::nil)
+            crea.mData.mType
+                = rec["type"].get<int>();
+        if (rec["baseGold"] != sol::nil)
+            crea.mData.mGold = rec["baseGold"].get<int>();
+        if (rec["combatSkill"] != sol::nil)
+            crea.mData.mCombat = rec["combatSkill"].get<int>();
+        if (rec["magicSkill"] != sol::nil)
+            crea.mData.mMagic = rec["magicSkill"].get<int>();
+        if (rec["stealthSkill"] != sol::nil)
+            crea.mData.mStealth = rec["stealthSkill"].get<int>();
+
+        if (rec["attack"] != sol::nil)
+        {
+            const sol::table atk = rec["attack"];
+            for (int i = 0; i < 3; ++i)
+            {
+                sol::object v = atk[i + 1];
+                if (v != sol::nil)
+                    crea.mData.mAttack[i] = v.as<int>();
+            }
+        }
+
+        if (rec["canFly"] != sol::nil)
+        {
+            bool canFly = rec["canFly"];
+            if (canFly)
+                crea.mFlags |= ESM::Creature::Flies;
+            else
+                crea.mFlags &= ~ESM::Creature::Flies;
+        }
+
+        if (rec["canSwim"] != sol::nil)
+        {
+            bool canSwim = rec["canSwim"];
+            if (canSwim)
+                crea.mFlags |= ESM::Creature::Swims;
+            else
+                crea.mFlags &= ~ESM::Creature::Swims;
+        }
+
+        if (rec["canUseWeapons"] != sol::nil)
+        {
+            bool canUseWeapons = rec["canUseWeapons"];
+            if (canUseWeapons)
+                crea.mFlags |= ESM::Creature::Weapon;
+            else
+                crea.mFlags &= ~ESM::Creature::Weapon;
+        }
+
+        if (rec["canWalk"] != sol::nil)
+        {
+            bool canWalk = rec["canWalk"];
+            if (canWalk)
+                crea.mFlags |= ESM::Creature::Walks;
+            else
+                crea.mFlags &= ~ESM::Creature::Walks;
+        }
+
+        if (rec["isBiped"] != sol::nil)
+        {
+            bool isBiped = rec["isBiped"];
+            if (isBiped)
+                crea.mFlags |= ESM::Creature::Bipedal;
+            else
+                crea.mFlags &= ~ESM::Creature::Bipedal;
+        }
+
+        if (rec["isEssential"] != sol::nil)
+        {
+            bool isEssential = rec["isEssential"];
+            if (isEssential)
+                crea.mFlags |= ESM::Creature::Essential;
+            else
+                crea.mFlags &= ~ESM::Creature::Essential;
+        }
+
+        if (rec["isRespawning"] != sol::nil)
+        {
+            bool isRespawning = rec["isRespawning"];
+            if (isRespawning)
+                crea.mFlags |= ESM::Creature::Respawn;
+            else
+                crea.mFlags &= ~ESM::Creature::Respawn;
+        }
+
+        if (rec["bloodType"] != sol::nil)
+            crea.mBloodType = rec["bloodType"].get<int>();
+
+        if (rec["servicesOffered"] != sol::nil)
+        {
+            const sol::table services = rec["servicesOffered"];
+            int flags = 0;
+            for (const auto& [mask, key] : MWLua::ServiceNames)
+            {
+                sol::object value = services[key];
+                if (value != sol::nil && value.as<bool>())
+                    flags |= mask;
+            }
+            crea.mAiData.mServices = flags;
+        }
+
+        return crea;
+    }
+}
+
 namespace sol
 {
     template <>
@@ -30,6 +162,7 @@ namespace MWLua
                 { "Undead", ESM::Creature::Undead },
                 { "Humanoid", ESM::Creature::Humanoid },
             }));
+        creature["createRecordDraft"] = tableToCreature;
 
         addRecordFunctionBinding<ESM::Creature>(creature, context);
 

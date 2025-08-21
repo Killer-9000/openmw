@@ -5,6 +5,8 @@
 #include <components/esm3/loadarmo.hpp>
 #include <components/esm3/loadbook.hpp>
 #include <components/esm3/loadclot.hpp>
+#include <components/esm3/loadcrea.hpp>
+#include <components/esm3/loadcont.hpp>
 #include <components/esm3/loadligh.hpp>
 #include <components/esm3/loadmisc.hpp>
 #include <components/esm3/loadnpc.hpp>
@@ -194,6 +196,22 @@ namespace MWLua
                 if (npc.mId.empty())
                     return MWBase::Environment::get().getESMStore()->insert(npc);
                 ESM::NPC copy = npc;
+                copy.mId = {};
+                return MWBase::Environment::get().getESMStore()->insert(copy);
+            },
+            [lua = context.mLua](const ESM::Creature& crea) -> const ESM::Creature* {
+                checkGameInitialized(lua);
+                if (crea.mId.empty())
+                    return MWBase::Environment::get().getESMStore()->insert(crea);
+                ESM::Creature copy = crea;
+                copy.mId = {};
+                return MWBase::Environment::get().getESMStore()->insert(copy);
+            },
+            [lua = context.mLua](const ESM::Container& cont) -> const ESM::Container* {
+                checkGameInitialized(lua);
+                if (cont.mId.empty())
+                    return MWBase::Environment::get().getESMStore()->insert(cont);
+                ESM::Container copy = cont;
                 copy.mId = {};
                 return MWBase::Environment::get().getESMStore()->insert(copy);
             },
