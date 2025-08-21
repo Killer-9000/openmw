@@ -307,7 +307,7 @@ void VDSMCameraCullCallback::operator()(osg::Node* node, osg::NodeVisitor* nv)
 {
     osgUtil::CullVisitor* cv = static_cast<osgUtil::CullVisitor*>(nv);
     osg::Camera* camera = node->asCamera();
-
+    OSG_INFO<<"VDSMCameraCullCallback::operator()(osg::Node* "<<camera<<", osg::NodeVisitor* "<<cv<<")"<<std::endl;
     // Make sure the current render bin is the camera's RTT render stage so that
     // all render leaves generated below land in the RTT stage (not the parent).
     if (osgUtil::RenderStage* stage = cv->getCurrentRenderStage())
@@ -355,7 +355,7 @@ void VDSMCameraCullCallback::operator()(osg::Node* node, osg::NodeVisitor* nv)
 
     // Capture the RTT render stage after traversal for PSM adjustments later.
     _renderStage = cv->getCurrentRenderStage();
-
+    OSG_INFO<<"VDSM second : _renderStage = "<<_renderStage<<std::endl;
 
     if (cv->getComputeNearFarMode() != osg::CullSettings::DO_NOT_COMPUTE_NEAR_FAR)
     {
@@ -366,8 +366,7 @@ void VDSMCameraCullCallback::operator()(osg::Node* node, osg::NodeVisitor* nv)
         if (!projRef)
             return; // cannot proceed safely without a projection matrix
         osg::Matrixd projection = *projRef;
-
-
+        OSG_INFO<<"RTT Projection matrix "<<projection<<std::endl;
         osg::Matrix::value_type left, right, bottom, top, zNear, zFar;
         osg::Matrix::value_type epsilon = 1e-6;
         if (fabs(projection(0,3))<epsilon  && fabs(projection(1,3))<epsilon  && fabs(projection(2,3))<epsilon )
@@ -375,17 +374,16 @@ void VDSMCameraCullCallback::operator()(osg::Node* node, osg::NodeVisitor* nv)
             projection.getOrtho(left, right,
                                 bottom, top,
                                 zNear,  zFar);
-
+            OSG_INFO<<"Ortho zNear="<<zNear<<", zFar="<<zFar<<std::endl;
         }
         else
         {
             projection.getFrustum(left, right,
                                 bottom, top,
                                 zNear,  zFar);
-
+            OSG_INFO<<"Frustum zNear="<<zNear<<", zFar="<<zFar<<std::endl;
         }
-
-    
+        OSG_INFO<<"Calculated zNear = "<<cv->getCalculatedNearPlane()<<", zFar = "<<cv->getCalculatedFarPlane()<<std::endl;
 
         zNear = osg::maximum(zNear, cv->getCalculatedNearPlane());
         zFar = osg::minimum(zFar, cv->getCalculatedFarPlane());
@@ -394,8 +392,8 @@ void VDSMCameraCullCallback::operator()(osg::Node* node, osg::NodeVisitor* nv)
         cv->setCalculatedFarPlane(zFar);
 
         cv->clampProjectionMatrix(projection, zNear, zFar);
-
-    
+        //OSG_INFO<<"RTT zNear = "<<zNear<<", zFar = "<<zFar<<std::endl;
+        OSG_INFO<<"RTT Projection matrix after clamping "<<projection<<std::endl;
 
         camera->setProjectionMatrix(projection);
     }
@@ -455,7 +453,7 @@ void MWShadowTechnique::ComputeLightSpaceBounds::apply(osg::Geometry& drawable)
 
 void MWShadowTechnique::ComputeLightSpaceBounds::apply(osg::Billboard&)
 {
-    OSG_WARN << "Billboards not yet supported" << std::endl;
+    OSG_INFO << "Warning Billboards not yet supported" << std::endl;
     return;
 }
 
@@ -553,30 +551,30 @@ void MWShadowTechnique::LightData::setLightData(osg::RefMatrix* lm, const osg::L
         lightPos3.set(0.0, 0.0, 0.0); // directional light has no destinct position
         lightDir.set(-lightPos.x(), -lightPos.y(), -lightPos.z());
         lightDir.normalize();
-    OSG_DEBUG<<"   Directional light, lightPos="<<lightPos<<", lightDir="<<lightDir<<std::endl;
+        OSG_INFO<<"   Directional light, lightPos="<<lightPos<<", lightDir="<<lightDir<<std::endl;
         if (lightMatrix.valid() && lightMatrix->operator==(osg::Matrixf(modelViewMatrix)))
         {
-            
+            OSG_INFO<<"   Light matrix "<<*lightMatrix<<std::endl;
             osg::Matrix lightToLocalMatrix(*lightMatrix * osg::Matrix::inverse(modelViewMatrix) );
             lightDir = osg::Matrix::transform3x3( lightDir, lightToLocalMatrix );
             lightDir.normalize();
-            
+            OSG_INFO<<"   new LightDir ="<<lightDir<<std::endl;
         }
     }
     else
     {
-    OSG_DEBUG<<"   Positional light, lightPos="<<lightPos<<std::endl;
+        OSG_INFO<<"   Positional light, lightPos="<<lightPos<<std::endl;
         lightDir = light->getDirection();
         lightDir.normalize();
         if (lightMatrix.valid())
         {
-            
+            OSG_INFO<<"   Light matrix "<<*lightMatrix<<std::endl;
             osg::Matrix lightToLocalMatrix(*lightMatrix * osg::Matrix::inverse(modelViewMatrix) );
             lightPos = lightPos * lightToLocalMatrix;
             lightDir = osg::Matrix::transform3x3( lightDir, lightToLocalMatrix );
             lightDir.normalize();
-            
-            
+            OSG_INFO<<"   new LightPos ="<<lightPos<<std::endl;
+            OSG_INFO<<"   new LightDir ="<<lightDir<<std::endl;
         }
         lightPos3.set(lightPos.x()/lightPos.w(), lightPos.y()/lightPos.w(), lightPos.z()/lightPos.w());
     }
@@ -677,7 +675,7 @@ MWShadowTechnique::ShadowData::ShadowData(MWShadowTechnique::ViewDependentData* 
 
 void MWShadowTechnique::ShadowData::releaseGLObjects(osg::State* state) const
 {
-    OSG_DEBUG<<"MWShadowTechnique::ShadowData::releaseGLObjects"<<std::endl;
+    OSG_INFO<<"MWShadowTechnique::ShadowData::releaseGLObjects"<<std::endl;
     _texture->releaseGLObjects(state);
     _camera->releaseGLObjects(state);
 }
@@ -695,7 +693,7 @@ MWShadowTechnique::Frustum::Frustum(osgUtil::CullVisitor* cv, double minZNear, d
     projectionMatrix = *(cv->getProjectionMatrix());
     modelViewMatrix = *(cv->getModelViewMatrix());
 
-    
+    OSG_INFO<<"Projection matrix "<<projectionMatrix<<std::endl;
 
     if (cv->getComputeNearFarMode()!=osg::CullSettings::DO_NOT_COMPUTE_NEAR_FAR)
     {
@@ -704,11 +702,10 @@ MWShadowTechnique::Frustum::Frustum(osgUtil::CullVisitor* cv, double minZNear, d
 
         cv->clampProjectionMatrix(projectionMatrix, zNear, zFar);
 
-    
-    
+        OSG_INFO<<"zNear = "<<zNear<<", zFar = "<<zFar<<std::endl;
+        OSG_INFO<<"Projection matrix after clamping "<<projectionMatrix<<std::endl;
     }
 }
-
 void SceneUtil::MWShadowTechnique::Frustum::setCustomClipSpace(const osg::BoundingBoxd& clipCornersOverride)
 {
     useCustomClipSpace = true;
@@ -747,8 +744,7 @@ void SceneUtil::MWShadowTechnique::Frustum::init()
         ++itr)
     {
         *itr = (*itr) * clipToWorld;
-
-    
+        OSG_INFO<<"   corner "<<*itr<<std::endl;
     }
 
     // compute eye point
@@ -760,8 +756,7 @@ void SceneUtil::MWShadowTechnique::Frustum::init()
     center = (centerNearPlane+centerFarPlane)*0.5;
     frustumCenterLine = centerFarPlane-centerNearPlane;
     frustumCenterLine.normalize();
-
-    
+    OSG_INFO<<"   center "<<center<<std::endl;
 
     faces[0].push_back(0);
     faces[0].push_back(3);
@@ -840,7 +835,7 @@ void SceneUtil::MWShadowTechnique::Frustum::init()
 MWShadowTechnique::ViewDependentData::ViewDependentData(MWShadowTechnique* vdsm):
     _viewDependentShadowMap(vdsm)
 {
-    OSG_DEBUG<<"ViewDependentData::ViewDependentData()"<<this<<std::endl;
+    OSG_INFO<<"ViewDependentData::ViewDependentData()"<<this<<std::endl;
     for (auto& perFrameStateset : _stateset)
         perFrameStateset = new osg::StateSet;
 }
@@ -889,7 +884,7 @@ void MWShadowTechnique::init()
 {
     if (!_shadowedScene) return;
 
-    OSG_DEBUG<<"MWShadowTechnique::init()"<<std::endl;
+    OSG_INFO<<"MWShadowTechnique::init()"<<std::endl;
 
     createShaders();
 
@@ -898,7 +893,7 @@ void MWShadowTechnique::init()
 
 void MWShadowTechnique::cleanSceneGraph()
 {
-    OSG_DEBUG<<"MWShadowTechnique::cleanSceneGraph()"<<std::endl;
+    OSG_INFO<<"MWShadowTechnique::cleanSceneGraph()"<<std::endl;
 }
 
 void MWShadowTechnique::enableShadows()
@@ -1094,7 +1089,7 @@ void SceneUtil::MWShadowTechnique::copyShadowStateSettings(osgUtil::CullVisitor&
 
 void MWShadowTechnique::update(osg::NodeVisitor& nv)
 {
-    OSG_DEBUG<<"MWShadowTechnique::update(osg::NodeVisitor& "<<&nv<<")"<<std::endl;
+    OSG_INFO<<"MWShadowTechnique::update(osg::NodeVisitor& "<<&nv<<")"<<std::endl;
     _shadowedScene->osg::Group::traverse(nv);
 }
 
@@ -1130,7 +1125,7 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
 
     if (!_shadowCastingStateSet)
     {
-    OSG_NOTICE<<"init() not called; ShadowCastingStateSet missing, shadows disabled for this frame."<<std::endl;
+        OSG_INFO<<"Warning, init() has not yet been called so ShadowCastingStateSet has not been setup yet, unable to create shadows."<<std::endl;
         _shadowedScene->osg::Group::traverse(cv);
         return;
     }
@@ -1139,17 +1134,19 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
 
     if (!vdd)
     {
-    OSG_NOTICE<<"No ViewDependentData; unable to create shadows this frame."<<std::endl;
+        OSG_INFO<<"Warning, now ViewDependentData created, unable to create shadows."<<std::endl;
         _shadowedScene->osg::Group::traverse(cv);
         return;
     }
-    
+    OSG_INFO<<std::endl<<std::endl<<"MWShadowTechnique::cull(osg::CullVisitor&"<<&cv<<")"<<std::endl;
     Uniforms& vddUniforms = vdd->_uniforms[cv.getTraversalNumber() % 2];
 
     ShadowSettings* settings = getShadowedScene()->getShadowSettings();
     const bool debugDraw = settings->getDebugDraw();
     const bool isCascaded = settings->getMultipleShadowMapHint() == ShadowSettings::CASCADED;
     const bool isParallelSplit = settings->getMultipleShadowMapHint() == ShadowSettings::PARALLEL_SPLIT;
+
+    OSG_INFO<<"cv->getProjectionMatrix()="<<*cv.getProjectionMatrix()<<std::endl;
 
 
     osg::CullSettings::ComputeNearFarMode cachedNearFarMode = cv.getComputeNearFarMode();
@@ -1175,7 +1172,7 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
         {
             viewProjectionMatrix.getFrustum(left, right, bottom, top, minZNear, maxZFar);
         }
-    
+        OSG_INFO<<"minZNear="<<minZNear<<", maxZFar="<<maxZFar<<std::endl;
     }
 
     // set the compute near/far mode to the highest quality setting to ensure we push the near plan out as far as possible
@@ -1195,6 +1192,7 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
 
     if (cv.getComputeNearFarMode()!=osg::CullSettings::DO_NOT_COMPUTE_NEAR_FAR)
     {
+        OSG_INFO<<"Just done main subgraph traversak"<<std::endl;
         // make sure that the near plane is computed correctly so that any projection matrix computations
         // are all done correctly.
         cv.computeNearPlane();
@@ -1210,7 +1208,7 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
     Frustum frustum(&cv, minZNear, maxZFar);
     if (_customFrustumCallback)
     {
-    
+        OSG_INFO << "Calling custom frustum callback" << std::endl;
         osgUtil::CullVisitor* sharedFrustumHint = nullptr;
         _customClipSpace.init();
         _customFrustumCallback->operator()(cv, _customClipSpace, sharedFrustumHint);
@@ -1222,6 +1220,7 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
             auto itr = _viewDependentDataMap.find(sharedFrustumHint);
             if (itr != _viewDependentDataMap.end())
             {
+                OSG_INFO << "User provided a valid shared frustum hint, re-using previously generated shadow map" << std::endl;
                 copyShadowMap(cv, vdd, itr->second);
 
                 // return compute near far mode back to it's original settings
@@ -1230,6 +1229,7 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
             }
             else
             {
+                OSG_INFO << "User provided a shared frustum hint, but it was not valid." << std::endl;
             }
         }
     }
@@ -2209,7 +2209,7 @@ osg::Polytope MWShadowTechnique::computeLightViewFrustumPolytope(Frustum& frustu
             }
         }
 
-    
+    OSG_INFO<<"frustum.eye="<<frustum.eye<<", frustum.centerNearPlane, "<<frustum.centerNearPlane<<" distance = "<<(frustum.eye-frustum.centerNearPlane).length()<<std::endl;
     
     
         polytope.setResultMask(result_mask);
