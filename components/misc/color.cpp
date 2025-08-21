@@ -45,9 +45,9 @@ namespace Misc
         return Color(SceneUtil::colourFromRGB(value));
     }
 
-    Color Color::fromVec(const osg::Vec4f& value)
+    Color Color::fromVec(osg::Vec4f value)
     {
-        return Color(value.r(), value.g(), value.b(), value.a());
+        return Color(std::move(value));
     }
 
     std::string Color::toHex() const

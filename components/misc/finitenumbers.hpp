@@ -1,6 +1,10 @@
 #ifndef OPENMW_COMPONENTS_MISC_FINITENUMBERS_HPP
 #define OPENMW_COMPONENTS_MISC_FINITENUMBERS_HPP
 
+#include <osg/Vec2f>
+#include <osg/Vec3f>
+#include <osg/Vec4f>
+
 #include <components/lua/luastate.hpp>
 
 #include <cmath>
@@ -16,8 +20,19 @@ namespace Misc
 
         FiniteNumber(T v)
         {
-            if (!std::isfinite(v))
-                throw std::invalid_argument("Value must be a finite number");
+            constexpr bool isVecType
+                = std::is_same_v<osg::Vec2f, T> || std::is_same_v<osg::Vec3f, T> || std::is_same_v<osg::Vec4f, T>;
+
+            if constexpr (isVecType)
+            {
+                if (!v.valid())
+                    throw std::invalid_argument("Value must be a finite number");
+            }
+            else
+            {
+                if (!std::isfinite(v))
+                    throw std::invalid_argument("Value must be a finite number");
+            }
             mValue = v;
         }
 
@@ -27,6 +42,12 @@ namespace Misc
     using FiniteDouble = FiniteNumber<double>;
 
     using FiniteFloat = FiniteNumber<float>;
+
+    using FiniteVec2f = FiniteNumber<osg::Vec2f>;
+
+    using FiniteVec3f = FiniteNumber<osg::Vec3f>;
+
+    using FiniteVec4f = FiniteNumber<osg::Vec4f>;
 }
 
 namespace sol
