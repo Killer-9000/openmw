@@ -605,7 +605,7 @@ namespace MWGui
 
     void InventoryWindow::useItem(const MWWorld::Ptr& ptr, bool force)
     {
-        bool isFromDragAndDrop = mDragAndDrop->mIsOnDragAndDrop && mDragAndDrop->mItem.mBase == ptr;
+        const bool isFromDragAndDrop = mDragAndDrop->mIsOnDragAndDrop && mDragAndDrop->mItem.mBase == ptr;
 
         const ESM::RefId& script = ptr.getClass().getScript(ptr);
         if (!script.empty())
