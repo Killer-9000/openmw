@@ -143,7 +143,7 @@ namespace MWLua
         weatherT["rainLoopSoundID"]
             = sol::property([](const MWWorld::Weather& w) { return w.mRainLoopSoundID.serializeText(); },
                 [](MWWorld::Weather& w, std::string_view rainLoopSoundID) {
-                    w.mRainLoopSoundID = ESM::RefId::stringRefId(rainLoopSoundID);
+                    w.mRainLoopSoundID = ESM::RefId::deserializeText(rainLoopSoundID);
                 });
         weatherT["sunDiscSunsetColor"]
             = sol::property([](const MWWorld::Weather& w) { return Misc::Color::fromVec(w.mSunDiscSunsetColor); },
@@ -153,7 +153,7 @@ namespace MWLua
         weatherT["ambientLoopSoundID"]
             = sol::property([](const MWWorld::Weather& w) { return w.mAmbientLoopSoundID.serializeText(); },
                 [](MWWorld::Weather& w, std::string_view ambientLoopSoundId) {
-                    w.mAmbientLoopSoundID = ESM::RefId::stringRefId(ambientLoopSoundId);
+                    w.mAmbientLoopSoundID = ESM::RefId::deserializeText(ambientLoopSoundId);
                 });
         weatherT["ambientColor"] = sol::property(
             [lua](const MWWorld::Weather& w) {
