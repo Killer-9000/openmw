@@ -1,5 +1,5 @@
-#ifndef OPENMW_COMPONENTS_MISC_FINITENUMBERS_HPP
-#define OPENMW_COMPONENTS_MISC_FINITENUMBERS_HPP
+#ifndef OPENMW_COMPONENTS_MISC_FINITEVALUES_HPP
+#define OPENMW_COMPONENTS_MISC_FINITEVALUES_HPP
 
 #include <osg/Vec2f>
 #include <osg/Vec3f>
@@ -14,11 +14,11 @@
 namespace Misc
 {
     template <class T>
-    struct FiniteNumber
+    struct FiniteValue
     {
         T mValue;
 
-        FiniteNumber(T v)
+        FiniteValue(T v)
         {
             constexpr bool isVecType
                 = std::is_same_v<osg::Vec2f, T> || std::is_same_v<osg::Vec3f, T> || std::is_same_v<osg::Vec4f, T>;
@@ -26,7 +26,7 @@ namespace Misc
             if constexpr (isVecType)
             {
                 if (!v.valid())
-                    throw std::invalid_argument("Value must be a finite number");
+                    throw std::invalid_argument("Vector must contain finite numbers");
             }
             else
             {
@@ -39,22 +39,22 @@ namespace Misc
         operator T() const { return mValue; }
     };
 
-    using FiniteDouble = FiniteNumber<double>;
+    using FiniteDouble = FiniteValue<double>;
 
-    using FiniteFloat = FiniteNumber<float>;
+    using FiniteFloat = FiniteValue<float>;
 
-    using FiniteVec2f = FiniteNumber<osg::Vec2f>;
+    using FiniteVec2f = FiniteValue<osg::Vec2f>;
 
-    using FiniteVec3f = FiniteNumber<osg::Vec3f>;
+    using FiniteVec3f = FiniteValue<osg::Vec3f>;
 
-    using FiniteVec4f = FiniteNumber<osg::Vec4f>;
+    using FiniteVec4f = FiniteValue<osg::Vec4f>;
 }
 
 namespace sol
 {
     template <class Handler, class T>
     bool sol_lua_check(
-        types<Misc::FiniteNumber<T>>, lua_State* state, int index, Handler&& handler, stack::record& tracking)
+        types<Misc::FiniteValue<T>>, lua_State* state, int index, Handler&& handler, stack::record& tracking)
     {
         bool success = stack::check<T>(state, lua_absindex(state, index), std::forward<Handler>(handler));
         tracking.use(1);
@@ -62,8 +62,8 @@ namespace sol
     }
 
     template <class T>
-    static Misc::FiniteNumber<T> sol_lua_get(
-        types<Misc::FiniteNumber<T>>, lua_State* state, int index, stack::record& tracking)
+    static Misc::FiniteValue<T> sol_lua_get(
+        types<Misc::FiniteValue<T>>, lua_State* state, int index, stack::record& tracking)
     {
         T value = stack::get<T>(state, lua_absindex(state, index));
         tracking.use(1);
