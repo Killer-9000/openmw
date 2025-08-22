@@ -622,19 +622,25 @@ namespace MWGui
         MWWorld::Ptr player = MWMechanics::getPlayer();
         auto type = ptr.getType();
         auto [canEquipRes, canEquipMsg] = ptr.getClass().canBeEquipped(ptr, mPtr);
-        bool canEquip = canEquipRes != 0 || force;
+        bool canEquip = canEquipRes != 0;
+        bool willEquip = canEquip || force;
+        bool isWeaponOrArmor = type == ESM::Weapon::sRecordId || type == ESM::Armor::sRecordId;
+        bool isBroken = ptr.getClass().hasItemHealth(ptr) && ptr.getCellRef().getCharge() == 0;
 
-        if (!canEquip)
+        if (!canEquip && isWeaponOrArmor)
         {
             if (isFromDragAndDrop)
                 mDragAndDrop->drop(mTradeModel, mItemView); // also plays down sound
 
-            MWBase::Environment::get().getWindowManager()->messageBox(canEquipMsg);
-            return;
+            if (force && isBroken) // broken ones cannot be equipped even if forced
+            {
+                MWBase::Environment::get().getWindowManager()->messageBox("#{sInventoryMessage1}");
+                return;
+            }
         }
 
         // If the item has a script, set OnPCEquip or PCSkipEquip to 1
-        if (!script.empty())
+        if (!script.empty() && willEquip)
         {
             // Ingredients, books and repair hammers must not have OnPCEquip set to 1 here
             bool isBook = type == ESM::Book::sRecordId;
@@ -658,7 +664,7 @@ namespace MWGui
                 useCount += it->getCellRef().getCount();
         }
 
-        action->execute(player);
+        action->execute(player, !willEquip);
 
         // Partial equipping
         int excess = ptr.getCellRef().getCount() - useCount;
