@@ -6,4 +6,12 @@ OK: "sOK"
 Off: "sOff"
 On: "sOn"
 Yes: "sYes"
-
+ReleasedFromPrison:
+  pattern: |-
+    {days, plural,
+      one{{gmst:sNotifyMessage42}}
+      other{{gmst:sNotifyMessage43}}
+    }
+  variables:
+    - ["days"]
+    - ["days"]

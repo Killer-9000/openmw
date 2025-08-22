@@ -8,6 +8,7 @@ local types = require('openmw.types')
 local NPC = types.NPC
 local Actor = types.Actor
 local ui = require('openmw.ui')
+local interfaceL10n = core.l10n('Interface')
 
 local cell = nil
 local autodoors = {}
@@ -105,12 +106,7 @@ local function jailTimeServed(days)
         I.SkillProgression.skillLevelUp(skillid, I.SkillProgression.SKILL_INCREASE_SOURCES.Jail)
     end
 
-    local message = ''
-    if days == 1 then
-        message = string.format(core.getGMST('sNotifyMessage42'), days)
-    else
-        message = string.format(core.getGMST('sNotifyMessage43'), days)
-    end
+    local message = interfaceL10n('ReleasedFromPrison', { days = days });
     for skillid, skillStat in pairs(NPC.stats.skills) do
         local diff = skillStat(self).base - oldSkillLevels[skillid]
         if diff ~= 0 then
