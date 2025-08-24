@@ -1,3 +1,6 @@
+#ifndef GAME_MWWORLD_ASYNCTIMER_H
+#define GAME_MWWORLD_ASYNCTIMER_H
+
 #include <chrono>
 #include <functional>
 #include <set>
@@ -39,3 +42,4 @@ namespace MWWorld
             TaskId mNext_id = 0;
     };
 }
+#endif /* GAME_MWWORLD_ASYNCTIMER_H */
