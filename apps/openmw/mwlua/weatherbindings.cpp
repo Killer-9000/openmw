@@ -129,7 +129,9 @@ namespace MWLua
                     return sol::nullopt;
                 return w.mRainEffect;
             },
-            [](MWWorld::Weather& w, std::string_view rainEffect) { w.mRainEffect = rainEffect; });
+            [](MWWorld::Weather& w, sol::optional<std::string_view> rainEffect) {
+                w.mRainEffect = rainEffect.value_or("");
+            });
         weatherT["rainMaxRaindrops"] = sol::property([](const MWWorld::Weather& w) { return w.mRainMaxRaindrops; },
             [](MWWorld::Weather& w, const FiniteFloat rainMaxRaindrops) { w.mRainMaxRaindrops = rainMaxRaindrops; });
         weatherT["rainDiameter"] = sol::property([](const MWWorld::Weather& w) { return w.mRainDiameter; },
@@ -141,9 +143,9 @@ namespace MWLua
         weatherT["rainMinHeight"] = sol::property([](const MWWorld::Weather& w) { return w.mRainMinHeight; },
             [](MWWorld::Weather& w, const FiniteFloat rainMinHeight) { w.mRainMinHeight = rainMinHeight; });
         weatherT["rainLoopSoundID"]
-            = sol::property([](const MWWorld::Weather& w) { return w.mRainLoopSoundID.serializeText(); },
-                [](MWWorld::Weather& w, std::string_view rainLoopSoundID) {
-                    w.mRainLoopSoundID = ESM::RefId::deserializeText(rainLoopSoundID);
+            = sol::property([](const MWWorld::Weather& w) { return LuaUtil::serializeRefId(w.mRainLoopSoundID); },
+                [](MWWorld::Weather& w, sol::optional<std::string_view> rainLoopSoundID) {
+                    w.mRainLoopSoundID = ESM::RefId::deserializeText(rainLoopSoundID.value_or(""));
                 });
         weatherT["sunDiscSunsetColor"]
             = sol::property([](const MWWorld::Weather& w) { return Misc::Color::fromVec(w.mSunDiscSunsetColor); },
@@ -152,8 +154,8 @@ namespace MWLua
                 });
         weatherT["ambientLoopSoundID"]
             = sol::property([](const MWWorld::Weather& w) { return w.mAmbientLoopSoundID.serializeText(); },
-                [](MWWorld::Weather& w, std::string_view ambientLoopSoundId) {
-                    w.mAmbientLoopSoundID = ESM::RefId::deserializeText(ambientLoopSoundId);
+                [](MWWorld::Weather& w, sol::optional<std::string_view> ambientLoopSoundId) {
+                    w.mAmbientLoopSoundID = ESM::RefId::deserializeText(ambientLoopSoundId.value_or(""));
                 });
         weatherT["ambientColor"] = sol::property(
             [lua](const MWWorld::Weather& w) {
@@ -262,7 +264,9 @@ namespace MWLua
                     return sol::nullopt;
                 return w.mParticleEffect;
             },
-            [](MWWorld::Weather& w, std::string_view particleEffect) { w.mParticleEffect = particleEffect; });
+            [](MWWorld::Weather& w, sol::optional<std::string_view> particleEffect) {
+                w.mParticleEffect = particleEffect.value_or("");
+            });
         weatherT["distantLandFogFactor"] = sol::property([](const MWWorld::Weather& w) { return w.mDL.FogFactor; },
             [](MWWorld::Weather& w, const FiniteFloat fogFactor) { w.mDL.FogFactor = fogFactor; });
         weatherT["distantLandFogOffset"] = sol::property([](const MWWorld::Weather& w) { return w.mDL.FogOffset; },
