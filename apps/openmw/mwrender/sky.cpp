@@ -273,7 +273,8 @@ namespace MWRender
         parentNode->addChild(mSkyRootNode);
 
         mEarlyRenderBinRoot = new osg::Group;
-        // render before the world is rendered
+        // Render before the world is rendered using the dedicated sky bin number.
+        // Keep this bin as a regular RenderBin so we control sub-ordering explicitly below.
         mEarlyRenderBinRoot->getOrCreateStateSet()->setRenderBinDetails(RenderBin_Sky, "RenderBin");
         // Prevent unwanted clipping by water reflection camera's clipping plane
         mEarlyRenderBinRoot->getOrCreateStateSet()->setMode(GL_CLIP_PLANE0, osg::StateAttribute::OFF);
@@ -333,6 +334,10 @@ namespace MWRender
             Fallback::Map::getFloat("Moons_Secunda_Size") / 125, Moon::Type_Secunda);
 
         mCloudNode = new osg::Group;
+        // Render clouds after atmosphere with proper back-to-front sorting for blending.
+        // Use a nested, depth-sorted bin so the global opaque bin prototype does not affect clouds.
+        mCloudNode->getOrCreateStateSet()->setNestRenderBins(true);
+        mCloudNode->getOrCreateStateSet()->setRenderBinDetails(RenderBin_DepthSorted, "DepthSortedBin");
         mEarlyRenderBinRoot->addChild(mCloudNode);
 
         mCloudMesh = new osg::PositionAttitudeTransform;

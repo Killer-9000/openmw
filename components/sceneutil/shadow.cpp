@@ -80,6 +80,11 @@ namespace SceneUtil
             mShadowTechnique->enableDebugHUD();
         else
             mShadowTechnique->disableDebugHUD();
+
+        // Configure experimental features via user settings
+        mShadowTechnique->setShadowPacingEnabled(settings.mEnableShadowPacing);
+        mShadowTechnique->setParallelShadowCullingEnabled(settings.mParallelShadowCulling);
+        mShadowTechnique->setParallelShadowTraversalEnabled(settings.mParallelShadowTraversal);
     }
 
     void ShadowManager::disableShadowsForStateSet(osg::StateSet& stateset) const
@@ -96,7 +101,7 @@ namespace SceneUtil
         fakeShadowMapTexture->setShadowComparison(true);
         fakeShadowMapTexture->setShadowCompareFunc(osg::Texture::ShadowCompareFunc::ALWAYS);
         for (unsigned int i = mShadowSettings->getBaseShadowTextureUnit();
-             i < mShadowSettings->getBaseShadowTextureUnit() + mShadowSettings->getNumShadowMapsPerLight(); ++i)
+            i < mShadowSettings->getBaseShadowTextureUnit() + mShadowSettings->getNumShadowMapsPerLight(); ++i)
         {
             stateset.setTextureAttribute(i, fakeShadowMapTexture,
                 osg::StateAttribute::ON | osg::StateAttribute::OVERRIDE | osg::StateAttribute::PROTECTED);

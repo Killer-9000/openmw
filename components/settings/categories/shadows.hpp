@@ -19,6 +19,10 @@ namespace Settings
         using WithIndex::WithIndex;
 
         SettingValue<bool> mEnableShadows{ mIndex, "Shadows", "enable shadows" };
+        // Experimental: reduce shadow map update cost by pacing updates across frames.
+        // When enabled, the engine will update shadow cascades less frequently with guardrails
+        // to maintain visual stability. This can noticeably improve performance in heavy scenes.
+        SettingValue<bool> mEnableShadowPacing{ mIndex, "Shadows", "enable shadow pacing" };
         SettingValue<int> mNumberOfShadowMaps{ mIndex, "Shadows", "number of shadow maps",
             makeClampSanitizerInt(1, 8) };
         SettingValue<float> mMaximumShadowMapDistance{ mIndex, "Shadows", "maximum shadow map distance" };
@@ -42,6 +46,11 @@ namespace Settings
         SettingValue<bool> mTerrainShadows{ mIndex, "Shadows", "terrain shadows" };
         SettingValue<bool> mObjectShadows{ mIndex, "Shadows", "object shadows" };
         SettingValue<bool> mEnableIndoorShadows{ mIndex, "Shadows", "enable indoor shadows" };
+        SettingValue<bool> mParallelShadowCulling{ mIndex, "Shadows", "parallel shadow culling" };
+        // Experimental: attempt to traverse per-cascade RTT cameras in parallel. This is riskier than
+        // the prepass/culling prep parallelization above and may be unstable on some systems.
+        // Keep disabled by default.
+        SettingValue<bool> mParallelShadowTraversal{ mIndex, "Shadows", "parallel shadow traversal" };
     };
 }
 

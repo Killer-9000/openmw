@@ -16,28 +16,6 @@ Camera Settings
    Values greater than approximately 8.0 will clip the character's hands in first person view
    and/or the back of their head in third person view.
 
-.. omw-setting::
-   :title: small feature culling
-   :type: boolean
-   :range: true, false
-   :default: true
-   
-
-   This setting determines whether objects that render to a few pixels or smaller will be culled (not drawn).
-   It generally improves performance to enable this feature,
-   and by definition the culled objects will be very small on screen.
-   The size in pixels for an object to be considered 'small' is controlled by a separate setting.
-
-
-.. omw-setting::
-   :title: small feature culling pixel size
-   :type: float32
-   :range: > 0
-   :default: 2
-   
-
-   Controls the cutoff in pixels for the 'small feature culling' setting,
-   which will have no effect if 'small feature culling' is disabled.
 
 .. omw-setting::
    :title: viewing distance

@@ -14,6 +14,7 @@
 #include <osg/UserDataContainer>
 
 #include <osgUtil/LineSegmentIntersector>
+#include <osgUtil/RenderBin>
 
 #include <osgViewer/Viewer>
 
@@ -509,6 +510,12 @@ namespace MWRender
         rootNode->addCullCallback(mPerViewUniformStateUpdater);
 
         mPostProcessor = new PostProcessor(*this, viewer, mRootNode, resourceSystem->getVFS());
+
+        // Override the default opaque bin prototype to sort front-to-back.
+        osg::ref_ptr<osgUtil::RenderBin> opaqueBin
+            = new osgUtil::RenderBin(osgUtil::RenderBin::SORT_FRONT_TO_BACK);
+        osgUtil::RenderBin::addRenderBinPrototype("RenderBin", opaqueBin.get());
+
         resourceSystem->getSceneManager()->setOpaqueDepthTex(
             mPostProcessor->getTexture(PostProcessor::Tex_OpaqueDepth, 0),
             mPostProcessor->getTexture(PostProcessor::Tex_OpaqueDepth, 1));
@@ -537,8 +544,17 @@ namespace MWRender
         sceneRoot->addChild(source);
 
         sceneRoot->getOrCreateStateSet()->setMode(GL_CULL_FACE, osg::StateAttribute::ON);
-        sceneRoot->getOrCreateStateSet()->setMode(GL_LIGHTING, osg::StateAttribute::ON);
-        sceneRoot->getOrCreateStateSet()->setMode(GL_NORMALIZE, osg::StateAttribute::ON);
+        // Avoid redundant fixed-function states when using the shader pipeline.
+        if (!forceShaders && lightingMethod == SceneUtil::LightingMethod::FFP)
+        {
+            sceneRoot->getOrCreateStateSet()->setMode(GL_LIGHTING, osg::StateAttribute::ON);
+            sceneRoot->getOrCreateStateSet()->setMode(GL_NORMALIZE, osg::StateAttribute::ON);
+        }
+        else
+        {
+            sceneRoot->getOrCreateStateSet()->setMode(GL_LIGHTING, osg::StateAttribute::OFF);
+            sceneRoot->getOrCreateStateSet()->setMode(GL_NORMALIZE, osg::StateAttribute::OFF);
+        }
         osg::ref_ptr<osg::Material> defaultMat(new osg::Material);
         defaultMat->setColorMode(osg::Material::OFF);
         defaultMat->setAmbient(osg::Material::FRONT_AND_BACK, osg::Vec4f(1, 1, 1, 1));
@@ -550,6 +566,9 @@ namespace MWRender
         sceneRoot->getOrCreateStateSet()->addUniform(new osg::Uniform("distortionStrength", 0.f));
 
         resourceSystem->getSceneManager()->setUpNormalsRTForStateSet(sceneRoot->getOrCreateStateSet(), true);
+        // Dithering is a legacy fallback for low bit-depth color buffers and usually unnecessary
+        // with modern sRGB/FP pipelines; disable to save a tiny bit of fragment work.
+        mRootNode->getOrCreateStateSet()->setMode(GL_DITHER, osg::StateAttribute::OFF);
 
         mFog = std::make_unique<FogManager>();
 
@@ -564,15 +583,8 @@ namespace MWRender
 
         source->setStateSetModes(*mRootNode->getOrCreateStateSet(), osg::StateAttribute::ON);
 
-        osg::Camera::CullingMode cullingMode = osg::Camera::DEFAULT_CULLING | osg::Camera::FAR_PLANE_CULLING;
-
-        if (!Settings::camera().mSmallFeatureCulling)
-            cullingMode &= ~(osg::CullStack::SMALL_FEATURE_CULLING);
-        else
-        {
-            mViewer->getCamera()->setSmallFeatureCullingPixelSize(Settings::camera().mSmallFeatureCullingPixelSize);
-            cullingMode |= osg::CullStack::SMALL_FEATURE_CULLING;
-        }
+        osg::Camera::CullingMode cullingMode
+            = (osg::Camera::DEFAULT_CULLING | osg::Camera::FAR_PLANE_CULLING) & ~osg::CullStack::SMALL_FEATURE_CULLING;
 
         mViewer->getCamera()->setComputeNearFarMode(osg::Camera::DO_NOT_COMPUTE_NEAR_FAR);
         mViewer->getCamera()->setCullingMode(cullingMode);
