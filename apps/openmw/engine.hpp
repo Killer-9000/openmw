@@ -91,6 +91,7 @@ namespace MWSound
 namespace MWWorld
 {
     class World;
+    class AsyncTimer;
 }
 
 namespace MWScript
@@ -139,6 +140,7 @@ namespace OMW
         std::unique_ptr<MWDialogue::Journal> mJournal;
         std::unique_ptr<MWInput::InputManager> mInputManager;
         std::unique_ptr<MWState::StateManager> mStateManager;
+        std::unique_ptr<MWWorld::AsyncTimer> mAsyncTimer;
         std::unique_ptr<MWLua::LuaManager> mLuaManager;
         std::unique_ptr<MWLua::Worker> mLuaWorker;
         std::unique_ptr<L10n::Manager> mL10nManager;
