@@ -1055,7 +1055,7 @@ void OMW::Engine::go()
             timeManager.setRenderingSimulationTime(timeManager.getRenderingSimulationTime() + dt);
         }
 
-        mAsyncTimer->update_timer();
+        mAsyncTimer->updateTimer();
 
         if (stats)
         {

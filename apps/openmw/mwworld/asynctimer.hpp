@@ -29,13 +29,13 @@ namespace MWWorld
             };
 
             // @brief Updates timer state and executes due tasks
-            void update_timer();
+            void updateTimer();
             
             // @brief Schedules a new task for delayed execution
-            TaskId set_task(float delay, Callback callback);
+            TaskId setTask(float delay, Callback callback);
 
             // @brief Cancels a task by id
-            void cancel_task(TaskId id);
+            void cancelTask(TaskId id);
         
         private:
             std::multiset<TimerTask> mTasks;

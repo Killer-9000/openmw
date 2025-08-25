@@ -13,7 +13,7 @@ namespace MWWorld
 
     AsyncTimer::~AsyncTimer() = default;
 
-    void AsyncTimer::update_timer(){
+    void AsyncTimer::updateTimer(){
         auto time_now = std::chrono::steady_clock::now();
 
         std::vector<Callback> expired_callbacks;
@@ -28,7 +28,7 @@ namespace MWWorld
         }
     }
 
-    AsyncTimer::TaskId AsyncTimer::set_task(float delay, Callback callback){
+    AsyncTimer::TaskId AsyncTimer::setTask(float delay, Callback callback){
         if(delay < 0 || !callback) return -1;
 
         auto triggerTime = std::chrono::steady_clock::now() +
@@ -40,7 +40,7 @@ namespace MWWorld
         return new_id;
     }
 
-    void AsyncTimer::cancel_task(AsyncTimer::TaskId id){
+    void AsyncTimer::cancelTask(AsyncTimer::TaskId id){
         if(id < 0) return;
 
         for(auto it = mTasks.begin(); it != mTasks.end(); ++it){
