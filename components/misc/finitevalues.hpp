@@ -9,6 +9,7 @@
 
 #include <cmath>
 #include <stdexcept>
+#include <type_traits>
 #include <utility>
 
 namespace Misc
@@ -25,8 +26,9 @@ namespace Misc
 
             if constexpr (isVecType)
             {
-                if (!v.valid())
-                    throw std::invalid_argument("Vector must contain finite numbers");
+                for (int i = 0; i < T::num_components; ++i)
+                    if (!std::isfinite(v[i]))
+                        throw std::invalid_argument("Vector must contain finite numbers");
             }
             else
             {
