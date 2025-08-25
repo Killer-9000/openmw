@@ -73,6 +73,44 @@ namespace
             return (world.*getter)();
         });
     }
+
+    auto createFloatInterpolator(sol::state_view lua)
+    {
+        using Misc::FiniteFloat;
+        using T = MWWorld::TimeOfDayInterpolator<float>;
+
+        auto interT = lua.new_usertype<T>("TimeOfDayInterpolatorFloat");
+
+        interT["sunrise"] = sol::property([](const T& inter) { return inter.getSunriseValue(); },
+            [](T& inter, FiniteFloat value) { inter.setSunriseValue(value); });
+        interT["sunset"] = sol::property([](const T& inter) { return inter.getSunsetValue(); },
+            [](T& inter, FiniteFloat value) { inter.setSunsetValue(value); });
+        interT["day"] = sol::property([](const T& inter) { return inter.getDayValue(); },
+            [](T& inter, FiniteFloat value) { inter.setDayValue(value); });
+        interT["night"] = sol::property([](const T& inter) { return inter.getNightValue(); },
+            [](T& inter, FiniteFloat value) { inter.setNightValue(value); });
+
+        return interT;
+    }
+
+    auto createColorInterpolator(sol::state_view lua)
+    {
+        using Misc::Color;
+        using T = MWWorld::TimeOfDayInterpolator<osg::Vec4f>;
+
+        auto interT = lua.new_usertype<T>("TimeOfDayInterpolatorColor");
+
+        interT["sunrise"] = sol::property([](const T& inter) { return Color::fromVec(inter.getSunriseValue()); },
+            [](T& inter, const Color& value) { inter.setSunriseValue(value.toVec()); });
+        interT["sunset"] = sol::property([](const T& inter) { return Color::fromVec(inter.getSunsetValue()); },
+            [](T& inter, const Color& value) { inter.setSunsetValue(value.toVec()); });
+        interT["day"] = sol::property([](const T& inter) { return Color::fromVec(inter.getDayValue()); },
+            [](T& inter, const Color& value) { inter.setDayValue(value.toVec()); });
+        interT["night"] = sol::property([](const T& inter) { return Color::fromVec(inter.getNightValue()); },
+            [](T& inter, const Color& value) { inter.setNightValue(value.toVec()); });
+
+        return interT;
+    }
 }
 
 namespace MWLua
@@ -86,7 +124,11 @@ namespace MWLua
         sol::table api(lua, sol::create);
 
         auto vfs = MWBase::Environment::get().getResourceSystem()->getVFS();
+
         auto weatherT = lua.new_usertype<MWWorld::Weather>("Weather");
+        createFloatInterpolator(lua);
+        createColorInterpolator(lua);
+
         weatherT[sol::meta_function::to_string]
             = [](const MWWorld::Weather& w) -> std::string { return "Weather[" + w.mName + "]"; };
         weatherT["name"]
@@ -149,115 +191,19 @@ namespace MWLua
                 });
         weatherT["sunDiscSunsetColor"]
             = sol::property([](const MWWorld::Weather& w) { return Misc::Color::fromVec(w.mSunDiscSunsetColor); },
-                [](MWWorld::Weather& w, const Misc::Color& sunDiscSunetColor) {
-                    w.mSunDiscSunsetColor = sunDiscSunetColor.toVec();
+                [](MWWorld::Weather& w, const Misc::Color& sunDiscSunsetColor) {
+                    w.mSunDiscSunsetColor = sunDiscSunsetColor.toVec();
                 });
         weatherT["ambientLoopSoundID"]
             = sol::property([](const MWWorld::Weather& w) { return LuaUtil::serializeRefId(w.mAmbientLoopSoundID); },
                 [](MWWorld::Weather& w, sol::optional<std::string_view> ambientLoopSoundId) {
                     w.mAmbientLoopSoundID = ESM::RefId::deserializeText(ambientLoopSoundId.value_or(""));
                 });
-        weatherT["ambientColor"] = sol::property(
-            [lua](const MWWorld::Weather& w) {
-                sol::table result(lua, sol::create);
-                result["sunrise"] = Misc::Color::fromVec(w.mAmbientColor.getSunriseValue());
-                result["day"] = Misc::Color::fromVec(w.mAmbientColor.getDayValue());
-                result["sunset"] = Misc::Color::fromVec(w.mAmbientColor.getSunsetValue());
-                result["night"] = Misc::Color::fromVec(w.mAmbientColor.getNightValue());
-                return result;
-            },
-            [](MWWorld::Weather& w, const sol::table& values) {
-                const Misc::Color sunrise = values.get<Misc::Color>("sunrise");
-                const Misc::Color day = values.get<Misc::Color>("day");
-                const Misc::Color sunset = values.get<Misc::Color>("sunset");
-                const Misc::Color night = values.get<Misc::Color>("night");
-
-                w.mAmbientColor.setSunriseValue(sunrise.toVec());
-                w.mAmbientColor.setDayValue(day.toVec());
-                w.mAmbientColor.setSunsetValue(sunset.toVec());
-                w.mAmbientColor.setNightValue(night.toVec());
-            });
-        weatherT["fogColor"] = sol::property(
-            [lua](const MWWorld::Weather& w) {
-                sol::table result(lua, sol::create);
-                result["sunrise"] = Misc::Color::fromVec(w.mFogColor.getSunriseValue());
-                result["day"] = Misc::Color::fromVec(w.mFogColor.getDayValue());
-                result["sunset"] = Misc::Color::fromVec(w.mFogColor.getSunsetValue());
-                result["night"] = Misc::Color::fromVec(w.mFogColor.getNightValue());
-                return result;
-            },
-            [](MWWorld::Weather& w, const sol::table& values) {
-                const Misc::Color sunrise = values.get<Misc::Color>("sunrise");
-                const Misc::Color day = values.get<Misc::Color>("day");
-                const Misc::Color sunset = values.get<Misc::Color>("sunset");
-                const Misc::Color night = values.get<Misc::Color>("night");
-
-                w.mFogColor.setSunriseValue(sunrise.toVec());
-                w.mFogColor.setDayValue(day.toVec());
-                w.mFogColor.setSunsetValue(sunset.toVec());
-                w.mFogColor.setNightValue(night.toVec());
-            });
-        weatherT["skyColor"] = sol::property(
-            [lua](const MWWorld::Weather& w) {
-                sol::table result(lua, sol::create);
-                result["sunrise"] = Misc::Color::fromVec(w.mSkyColor.getSunriseValue());
-                result["day"] = Misc::Color::fromVec(w.mSkyColor.getDayValue());
-                result["sunset"] = Misc::Color::fromVec(w.mSkyColor.getSunsetValue());
-                result["night"] = Misc::Color::fromVec(w.mSkyColor.getNightValue());
-                return result;
-            },
-            [](MWWorld::Weather& w, const sol::table& values) {
-                const Misc::Color sunrise = values.get<Misc::Color>("sunrise");
-                const Misc::Color day = values.get<Misc::Color>("day");
-                const Misc::Color sunset = values.get<Misc::Color>("sunset");
-                const Misc::Color night = values.get<Misc::Color>("night");
-
-                w.mSkyColor.setSunriseValue(sunrise.toVec());
-                w.mSkyColor.setDayValue(day.toVec());
-                w.mSkyColor.setSunsetValue(sunset.toVec());
-                w.mSkyColor.setNightValue(night.toVec());
-            });
-
-        weatherT["sunColor"] = sol::property(
-            [lua](const MWWorld::Weather& w) {
-                sol::table result(lua, sol::create);
-                result["sunrise"] = Misc::Color::fromVec(w.mSunColor.getSunriseValue());
-                result["day"] = Misc::Color::fromVec(w.mSunColor.getDayValue());
-                result["sunset"] = Misc::Color::fromVec(w.mSunColor.getSunsetValue());
-                result["night"] = Misc::Color::fromVec(w.mSunColor.getNightValue());
-                return result;
-            },
-            [](MWWorld::Weather& w, const sol::table& values) {
-                const Misc::Color sunrise = values.get<Misc::Color>("sunrise");
-                const Misc::Color day = values.get<Misc::Color>("day");
-                const Misc::Color sunset = values.get<Misc::Color>("sunset");
-                const Misc::Color night = values.get<Misc::Color>("night");
-
-                w.mSunColor.setSunriseValue(sunrise.toVec());
-                w.mSunColor.setDayValue(day.toVec());
-                w.mSunColor.setSunsetValue(sunset.toVec());
-                w.mSunColor.setNightValue(night.toVec());
-            });
-        weatherT["landFogDepth"] = sol::property(
-            [lua](const MWWorld::Weather& w) {
-                sol::table result(lua, sol::create);
-                result["sunrise"] = w.mLandFogDepth.getSunriseValue();
-                result["day"] = w.mLandFogDepth.getDayValue();
-                result["sunset"] = w.mLandFogDepth.getSunsetValue();
-                result["night"] = w.mLandFogDepth.getNightValue();
-                return result;
-            },
-            [](MWWorld::Weather& w, const sol::table& values) {
-                const float sunrise = values.get<FiniteFloat>("sunrise");
-                const float day = values.get<FiniteFloat>("day");
-                const float sunset = values.get<FiniteFloat>("sunset");
-                const float night = values.get<FiniteFloat>("night");
-
-                w.mLandFogDepth.setSunriseValue(sunrise);
-                w.mLandFogDepth.setDayValue(day);
-                w.mLandFogDepth.setSunsetValue(sunset);
-                w.mLandFogDepth.setNightValue(night);
-            });
+        weatherT["ambientColor"] = sol::readonly_property([](const MWWorld::Weather& w) { return &w.mAmbientColor; });
+        weatherT["fogColor"] = sol::readonly_property([](const MWWorld::Weather& w) { return &w.mFogColor; });
+        weatherT["skyColor"] = sol::readonly_property([](const MWWorld::Weather& w) { return &w.mSkyColor; });
+        weatherT["sunColor"] = sol::readonly_property([](const MWWorld::Weather& w) { return &w.mSunColor; });
+        weatherT["landFogDepth"] = sol::readonly_property([](const MWWorld::Weather& w) { return &w.mLandFogDepth; });
         weatherT["particleEffect"] = sol::property(
             [](const MWWorld::Weather& w) -> sol::optional<std::string> {
                 if (w.mParticleEffect.empty())
