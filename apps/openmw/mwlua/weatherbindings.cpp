@@ -21,6 +21,18 @@
 #include "context.hpp"
 #include "object.hpp"
 
+namespace sol
+{
+    template <>
+    struct is_automagical<MWWorld::TimeOfDayInterpolator<float>> : std::false_type
+    {
+    };
+    template <>
+    struct is_automagical<MWWorld::TimeOfDayInterpolator<osg::Vec4f>> : std::false_type
+    {
+    };
+}
+
 namespace
 {
     class WeatherStore
@@ -74,7 +86,7 @@ namespace
         });
     }
 
-    auto createFloatInterpolator(sol::state_view lua)
+    void createFloatInterpolator(sol::state_view lua)
     {
         using Misc::FiniteFloat;
         using T = MWWorld::TimeOfDayInterpolator<float>;
@@ -89,11 +101,9 @@ namespace
             [](T& inter, FiniteFloat value) { inter.setDayValue(value); });
         interT["night"] = sol::property([](const T& inter) { return inter.getNightValue(); },
             [](T& inter, FiniteFloat value) { inter.setNightValue(value); });
-
-        return interT;
     }
 
-    auto createColorInterpolator(sol::state_view lua)
+    void createColorInterpolator(sol::state_view lua)
     {
         using Misc::Color;
         using T = MWWorld::TimeOfDayInterpolator<osg::Vec4f>;
@@ -108,8 +118,6 @@ namespace
             [](T& inter, const Color& value) { inter.setDayValue(value.toVec()); });
         interT["night"] = sol::property([](const T& inter) { return Color::fromVec(inter.getNightValue()); },
             [](T& inter, const Color& value) { inter.setNightValue(value.toVec()); });
-
-        return interT;
     }
 }
 
