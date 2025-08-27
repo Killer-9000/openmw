@@ -78,8 +78,11 @@ void CSVWorld::Table::contextMenuEvent(QContextMenuEvent* event)
         if (selectedRows.size() == 1)
         {
             menu.addAction(mEditAction);
+        }
 
-            if (mCreateAction)
+        if (selectedRows.size() > 0)
+        {
+            if (mCloneAction)
                 menu.addAction(mCloneAction);
         }
 
@@ -497,10 +500,14 @@ void CSVWorld::Table::cloneRecord()
     if (!mEditLock || (mModel->getFeatures() & CSMWorld::IdTableBase::Feature_Constant))
     {
         QModelIndexList selectedRows = selectionModel()->selectedRows();
-        const CSMWorld::UniversalId& toClone = getUniversalId(selectedRows.begin()->row());
         if (selectedRows.size() == 1)
         {
+            const CSMWorld::UniversalId& toClone = getUniversalId(selectedRows.begin()->row());
             emit cloneRequest(toClone);
+        }
+        else if (selectedRows.size() > 1)
+        {
+            mDispatcher->executeClone();
         }
     }
 }

@@ -73,6 +73,8 @@ namespace CSMWorld
         void executeExtendedDelete();
 
         void executeExtendedRevert();
+
+        void executeClone();
     };
 }
 

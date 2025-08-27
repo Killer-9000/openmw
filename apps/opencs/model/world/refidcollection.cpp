@@ -63,7 +63,7 @@ CSMWorld::RefIdCollection::RefIdCollection()
     BaseColumns baseColumns;
 
     mColumns.emplace_back(
-        Columns::ColumnId_Id, ColumnBase::Display_Id, ColumnBase::Flag_Table | ColumnBase::Flag_Dialogue, false, false);
+        Columns::ColumnId_Id, ColumnBase::Display_Id, ColumnBase::Flag_Table | ColumnBase::Flag_Dialogue, true, true);
     baseColumns.mId = &mColumns.back();
     mColumns.emplace_back(Columns::ColumnId_Modification, ColumnBase::Display_RecordState,
         ColumnBase::Flag_Table | ColumnBase::Flag_Dialogue, true, false);
