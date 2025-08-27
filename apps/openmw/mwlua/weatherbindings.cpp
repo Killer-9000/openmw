@@ -183,7 +183,7 @@ namespace MWLua
                 w.mRainEffect = rainEffect.value_or("");
             });
         weatherT["rainMaxRaindrops"] = sol::property([](const MWWorld::Weather& w) { return w.mRainMaxRaindrops; },
-            [](MWWorld::Weather& w, const FiniteFloat rainMaxRaindrops) { w.mRainMaxRaindrops = rainMaxRaindrops; });
+            [](MWWorld::Weather& w, int rainMaxRaindrops) { w.mRainMaxRaindrops = rainMaxRaindrops; });
         weatherT["rainDiameter"] = sol::property([](const MWWorld::Weather& w) { return w.mRainDiameter; },
             [](MWWorld::Weather& w, const FiniteFloat rainDiameter) { w.mRainDiameter = rainDiameter; });
         weatherT["rainThreshold"] = sol::property([](const MWWorld::Weather& w) { return w.mRainThreshold; },
