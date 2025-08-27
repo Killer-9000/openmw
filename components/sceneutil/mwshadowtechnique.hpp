@@ -88,6 +88,10 @@ namespace SceneUtil {
 
         virtual void disableFrontFaceCulling();
 
+        virtual void enableSinglePassCulling();
+
+        virtual void disableSinglePassCulling();
+
         virtual void setupCastingShader(Shader::ShaderManager &shaderManager);
 
         class ComputeLightSpaceBounds : public osg::NodeVisitor, public osg::CullStack
@@ -267,6 +271,9 @@ namespace SceneUtil {
 
         virtual void cullShadowCastingScene(osgUtil::CullVisitor* cv, osg::Camera* camera) const;
 
+        virtual void cullShadowCastingScenesOptimized(osgUtil::CullVisitor& cv, 
+            const std::vector<osg::ref_ptr<osg::Camera>>& cameras) const;
+
         virtual osg::StateSet* prepareStateSetForRenderingShadow(ViewDependentData& vdd, unsigned int traversalNumber) const;
 
         void setWorldMask(unsigned int worldMask) { _worldMask = worldMask; }
@@ -337,6 +344,9 @@ namespace SceneUtil {
         const std::string _shadowsBinName = "ShadowsBin_" + std::to_string(reinterpret_cast<std::uint64_t>(this));
         osg::ref_ptr<osgUtil::RenderBin> _shadowsBin;
         osg::ref_ptr<osg::StateSet> _shadowsBinStateSet;
+
+        // Single-pass culling optimization flag (disabled by default for A/B testing)
+        bool _enableSinglePassCulling = false;
     };
 
 }
