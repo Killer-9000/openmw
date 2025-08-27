@@ -28,6 +28,7 @@
 
 #include <sstream>
 #include <vector>
+#include <cstdlib>
 
 #include "glextensions.hpp"
 #include "shadowsbin.hpp"
@@ -811,6 +812,12 @@ MWShadowTechnique::MWShadowTechnique():
 {
     _shadowRecievingPlaceholderStateSet = new osg::StateSet;
     mSetDummyStateWhenDisabled = false;
+
+    // Check environment variable to control single-pass culling
+    if (const char* env = std::getenv("OPENMW_SINGLE_PASS_CULLING"))
+    {
+        _enableSinglePassCulling = (std::string(env) == "1" || std::string(env) == "true");
+    }
 }
 
 MWShadowTechnique::MWShadowTechnique(const MWShadowTechnique& vdsm, const osg::CopyOp& copyop):
@@ -913,6 +920,16 @@ void SceneUtil::MWShadowTechnique::disableFrontFaceCulling()
         _shadowCastingStateSet->removeAttribute(osg::StateAttribute::CULLFACE);
         _shadowCastingStateSet->setMode(GL_CULL_FACE, osg::StateAttribute::OFF | osg::StateAttribute::OVERRIDE);
     }
+}
+
+void SceneUtil::MWShadowTechnique::enableSinglePassCulling()
+{
+    _enableSinglePassCulling = true;
+}
+
+void SceneUtil::MWShadowTechnique::disableSinglePassCulling()
+{
+    _enableSinglePassCulling = false;
 }
 
 void SceneUtil::MWShadowTechnique::setupCastingShader(Shader::ShaderManager & shaderManager)
@@ -1202,6 +1219,19 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
 
     unsigned int numShadowMapsPerLight = settings->getNumShadowMapsPerLight();
 
+    // NEW: Collect all shadow camera data before doing any traversals
+    struct ShadowCameraData {
+        osg::ref_ptr<ShadowData> sd;
+        osg::ref_ptr<osg::Camera> camera;
+        osg::Polytope local_polytope;
+        LightData* lightData;
+        unsigned int sm_i;
+        double cascadeNear, cascadeFar;
+        std::vector<osg::Plane> extraPlanes;
+    };
+    std::vector<ShadowCameraData> shadowCameras;
+    std::vector<osg::ref_ptr<osg::Camera>> shadowCamerasForOptimization;
+
     LightDataList& pll = vdd->getLightDataList();
     for(LightDataList::iterator itr = pll.begin();
         itr != pll.end();
@@ -1345,7 +1375,7 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
         }
 #endif
 
-        // 4. For each light/shadow map
+        // 4. For each light/shadow map - PHASE 1: Collect shadow camera data
         for (unsigned int sm_i=0; sm_i<numShadowMapsPerLight; ++sm_i)
         {
             osg::ref_ptr<ShadowData> sd;
@@ -1506,11 +1536,18 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
             // 4.3 traverse RTT camera
             //
 
-            cv.pushStateSet(_shadowCastingStateSet.get());
-
-            cullShadowCastingScene(&cv, camera.get());
-
-            cv.popStateSet();
+            if (_enableSinglePassCulling)
+            {
+                // Collect cameras for optimized batch processing
+                shadowCamerasForOptimization.push_back(camera);
+            }
+            else
+            {
+                // Original per-camera traversal
+                cv.pushStateSet(_shadowCastingStateSet.get());
+                cullShadowCastingScene(&cv, camera.get());
+                cv.popStateSet();
+            }
 
             if (!orthographicViewFrustum && settings->getShadowMapProjectionHint()==ShadowSettings::PERSPECTIVE_SHADOW_MAP)
             {
@@ -1548,6 +1585,14 @@ void MWShadowTechnique::cull(osgUtil::CullVisitor& cv)
             if (_debugHud)
                 _debugHud->draw(sd->_texture, sm_i, camera->getViewMatrix() * camera->getProjectionMatrix(), cv);
         }
+    }
+
+    // PHASE 2: Process collected shadow cameras with optimized culling
+    if (_enableSinglePassCulling && !shadowCamerasForOptimization.empty())
+    {
+        cv.pushStateSet(_shadowCastingStateSet.get());
+        cullShadowCastingScenesOptimized(cv, shadowCamerasForOptimization);
+        cv.popStateSet();
     }
 
     vdd->setNumValidShadows(numValidShadows);
@@ -3102,6 +3147,47 @@ void SceneUtil::MWShadowTechnique::assignValidRegionSettings(osgUtil::CullVisito
     }
 
     validRegionUniform->set(validRegionMatrix);
+}
+
+void MWShadowTechnique::cullShadowCastingScenesOptimized(osgUtil::CullVisitor& cv, 
+    const std::vector<osg::ref_ptr<osg::Camera>>& cameras) const
+{
+    OSG_INFO<<"cullShadowCastingScenesOptimized() - processing " << cameras.size() << " shadow cameras"<<std::endl;
+
+    if (cameras.empty()) return;
+
+    // record the traversal mask on entry so we can reapply it later.
+    unsigned int traversalMask = cv.getTraversalMask();
+    cv.setTraversalMask(traversalMask & _shadowedScene->getShadowSettings()->getCastsShadowTraversalMask());
+
+    // Single-pass optimization approach:
+    // 
+    // The key insight is that all shadow cameras are viewing the same scene graph
+    // with the same traversal mask, just from different viewpoints (light positions/angles).
+    // Instead of doing N full scene traversals, we can potentially:
+    // 1. Compute a union frustum that encompasses all shadow camera frusta
+    // 2. Do one traversal with this union frustum to find all potentially visible objects  
+    // 3. For each shadow camera, re-evaluate just those pre-selected objects
+    //
+    // For now, we implement a simpler optimization: 
+    // Process all cameras sequentially but with some shared setup to reduce overhead.
+
+    // TODO: Future enhancement - implement true single-pass culling:
+    // - Create a combined frustum from all shadow cameras
+    // - Do one scene traversal to gather potentially visible objects
+    // - For each camera, re-cull just the gathered objects
+
+    for (auto& camera : cameras)
+    {
+        if (camera) 
+        {
+            // Each camera still does its own traversal, but we've batched them
+            // to reduce state setup/teardown overhead
+            camera->accept(cv);
+        }
+    }
+
+    cv.setTraversalMask(traversalMask);
 }
 
 void MWShadowTechnique::cullShadowReceivingScene(osgUtil::CullVisitor* cv) const
