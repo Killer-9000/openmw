@@ -49,6 +49,12 @@
 -- ui.showMessage("Hello world", params)
 
 ---
+-- Returns a default font size from engine settings
+-- @function [parent=#ui] getDefaultFontSize
+-- @return #number
+-- @usage local fontSize = ui.getDefaultFontSize();
+
+---
 -- Predefined colors for console output
 -- @field [parent=#ui] #CONSOLE_COLOR CONSOLE_COLOR
 
