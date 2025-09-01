@@ -200,33 +200,6 @@ namespace
             }
         }
     }
-
-    void handleExtraData(const std::string& data, osg::Group* node)
-    {
-        YAML::Node root = YAML::Load(data);
-
-        for (const auto& it : root["shader"])
-        {
-            std::string key = it.first.as<std::string>();
-
-            if (key == "soft_effect" && NifOsg::Loader::getSoftEffectEnabled())
-            {
-                SceneUtil::SoftEffectConfig config;
-                config.mSize = it.second["size"].as<float>(config.mSize);
-                config.mFalloff = it.second["falloff"].as<bool>(config.mFalloff);
-                config.mFalloffDepth = it.second["falloffDepth"].as<float>(config.mFalloffDepth);
-
-                SceneUtil::setupSoftEffect(*node, config);
-            }
-            else if (key == "distortion")
-            {
-                SceneUtil::DistortionConfig config;
-                config.mStrength = it.second["strength"].as<float>(config.mStrength);
-
-                SceneUtil::setupDistortion(*node, config);
-            }
-        }
-    }
 }
 
 namespace NifOsg
@@ -664,6 +637,64 @@ namespace NifOsg
             return node;
         }
 
+        void handleExtraData(
+            const Nif::NiAVObject* nifNode, const std::string& data, osg::Group* node, HandleNodeArgs& args)
+        {
+            YAML::Node root = YAML::Load(data);
+
+            const bool isNiGeometry = isTypeNiGeometry(nifNode->recType);
+            const bool isBSGeometry = isTypeBSGeometry(nifNode->recType);
+            const bool isGeometry = isNiGeometry || isBSGeometry;
+
+            for (const auto& it : root["shader"])
+            {
+                std::string key = it.first.as<std::string>();
+
+                if (key == "soft_effect" && NifOsg::Loader::getSoftEffectEnabled())
+                {
+                    SceneUtil::SoftEffectConfig config;
+                    config.mSize = it.second["size"].as<float>(config.mSize);
+                    config.mFalloff = it.second["falloff"].as<bool>(config.mFalloff);
+                    config.mFalloffDepth = it.second["falloffDepth"].as<float>(config.mFalloffDepth);
+
+                    SceneUtil::setupSoftEffect(*node, config);
+                }
+                else if (key == "distortion")
+                {
+                    SceneUtil::DistortionConfig config;
+                    config.mStrength = it.second["strength"].as<float>(config.mStrength);
+
+                    SceneUtil::setupDistortion(*node, config);
+                }
+                else if (key == "flowmap")
+                {
+                    if (!isGeometry)
+                    {
+                        throw Nif::Exception(
+                            "flowmap effect can only be used on geometry nodes such as NiTriShape", mFilename.string());
+                    }
+
+                    SceneUtil::FlowMapConfig config;
+                    config.mStrength = it.second["strength"].as<float>(config.mStrength);
+                    config.mSpeed = it.second["speed"].as<float>(config.mSpeed);
+                    config.mOffset = it.second["offset"].as<float>(config.mOffset);
+                    config.mJump = it.second["jump"].as<osg::Vec2f>(config.mJump);
+
+                    std::string path = it.second["texture"]["path"].as<std::string>();
+                    int uvSet = it.second["texture"]["uvSet"].as<int>(0);
+
+                    config.mTexture = new osg::Texture2D(getTextureImage(path));
+                    config.mTexture->setWrap(osg::Texture2D::WRAP_S, osg::Texture2D::REPEAT);
+                    config.mTexture->setWrap(osg::Texture2D::WRAP_T, osg::Texture2D::REPEAT);
+                    config.mTextureUnit = args.mBoundTextures.size();
+
+                    args.mBoundTextures.emplace_back(uvSet);
+
+                    SceneUtil::setupFlowMap(*node, config);
+                }
+            }
+        }
+
         osg::ref_ptr<osg::Node> handleNode(
             const Nif::NiAVObject* nifNode, const Nif::Parent* parent, osg::Group* parentNode, HandleNodeArgs args)
         {
@@ -830,7 +861,7 @@ namespace NifOsg
 
             // Apply any extra effects after processing the nodes children and particle system handling
             if (!extraData.empty())
-                handleExtraData(extraData, node);
+                handleExtraData(nifNode, extraData, node, args);
 
             if (composite->getNumControllers() > 0)
             {

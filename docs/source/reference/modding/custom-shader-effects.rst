@@ -59,7 +59,7 @@ Distortion
 ----------
 
 This effect is used to imitate effects such as refraction and heat distortion. A common use case is to assign a normal map to the
-diffuse slot to a material and add uv scrolling. The red and green channels of the texture are used to offset the final scene texture.
+diffuse slot to a material and add UV scrolling. The red and green channels of the texture are used to offset the final scene texture.
 Blue and alpha channels are ignored.
 
 To use this feature the :ref:`post processing <Post Processing>` setting must be enabled.
@@ -87,6 +87,67 @@ Example usage.
         "shader" : {
             "distortion" : {
                 "strength": 0.12,
+            }
+        }
+    }
+
+Flow Map
+--------
+
++-----------------+
+| Supported Nodes |
++-----------------+
+| NiTriShape      |
++-----------------+
+| NiTriStrips     |
++-----------------+
+
+This effect allows textured geometry to be animated and distorted using flow map textures. This can be useful for simulating
+flowing liquids or magical effects. UV maps are distorted according to the flow map texture. They are then blended with
+another phase of the same UV at a different time offset. Flow maps can only be applied to geometry nodes, such as `NiTriShape`,
+and affects the diffuse, normal, and specular maps.
+
+Variables.
+
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| Name    | Description                                                                                            | Type    | Default |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| strength| The strength of the flow map UV distortion. Scales linearly.                                           | float   | 1       |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| speed   | The speed of the flow map, affects both the UV distortion and the phase change.                        | float   | 1       |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| offset  | The time offset of the flow map. Controls where the animation starts.                                  | float   | 0       |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| jump    | Controls the UV offset applied with each phase shift, along the x and y axis.                          | vec2f   | [0, 0]  |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+
+The flow map requires a texture and UV set to use. The red and green channels of the flow map texture are the flow directions
+in x and y respectively, the blue channel is used to offset the phase change, hiding repetition. The texture path and UV set
+are defined in a JSON object with the name `texture`.
+
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| Name    | Description                                                                                            | Type    | Default |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| path    | Path to the flow map texture in the VFS. This is required.                                             | string  | nullptr |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+| uvSet   | ID of the UV set to use for the flow map texture.                                                      | int     | 0       |
++---------+--------------------------------------------------------------------------------------------------------+---------+---------+
+
+Example usage.
+
+::
+
+    omw:data {
+        "shader" : {
+            "flowmap" : {
+                "strength": 0.5,
+                "speed": 1.0,
+                "offset": 0.0,
+                "jump": [0.25, 0.24],
+                "texture": {
+                    "path" : "flowmap.tga",
+                    "uvSet": 1
+                }
             }
         }
     }
