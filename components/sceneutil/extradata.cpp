@@ -1,9 +1,11 @@
 #include "extradata.hpp"
 
 #include <osg/Node>
+#include <osg/Vec2f>
 
 #include <components/misc/osguservalues.hpp>
 #include <components/sceneutil/depth.hpp>
+#include <components/sceneutil/texturetype.hpp>
 
 namespace SceneUtil
 {
@@ -34,5 +36,19 @@ namespace SceneUtil
         stateset->addUniform(new osg::Uniform("distortionStrength", config.mStrength));
 
         stateset->setAttributeAndModes(depth, osg::StateAttribute::ON);
+    }
+
+    void setupFlowMap(osg::Node& node, const FlowMapConfig& config)
+    {
+        osg::StateSet* stateset = node.getOrCreateStateSet();
+
+        stateset->addUniform(new osg::Uniform("flowMapStrength", config.mStrength));
+        stateset->addUniform(new osg::Uniform("flowMapSpeed", config.mSpeed));
+        stateset->addUniform(new osg::Uniform("flowMapOffset", config.mOffset));
+        stateset->addUniform(new osg::Uniform("flowMapJump", config.mJump));
+
+        stateset->setTextureAttribute(config.mTextureUnit, config.mTexture, osg::StateAttribute::ON);
+        stateset->setTextureAttribute(
+            config.mTextureUnit, new SceneUtil::TextureType("flowMap"), osg::StateAttribute::ON);
     }
 }
