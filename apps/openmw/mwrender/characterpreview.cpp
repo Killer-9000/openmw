@@ -237,7 +237,6 @@ namespace MWRender
         lightManager->setStartLight(1);
         osg::ref_ptr<osg::StateSet> stateset = lightManager->getOrCreateStateSet();
         stateset->setDefine("FORCE_OPAQUE", "1", osg::StateAttribute::ON);
-        stateset->setMode(GL_LIGHTING, osg::StateAttribute::ON);
         stateset->setMode(GL_NORMALIZE, osg::StateAttribute::ON);
         stateset->setMode(GL_CULL_FACE, osg::StateAttribute::ON);
         osg::ref_ptr<osg::Material> defaultMat(new osg::Material);
@@ -301,15 +300,10 @@ namespace MWRender
         light->setPosition(osg::Vec4(positionX, positionY, positionZ, 0.0));
         light->setDiffuse(osg::Vec4(diffuseR, diffuseG, diffuseB, 1));
         osg::Vec4 ambientRGBA = osg::Vec4(ambientR, ambientG, ambientB, 1);
-        if (mResourceSystem->getSceneManager()->getForceShaders())
-        {
-            // When using shaders, we now skip the ambient sun calculation as this is the only place it's used.
-            // Using the scene ambient will give identical results.
-            lightmodel->setAmbientIntensity(ambientRGBA);
-            light->setAmbient(osg::Vec4(0, 0, 0, 1));
-        }
-        else
-            light->setAmbient(ambientRGBA);
+        // When using shaders, we now skip the ambient sun calculation as this is the only place it's used.
+        // Using the scene ambient will give identical results.
+        lightmodel->setAmbientIntensity(ambientRGBA);
+        light->setAmbient(osg::Vec4(0, 0, 0, 1));
         light->setSpecular(osg::Vec4(0, 0, 0, 0));
         light->setLightNum(0);
         light->setConstantAttenuation(1.f);

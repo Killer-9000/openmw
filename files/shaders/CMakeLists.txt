@@ -47,6 +47,8 @@ set(SHADER_FILES
     compatibility/normals.glsl
     compatibility/multiview_resolve.vert
     compatibility/multiview_resolve.frag
+    compatibility/outline.frag
+    compatibility/outline.vert
     compatibility/depthclipped.vert
     compatibility/depthclipped.frag
     compatibility/gui.vert
