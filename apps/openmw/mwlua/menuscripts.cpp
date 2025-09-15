@@ -8,6 +8,7 @@
 #include "../mwstate/character.hpp"
 
 #include "context.hpp"
+#include "luamanagerimp.hpp"
 
 namespace MWLua
 {
@@ -72,13 +73,16 @@ namespace MWLua
                 return sol::nullopt;
         };
 
-        api["saveGame"] = [](std::string_view description, sol::optional<std::string_view> slotName) {
-            MWBase::StateManager* manager = MWBase::Environment::get().getStateManager();
-            const MWState::Character* character = manager->getCurrentCharacter();
-            const MWState::Slot* slot = nullptr;
-            if (slotName)
-                slot = findSlot(character, *slotName);
-            manager->saveGame(description, slot);
+        api["saveGame"] = [context](std::string description, sol::optional<std::string> slotName) {
+            context.mLuaManager->addSaveGameAction(
+                [description = std::move(description), slotName = std::move(slotName)]() {
+                    MWBase::StateManager* manager = MWBase::Environment::get().getStateManager();
+                    const MWState::Character* character = manager->getCurrentCharacter();
+                    const MWState::Slot* slot = nullptr;
+                    if (slotName)
+                        slot = findSlot(character, *slotName);
+                    manager->saveGame(description, slot);
+                });
         };
 
         auto getSaves = [](sol::state_view currentState, const MWState::Character& character) {
