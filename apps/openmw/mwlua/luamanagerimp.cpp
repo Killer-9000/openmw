@@ -42,6 +42,20 @@
 
 namespace MWLua
 {
+    namespace
+    {
+        struct AllowSaving
+        {
+            bool& mAllowSaving;
+            AllowSaving(bool& allowSaving)
+                : mAllowSaving(allowSaving)
+            {
+                mAllowSaving = true;
+            }
+
+            ~AllowSaving() { mAllowSaving = false; }
+        };
+    }
 
     static LuaUtil::LuaStateSettings createLuaStateSettings()
     {
@@ -264,6 +278,7 @@ namespace MWLua
             // can teleport the player to the starting location before the first frame is rendered.
             mGlobalScripts.newGameStarted();
         }
+        AllowSaving savingGuard(mAllowSaving);
 
         // We apply input events in `synchronizedUpdate` rather than in `update` in order to reduce input latency.
         mProcessingInputEvents = true;
@@ -316,8 +331,6 @@ namespace MWLua
 
     void LuaManager::applyDelayedActions()
     {
-        if (mApplyingDelayedActions)
-            return;
         mApplyingDelayedActions = true;
         for (DelayedAction& action : mActionQueue)
             action.apply();
@@ -326,9 +339,6 @@ namespace MWLua
         if (mTeleportPlayerAction)
             mTeleportPlayerAction->apply();
         mTeleportPlayerAction.reset();
-        for (DelayedAction& action : mSaveActionQueue)
-            action.apply();
-        mSaveActionQueue.clear();
         mApplyingDelayedActions = false;
     }
 
@@ -827,11 +837,6 @@ namespace MWLua
     void LuaManager::addTeleportPlayerAction(std::function<void()> action)
     {
         mTeleportPlayerAction = DelayedAction(&mLua, std::move(action), "TeleportPlayer");
-    }
-
-    void LuaManager::addSaveGameAction(std::function<void()> action)
-    {
-        mSaveActionQueue.emplace_back(&mLua, std::move(action), "SaveGame");
     }
 
     void LuaManager::reportStats(unsigned int frameNumber, osg::Stats& stats) const

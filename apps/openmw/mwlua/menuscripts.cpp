@@ -73,16 +73,15 @@ namespace MWLua
                 return sol::nullopt;
         };
 
-        api["saveGame"] = [context](std::string description, sol::optional<std::string> slotName) {
-            context.mLuaManager->addSaveGameAction(
-                [description = std::move(description), slotName = std::move(slotName)]() {
-                    MWBase::StateManager* manager = MWBase::Environment::get().getStateManager();
-                    const MWState::Character* character = manager->getCurrentCharacter();
-                    const MWState::Slot* slot = nullptr;
-                    if (slotName)
-                        slot = findSlot(character, *slotName);
-                    manager->saveGame(description, slot);
-                });
+        api["saveGame"] = [context](std::string_view description, sol::optional<std::string_view> slotName) {
+            if (!context.mLuaManager->savingAllowed())
+                throw std::runtime_error("The game cannot be saved at the moment");
+            MWBase::StateManager* manager = MWBase::Environment::get().getStateManager();
+            const MWState::Character* character = manager->getCurrentCharacter();
+            const MWState::Slot* slot = nullptr;
+            if (slotName)
+                slot = findSlot(character, *slotName);
+            manager->saveGame(description, slot);
         };
 
         auto getSaves = [](sol::state_view currentState, const MWState::Character& character) {
