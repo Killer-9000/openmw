@@ -74,8 +74,8 @@ namespace MWLua
         };
 
         api["saveGame"] = [context](std::string_view description, sol::optional<std::string_view> slotName) {
-            if (!context.mLuaManager->savingAllowed())
-                throw std::runtime_error("The game cannot be saved at the moment");
+            if (!context.mLuaManager->isSynchronizedUpdateRunning())
+                throw std::runtime_error("The game cannot be saved outside events");
             MWBase::StateManager* manager = MWBase::Environment::get().getStateManager();
             const MWState::Character* character = manager->getCurrentCharacter();
             const MWState::Slot* slot = nullptr;

@@ -174,7 +174,7 @@ namespace MWLua
         void sendLocalEvent(
             const MWWorld::Ptr& target, const std::string& name, const std::optional<sol::table>& data = std::nullopt);
 
-        bool savingAllowed() const { return mAllowSaving; }
+        bool isSynchronizedUpdateRunning() const { return mAllowSaving; }
 
     private:
         void initConfiguration();
