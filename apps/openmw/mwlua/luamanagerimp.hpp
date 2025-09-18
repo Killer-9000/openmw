@@ -174,7 +174,7 @@ namespace MWLua
         void sendLocalEvent(
             const MWWorld::Ptr& target, const std::string& name, const std::optional<sol::table>& data = std::nullopt);
 
-        bool isSynchronizedUpdateRunning() const { return mAllowSaving; }
+        bool isSynchronizedUpdateRunning() const { return mRunningSynchronizedUpdates; }
 
     private:
         void initConfiguration();
@@ -189,7 +189,7 @@ namespace MWLua
         bool mApplyingDelayedActions = false;
         bool mNewGameStarted = false;
         bool mReloadAllScriptsRequested = false;
-        bool mAllowSaving = false;
+        bool mRunningSynchronizedUpdates = false;
         LuaUtil::ScriptsConfiguration mConfiguration;
         LuaUtil::LuaState mLua;
         LuaUi::ResourceManager mUiResourceManager;
