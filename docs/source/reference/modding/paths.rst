@@ -71,7 +71,7 @@ Screenshots
     Flatpak sets ``$XDG_DATA_HOME`` to ``$HOME/.var/app/$FLATPAK_ID/data``, so screenshots will be at ``$HOME/.var/app/org.openmw.OpenMW/data/openmw/screenshots`` if you use the Flatpak.
 
 Override Directory (data-local)
-----------------------------------------
+-------------------------------
 
 This is the directory in which OpenCS saves generated `.omwaddon`_ files. Additionally, this is always the last-loaded data directory in OpenMW, overriding any which came before it.
 This can be useful, for instance, for placing automatically-generated plugins created by external tools or to be very certain that particular assets are always overridden regardless of load order.
