@@ -80,15 +80,15 @@ You may define your own, custom ``data-local`` directory by using it as a key in
 +--------------+-----------------------------------------------------------------------------------------------------------+
 | OS           | Location                                                                                                  |
 +==============+===========================================================================================================+
-| Linux        | ``$XDG_DATA_HOME/openmw/data`` or ``$HOME/.local/share/openmw/data``                               |
+| Linux        | ``$XDG_DATA_HOME/openmw/data`` or ``$HOME/.local/share/openmw/data``                                      |
 +--------------+-----------------------------------------------------------------------------------------------------------+
-| Mac          | ``$HOME/Library/Application\ Support/openmw/data``                                                 |
+| Mac          | ``$HOME/Library/Application\ Support/openmw/data``                                                        |
 +--------------+---------------+-------------------------------------------------------------------------------------------+
-| Windows      | File Explorer | ``Documents\My Games\OpenMW\data``                                                 |
+| Windows      | File Explorer | ``Documents\My Games\OpenMW\data``                                                        |
 |              +---------------+-------------------------------------------------------------------------------------------+
-|              | PowerShell    | ``Join-Path ([environment]::GetFolderPath("mydocuments")) "My Games\OpenMW\data"`` |
+|              | PowerShell    | ``Join-Path ([environment]::GetFolderPath("mydocuments")) "My Games\OpenMW\data"``        |
 |              +---------------+-------------------------------------------------------------------------------------------+
-|              | Example       | ``C:\Users\Username\Documents\My Games\OpenMW\data``                               |
+|              | Example       | ``C:\Users\Username\Documents\My Games\OpenMW\data``                                      |
 +--------------+---------------+-------------------------------------------------------------------------------------------+
 
 .. note::
