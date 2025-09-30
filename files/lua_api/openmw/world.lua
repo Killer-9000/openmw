@@ -33,6 +33,8 @@
 -- @param openmw.core#GameObject player (optional) Will be used in multiplayer mode to get the script if there is a separate instance for each player. Currently has no effect.
 -- @return #MWScript, #nil
 
+
+
 ---
 -- Returns mutable global variables. In multiplayer, these may be specific to the provided player.
 -- @function [parent=#MWScriptFunctions] getGlobalVariables
@@ -137,6 +139,14 @@
 -- The tags that are currently pausing the game.
 -- @function [parent=#world] getPausedTags
 -- @return #table
+
+---
+-- Return an object by RefNum/FormId.
+-- @function [parent=#world] getClosestMarker
+-- @param openmw.core#GameObject object Object we need to find the closest marker to
+-- @param #string markerId ID of the marker you are looking for. (Example, prisonmarker, divinemarker, almsivimarker)
+-- @return openmw.core#GameObject
+-- @usage local obj = world.getClosestMarker(player)
 
 ---
 -- Return an object by RefNum/FormId.

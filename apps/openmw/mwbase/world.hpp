@@ -503,6 +503,7 @@ namespace MWBase
         /// Teleports \a ptr to the closest reference of \a id (e.g. DivineMarker, PrisonMarker, TempleMarker)
         /// @note id must be lower case
         virtual void teleportToClosestMarker(const MWWorld::Ptr& ptr, const ESM::RefId& id) = 0;
+        virtual MWWorld::Ptr getClosestMarker(const MWWorld::Ptr& ptr, const ESM::RefId& id) = 0;
 
         enum DetectionType
         {

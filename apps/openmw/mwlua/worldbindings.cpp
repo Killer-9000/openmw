@@ -162,6 +162,11 @@ namespace MWLua
                 throw std::runtime_error("FormId expected, got " + std::string(formIdStr) + "; use core.getFormId");
             return GObject(*refId.getIf<ESM::FormId>());
         };
+        api["getClosestMarker"] = [](const GObject& object, std::string_view markerId) -> GObject {
+            ESM::RefId refId = ESM::RefId::deserializeText(markerId);
+            MWWorld::Ptr marker = MWBase::Environment::get().getWorld()->getClosestMarker(object.ptr(), refId);
+            return GObject(marker);
+        };
 
         // Creates a new record in the world database.
         api["createRecord"] = sol::overload(
