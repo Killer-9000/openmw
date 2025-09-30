@@ -98,6 +98,7 @@
     Feature #8642: Partially dehardcode on-hit mechanics
     Feature #8654: Allow lua world.createRecord to create NPC records
     Feature #8665: Polish localization for Qt tools and exposed in-game lines
+    Feature #8705: Use texture-based LUT for moddable global map colors
     Task #8578: Drop support for Qt5
 
 0.49.0

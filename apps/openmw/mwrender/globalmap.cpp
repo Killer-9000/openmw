@@ -13,9 +13,14 @@
 
 #include <components/debug/debuglog.hpp>
 
+#include <components/resource/imagemanager.hpp>
+#include <components/resource/resourcesystem.hpp>
+
 #include <components/sceneutil/depth.hpp>
 #include <components/sceneutil/nodecallback.hpp>
 #include <components/sceneutil/workqueue.hpp>
+
+#include <components/vfs/pathutil.hpp>
 
 #include <components/esm3/globalmap.hpp>
 #include <components/esm3/loadland.hpp>
@@ -122,7 +127,7 @@ namespace MWRender
     {
     public:
         CreateMapWorkItem(int width, int height, int minX, int minY, int maxX, int maxY, int cellSize,
-            const MWWorld::Store<ESM::Land>& landStore)
+            const MWWorld::Store<ESM::Land>& landStore, osg::ref_ptr<osg::Image> colorLut)
             : mWidth(width)
             , mHeight(height)
             , mMinX(minX)
@@ -131,6 +136,7 @@ namespace MWRender
             , mMaxY(maxY)
             , mCellSize(cellSize)
             , mLandStore(landStore)
+            , mColorLut(colorLut)
         {
         }
 
@@ -160,40 +166,40 @@ namespace MWRender
                             int texelX = (x - mMinX) * mCellSize + cellX;
                             int texelY = (y - mMinY) * mCellSize + cellY;
 
-                            unsigned char r, g, b;
-
-                            float y2 = 0;
+                            // Get the WNAM value (int8_t, range -128 to 127)
+                            int8_t wnamValue;
                             if (land && (land->mDataTypes & ESM::Land::DATA_WNAM))
-                                y2 = land->mWnam[vertexY * 9 + vertexX] / 128.f;
+                                wnamValue = land->mWnam[vertexY * 9 + vertexX];
                             else
-                                y2 = SCHAR_MIN / 128.f;
-                            if (y2 < 0)
+                                wnamValue = SCHAR_MIN;
+
+                            // Convert int8_t (-128 to 127) to index (0 to 255)
+                            // Index 0 = WNAM -128, Index 128 = WNAM 0, Index 255 = WNAM 127
+                            int lutIndex = static_cast<int>(wnamValue) + 128;
+                            const unsigned char* lutData = mColorLut->data();
+
+                            // Determine channel order (DDS files might be BGR or RGB)
+                            int bytesPerPixel = mColorLut->getPixelSizeInBits() / 8;
+                            bool isBGR
+                                = (mColorLut->getPixelFormat() == GL_BGR || mColorLut->getPixelFormat() == GL_BGRA);
+
+                            // Read RGB from LUT (handling BGR if necessary)
+                            unsigned char r, g, b;
+                            if (isBGR)
                             {
-                                r = static_cast<unsigned char>(14 * y2 + 38);
-                                g = static_cast<unsigned char>(20 * y2 + 56);
-                                b = static_cast<unsigned char>(18 * y2 + 51);
-                            }
-                            else if (y2 < 0.3f)
-                            {
-                                if (y2 < 0.1f)
-                                    y2 *= 8.f;
-                                else
-                                {
-                                    y2 -= 0.1f;
-                                    y2 += 0.8f;
-                                }
-                                r = static_cast<unsigned char>(66 - 32 * y2);
-                                g = static_cast<unsigned char>(48 - 23 * y2);
-                                b = static_cast<unsigned char>(33 - 16 * y2);
+                                b = lutData[lutIndex * bytesPerPixel];
+                                g = lutData[lutIndex * bytesPerPixel + 1];
+                                r = lutData[lutIndex * bytesPerPixel + 2];
                             }
                             else
                             {
-                                y2 -= 0.3f;
-                                y2 *= 1.428f;
-                                r = static_cast<unsigned char>(34 - 29 * y2);
-                                g = static_cast<unsigned char>(25 - 20 * y2);
-                                b = static_cast<unsigned char>(17 - 12 * y2);
+                                r = lutData[lutIndex * bytesPerPixel];
+                                g = lutData[lutIndex * bytesPerPixel + 1];
+                                b = lutData[lutIndex * bytesPerPixel + 2];
                             }
+
+                            // Calculate y2 for alpha determination
+                            float y2 = wnamValue / 128.f;
 
                             data[texelY * mWidth * 3 + texelX * 3] = r;
                             data[texelY * mWidth * 3 + texelX * 3 + 1] = g;
@@ -242,6 +248,7 @@ namespace MWRender
         int mMinX, mMinY, mMaxX, mMaxY;
         int mCellSize;
         const MWWorld::Store<ESM::Land>& mLandStore;
+        osg::ref_ptr<osg::Image> mColorLut;
 
         osg::ref_ptr<osg::Texture2D> mBaseTexture;
         osg::ref_ptr<osg::Texture2D> mAlphaTexture;
@@ -309,8 +316,20 @@ namespace MWRender
         mWidth = cellSize * (mMaxX - mMinX + 1);
         mHeight = cellSize * (mMaxY - mMinY + 1);
 
-        mWorkItem
-            = new CreateMapWorkItem(mWidth, mHeight, mMinX, mMinY, mMaxX, mMaxY, cellSize, esmStore.get<ESM::Land>());
+        // Load color LUT texture
+        constexpr VFS::Path::NormalizedView colorLutPath("textures/omw_map_color_palette.dds");
+        auto resourceSystem = MWBase::Environment::get().getResourceSystem();
+        osg::ref_ptr<osg::Image> colorLut = resourceSystem->getImageManager()->getImage(colorLutPath);
+
+        // Validate LUT dimensions
+        if (!colorLut || colorLut->s() != 256 || colorLut->t() != 1)
+        {
+            throw std::runtime_error("Global map color LUT must be 256x1 pixels, got "
+                + std::to_string(colorLut ? colorLut->s() : 0) + "x" + std::to_string(colorLut ? colorLut->t() : 0));
+        }
+
+        mWorkItem = new CreateMapWorkItem(
+            mWidth, mHeight, mMinX, mMinY, mMaxX, mMaxY, cellSize, esmStore.get<ESM::Land>(), colorLut);
         mWorkQueue->addWorkItem(mWorkItem);
     }
 
