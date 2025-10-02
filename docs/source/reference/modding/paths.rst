@@ -70,7 +70,7 @@ Screenshots
 .. note::
     Flatpak sets ``$XDG_DATA_HOME`` to ``$HOME/.var/app/$FLATPAK_ID/data``, so screenshots will be at ``$HOME/.var/app/org.openmw.OpenMW/data/openmw/screenshots`` if you use the Flatpak.
 
-Override Directory (data-local)
+Override directory (data-local)
 -------------------------------
 
 This is the directory in which OpenMW-CS saves generated content files. 
