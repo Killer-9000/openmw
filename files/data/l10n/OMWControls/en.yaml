@@ -17,6 +17,14 @@ smoothControllerMovement: "Smooth Controller Movement"
 smoothControllerMovementDescription: |
    Enables smooth controller stick movement. This makes the transition from walking to running less abrupt.
 
+oneHandedControls: "One Handed Controls"
+oneHandedControlsDescription: |
+   Changes the controls so the normal A and D controls will instead move the camera left and right.
+
+automaticWeaponHit: "Automatic Weapon Hit"
+automaticWeaponHitDescription: |
+   Will cause the weapon swing to be held for a moment and swing automatically, so holding the key isn't necessary.
+
 TogglePOV_name: "Toggle POV"
 TogglePOV_description: "Toggle between first and third person view. Hold to enter preview mode."
 

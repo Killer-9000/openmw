@@ -84,7 +84,7 @@ local movementControlsOverridden = false
 
 local autoMove = false
 local attemptToJump = false
-local function processMovement()
+local function processMovement(dt)
     local movement = input.getRangeActionValue('MoveForward') - input.getRangeActionValue('MoveBackward')
     local sideMovement = input.getRangeActionValue('MoveRight') - input.getRangeActionValue('MoveLeft')
     local run = input.getBooleanActionValue('Run') ~= settings:get('alwaysRun')
@@ -94,9 +94,15 @@ local function processMovement()
     elseif autoMove then
         movement = 1
     end
-
+    local turnSpeed = 4--to be replaced with setting
+    if settings:get("oneHandedControls") then
+        if sideMovement ~= 0 then
+            self.controls.yawChange = (sideMovement * dt) * turnSpeed
+        end
+    else
+        self.controls.sideMovement = sideMovement
+    end
     self.controls.movement = movement
-    self.controls.sideMovement = sideMovement
     self.controls.run = run
     self.controls.jump = attemptToJump
 
@@ -167,12 +173,22 @@ local startUse = false
 input.registerActionHandler('Use', async:callback(function(value)
     if value and combatAllowed() then startUse = true end
 end))
-local function processAttacking()
+local swingStart = 0
+local swingLength = 0.3
+local function processAttacking(dt)
     -- for spell-casting, set controls.use to true for exactly one frame
     -- otherwise spell casting is attempted every frame while Use is true
     if Actor.getStance(self) == Actor.STANCE.Spell then
         self.controls.use = startUse and 1 or 0
     elseif Actor.getStance(self) == Actor.STANCE.Weapon and input.getBooleanActionValue('Use') then
+        self.controls.use = 1
+        if settings:get("automaticWeaponHit") then
+            swingStart = swingLength
+        end
+    end
+    
+    if swingStart > 0 and Actor.getStance(self) == Actor.STANCE.Weapon then
+        swingStart = swingStart - dt
         self.controls.use = 1
     else
         self.controls.use = 0
@@ -216,16 +232,16 @@ input.registerTriggerHandler('QuickKeysMenu', async:callback(function()
     end
 end))
 
-local function onFrame(_)
+local function onFrame(dt)
     if movementAllowed() then
-        processMovement()
+        processMovement(dt)
     elseif not movementControlsOverridden then
         self.controls.movement = 0
         self.controls.sideMovement = 0
         self.controls.jump = false
     end
     if combatAllowed() then
-        processAttacking()
+        processAttacking(dt)
     end
     attemptToJump = false
 end
