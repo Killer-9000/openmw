@@ -160,22 +160,17 @@ namespace MWRender
                     {
                         for (int cellX = 0; cellX < mCellSize; ++cellX)
                         {
-                            int vertexX = static_cast<int>(float(cellX) / float(mCellSize) * 9);
-                            int vertexY = static_cast<int>(float(cellY) / float(mCellSize) * 9);
+                            int vertexX = (cellX * 9) / mCellSize; // 0..8
+                            int vertexY = (cellY * 9) / mCellSize; // 0..8
 
                             int texelX = (x - mMinX) * mCellSize + cellX;
                             int texelY = (y - mMinY) * mCellSize + cellY;
 
-                            // Get the WNAM value (int8_t, range -128 to 127)
-                            int8_t wnamValue;
-                            if (land && (land->mDataTypes & ESM::Land::DATA_WNAM))
-                                wnamValue = land->mWnam[vertexY * 9 + vertexX];
-                            else
-                                wnamValue = SCHAR_MIN;
+                            int lutIndex = 0;
+                            // Converting [-128; 127] WNAM range to [0; 255] index
+                            if (land != nullptr && (land->mDataTypes & ESM::Land::DATA_WNAM))
+                                lutIndex = static_cast<int>(land->mWnam[vertexY * 9 + vertexX]) + 128;
 
-                            // Convert int8_t (-128 to 127) to index (0 to 255)
-                            // Index 0 = WNAM -128, Index 128 = WNAM 0, Index 255 = WNAM 127
-                            int lutIndex = static_cast<int>(wnamValue) + 128;
                             const unsigned char* lutData = mColorLut->data();
 
                             // Determine channel order (DDS files might be BGR or RGB)
@@ -198,15 +193,11 @@ namespace MWRender
                                 b = lutData[lutIndex * bytesPerPixel + 2];
                             }
 
-                            // Calculate y2 for alpha determination
-                            float y2 = wnamValue / 128.f;
-
                             data[texelY * mWidth * 3 + texelX * 3] = r;
                             data[texelY * mWidth * 3 + texelX * 3 + 1] = g;
                             data[texelY * mWidth * 3 + texelX * 3 + 2] = b;
 
-                            alphaData[texelY * mWidth + texelX]
-                                = (y2 < 0) ? static_cast<unsigned char>(0) : static_cast<unsigned char>(255);
+                            alphaData[texelY * mWidth + texelX] = lutIndex < 128 ? 0 : 255;
                         }
                     }
                 }
