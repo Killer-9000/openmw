@@ -94,6 +94,29 @@ namespace Misc
         }
         return 1 << depth;
     }
+
+    inline osg::Quat quatexp(const osg::Quat& q)
+    {
+        const float imagNorm2 = q.asVec3().length2();
+        const float e = std::exp(q.w());
+        if (imagNorm2 < 1e-12f)
+            return { q.x() * e, q.y() * e, q.z() * e, e };
+
+        const float imagNorm = std::sqrt(imagNorm2);
+        const float f = e * std::sin(imagNorm) / imagNorm;
+        return { q.x() * f, q.y() * f, q.z() * f, e * std::cos(imagNorm) };
+    }
+
+    inline osg::Quat quatlog(const osg::Quat& q)
+    {
+        const float imagNorm2 = q.asVec3().length2();
+        const float norm = q.length();
+        if (imagNorm2 < 1e-12f)
+            return { q.x(), q.y(), q.z(), std::log(norm) };
+
+        const float f = std::acos(q.w() / norm) / std::sqrt(imagNorm2);
+        return { q.x() * f, q.y() * f, q.z() * f, std::log(norm) };
+    }
 }
 
 #endif

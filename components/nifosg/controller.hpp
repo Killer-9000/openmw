@@ -165,7 +165,16 @@ namespace NifOsg
             {
                 case Nif::InterpolationType_Constant:
                     return fraction > 0.5f ? b.mValue : a.mValue;
-                // TODO: Implement Quadratic and TBC interpolation
+                case Nif::InterpolationType_Quadratic:
+                case Nif::InterpolationType_TCB:
+                {
+                    // Spherical quadrangle interpolation
+                    osg::Quat from, to, result;
+                    from.slerp(fraction, a.mValue, b.mValue);
+                    to.slerp(fraction, a.mOutTan, b.mInTan);
+                    result.slerp(2.f * fraction * (1.f - fraction), from, to);
+                    return result;
+                }
                 default:
                 {
                     osg::Quat result;
