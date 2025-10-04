@@ -80,7 +80,7 @@ The above settings are not enabled by default to prevent incompatibilities
 with mods that may be inadvertently using these naming schemes.
 
 On the topic of shader settings,
-you may be interested in these three settings as well: :ref:`force shaders`,
+you may be interested in these three settings as well:
 :ref:`force per pixel lighting`, and :ref:`clamp lighting`.
 In particular, `clamp lighting = false` makes normal maps look much better!
 
