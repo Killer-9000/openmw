@@ -28,7 +28,7 @@ local function getSkill(actor, skillId)
     if Creature.objectIsInstance(actor) then
         local specialization = core.stats.Skill.record(skillId).specialization
         local creatureRecord = Creature.record(actor)
-        return creatureRecord[specialization..'Skill']
+        return creatureRecord[specialization .. 'Skill']
     else
         return types.NPC.stats.skills[skillId](actor).modified
     end
@@ -118,15 +118,15 @@ local function getArmorRating(actor)
     end
 
     return ratings[Actor.EQUIPMENT_SLOT.Cuirass] * 0.3
-        +  ratings[Actor.EQUIPMENT_SLOT.CarriedLeft] * 0.1
-        +  ratings[Actor.EQUIPMENT_SLOT.Helmet] * 0.1
-        +  ratings[Actor.EQUIPMENT_SLOT.Greaves] * 0.1
-        +  ratings[Actor.EQUIPMENT_SLOT.Boots] * 0.1
-        +  ratings[Actor.EQUIPMENT_SLOT.LeftPauldron] * 0.1
-        +  ratings[Actor.EQUIPMENT_SLOT.RightPauldron] * 0.1
-        +  ratings[Actor.EQUIPMENT_SLOT.LeftGauntlet] * 0.05
-        +  ratings[Actor.EQUIPMENT_SLOT.RightGauntlet] * 0.05
-        +  magicShield
+        + ratings[Actor.EQUIPMENT_SLOT.CarriedLeft] * 0.1
+        + ratings[Actor.EQUIPMENT_SLOT.Helmet] * 0.1
+        + ratings[Actor.EQUIPMENT_SLOT.Greaves] * 0.1
+        + ratings[Actor.EQUIPMENT_SLOT.Boots] * 0.1
+        + ratings[Actor.EQUIPMENT_SLOT.LeftPauldron] * 0.1
+        + ratings[Actor.EQUIPMENT_SLOT.RightPauldron] * 0.1
+        + ratings[Actor.EQUIPMENT_SLOT.LeftGauntlet] * 0.05
+        + ratings[Actor.EQUIPMENT_SLOT.RightGauntlet] * 0.05
+        + magicShield
 end
 
 local function adjustDamageForArmor(damage, actor)
@@ -190,10 +190,11 @@ local function applyArmor(attack)
         local item = I.Combat.pickRandomArmor()
         local skillid = I.Combat.getArmorSkill(item)
         if I.SkillProgression then
-            I.SkillProgression.skillUsed(skillid, {useType = I.SkillProgression.SKILL_USE_TYPES.Armor_HitByOpponent})
+            I.SkillProgression.skillUsed(skillid, { useType = I.SkillProgression.SKILL_USE_TYPES.Armor_HitByOpponent })
         end
         if item and Armor.objectIsInstance(item) then
-            local attackerIsUnarmedCreature = attack.attacker and not attack.weapon and not attack.ammo and Creature.objectIsInstance(attack.attacker)
+            local attackerIsUnarmedCreature = attack.attacker and not attack.weapon and not attack.ammo and
+                Creature.objectIsInstance(attack.attacker)
             if settings:get('unarmedCreatureAttacksDamageArmor') or not attackerIsUnarmedCreature then
                 core.sendGlobalEvent('ModifyItemCondition', { actor = self, item = item, amount = diff })
             end
@@ -251,7 +252,7 @@ local function spawnBloodEffect(position)
 
     -- TODO: implement a Misc::correctMeshPath equivalent instead?
     -- All it ever does it append 'meshes\\' though
-    bloodEffectModel = 'meshes/'..core.getGMST(bloodEffectModel)
+    bloodEffectModel = 'meshes/' .. core.getGMST(bloodEffectModel)
 
     local record = self.object.type.record(self.object)
     local bloodTexture = string.format('Blood_Texture_%d', record.bloodType)
@@ -282,6 +283,10 @@ local function onHit(data)
             if data.hitPos then
                 spawnBloodEffect(data.hitPos)
             end
+        elseif getDamage(data, 'fatigue') > 0 then
+            local oneOrTwo = math.random() > 0.5
+            local handHitSound = oneOrTwo and 'hand to hand hit' or 'hand to hand hit 2'
+            core.sound.playSound3d(handHitSound, self)
         end
     elseif data.attacker and Player.objectIsInstance(data.attacker) then
         core.sound.playSound3d('miss', self)
@@ -355,7 +360,10 @@ return {
         -- @function [parent=#Combat] adjustDamageForDifficulty
         -- @param #Attack attack The attack to adjust
         -- @param openmw.core#GameObject defendant (Optional) The defendant to make the difficulty adjustment for. Defaults to self.
-        adjustDamageForDifficulty = function(attack, defendant) return adjustDamageForDifficulty(attack, defendant or self) end,
+        adjustDamageForDifficulty = function(attack, defendant)
+            return adjustDamageForDifficulty(attack,
+                defendant or self)
+        end,
 
         --- Applies this character's armor to the attack. Adjusts damage, reduces item
         -- condition accordingly, progresses armor skill, and plays the armor appropriate
