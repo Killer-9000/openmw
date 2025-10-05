@@ -69,6 +69,7 @@
 
 #include "mwworld/class.hpp"
 #include "mwworld/datetimemanager.hpp"
+#include "mwworld/asynctimer.hpp"
 #include "mwworld/worldimp.hpp"
 
 #include "mwrender/vismask.hpp"
@@ -721,6 +722,9 @@ void OMW::Engine::prepareEngine()
     mStateManager = std::make_unique<MWState::StateManager>(mCfgMgr.getUserDataPath() / "saves", mContentFiles);
     mEnvironment.setStateManager(*mStateManager);
 
+    mAsyncTimer = std::make_unique<MWWorld::AsyncTimer>();
+    mEnvironment.setAsyncTimer(*mAsyncTimer);
+
     const bool stereoEnabled = Settings::stereo().mStereoEnabled || osg::DisplaySettings::instance().get()->getStereo();
     mStereoManager = std::make_unique<Stereo::Manager>(
         mViewer, stereoEnabled, Settings::camera().mNearClip, Settings::camera().mViewingDistance);
@@ -1050,6 +1054,8 @@ void OMW::Engine::go()
             timeManager.setSimulationTime(timeManager.getSimulationTime() + dt);
             timeManager.setRenderingSimulationTime(timeManager.getRenderingSimulationTime() + dt);
         }
+
+        mAsyncTimer->updateTimer();
 
         if (stats)
         {

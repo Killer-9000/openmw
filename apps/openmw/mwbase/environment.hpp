@@ -20,6 +20,7 @@ namespace MWWorld
     class ESMStore;
     class WorldModel;
     class Scene;
+    class AsyncTimer;
 }
 
 namespace MWBase
@@ -55,6 +56,7 @@ namespace MWBase
         Journal* mJournal = nullptr;
         InputManager* mInputManager = nullptr;
         StateManager* mStateManager = nullptr;
+        MWWorld::AsyncTimer* mAsyncTimer = nullptr;
         LuaManager* mLuaManager = nullptr;
         Resource::ResourceSystem* mResourceSystem = nullptr;
         L10n::Manager* mL10nManager = nullptr;
@@ -91,6 +93,8 @@ namespace MWBase
 
         void setStateManager(StateManager& value) { mStateManager = &value; }
 
+        void setAsyncTimer(MWWorld::AsyncTimer& value) { mAsyncTimer = &value; }
+
         void setLuaManager(LuaManager& value) { mLuaManager = &value; }
 
         void setResourceSystem(Resource::ResourceSystem& value) { mResourceSystem = &value; }
@@ -117,6 +121,8 @@ namespace MWBase
         Misc::NotNullPtr<InputManager> getInputManager() const { return mInputManager; }
 
         Misc::NotNullPtr<StateManager> getStateManager() const { return mStateManager; }
+
+        Misc::NotNullPtr<MWWorld::AsyncTimer> getAsyncTimer() const { return mAsyncTimer; }
 
         Misc::NotNullPtr<LuaManager> getLuaManager() const { return mLuaManager; }
 
