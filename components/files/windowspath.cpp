@@ -22,6 +22,40 @@
  */
 namespace Files
 {
+    namespace
+    {
+        struct RegistryKey
+        {
+            HKEY mKey = nullptr;
+
+            ~RegistryKey()
+            {
+                if (mKey)
+                    RegCloseKey(mKey);
+            }
+        };
+
+        std::filesystem::path getRegistryPath(LPCWSTR subKey, LPCWSTR valueName, bool use32)
+        {
+            RegistryKey key;
+            REGSAM flags = KEY_READ;
+            if (use32)
+                flags |= KEY_WOW64_32KEY;
+            if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, subKey, 0, flags, &key.mKey) == ERROR_SUCCESS)
+            {
+                // Key existed, let's try to read the install dir
+                std::array<wchar_t, 512> buf{};
+                DWORD len = static_cast<DWORD>(buf.size() * sizeof(wchar_t));
+
+                if (RegQueryValueExW(key.mKey, valueName, nullptr, nullptr, reinterpret_cast<LPBYTE>(buf.data()), &len)
+                    == ERROR_SUCCESS)
+                {
+                    return std::filesystem::path(buf.data(), buf.data() + len);
+                }
+            }
+            return {};
+        }
+    }
 
     WindowsPath::WindowsPath(const std::string& application_name)
         : mName(application_name)
@@ -82,27 +116,22 @@ namespace Files
         return getUserConfigPath() / "cache";
     }
 
-    std::filesystem::path WindowsPath::getInstallPath() const
+    std::vector<std::filesystem::path> WindowsPath::getInstallPaths() const
     {
-        std::filesystem::path installPath{};
-
-        if (HKEY hKey; RegOpenKeyExW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Bethesda Softworks\\Morrowind", 0,
-                           KEY_READ | KEY_WOW64_32KEY, &hKey)
-            == ERROR_SUCCESS)
+        std::vector<std::filesystem::path> paths;
         {
-            // Key existed, let's try to read the install dir
-            std::array<wchar_t, 512> buf{};
-            DWORD len = static_cast<DWORD>(buf.size() * sizeof(wchar_t));
-
-            if (RegQueryValueExW(hKey, L"Installed Path", nullptr, nullptr, reinterpret_cast<LPBYTE>(buf.data()), &len)
-                == ERROR_SUCCESS)
-            {
-                installPath = std::filesystem::path(buf.data());
-            }
-            RegCloseKey(hKey);
+            std::filesystem::path disk
+                = getRegistryPath(L"SOFTWARE\\Bethesda Softworks\\Morrowind", L"Installed Path", true);
+            if (!disk.empty() && std::filesystem::is_directory(disk))
+                paths.emplace_back(std::move(disk));
         }
-
-        return installPath;
+        {
+            std::filesystem::path steam = getRegistryPath(
+                L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Steam App 22320", L"InstallLocation", false);
+            if (!steam.empty() && std::filesystem::is_directory(steam))
+                paths.emplace_back(std::move(steam));
+        }
+        return paths;
     }
 
 } /* namespace Files */
