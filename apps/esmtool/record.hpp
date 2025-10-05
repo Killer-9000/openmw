@@ -5,8 +5,10 @@
 #include <string>
 
 #include <components/esm/records.hpp>
-#include <components/esm3/cellstate.hpp>
-#include <components/esm3/fogstate.hpp>
+
+#include "jsonexport.hpp"
+#include "nlohmannjson.hpp"
+#include "util.hpp"
 
 namespace ESM
 {
@@ -49,6 +51,7 @@ namespace EsmTool
         virtual void load(ESM::ESMReader& esm) = 0;
         virtual void save(ESM::ESMWriter& esm) = 0;
         virtual void print() = 0;
+        virtual nlohmann::json toJsonObj() const = 0;
 
         static std::unique_ptr<RecordBase> create(ESM::NAME type);
 
@@ -58,16 +61,6 @@ namespace EsmTool
         {
             return static_cast<Record<T>*>(this);
         }
-    };
-
-    struct CellState
-    {
-        ESM::CellState mCellState;
-        ESM::FogState mFogState;
-
-        void load(ESM::ESMReader& reader, bool& deleted);
-
-        void save(ESM::ESMWriter& /*writer*/, bool /*deleted*/) {}
     };
 
     template <class T>
@@ -91,6 +84,17 @@ namespace EsmTool
         void load(ESM::ESMReader& esm) override { mData.load(esm, mIsDeleted); }
 
         void print() override;
+
+        nlohmann::json toJsonObj() const override
+        {
+            nlohmann::json j;
+            j["type"] = mType.toString();
+            j["id"] = trimQuotes(getId());
+            j["flags"] = getRecordFlags(mFlags);
+            j["deleted"] = mIsDeleted;
+            j["data"] = mData;
+            return j;
+        }
     };
 
     template <>

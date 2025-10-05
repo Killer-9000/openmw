@@ -7,6 +7,10 @@ set(ESMTOOL
     arguments.hpp
     tes4.hpp
     tes4.cpp
+    util.hpp
+    util.cpp
+    jsonexport.hpp
+    nlohmannjson.hpp
 )
 source_group(apps\\esmtool FILES ${ESMTOOL})
 
