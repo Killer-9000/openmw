@@ -166,7 +166,7 @@ void MovieAudioDecoder::setupFormat()
                           mOutputChannelLayout,
                           mOutputSampleFormat,
                           mOutputSampleRate,
-                          &inputChannelLayout,
+                          inputChannelLayout,
                           inputSampleFormat,
                           inputSampleRate,
                           0,                             // logging level offset

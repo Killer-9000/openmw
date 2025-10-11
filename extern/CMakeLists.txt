@@ -1,6 +1,4 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-cmake_minimum_required(VERSION 3.11) # for FetchContent
-
 set(CMAKE_CXX_CLANG_TIDY "")
 
 cmake_policy(SET CMP0135 NEW)

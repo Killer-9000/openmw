@@ -74,7 +74,7 @@ namespace SDLUtil
 
     void SDLCursorManager::_setGUICursor(std::string_view name)
     {
-        auto it = mCursorMap.find(std::string(name));
+        auto it = mCursorMap.find(name);
         if (it != mCursorMap.end())
             SDL_SetCursor(it->second);
     }
