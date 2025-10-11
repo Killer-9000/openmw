@@ -166,7 +166,7 @@ void MovieAudioDecoder::setupFormat()
                           mOutputChannelLayout,
                           mOutputSampleFormat,
                           mOutputSampleRate,
-                          inputChannelLayout,
+                          &inputChannelLayout,
                           inputSampleFormat,
                           inputSampleRate,
                           0,                             // logging level offset
@@ -176,7 +176,7 @@ void MovieAudioDecoder::setupFormat()
         if(!mAudioResampler->mSwr)
             fail(std::string("Couldn't allocate SwrContext"));
         if(swr_init(mAudioResampler->mSwr) < 0)
-            fail(std::string("Couldn't initialize SwrContext"));
+            fail("Couldn't initialize SwrContext");
     }
 }
 

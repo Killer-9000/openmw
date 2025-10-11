@@ -5,6 +5,8 @@
 #include <stack>
 #include <string_view>
 
+#include <CLI/CLI.hpp>
+
 #include <components/files/collections.hpp>
 #include <components/files/fixedpath.hpp>
 
@@ -57,6 +59,8 @@ namespace Files
         const std::filesystem::path& getScreenshotPath() const;
 
         static void addCommonOptions(boost::program_options::options_description& description);
+        static void addCommonOptions(CLI::App& app, std::filesystem::path& configDir,
+            std::vector<std::string>& replacementSettings, std::filesystem::path& userDataDir);
 
     private:
         typedef Files::FixedPath<> FixedPathType;

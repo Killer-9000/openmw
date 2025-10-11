@@ -1,10 +1,13 @@
 #include <filesystem>
+#include <format>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <vector>
 
-#include <boost/program_options.hpp>
+#include <CLI/CLI.hpp>
+
+#include <tracy/Tracy.hpp>
 
 #include <components/bsa/ba2dx10file.hpp>
 #include <components/bsa/ba2gnrlfile.hpp>
@@ -16,12 +19,20 @@
 
 #define BSATOOL_VERSION 1.1
 
-// Create local aliases for brevity
-namespace bpo = boost::program_options;
-
 struct Arguments
 {
-    std::string mode;
+    enum Mode
+    {
+        MODE_LIST = 0,
+        MODE_EXTRACT,
+        MODE_EXTRACT_ALL,
+        MODE_ADD_FILE,
+        MODE_CREATE_ARCHIVE,
+
+        MODE_MAX
+    };
+
+    Mode mode;
     std::filesystem::path filename;
     std::filesystem::path extractfile;
     std::filesystem::path addfile;
@@ -33,127 +44,95 @@ struct Arguments
 
 bool parseOptions(int argc, char** argv, Arguments& info)
 {
-    bpo::options_description desc(R"(Inspect and extract files from Bethesda BSA archives
+    ZoneScoped;
+    
+    CLI::App app("Inspect and extract files from Bethesda BSA archives");
 
-Usages:
-  bsatool list [-l] archivefile\n
-      List the files presents in the input archive.
+    bool optionLong = false;
+    bool optionFullPath = false;
+    std::string optionInputFile = "";
+    std::string optionFilename = "";
+    std::string optionOutputDir = "";
 
-  bsatool extract [-f] archivefile [file_to_extract] [output_directory]
-      Extract a file from the input archive.
+    app.set_version_flag("--version,-v", std::format("{}", BSATOOL_VERSION));
 
-  bsatool extractall archivefile [output_directory]
-      Extract all files from the input archive.
+    CLI::App* optionList = app.add_subcommand("list", "List file contents of a BSA archive.");
+    optionList->add_option("input-file", optionInputFile, "The input BSA archive to perform operations on.")
+        ->required()->transform(CLI::ExistingFile);
+    optionList->add_flag("--long,-l", optionLong, "Include extra information in archive listing.");
 
-  bsatool add [-a] archivefile file_to_add
-      Add a file to the input archive.
+    CLI::App* optionExtract = app.add_subcommand("extract", "Extract a file from the BSA archive.");
+    optionExtract->add_option("input-file", optionInputFile, "The input BSA archive to perform operations on.")
+        ->required()->transform(CLI::ExistingFile);
+    optionExtract->add_option("filename", optionFilename, "The file to extract from the BSA archive.")
+        ->required();
+    optionExtract->add_option("output-dir", optionOutputDir, "The output directory to extract files to.")
+        ->required()->transform(CLI::ExistingDirectory);
+    optionExtract->add_flag("--full-path,-f", optionFullPath, "Create directory hierarchy on file extraction.");
 
-  bsatool create [-c] archivefile
-      Create an archive.
-Allowed options)");
+    CLI::App* optionExtractAll = app.add_subcommand("extractall", "Extract all files from the BSA archive.");
+    optionExtractAll->add_option("input-file", optionInputFile, "The input BSA archive to perform operations on.")
+        ->required()->transform(CLI::ExistingFile);
+    optionExtractAll->add_option("output-dir", optionOutputDir, "The output directory to extract files to.")
+        ->required()->transform(CLI::ExistingDirectory);
 
-    auto addOption = desc.add_options();
-    addOption("help,h", "print help message.");
-    addOption("version,v", "print version information and quit.");
-    addOption("long,l", "Include extra information in archive listing.");
-    addOption("full-path,f", "Create directory hierarchy on file extraction (always true for extractall).");
+    CLI::App* optionAdd = app.add_subcommand("add", "Add or update a file in the BSA archive.");
+    optionAdd->add_option("input-file", optionInputFile, "The input BSA archive to perform operations on.")
+        ->required()->transform(CLI::ExistingFile);
+    optionAdd->add_option("filename", optionFilename, "The file to add to the BSA archive.")
+        ->required()->transform(CLI::ExistingFile);
 
-    // input-file is hidden and used as a positional argument
-    bpo::options_description hidden("Hidden Options");
+    CLI::App* optionCreate = app.add_subcommand("create", "Create a new empty BSA archive.");
+    optionCreate->add_option("filename", optionFilename, "The name of the BSA archive to create.")
+        ->required();
 
-    auto addHiddenOption = hidden.add_options();
-    addHiddenOption("mode,m", bpo::value<std::string>(), "bsatool mode");
-    addHiddenOption("input-file,i", bpo::value<Files::MaybeQuotedPathContainer>(), "input file");
-
-    bpo::positional_options_description p;
-    p.add("mode", 1).add("input-file", 3);
-
-    // there might be a better way to do this
-    bpo::options_description all;
-    all.add(desc).add(hidden);
-
-    bpo::variables_map variables;
+    app.require_subcommand(1);
+    
     try
     {
-        bpo::parsed_options validOpts = bpo::command_line_parser(argc, argv).options(all).positional(p).run();
-        bpo::store(validOpts, variables);
+        app.parse(argc, argv);
     }
-    catch (std::exception& e)
+    catch(const CLI::ParseError &e)
     {
-        std::cout << "ERROR parsing arguments: " << e.what() << "\n\n" << desc << std::endl;
+        app.exit(e);
         return false;
     }
 
-    bpo::notify(variables);
-
-    if (variables.count("help"))
+    if (optionList->count())
     {
-        std::cout << desc << std::endl;
+        info.mode = Arguments::MODE_LIST;
+        info.filename = optionInputFile;
+        info.longformat = optionLong;
+    }
+    else if (optionExtract->count())
+    {
+        info.mode = Arguments::MODE_EXTRACT;
+        info.filename = optionInputFile;
+        info.extractfile = optionFilename;
+        info.outdir = optionOutputDir;
+        info.fullpath = optionFullPath;
+    }
+    else if (optionExtractAll->count())
+    {
+        info.mode = Arguments::MODE_EXTRACT_ALL;
+        info.filename = optionInputFile;
+        info.outdir = optionOutputDir;
+    }
+    else if (optionAdd->count())
+    {
+        info.mode = Arguments::MODE_ADD_FILE;
+        info.filename = optionInputFile;
+        info.addfile = optionFilename;
+    }
+    else if (optionCreate->count())
+    {
+        info.mode = Arguments::MODE_CREATE_ARCHIVE;
+        info.filename = optionFilename;
+    }
+    else
+    {
         return false;
     }
-    if (variables.count("version"))
-    {
-        std::cout << "BSATool version " << BSATOOL_VERSION << std::endl;
-        return false;
-    }
-    if (!variables.count("mode"))
-    {
-        std::cout << "ERROR: no mode specified!\n\n" << desc << std::endl;
-        return false;
-    }
-
-    info.mode = variables["mode"].as<std::string>();
-    if (!(info.mode == "list" || info.mode == "extract" || info.mode == "extractall" || info.mode == "add"
-            || info.mode == "create"))
-    {
-        std::cout << std::endl << "ERROR: invalid mode \"" << info.mode << "\"\n\n" << desc << std::endl;
-        return false;
-    }
-
-    if (!variables.count("input-file"))
-    {
-        std::cout << "\nERROR: missing BSA archive\n\n" << desc << std::endl;
-        return false;
-    }
-    auto inputFiles = variables["input-file"].as<Files::MaybeQuotedPathContainer>();
-
-    info.filename = inputFiles[0].u8string(); // This call to u8string is redundant, but required to build on MSVC 14.26
-                                              // due to implementation bugs.
-
-    // Default output to the working directory
-    info.outdir = std::filesystem::current_path();
-
-    if (info.mode == "extract")
-    {
-        if (inputFiles.size() < 2)
-        {
-            std::cout << "\nERROR: file to extract unspecified\n\n" << desc << std::endl;
-            return false;
-        }
-        if (inputFiles.size() > 1)
-            info.extractfile = inputFiles[1].u8string(); // This call to u8string is redundant, but required to build on
-                                                         // MSVC 14.26 due to implementation bugs.
-        if (inputFiles.size() > 2)
-            info.outdir = inputFiles[2].u8string(); // This call to u8string is redundant, but required to build on
-                                                    // MSVC 14.26 due to implementation bugs.
-    }
-    else if (info.mode == "add")
-    {
-        if (inputFiles.empty())
-        {
-            std::cout << "\nERROR: file to add unspecified\n\n" << desc << std::endl;
-            return false;
-        }
-        if (inputFiles.size() > 1)
-            info.addfile = inputFiles[1].u8string(); // This call to u8string is redundant, but required to build on
-                                                     // MSVC 14.26 due to implementation bugs.
-    }
-    else if (inputFiles.size() > 1)
-        info.outdir = inputFiles[1].u8string(); // This call to u8string is redundant, but required to build on
-                                                // MSVC 14.26 due to implementation bugs.
-
-    info.longformat = variables.count("long") != 0;
-    info.fullpath = variables.count("full-path") != 0;
 
     return true;
 }
@@ -288,24 +267,30 @@ template <typename File>
 int call(Arguments& info)
 {
     std::unique_ptr<File> bsa = std::make_unique<File>();
-    if (info.mode == "create")
+
+    switch (info.mode)
     {
+    case Arguments::MODE_LIST:
+        bsa->open(info.filename);
+        return list(bsa, info);
+        
+    case Arguments::MODE_EXTRACT:
+        bsa->open(info.filename);
+        return extract(bsa, info);
+
+    case Arguments::MODE_EXTRACT_ALL:
+        bsa->open(info.filename);
+        return extractAll(bsa, info);
+
+    case Arguments::MODE_ADD_FILE:
+        bsa->open(info.filename);
+        return add(bsa, info);
+
+    case Arguments::MODE_CREATE_ARCHIVE:
         bsa->open(info.filename);
         return 0;
-    }
-
-    bsa->open(info.filename);
-
-    if (info.mode == "list")
-        return list(bsa, info);
-    else if (info.mode == "extract")
-        return extract(bsa, info);
-    else if (info.mode == "extractall")
-        return extractAll(bsa, info);
-    else if (info.mode == "add")
-        return add(bsa, info);
-    else
-    {
+    
+    default:
         std::cout << "Unsupported mode. That is not supposed to happen." << std::endl;
         return 1;
     }
@@ -313,6 +298,8 @@ int call(Arguments& info)
 
 int main(int argc, char** argv)
 {
+    ZoneScoped;
+
     try
     {
         Arguments info;
@@ -322,7 +309,7 @@ int main(int argc, char** argv)
         // Open file
 
         // TODO: add a version argument for this mode after compressed BSA writing is a thing
-        if (info.mode == "create")
+        if (info.mode == Arguments::MODE_CREATE_ARCHIVE)
             return call<Bsa::BSAFile>(info);
 
         Bsa::BsaVersion bsaVersion = Bsa::BSAFile::detectVersion(info.filename);

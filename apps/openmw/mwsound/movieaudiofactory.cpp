@@ -9,6 +9,8 @@
 
 #include "sounddecoder.hpp"
 
+#include <format>
+
 namespace MWSound
 {
 
@@ -137,7 +139,7 @@ namespace MWSound
         {
             char str[1024];
             av_get_sample_fmt_string(str, sizeof(str), outputSampleFormat);
-            throw std::runtime_error(std::string("Unsupported sample format: ") + str);
+            throw std::runtime_error(std::format("Unsupported sample format: {}", str));
         }
     }
 

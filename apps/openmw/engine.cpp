@@ -11,6 +11,8 @@
 
 #include <SDL.h>
 
+#include <tracy/Tracy.hpp>
+
 #include <components/debug/debuglog.hpp>
 #include <components/debug/gldebug.hpp>
 
@@ -379,6 +381,7 @@ OMW::Engine::Engine(Files::ConfigurationManager& configurationManager)
     , mCfgMgr(configurationManager)
     , mGlMaxTextureImageUnits(0)
 {
+    ZoneScoped;
 #if SDL_VERSION_ATLEAST(2, 24, 0)
     SDL_SetHint(SDL_HINT_MAC_OPENGL_ASYNC_DISPATCH, "1");
 #endif
@@ -579,6 +582,7 @@ void OMW::Engine::createWindow()
         traits->screenNum = SDL_GetWindowDisplayIndex(mWindow);
         traits->vsync = 0;
         traits->inheritedWindowData = new SDLUtil::GraphicsWindowSDL2::WindowData(mWindow);
+        traits->glContextVersion = "4.5";
 
         graphicsWindow = new SDLUtil::GraphicsWindowSDL2(traits, vsync);
         if (!graphicsWindow->valid())
@@ -933,6 +937,8 @@ void OMW::Engine::prepareEngine()
 // Initialise and enter main loop.
 void OMW::Engine::go()
 {
+    ZoneScoped;
+
     assert(!mContentFiles.empty());
 
     Log(Debug::Info) << "OSG version: " << osgGetVersion();
@@ -1030,6 +1036,8 @@ void OMW::Engine::go()
     const std::chrono::steady_clock::duration maxSimulationInterval(std::chrono::milliseconds(200));
     while (!mViewer->done() && !mStateManager->hasQuitRequest())
     {
+        FrameMark;
+        ZoneScopedN("OMW::Engine::go() -> Main loop");
         const double dt = std::chrono::duration_cast<std::chrono::duration<double>>(
                               std::min(frameRateLimiter.getLastFrameDuration(), maxSimulationInterval))
                               .count()

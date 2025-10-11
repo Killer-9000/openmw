@@ -1,4 +1,24 @@
-cmake_minimum_required(VERSION 3.16.0)
+cmake_minimum_required(VERSION 3.10)
+
+# for link time optimization, remove if cmake version is >= 3.9
+if(POLICY CMP0069) # LTO
+    cmake_policy(SET CMP0069 NEW)
+endif()
+
+# for position-independent executable, remove if cmake version is >= 3.14
+if(POLICY CMP0083)
+    cmake_policy(SET CMP0083 NEW)
+endif()
+
+# to link with freetype library
+if(POLICY CMP0079)
+    cmake_policy(SET CMP0079 NEW)
+endif()
+
+# don't add /W3 flag by default for MSVC
+if(POLICY CMP0092)
+    cmake_policy(SET CMP0092 NEW)
+endif()
 
 #  set the timestamps of extracted contents to the time of extraction
 # remove if cmake version is >= 3.24
@@ -19,13 +39,23 @@ if(OPENMW_GL4ES_MANUAL_INIT)
     add_definitions(-DOPENMW_GL4ES_MANUAL_INIT)
 endif()
 
-if (APPLE OR WIN32)
-    set(DEPLOY_QT_TRANSLATIONS_DEFAULT ON)
-else ()
-    set(DEPLOY_QT_TRANSLATIONS_DEFAULT OFF)
-endif ()
-
-option(DEPLOY_QT_TRANSLATIONS "Deploy standard Qt translations to resources folder. Needed when OpenMW applications are deployed with Qt libraries" ${DEPLOY_QT_TRANSLATIONS_DEFAULT})
+ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    option(ENABLE_SANITIZER "Enable the clang sanitizer" OFF)
+    option(ENABLE_LLDB_FLAGS "Enable the flags needed for LLDB to work" OFF)
+    if (ENABLE_SANITIZER)
+        # The sanitizer is really good for picking up random shit which will cause errors down
+        #   the line, but can mess with things, such as hard crashing with Tracy.
+        # Enable UBsan
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fsanitize=undefined")
+        # Allow strange alignments
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fno-sanitize=alignment")
+        # Make encountering UB an unrecoverable error
+        # set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fno-sanitize-recover=all")
+    endif()
+    if (ENABLE_LLDB_FLAGS)
+        set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g -O0")
+    endif()
+endif()
 
 # Apps and tools
 option(BUILD_OPENMW             "Build OpenMW" ON)
@@ -452,9 +482,27 @@ if(HAVE_MULTIVIEW)
     add_definitions(-DOSG_HAS_MULTIVIEW)
 endif(HAVE_MULTIVIEW)
 
-set(BOOST_COMPONENTS iostreams program_options system)
+set(BOOST_COMPONENTS system program_options iostreams)
+if(WIN32)
+    set(BOOST_COMPONENTS ${BOOST_COMPONENTS} locale)
+    if(MSVC)
+        # boost-zlib is not present (nor needed) in vcpkg version of boost.
+        # there, it is part of boost-iostreams instead.
+        set(BOOST_OPTIONAL_COMPONENTS zlib)
+    endif(MSVC)
+endif(WIN32)
 
-find_package(Boost 1.70.0 CONFIG REQUIRED COMPONENTS ${BOOST_COMPONENTS} OPTIONAL_COMPONENTS ${BOOST_OPTIONAL_COMPONENTS})
+IF(BOOST_STATIC)
+    set(Boost_USE_STATIC_LIBS   ON)
+endif()
+
+set(Boost_NO_BOOST_CMAKE ON)
+
+find_package(Boost 1.6.2 CONFIG REQUIRED COMPONENTS ${BOOST_COMPONENTS} OPTIONAL_COMPONENTS ${BOOST_OPTIONAL_COMPONENTS})
+
+if(Boost_VERSION_STRING VERSION_GREATER_EQUAL 1.77.0)
+    find_package(Boost 1.77.0 CONFIG REQUIRED COMPONENTS atomic)
+endif()
 
 if(OPENMW_USE_SYSTEM_MYGUI)
     find_package(MyGUI 3.4.3 REQUIRED)

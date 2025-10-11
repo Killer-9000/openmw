@@ -38,6 +38,8 @@
 
 #include "view/doc/viewmanager.hpp"
 
+namespace bpo = boost::program_options;
+
 CS::Editor::Editor(int argc, char** argv)
     : mConfigVariables(readConfiguration())
     , mSettingsState(mCfgMgr)
@@ -102,23 +104,23 @@ CS::Editor::~Editor()
         std::filesystem::remove(mPid);
 }
 
-boost::program_options::variables_map CS::Editor::readConfiguration()
+bpo::variables_map CS::Editor::readConfiguration()
 {
-    boost::program_options::variables_map variables;
-    boost::program_options::options_description desc("Syntax: openmw-cs <options>\nAllowed options");
+    bpo::variables_map variables;
+    bpo::options_description desc("Syntax: openmw-cs <options>\nAllowed options");
 
     auto addOption = desc.add_options();
     addOption("data",
-        boost::program_options::value<Files::MaybeQuotedPathContainer>()
+        bpo::value<Files::MaybeQuotedPathContainer>()
             ->default_value(Files::MaybeQuotedPathContainer(), "data")
             ->multitoken()
             ->composing());
     addOption("data-local",
-        boost::program_options::value<Files::MaybeQuotedPathContainer::value_type>()->default_value(
+        bpo::value<Files::MaybeQuotedPathContainer::value_type>()->default_value(
             Files::MaybeQuotedPathContainer::value_type(), ""));
     addOption("encoding", boost::program_options::value<std::string>()->default_value("win1252"));
     addOption("fallback-archive",
-        boost::program_options::value<std::vector<std::string>>()
+        bpo::value<std::vector<std::string>>()
             ->default_value(std::vector<std::string>(), "fallback-archive")
             ->multitoken());
     addOption("fallback",
@@ -129,7 +131,7 @@ boost::program_options::variables_map CS::Editor::readConfiguration()
         "fallback values");
     Files::ConfigurationManager::addCommonOptions(desc);
 
-    boost::program_options::notify(variables);
+    bpo::notify(variables);
 
     mCfgMgr.readConfiguration(variables, desc, false);
     Settings::Manager::load(mCfgMgr, true);
@@ -140,7 +142,7 @@ boost::program_options::variables_map CS::Editor::readConfiguration()
 
 std::pair<Files::PathContainer, std::vector<std::string>> CS::Editor::readConfig(bool quiet)
 {
-    boost::program_options::variables_map& variables = mConfigVariables;
+    bpo::variables_map& variables = mConfigVariables;
 
     Fallback::Map::init(variables["fallback"].as<Fallback::FallbackMap>().mMap);
 

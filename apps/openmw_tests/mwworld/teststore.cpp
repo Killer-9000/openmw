@@ -58,23 +58,23 @@ protected:
     // read absolute path to content files from openmw.cfg
     void readContentFiles()
     {
-        boost::program_options::variables_map variables;
+        bpo::variables_map variables;
 
-        boost::program_options::options_description desc("Allowed options");
+        bpo::options_description desc("Allowed options");
         auto addOption = desc.add_options();
         addOption("data",
-            boost::program_options::value<Files::MaybeQuotedPathContainer>()
+            bpo::value<Files::MaybeQuotedPathContainer>()
                 ->default_value(Files::MaybeQuotedPathContainer(), "data")
                 ->multitoken()
                 ->composing());
         addOption("content",
-            boost::program_options::value<std::vector<std::string>>()
+            bpo::value<std::vector<std::string>>()
                 ->default_value(std::vector<std::string>(), "")
                 ->multitoken()
                 ->composing(),
             "content file(s): esm/esp, or omwgame/omwaddon");
         addOption("data-local",
-            boost::program_options::value<Files::MaybeQuotedPathContainer::value_type>()->default_value(
+            bpo::value<Files::MaybeQuotedPathContainer::value_type>()->default_value(
                 Files::MaybeQuotedPathContainer::value_type(), ""));
         Files::ConfigurationManager::addCommonOptions(desc);
 

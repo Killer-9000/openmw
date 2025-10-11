@@ -14,6 +14,8 @@
 
 #include <boost/program_options/variables_map.hpp>
 
+#include <tracy/Tracy.hpp>
+
 #if defined(_WIN32)
 #include <components/misc/windows.hpp>
 // makes __argc and __argv available on windows
@@ -211,6 +213,8 @@ namespace
 
 int runApplication(int argc, char* argv[])
 {
+    ZoneScoped;
+    
     Platform::init();
 
 #ifdef __APPLE__

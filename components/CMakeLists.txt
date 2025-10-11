@@ -610,6 +610,7 @@ target_link_libraries(components
     smhasher
     ${ICU_LIBRARIES}
     ZLIB::ZLIB
+    Tracy::TracyClient
     )
 
 if(yaml-cpp_VERSION VERSION_GREATER_EQUAL 0.8.0)

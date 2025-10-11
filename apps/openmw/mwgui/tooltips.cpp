@@ -161,7 +161,7 @@ namespace MWGui
                         return;
                 }
 
-                std::string_view type = focus->getUserString("ToolTipType");
+                std::string type = std::string(focus->getUserString("ToolTipType"));
 
                 if (type.empty())
                 {
@@ -262,30 +262,28 @@ namespace MWGui
 
                     tooltip->setVisible(true);
 
-                    const auto& userStrings = focus->getUserStrings();
-                    for (auto& userStringPair : userStrings)
+                    for (auto& [key, value] : focus->getUserStrings())
                     {
-                        size_t underscorePos = userStringPair.first.find('_');
+                        size_t underscorePos = key.find('_');
                         if (underscorePos == std::string::npos)
                             continue;
-                        std::string key = userStringPair.first.substr(0, underscorePos);
-                        std::string_view first = userStringPair.first;
-                        std::string_view widgetName = first.substr(underscorePos + 1);
+                        std::string key2 = key.substr(0, underscorePos);
+                        std::string widgetName = key.substr(underscorePos + 1);
 
                         type = "Property";
-                        size_t caretPos = key.find('^');
+                        size_t caretPos = key2.find('^');
                         if (caretPos != std::string::npos)
                         {
-                            type = first.substr(0, caretPos);
-                            key.erase(key.begin(), key.begin() + caretPos + 1);
+                            type = key2.substr(0, caretPos);
+                            key2.erase(key2.begin(), key2.begin() + caretPos + 1);
                         }
 
                         MyGUI::Widget* w;
                         getWidget(w, widgetName);
                         if (type == "Property")
-                            w->setProperty(key, userStringPair.second);
+                            w->setProperty(key2, value);
                         else if (type == "UserData")
-                            w->setUserString(key, userStringPair.second);
+                            w->setUserString(key2, value);
                     }
 
                     tooltipSize = tooltip->getSize();

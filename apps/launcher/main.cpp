@@ -20,12 +20,14 @@
 
 #include "maindialog.hpp"
 
+namespace bpo = boost::program_options;
+
 int runLauncher(int argc, char* argv[])
 {
     Platform::init();
 
-    boost::program_options::variables_map variables;
-    boost::program_options::options_description description;
+    bpo::variables_map variables;
+    bpo::options_description description;
     Files::ConfigurationManager configurationManager;
     configurationManager.addCommonOptions(description);
     configurationManager.readConfiguration(variables, description, true);

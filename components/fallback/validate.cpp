@@ -245,6 +245,8 @@ bool Fallback::isAllowedUnusedFallbackKey(std::string_view key)
     return allowedKeysUnused.contains(key);
 }
 
+namespace bpo = boost::program_options;
+
 void Fallback::validate(boost::any& v, std::vector<std::string> const& tokens, FallbackMap*, int)
 {
     if (v.empty())
@@ -258,8 +260,7 @@ void Fallback::validate(boost::any& v, std::vector<std::string> const& tokens, F
     {
         size_t sep = token.find(',');
         if (sep < 1 || sep == token.length() - 1 || sep == std::string::npos)
-            throw boost::program_options::validation_error(
-                boost::program_options::validation_error::invalid_option_value);
+            throw bpo::validation_error(bpo::validation_error::invalid_option_value);
 
         std::string key(token.substr(0, sep));
         std::string value(token.substr(sep + 1));

@@ -200,6 +200,21 @@ namespace Files
             "set resources directory");
     }
 
+    void ConfigurationManager::addCommonOptions(CLI::App& app, std::filesystem::path& configDir,
+        std::vector<std::string>& replacementSettings, std::filesystem::path& userDataDir)
+    {
+        app.add_option("--config", "additional config directories")
+            ->multi_option_policy(CLI::MultiOptionPolicy::TakeAll)->check(CLI::ExistingPath);
+
+        app.add_option("--replace", 
+            "settings where the values from the current source should replace those from lower-priority "
+            "sources instead of being appended")
+            ->multi_option_policy(CLI::MultiOptionPolicy::TakeAll);
+
+        app.add_option("--user-data", "set user data directory (used for saves, screenshots, etc)")
+            ->check(CLI::ExistingPath);
+    }
+
     bpo::variables_map separateComposingVariables(
         bpo::variables_map& variables, const bpo::options_description& description)
     {
@@ -334,7 +349,7 @@ namespace Files
     }
 
     void ConfigurationManager::processPaths(
-        boost::program_options::variables_map& variables, const std::filesystem::path& basePath) const
+        bpo::variables_map& variables, const std::filesystem::path& basePath) const
     {
         for (auto& [name, var] : variables)
         {

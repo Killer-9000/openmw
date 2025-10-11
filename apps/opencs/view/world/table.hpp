@@ -175,7 +175,7 @@ namespace CSVWorld
 
         void dataChangedEvent(const QModelIndex& topLeft, const QModelIndex& bottomRight);
 
-        void jumpAfterModChanged(int state);
+        void jumpAfterModChanged(Qt::CheckState state);
 
         void queuedScrollTo(int state);
     };

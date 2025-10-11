@@ -1,14 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+cmake_minimum_required(VERSION 3.11) # for FetchContent
 
 set(CMAKE_CXX_CLANG_TIDY "")
 
+cmake_policy(SET CMP0135 NEW)
+
 # Like `FetchContent_MakeAvailable` but passes EXCLUDE_FROM_ALL to `add_subdirectory`.
-macro(FetchContent_MakeAvailableExcludeFromAll)
+macro(FetchContent_MakeAvailable)
     foreach(contentName IN ITEMS ${ARGV})
         string(TOLOWER ${contentName} contentNameLower)
         FetchContent_GetProperties(${contentName})
         if(NOT ${contentNameLower}_POPULATED)
-            FetchContent_Populate(${contentName})
+            FetchContent_MakeAvailable(${contentName})
             if(EXISTS ${${contentNameLower}_SOURCE_DIR}/CMakeLists.txt)
                 add_subdirectory(${${contentNameLower}_SOURCE_DIR}
                     ${${contentNameLower}_BINARY_DIR} EXCLUDE_FROM_ALL)
@@ -17,8 +20,17 @@ macro(FetchContent_MakeAvailableExcludeFromAll)
     endforeach()
 endmacro()
 
-if(NOT OPENMW_USE_SYSTEM_BULLET)
+include(FetchContent)
+include(ExternalProject)
 
+FetchContent_Declare(tracy
+    URL https://github.com/wolfpld/tracy/archive/refs/tags/v0.12.2.zip
+    URL_HASH SHA512=4f3b1ea4d6af6503cf39b5b46d9910b659857ec3e21dbceed026c946173516fa6e96ae13f24e5718a46a66affde26f6960ef462eeff16ff17dad409dfa7a0ce2
+    SOURCE_DIR fetched/tracy
+)
+FetchContent_MakeAvailable(tracy)
+
+if(NOT OPENMW_USE_SYSTEM_BULLET)
     set(BUILD_BULLET3 OFF CACHE BOOL "")
     set(BUILD_EXTRAS OFF CACHE BOOL "")
     set(BUILD_OPENGL3_DEMOS OFF CACHE BOOL "")
@@ -46,13 +58,12 @@ if(NOT OPENMW_USE_SYSTEM_BULLET)
     endif()
 
     # May 7, 2021
-    include(FetchContent)
     FetchContent_Declare(bullet
         URL https://github.com/bulletphysics/bullet3/archive/refs/tags/3.17.tar.gz
         URL_HASH SHA512=a5105bf5f1dd365a64a350755c7d2c97942f74897a18dcdb3651e6732fd55cc1030a096f5808cf50575281f05e3ac09aa50a48d271a47b94cd61f5167a72b7cc
         SOURCE_DIR fetched/bullet
     )
-    FetchContent_MakeAvailableExcludeFromAll(bullet)
+    FetchContent_MakeAvailable(bullet)
 
     set(BULLET_INCLUDE_DIRS ${bullet_SOURCE_DIR}/src PARENT_SCOPE)
 
@@ -62,7 +73,6 @@ if(NOT OPENMW_USE_SYSTEM_BULLET)
 endif()
 
 if(NOT OPENMW_USE_SYSTEM_MYGUI)
-
     set(MYGUI_RENDERSYSTEM 4 CACHE STRING "")
     set(MYGUI_DISABLE_PLUGINS TRUE CACHE BOOL "")
     set(MYGUI_BUILD_DEMOS OFF CACHE BOOL "")
@@ -76,20 +86,19 @@ if(NOT OPENMW_USE_SYSTEM_MYGUI)
         set(BUILD_SHARED_LIBS ON CACHE BOOL "" FORCE)
     endif()
 
-    include(FetchContent)
+    # 6 Aug 2023
     FetchContent_Declare(mygui
         URL https://github.com/MyGUI/mygui/archive/refs/tags/MyGUI3.4.3.zip
         URL_HASH SHA512=c804ef665e786076582367f171082cd2181fdbd214300ddcca4a4245c5a0f45e62e72778ee2d96ec46b393e22477dd729f9bb3006e6eecbf536674e34a057721
         SOURCE_DIR fetched/mygui
     )
-    FetchContent_MakeAvailableExcludeFromAll(mygui)
+    FetchContent_MakeAvailable(mygui)
 
     set(MyGUI_INCLUDE_DIRS ${mygui_SOURCE_DIR}/MyGUIEngine/include PARENT_SCOPE)
     set(MyGUI_LIBRARIES MyGUIEngine PARENT_SCOPE)
 endif()
 
 if(NOT OPENMW_USE_SYSTEM_OSG)
-
     set(BUILD_OSG_APPLICATIONS OFF CACHE BOOL "")
     set(BUILD_OSG_DEPRECATED_SERIALIZERS OFF CACHE BOOL "")
     set(OSG_FIND_3RD_PARTY_DEPS OFF CACHE BOOL "")
@@ -142,13 +151,12 @@ if(NOT OPENMW_USE_SYSTEM_OSG)
     endif()
 
     # OSGoS branch 3.6
-    include(FetchContent)
     FetchContent_Declare(osg
         URL https://github.com/OpenMW/osg/archive/01cc2b585c8456a4ff843066b7e1a8715558289f.zip
         URL_HASH SHA512=9b0a94c1c1d99c767f1857629d43c7a53bfcb74ef760993a121567831e168a1ebbfc10b0c67d7f2241c7b6c6dab2d0e6b876d9f17aca0fabe1a8c86b2279f956
         SOURCE_DIR fetched/osg
     )
-    FetchContent_MakeAvailableExcludeFromAll(osg)
+    FetchContent_MakeAvailable(osg)
 
     set(OPENSCENEGRAPH_INCLUDE_DIRS ${osg_SOURCE_DIR}/include ${osg_BINARY_DIR}/include PARENT_SCOPE)
     set(OSG_LIBRARIES OpenThreads osg PARENT_SCOPE)
@@ -173,23 +181,36 @@ if(NOT OPENMW_USE_SYSTEM_RECASTNAVIGATION)
     set(RECASTNAVIGATION_TESTS OFF CACHE BOOL "")
     set(RECASTNAVIGATION_EXAMPLES OFF CACHE BOOL "")
 
-    include(FetchContent)
+    # May 21, 2023
     FetchContent_Declare(recastnavigation
-        URL https://github.com/recastnavigation/recastnavigation/archive/c393777d26d2ff6519ac23612abf8af42678c9dd.zip
-        URL_HASH SHA512=48f20cee7a70c2f20f4c68bb74d5af11a1434be85294e37f5fe7b7aae820fbcdff4f35d3be286eaf6f9cbce0aed4201fcc090df409a5bd04aec5fd7c29b3ad94
+        URL https://github.com/recastnavigation/recastnavigation/archive/refs/tags/v1.6.0.zip
+        URL_HASH SHA512=b16cd6194123bebd40f957ee7cf5de420c66721361bb038404ea01b6b5a1026e608b2d3faea5c4e28f91ad967b43c6bfb8942d9bef5c8bad2a966a46906c2667
         SOURCE_DIR fetched/recastnavigation
     )
-    FetchContent_MakeAvailableExcludeFromAll(recastnavigation)
+    FetchContent_MakeAvailable(recastnavigation)
+endif()
+
+if(NOT OPENMW_USE_SYSTEM_CLI11)
+    FetchContent_Declare(CLI11
+            URL https://github.com/CLIUtils/CLI11/archive/refs/tags/v2.5.0.zip
+            URL_HASH SHA512=c9bd7f72ee9ba20504036db075af7d05c910060c352d5974eba0396f5c0ba26b6bbbca065431333fc83590d7f459c03030704413e046c714ff070df47b9f44b2
+            SOURCE_DIR fetched/cli11
+            )
+    FetchContent_MakeAvailable(CLI11)
+
+    ### here is what makes all include directories -isystem
+    # get_target_property(CLI11_IID CLI11 INTERFACE_INCLUDE_DIRECTORIES)
+    # set_target_properties(CLI11 PROPERTIES INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "${CLI11_IID}")
+    ### TODO: use SYSTEM option to FetchContent_Declare once CMake 3.25 is available and remove the above workaround
 endif()
 
 if (NOT OPENMW_USE_SYSTEM_SQLITE3)
-    include(FetchContent)
     FetchContent_Declare(sqlite3
         URL https://www.sqlite.org/2023/sqlite-amalgamation-3410100.zip
         URL_HASH SHA512=7de291709e88fffc693cf24ac675950cfc35c1bf7631cfea95167105720a05cf37fb943c57c5c985db2eeaa57b31894b3c0df98a7bd2939b5746fc5a24b5ae87
         SOURCE_DIR fetched/sqlite3
     )
-    FetchContent_MakeAvailableExcludeFromAll(sqlite3)
+    FetchContent_MakeAvailable(sqlite3)
 
     add_library(sqlite3 STATIC ${sqlite3_SOURCE_DIR}/sqlite3.c)
     target_include_directories(sqlite3 INTERFACE ${sqlite3_SOURCE_DIR}/)
@@ -205,19 +226,17 @@ endif()
 add_subdirectory(smhasher)
 
 if (BUILD_BENCHMARKS AND NOT OPENMW_USE_SYSTEM_BENCHMARK)
-
     set(BENCHMARK_ENABLE_TESTING OFF)
     set(BENCHMARK_ENABLE_INSTALL OFF)
     set(BENCHMARK_ENABLE_GTEST_TESTS OFF)
     set(BENCHMARK_ENABLE_WERROR OFF)
 
-    include(FetchContent)
     FetchContent_Declare(benchmark
         URL https://github.com/google/benchmark/archive/refs/tags/v1.8.3.zip
         URL_HASH SHA512=d73587ad9c49338749e1d117a6f8c7ff9c603a91a2ffa91a7355c7df7dea82710b9a810d34ddfef20973ecdc77092ec10fb2b4e4cc8d2e7810cbed79617b3828
         SOURCE_DIR fetched/benchmark
     )
-    FetchContent_MakeAvailableExcludeFromAll(benchmark)
+    FetchContent_MakeAvailable(benchmark)
 endif()
 
 if (NOT OPENMW_USE_SYSTEM_YAML_CPP)
@@ -227,13 +246,12 @@ if (NOT OPENMW_USE_SYSTEM_YAML_CPP)
         set(YAML_BUILD_SHARED_LIBS ON)
     endif()
 
-    include(FetchContent)
     FetchContent_Declare(yaml-cpp
         URL https://github.com/jbeder/yaml-cpp/archive/refs/tags/yaml-cpp-0.7.0.zip
         URL_HASH MD5=1e8ca0d6ccf99f3ed9506c1f6937d0ec
         SOURCE_DIR fetched/yaml-cpp
     )
-    FetchContent_MakeAvailableExcludeFromAll(yaml-cpp)
+    FetchContent_MakeAvailable(yaml-cpp)
 
     if (MSVC AND PRECOMPILE_HEADERS_WITH_MSVC)
         target_precompile_headers(yaml-cpp PRIVATE <algorithm>)
@@ -269,7 +287,6 @@ if (NOT OPENMW_USE_SYSTEM_ICU)
             )
         set(ICU_ADDITIONAL_OPTS --disable-tools --host=${ICU_TOOLCHAIN_NAME}${ANDROIDVER} --with-cross-build=${OPENMW_ICU_HOST_BUILD_DIR})
     endif()
-    include(ExternalProject)
     ExternalProject_Add(icu
         URL https://github.com/unicode-org/icu/archive/refs/tags/release-70-1.zip
         URL_HASH MD5=49d5e2e5bab93ae1a4b56e916150544c
@@ -295,9 +312,7 @@ if (NOT OPENMW_USE_SYSTEM_ICU)
     set(ICU_LIBRARIES ICU::i18n ICU::uc ICU::data PARENT_SCOPE)
 endif()
 
-if ((BUILD_COMPONENTS_TESTS OR BUILD_OPENCS_TESTS OR BUILD_OPENMW_TESTS) AND NOT OPENMW_USE_SYSTEM_GOOGLETEST)
-
-    include(FetchContent)
+if ((BUILD_UNITTESTS OR BUILD_OPENCS_TESTS) AND NOT OPENMW_USE_SYSTEM_GOOGLETEST)
     FetchContent_Declare(googletest
         URL https://github.com/google/googletest/archive/refs/tags/release-1.12.1.zip
         URL_HASH SHA512=1479ea2f3172c622c0ca305f5b2bc45a42941221ec0ac7865e6d6d020ec4d008d952fc64e01a4c5138d7bed4148cf75596f25bb9e9044a98bbbf5662053ea11c
@@ -306,7 +321,7 @@ if ((BUILD_COMPONENTS_TESTS OR BUILD_OPENCS_TESTS OR BUILD_OPENMW_TESTS) AND NOT
     if (MSVC)
         set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
     endif()
-    FetchContent_MakeAvailableExcludeFromAll(googletest)
+    FetchContent_MakeAvailable(googletest)
 
     add_library(GTest::GTest ALIAS gtest)
     add_library(GMock::GMock ALIAS gmock)

@@ -32,7 +32,7 @@ namespace CSMPrefs
 
     private slots:
 
-        void valueChanged(int value);
+        void valueChanged(Qt::CheckState value);
     };
 }
 

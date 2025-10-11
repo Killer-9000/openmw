@@ -1,6 +1,7 @@
 #include "imagebutton.hpp"
 
 #include <cmath>
+#include <format>
 
 #include <MyGUI_RenderManager.h>
 
@@ -122,16 +123,16 @@ namespace Gui
         return MyGUI::IntSize(mTextureRect.width, mTextureRect.height);
     }
 
-    void ImageButton::setImage(const std::string& image)
+    void ImageButton::setImage(std::string_view image)
     {
         size_t extpos = image.find_last_of('.');
-        std::string imageNoExt = image.substr(0, extpos);
+        std::string_view imageNoExt = image.substr(0, extpos);
 
-        std::string ext = image.substr(extpos);
+        std::string_view ext = image.substr(extpos);
 
-        mImageNormal = imageNoExt + "_idle" + ext;
-        mImageHighlighted = imageNoExt + "_over" + ext;
-        mImagePushed = imageNoExt + "_pressed" + ext;
+        mImageNormal = std::format("{}_idle{}", imageNoExt, ext);
+        mImageHighlighted = std::format("{}_over{}", imageNoExt, ext);
+        mImagePushed = std::format("{}_pressed{}", imageNoExt, ext);
 
         updateImage();
     }

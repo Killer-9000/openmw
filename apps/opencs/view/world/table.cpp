@@ -942,7 +942,7 @@ void CSVWorld::Table::dataChangedEvent(const QModelIndex& topLeft, const QModelI
     }
 }
 
-void CSVWorld::Table::jumpAfterModChanged(int state)
+void CSVWorld::Table::jumpAfterModChanged(Qt::CheckState state)
 {
     if (state == Qt::Checked)
         mAutoJump = true;

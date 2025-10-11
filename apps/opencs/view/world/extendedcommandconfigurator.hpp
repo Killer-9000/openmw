@@ -71,7 +71,7 @@ namespace CSVWorld
 
     private slots:
         void performExtendedCommand();
-        void checkBoxStateChanged(int state);
+        void checkBoxStateChanged(Qt::CheckState state);
         void dataIdListChanged();
 
     signals:

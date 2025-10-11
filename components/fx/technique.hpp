@@ -170,6 +170,8 @@ namespace Fx
 
         RenderTargetMap& getRenderTargetsMap() { return mRenderTargets; }
 
+        const Fx::Types::RenderTarget& getRenderTarget(std::string_view target) const { return mRenderTargets.at(target); }
+
         std::string getLastError() const { return mLastError; }
 
         UniformMap::iterator findUniform(std::string_view name);
