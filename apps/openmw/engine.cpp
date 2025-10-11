@@ -582,7 +582,7 @@ void OMW::Engine::createWindow()
         traits->screenNum = SDL_GetWindowDisplayIndex(mWindow);
         traits->vsync = 0;
         traits->inheritedWindowData = new SDLUtil::GraphicsWindowSDL2::WindowData(mWindow);
-        traits->glContextVersion = "4.5";
+        traits->glContextVersion = "3.3";
 
         graphicsWindow = new SDLUtil::GraphicsWindowSDL2(traits, vsync);
         if (!graphicsWindow->valid())

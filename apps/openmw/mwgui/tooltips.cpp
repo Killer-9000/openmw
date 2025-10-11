@@ -161,7 +161,7 @@ namespace MWGui
                         return;
                 }
 
-                std::string type = std::string(focus->getUserString("ToolTipType"));
+                auto type = std::string(focus->getUserString("ToolTipType"));
 
                 if (type.empty())
                 {

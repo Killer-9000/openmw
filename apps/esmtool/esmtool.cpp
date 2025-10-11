@@ -40,16 +40,6 @@ struct ESMData
     std::map<int, int> mRecordStats;
 };
 
-template<typename T>
-struct is_string : std::integral_constant<bool, 
-    std::is_same<typename std::decay<T>::type, std::string_view>::value ||
-    std::is_same<typename std::decay<T>::type, std::string>::value ||
-    std::is_same<typename std::decay<T>::type, const char*>::value ||
-    std::is_same<typename std::decay<T>::type, char*>::value ||
-    std::is_same<typename std::decay<T>::type, char[]>::value ||
-    std::is_same<typename std::decay<T>::type, const char[]>::value
-> {};
-
 std::string checkInputForExpectedValues(const std::string& input, const std::vector<std::string>& expectedInput)
 { 
     auto itr = std::ranges::find(expectedInput, input);
@@ -78,8 +68,8 @@ bool parseOptions(int argc, char** argv, Arguments& info)
     bool optionLoadCells = false;
     bool optionQuiet = false;
     std::string optionEncoding = "win1252";
-    std::string optionFilename1 = "";
-    std::string optionFilename2 = "";
+    std::filesystem::path optionFilename1 = "";
+    std::filesystem::path optionFilename2 = "";
 
     app.set_version_flag("--version,-v", std::format("{}", ESMTOOL_VERSION));
 
